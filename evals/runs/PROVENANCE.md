@@ -71,11 +71,19 @@ Every run file in this section was made after the first release candidate, with 
 
 | File | Tasks | What it measured |
 |---|---|---|
-| `evals/runs/outcome-2026-12-09T2020Z-weekly-metrics-review.json` | the 4 original `weekly-metrics-review` tasks | weekly-metrics-review v2.0.0, with and without the skill. 12 wins, 9 losses, 39 ties. |
-| `evals/runs/heldout/heldout-2026-12-09T2020Z-weekly-metrics-review.json` | `evals/outcome/tasks-heldout/weekly-metrics-review` (3 tasks) | v2.0.0 on the first held-out set. Not independent: the rewrite was briefed from the judges' reasons on this set. 12 wins, 8 losses, 25 ties. |
-| `evals/runs/heldout/heldout2-2026-12-09T2020Z-weekly-metrics-review.json` | `evals/outcome/tasks-heldout2/weekly-metrics-review` (3 tasks) | v2.0.0 on tasks written after the rewrite was briefed, by an agent that never saw the skill. The fair test on figures, though it uses the same kind of task the v2 rewrite targeted (derived rates moving against headline counts). 13 wins, 3 losses, 29 ties. |
+| `evals/runs/outcome-2026-12-09T2200Z-weekly-metrics-review.json` | the 4 original `weekly-metrics-review` tasks | weekly-metrics-review v2.0.0, with and without the skill. 23 wins, 9 losses, 28 ties. |
+| `evals/runs/heldout/heldout-2026-12-09T2200Z-weekly-metrics-review.json` | `evals/outcome/tasks-heldout/weekly-metrics-review` (3 tasks) | v2.0.0 on the first held-out set. Not independent: the rewrite was briefed from the judges' reasons on this set. 11 wins, 8 losses, 26 ties. |
+| `evals/runs/heldout/heldout2-2026-12-09T2200Z-weekly-metrics-review.json` | `evals/outcome/tasks-heldout2/weekly-metrics-review` (3 tasks) | v2.0.0 on tasks written after the rewrite was briefed, by an agent that never saw the skill. The fair test on figures, though it uses the same kind of task the v2 rewrite targeted (derived rates moving against headline counts). 12 wins, 5 losses, 28 ties. |
 
 The two earlier held-out files, `evals/runs/heldout/heldout-2026-12-09-investor-update.json` and `evals/runs/heldout/heldout-2026-12-09-meeting-to-actions.json`, were made the same way (Claude Code subagents, no API calls). They have no bot commit either.
+
+### Flawed first runs, kept as archives
+
+The first version 2 runs had a method flaw. One generator subagent was given two runs of the same task and copied its first answer, so 8 of 10 tasks had two identical with-skill answers. The gate now fails any run file with identical output text across two runs of one task and condition. All with-skill answers were regenerated with one generator per run, re-judged blind by Opus subagents and re-scored. The without-skill answers are unchanged. The three flawed files are kept, unchanged apart from their path:
+
+- `evals/runs/archive/outcome-2026-12-09T2020Z-weekly-metrics-review-copied-runs.json` (replaced by the T2200Z original-tasks file above)
+- `evals/runs/heldout/archive/heldout-2026-12-09T2020Z-weekly-metrics-review-copied-runs.json` (replaced by the T2200Z first held-out file above)
+- `evals/runs/heldout/archive/heldout2-2026-12-09T2020Z-weekly-metrics-review-copied-runs.json` (replaced by the T2200Z fresh-set file above)
 
 ### Files moved, not changed
 

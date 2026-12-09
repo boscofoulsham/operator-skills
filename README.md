@@ -20,7 +20,7 @@ The result that counts is on **held-out tasks**: tasks written by someone who ha
 |---|---|---|
 | [meeting-to-actions](skills/meeting-to-actions/SKILL.md) | 11 wins, 2 losses, 32 ties. Rough win rate interval 0.60 to 1.00 (3 tasks only). | Ahead on all 3 held-out tasks. A small sample, so promising rather than proven. |
 | [investor-update](skills/investor-update/SKILL.md) | 7 wins, 8 losses, 30 ties. Rough win rate interval 0.33 to 0.50 (3 tasks only). | No uplift shown by the judge. Slightly better on the automatic checks (96% against 88%). The higher numbers on the original tasks are partly contaminated (see below). |
-| [weekly-metrics-review](skills/weekly-metrics-review/SKILL.md) | Version 1 was worse than no skill: 7 wins, 16 losses, 22 ties. I rewrote it as version 2. On a fresh set of 3 unseen tasks version 2 got 13 wins, 3 losses, 29 ties. Rough win rate interval 0.50 to 1.00 (3 tasks only). | Probably helps, not proven. One known weakness: on one task it missed the Easter context in all 3 runs, which the no-skill answers got every time. |
+| [weekly-metrics-review](skills/weekly-metrics-review/SKILL.md) | Version 1 was worse than no skill: 7 wins, 16 losses, 22 ties. I rewrote it as version 2. On a fresh set of 3 unseen tasks version 2 got 12 wins, 5 losses, 28 ties. Rough win rate interval 0.50 to 0.83 (3 tasks only). | Probably helps, not proven. One known weakness: on one task it missed the Easter context in all 3 runs, which the no-skill answers got every time. |
 | [research-brief](skills/research-brief/SKILL.md) | Not measured | Output quality not measured yet |
 | [founder-outreach](skills/founder-outreach/SKILL.md) | Not measured | Output quality not measured yet |
 
@@ -31,7 +31,7 @@ The same skills on the original tasks, which are partly contaminated (the skills
 | Skill | Picked when it should be (trigger F1, test split, both routers) | Judged verdicts on the original tasks: won / lost / tied, of 60 | Win rate, ties excluded (task-clustered 95% interval) |
 |---|---|---|---|
 | investor-update | 1.00 | 25 / 5 / 30 | 0.83 (0.62 to 0.97) |
-| weekly-metrics-review (version 2) | 1.00 | 12 / 9 / 39 | 0.57 (0.27 to 0.90) |
+| weekly-metrics-review (version 2) | 1.00 | 23 / 9 / 28 | 0.72 (0.48 to 0.88) |
 | meeting-to-actions | 1.00 | 23 / 2 / 35 | 0.92 (0.73 to 1.00) |
 | research-brief | 1.00 | not measured | not measured |
 | founder-outreach | 1.00 | not measured | not measured |
@@ -91,8 +91,8 @@ What you should see:
 1. Two ✔ lines: no problems in 5 skills, for lint and for scan.
 2. Three errors and `✖ scan: 6 problems (3 errors, 0 warnings, 3 info)`, and exit code 1. That means it worked: CI uses the exit code to block bad skills.
 3. A table with one row per skill, then the line `Macro F1: 1.000. Accuracy: 1.000 over 50 cases (expected-none cases included).`, then a confusion matrix. F1 is a 0 to 1 score for how reliably the right skill gets picked: 1.0 is perfect.
-4. `25 wins, 5 losses, 30 ties` for investor-update and `23 wins, 2 losses, 35 ties` for meeting-to-actions, with per-task tables. (weekly-metrics-review was rewritten and re-run: `--run evals/runs/outcome-2026-12-09T2020Z-weekly-metrics-review.json --skills skills` shows `12 wins, 9 losses, 39 ties`. The held-out runs are in `evals/runs/heldout/`; for the first set, add `--tasks evals/outcome/tasks-heldout` (for example `--run evals/runs/heldout/heldout-2026-12-09-meeting-to-actions.json --skills skills --tasks evals/outcome/tasks-heldout` shows `11 wins, 2 losses, 32 ties`); `--run evals/runs/heldout/heldout2-2026-12-09T2020Z-weekly-metrics-review.json --skills skills --tasks evals/outcome/tasks-heldout2` shows `13 wins, 3 losses, 29 ties`.)
-5. `Tests  761 passed` as a normal user. Run as root (for example in a container) you will see `760 passed | 1 skipped`: that test checks file permissions, which root ignores.
+4. `25 wins, 5 losses, 30 ties` for investor-update and `23 wins, 2 losses, 35 ties` for meeting-to-actions, with per-task tables. (weekly-metrics-review was rewritten and re-run: `--run evals/runs/outcome-2026-12-09T2200Z-weekly-metrics-review.json --skills skills` shows `23 wins, 9 losses, 28 ties`. The held-out runs are in `evals/runs/heldout/`; for the first set, add `--tasks evals/outcome/tasks-heldout` (for example `--run evals/runs/heldout/heldout-2026-12-09-meeting-to-actions.json --skills skills --tasks evals/outcome/tasks-heldout` shows `11 wins, 2 losses, 32 ties`); `--run evals/runs/heldout/heldout2-2026-12-09T2200Z-weekly-metrics-review.json --skills skills --tasks evals/outcome/tasks-heldout2` shows `12 wins, 5 losses, 28 ties`.)
+5. `Tests  762 passed` as a normal user. Run as root (for example in a container) you will see `761 passed | 1 skipped`: that test checks file permissions, which root ignores.
 6. Five zips, a bundle and `SHA256SUMS` in `dist/` (git ignores the folder).
 
 `--skills skills` in steps 3 and 4 also checks that the run file was made against the skills as they are now, and exits 1 if not.
@@ -131,9 +131,11 @@ How the runs were made. The first runs (the original tasks for investor-update a
 
 *What version 2 scored.*
 
-- **On the fresh, unseen set (the honest test):** 13 wins, 3 losses, 29 ties. Win rate 0.81, rough interval 0.50 to 1.00 (3 tasks). Quality checks 100% against 100%. But on one task it missed the Easter context in all 3 runs, where the no-skill answers got it every time (mean pass@1 0.667 against 0.889). My reading: it probably helps, and it is not proven. The lower end of the interval sits exactly on 0.5.
-- **On the first held-out set:** 12 wins, 8 losses, 25 ties (interval 0.33 to 0.875). Quality checks 71% against 67% (version 1 had 38% against 67%). This set is not independent: the rewrite brief came from the judges' reasons on these tasks. Read it as a check that the rewrite fixed what it was meant to fix.
-- **On the original four tasks:** 12 wins, 9 losses, 39 ties (interval 0.27 to 0.90). Quality checks 92% against 50%. The format checks are 0 of 15 both ways. They test version 1's z-score convention, which version 2 drops on purpose.
+- **On the fresh, unseen set (the honest test):** 12 wins, 5 losses, 28 ties. Win rate 0.71, rough interval 0.50 to 0.83 (3 tasks). Quality checks 39/39 (100%) against 39/39 (100%). But on one task it missed the Easter context in all 3 runs, where the no-skill answers got it every time (mean pass@1 0.556 against 0.778). My reading: it probably helps, and it is not proven. The lower end of the interval sits exactly on 0.5.
+- **On the first held-out set:** 11 wins, 8 losses, 26 ties (win rate 0.58, interval 0.25 to 0.78). Quality checks 29/42 (69%) against 28/42 (67%) (version 1 had 38% against 67%). This set is not independent: the rewrite brief came from the judges' reasons on these tasks. Read it as a check that the rewrite fixed what it was meant to fix.
+- **On the original four tasks:** 23 wins, 9 losses, 28 ties (win rate 0.72, interval 0.48 to 0.88). Quality checks 63/66 (95%) against 33/66 (50%). pass^3 was 0.5 against 0. The format checks are 0 of 15 both ways. They test version 1's z-score convention, which version 2 drops on purpose.
+
+*A disclosure about the first version 2 runs.* My first set of version 2 runs had a method flaw. One generator subagent was given two runs of the same task and copied its first answer, so 8 of 10 tasks had two identical with-skill answers. The gate now fails any run file where two runs of one task and condition have identical output text, which is how this was caught. I regenerated every with-skill answer with one generator per run, so no subagent saw two runs of the same task. The new answers were re-judged blind by Opus subagents and re-scored. The without-skill answers are unchanged. The flawed run files are kept in the archives with a `-copied-runs` suffix. All version 2 numbers in this README are from the re-run.
 
 *A disclosure about the rewrite.* The agent that rewrote the skill saw the contamination test's list of overlapping tokens from the first held-out set. It used the list only to change its own example figures so they would not match. It never opened the held-out tasks or runs.
 
@@ -142,7 +144,7 @@ How the runs were made. The first runs (the original tasks for investor-update a
 | Skill | Quality checks passed, with skill | without skill |
 |---|---|---|
 | investor-update | 83/84 (99%) | 73/84 (87%) |
-| weekly-metrics-review (version 2) | 92% | 50% |
+| weekly-metrics-review (version 2) | 63/66 (95%) | 33/66 (50%) |
 | meeting-to-actions | 54/66 (82%) | 53/66 (80%) |
 
 *What CI gates.* Each skill has a claim level in [evals/claims.yml](evals/claims.yml). There are two.

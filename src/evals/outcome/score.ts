@@ -110,7 +110,13 @@ export function restrictToTasks(f: OutcomeRunFile, o: { only?: readonly string[]
 
 export function computeOutcomeReport(f: OutcomeRunFile): OutcomeReport {
   const bySkill = new Map<string, OutcomeRunFile["tasks"]>();
-  for (const t of f.tasks) bySkill.set(t.skill, [...(bySkill.get(t.skill) ?? []), t]);
+  const counted = new Set<string>();
+  // Each task id counts once, whatever the run file lists (the freshness gate fails a duplicate anyway).
+  for (const t of f.tasks) {
+    if (counted.has(t.id)) continue;
+    counted.add(t.id);
+    bySkill.set(t.skill, [...(bySkill.get(t.skill) ?? []), t]);
+  }
   const skills: OutcomeSkillReport[] = [];
   for (const [skill, tasks] of [...bySkill].sort((a, b) => a[0].localeCompare(b[0]))) {
     const ids = new Set(tasks.map((t) => t.id));

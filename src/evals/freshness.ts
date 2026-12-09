@@ -3,6 +3,7 @@
 import type { OutcomeTask, TriggerCase } from "../types.ts";
 import { type LockFile, casesForPicks, casesSha256, taskBodySha256, taskSha256 } from "./inputs.ts";
 import { skillsByName } from "./outcome/ops.ts";
+import { runCheck } from "./outcome/tasks.ts";
 import type { OutcomeRunFile } from "./outcome/types.ts";
 import { buildCatalogue, catalogueSha256, loadCatalogueEntries } from "./trigger/cases.ts";
 import type { TriggerRunRecord } from "./trigger/ops.ts";
@@ -87,8 +88,12 @@ export function outcomeCompletenessProblems(file: OutcomeRunFile, tasks: readonl
   const listed = new Set(file.tasks.map((t) => t.id));
   const at = <T extends { taskId: string; run: number }>(xs: readonly T[], id: string, run: number): T[] => xs.filter((x) => x.taskId === id && x.run === run);
   const same = (a: readonly string[], b: readonly string[]) => a.length === b.length && [...a].sort().every((x, i) => x === [...b].sort()[i]);
+  const counts = new Map<string, number>();
+  for (const t of file.tasks) counts.set(t.id, (counts.get(t.id) ?? 0) + 1);
+  for (const [id, n] of counts) if (n > 1) problems.push(`${id}: incomplete outcome run: the task is listed ${n} times in the run file: re-run needed.`);
   for (const t of file.tasks) {
     const current = tasks.find((x) => x.id === t.id);
+    if (current && current.skill !== t.skill) problems.push(`${t.id}: incomplete outcome run: the run file files it under ${t.skill} but task.yml belongs to ${current.skill}: re-run needed.`);
     const dims = current ? current.dimensions.map((d) => d.id) : t.dimensions;
     if (current && !same(t.dimensions, dims)) problems.push(`${t.id}: incomplete outcome run: the run file lists dimensions [${t.dimensions.join(", ")}] but task.yml has [${dims.join(", ")}]: re-run needed.`);
     for (let run = 1; run <= runs; run++) {
@@ -104,6 +109,19 @@ export function outcomeCompletenessProblems(file: OutcomeRunFile, tasks: readonl
       const verdicts = at(file.verdicts, t.id, run).map((v) => v.dimension);
       if (!same(verdicts, dims)) missing.push(`exactly one verdict for each dimension (has [${verdicts.join(", ")}])`);
       if (missing.length > 0) problems.push(`${t.id}: incomplete outcome run: run ${run} needs ${missing.join("; ")}: re-run needed.`);
+      // The deterministic checks are recomputed from the stored output, never taken from the stored pass flag.
+      if (current) {
+        for (const r of at(file.checks, t.id, run)) {
+          const check = current.checks[r.index];
+          const out = at(file.outputs, t.id, run).find((o) => o.condition === r.condition);
+          if (check && out && runCheck(check, out.text) !== r.pass) problems.push(`${t.id}: tampered outcome run: run ${run} ${r.condition} check ${r.index} is stored as ${r.pass ? "passed" : "failed"} but recomputes as ${r.pass ? "failed" : "passed"}: run "outcome recheck" or re-run.`);
+        }
+      }
+    }
+    // A run copied under another run number: the same output text twice for one task and condition.
+    for (const c of ["with-skill", "without-skill"] as const) {
+      const texts = file.outputs.filter((o) => o.taskId === t.id && o.condition === c).map((o) => o.text.trim());
+      if (new Set(texts).size !== texts.length) problems.push(`${t.id}: suspect outcome run: two ${c} runs have identical output text, so one looks copied: re-run needed.`);
     }
   }
   for (const k of ["key", "outputs", "verdicts", "checks"] as const) {

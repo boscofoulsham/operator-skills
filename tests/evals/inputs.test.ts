@@ -37,10 +37,12 @@ async function fixture() {
   writeTask(root, "beta-skill", "t-3");
   const tasksDir = join(root, "tasks");
   const tasks = loadTasks(tasksDir);
+  // Each generated answer differs, as real runs do: the freshness gate fails two identical outputs for one task and condition.
+  let generated = 0;
   const client = {
     usage: () => ({ calls: 1, inputTokens: 1, outputTokens: 1 }),
     complete: async (r: { model: string; user: string }) => {
-      if (r.model !== "judge") return "OK";
+      if (r.model !== "judge") return `OK ${++generated}`;
       const ids = [...r.user.matchAll(/"dimension": "(\w+)"/g)].map((m) => m[1]);
       const [, task, runNo] = /task (\S+), run (\d+)/.exec(r.user) as RegExpExecArray;
       return ids.map((d) => JSON.stringify({ taskId: task, run: Number(runNo), dimension: d, passA: true, passB: false, winner: "A" })).join("\n");

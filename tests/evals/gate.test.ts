@@ -625,6 +625,57 @@ describe("an edited outcome check fails the gate", () => {
     fails(d, "outcome-report weekly-metrics-review", "outcome-winrate-weekly-metrics-review", /row\(s\) belong to no listed task or to a run outside 1\.\.3/);
   });
 
+  it("a task listed twice, a task filed under another skill, a flipped check flag and a copied output all fail", { timeout: 300000 }, () => {
+    type O = { taskId: string; run: number; condition: string; text: string };
+    type Run = { tasks: Array<{ id: string; skill: string; dimensions: string[] }>; outputs: O[]; checks: Array<{ taskId: string; run: number; condition: string; index: number; pass: boolean }>; key: unknown[]; verdicts: unknown[]; skillSha256?: Record<string, string> };
+    const file = (dir: string, sub: string, prefix: string, skill: string) => {
+      const d = join(dir, "evals", "runs", sub);
+      return join(d, readdirSync(d).filter((x) => x.startsWith(prefix) && x.includes(skill)).sort().at(-1) as string);
+    };
+    const edit = (p: string, fn: (f: Run) => void) => {
+      const f = JSON.parse(readFileSync(p, "utf8")) as Run;
+      fn(f);
+      writeFileSync(p, JSON.stringify(f));
+    };
+    const fails = (dir: string, input: string, id: string, msg: RegExp) => {
+      const out = agent(dir, input);
+      expect(out).toMatch(msg);
+      expect(holds(casesById([id])[0] as Case, out)).toBe(false);
+    };
+    // Round 9: the best task listed 7 times, with uplift claimed.
+    const a = copyRepo();
+    edit(file(a, "heldout", "heldout2-", "weekly-metrics-review"), (f) => {
+      const t = f.tasks.find((x) => x.id === "ho2-wmr-03") as Run["tasks"][number];
+      for (let i = 0; i < 6; i++) f.tasks.push({ ...t });
+    });
+    writeFileSync(join(a, "evals", "claims.yml"), readFileSync(join(a, "evals", "claims.yml"), "utf8").replace("weekly-metrics-review: no-harm", "weekly-metrics-review: uplift"));
+    fails(a, "outcome-heldout weekly-metrics-review heldout2", "outcome-heldout2-weekly-metrics-review", /ho2-wmr-03: incomplete outcome run: the task is listed 7 times/);
+    // Round 9: an investor-update task and all its rows copied into the meeting-to-actions run, filed as meeting-to-actions.
+    const b = copyRepo();
+    const iu = JSON.parse(readFileSync(file(b, "heldout", "heldout-", "investor-update"), "utf8")) as Run;
+    edit(file(b, "heldout", "heldout-", "meeting-to-actions"), (f) => {
+      const id = "ho-iu-01";
+      f.tasks.push({ ...(iu.tasks.find((t) => t.id === id) as Run["tasks"][number]), skill: "meeting-to-actions" });
+      for (const k of ["outputs", "checks", "key", "verdicts"] as const) (f[k] as unknown[]).push(...(iu[k] as Array<{ taskId: string }>).filter((x) => x.taskId === id));
+    });
+    fails(b, "outcome-heldout meeting-to-actions heldout", "outcome-heldout-meeting-to-actions", /ho-iu-01: incomplete outcome run: the run file files it under meeting-to-actions but task.yml belongs to investor-update/);
+    // A failed check flipped to passed.
+    const c = copyRepo();
+    edit(file(c, "heldout", "heldout-", "investor-update"), (f) => {
+      const r = f.checks.find((x) => !x.pass && x.condition === "with-skill") as Run["checks"][number];
+      r.pass = true;
+    });
+    fails(c, "outcome-heldout investor-update heldout", "outcome-heldout-investor-update", /tampered outcome run: run \d with-skill check \d+ is stored as passed but recomputes as failed/);
+    // One run's output copied over another run of the same task and condition.
+    const d = copyRepo();
+    edit(file(d, "heldout", "heldout-", "meeting-to-actions"), (f) => {
+      const one = f.outputs.find((o) => o.run === 1 && o.condition === "with-skill") as O;
+      const two = f.outputs.find((o) => o.taskId === one.taskId && o.run === 2 && o.condition === "with-skill") as O;
+      two.text = one.text;
+    });
+    fails(d, "outcome-heldout meeting-to-actions heldout", "outcome-heldout-meeting-to-actions", /suspect outcome run: two with-skill runs have identical output text/);
+  });
+
   it("editing a task input file fails too, and a run file with neither hash is unverified", { timeout: 240000 }, () => {
     const dir = copyRepo();
     freshen(dir);

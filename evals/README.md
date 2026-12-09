@@ -91,9 +91,11 @@ Held-out results (with skill against without; wins, losses and ties are per-dime
 | meeting-to-actions, held-out | 11 / 2 / 32 | 0.60 to 1.00 | 100% / 100% | Ahead on all 3 held-out tasks; a small sample |
 | investor-update, held-out | 7 / 8 / 30 | 0.33 to 0.50 | 96% / 88% | No judged uplift; a little better on the checks |
 | weekly-metrics-review v1, held-out | 7 / 16 / 22 | 0 to 0.50 | 38% / 67% | Worse than no skill (archived run) |
-| weekly-metrics-review v2, held-out set 2 (unseen) | 13 / 3 / 29 | 0.50 to 1.00 | 100% / 100% | Probably helps, not proven; missed the Easter context in all 3 runs of one task |
-| weekly-metrics-review v2, held-out set 1 (not independent) | 12 / 8 / 25 | 0.33 to 0.875 | 71% / 67% | The rewrite fixed what the judges flagged |
-| weekly-metrics-review v2, original tasks | 12 / 9 / 39 | 0.27 to 0.90 | 92% / 50% | The format checks (0 of 15 both ways) test version 1's z-score convention, which version 2 drops on purpose |
+| weekly-metrics-review v2, held-out set 2 (unseen) | 12 / 5 / 28 | 0.50 to 0.83 | 100% / 100% | Probably helps, not proven; missed the Easter context in all 3 runs of one task |
+| weekly-metrics-review v2, held-out set 1 (not independent) | 11 / 8 / 26 | 0.25 to 0.78 | 69% / 67% | The rewrite fixed what the judges flagged |
+| weekly-metrics-review v2, original tasks | 23 / 9 / 28 | 0.48 to 0.88 | 95% / 50% | The format checks (0 of 15 both ways) test version 1's z-score convention, which version 2 drops on purpose |
+
+Disclosure about the copied runs: my first version 2 runs had a method flaw. One generator subagent was given two runs of the same task and copied its first answer, so 8 of 10 tasks had two identical with-skill answers. The gate now fails any run file where two runs of one task and condition have identical output text, which is how this was caught. All with-skill answers were regenerated with one generator per run, re-judged blind and re-scored. The flawed files are archived with a `-copied-runs` suffix, and the figures above are from the re-run.
 
 Disclosure: the agent that rewrote weekly-metrics-review saw the contamination test's list of overlapping tokens from the first held-out set. It used the list only to change its own example figures so they would not match. It never opened held-out tasks or runs.
 
