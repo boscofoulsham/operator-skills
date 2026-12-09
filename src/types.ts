@@ -77,6 +77,8 @@ export interface RuleMeta {
   description: string;
   defaultSeverity: Severity;
   categories?: string[];
+  /** Security rules only: the threat family the rule belongs to. */
+  family?: ThreatFamily;
 }
 
 export interface Rule extends RuleMeta {

@@ -73,14 +73,14 @@ async function runChecks(cmd: "lint" | "scan" | "check", argv: string[]): Promis
   const reports: CheckReport[] = [];
   if (cmd !== "scan") reports.push(lintSkills(root));
   if (cmd !== "lint") reports.push(scanSkills(root, { allowHosts }));
-  if (reports.every((r) => r.skills.length === 0)) {
+  if (reports.some((r) => r.skills.length === 0)) {
     process.stderr.write(`skillcheck: no skills found under ${root}\n`);
     return 2;
   }
 
   if (format === "sarif") process.stdout.write(`${JSON.stringify(toSarif(reports, [...LINT_RULES, ...SCAN_RULES], VERSION), null, 2)}\n`);
   else if (format === "json") process.stdout.write(`${JSON.stringify(reports.length === 1 ? reports[0] : reports, null, 2)}\n`);
-  else process.stdout.write(reports.map((r) => formatText(r, { color: Boolean(process.stdout.isTTY) })).join("\n"));
+  else process.stdout.write(`${reports.map((r) => formatText(r, { color: Boolean(process.stdout.isTTY) }).trimEnd()).join("\n\n")}\n`);
   return exitCodeFor(reports, failOn);
 }
 

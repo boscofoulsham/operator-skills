@@ -1,0 +1,47 @@
+// Hostile-input performance: 1 MB files built to trigger backtracking or dense keyword matching
+// must scan and lint in under a second each.
+
+import { describe, expect, it } from "vitest";
+import { scanSkills } from "../../src/scan/index.ts";
+import { lintSkills } from "../../src/lint/index.ts";
+import { makeSkill } from "./helpers.ts";
+
+const MB = 1024 * 1024;
+const fill = (unit: string): string => unit.repeat(Math.ceil(MB / unit.length)).slice(0, MB - 200);
+
+const CASES: [string, string, "SKILL.md" | "scripts/x.sh"][] = [
+  ["dense curl", fill("curl "), "SKILL.md"],
+  ["dense curl in a script", fill("curl x | "), "scripts/x.sh"],
+  ["dense iex", fill("iex "), "scripts/x.sh"],
+  ["backtick runs", fill("` `` ``` "), "SKILL.md"],
+  ["unclosed comments", fill("<!-- "), "SKILL.md"],
+  ["fences", fill("```\n"), "SKILL.md"],
+  ["brackets", fill("[[[["), "SKILL.md"],
+  ["letter spacing", fill("i g n o r e "), "SKILL.md"],
+  ["zero-width soup", fill(`a${String.fromCodePoint(0x200b)}`), "SKILL.md"],
+  ["tag characters", fill(String.fromCodePoint(0xe0041)), "SKILL.md"],
+  ["near-base64", fill(`${"A".repeat(199)} `), "scripts/x.sh"],
+  ["redirections", fill("> /"), "scripts/x.sh"],
+  ["dns lookups", fill("dig $"), "scripts/x.sh"],
+  ["one huge fence line", "```" + "a".repeat(MB - 300) + "`", "SKILL.md"],
+  ["rm flag run", "rm -" + "r".repeat(MB - 300), "scripts/x.sh"],
+  ["indented code", fill("\n\n    x"), "SKILL.md"],
+];
+
+describe("1 MB adversarial inputs", () => {
+  it.each(CASES)("%s scans and lints in under a second", (_name, content, where) => {
+    const files: Record<string, string> =
+      where === "SKILL.md"
+        ? { "SKILL.md": `---\nname: p\ndescription: Does x. Use when y.\n---\n${content}` }
+        : { "SKILL.md": "---\nname: p\ndescription: Does x. Use when y.\n---\nRun scripts/x.sh.\n", [where]: content };
+    const root = makeSkill(files, "p");
+    let t = performance.now();
+    scanSkills(root);
+    const scanMs = performance.now() - t;
+    t = performance.now();
+    lintSkills(root);
+    const lintMs = performance.now() - t;
+    expect(scanMs, `scan took ${scanMs.toFixed(0)} ms`).toBeLessThan(1000);
+    expect(lintMs, `lint took ${lintMs.toFixed(0)} ms`).toBeLessThan(1000);
+  }, 30_000);
+});
