@@ -1,5 +1,7 @@
 # Provenance of the run files
 
+The `eval-run/*` branches on GitHub are kept on purpose: they hold the bot commits this file points to, so anyone can check the run files against them.
+
 Every run file here was written by the `eval-live` workflow (`.github/workflows/eval-live.yml`), which runs the eval in API mode on a push to a branch named `eval-run/**` and commits the run files back to that branch as `github-actions[bot]` with the message `evals: live run 2026-12-09 [skip ci]`. This file records which bot commit and which GitHub Actions run produced each file, and whether the committed copy is the bot's file byte for byte. The method of every run file is `anthropic-api` (see `meta.method`); outputs by `claude-sonnet-5-5`, judge `claude-opus-5-5`, trigger routers `claude-haiku-5-5` and `claude-sonnet-5-5`.
 
 The `eval-run/*` branches may be deleted before release. The full commit SHAs and run ids below are what to keep: a run id stays valid (`https://github.com/boscofoulsham/operator-skills/actions/runs/<id>`) for as long as GitHub keeps the run, and a bot commit can be fetched by SHA while GitHub still has it. The `head_sha` of a run is the commit that was pushed; the bot commit is its direct child.
