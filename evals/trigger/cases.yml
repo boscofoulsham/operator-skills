@@ -1,0 +1,904 @@
+version: 1
+# Written blind to skill descriptions on 9 Dec 2026.
+cases:
+  # ---------------------------------------------------------------- investor-update positives
+  - id: iu-pos-01
+    for: investor-update
+    kind: positive
+    split: dev
+    prompt: |-
+      Can you write our November investor update? MRR 42.3k (up from 38.1k), 1,240 paying users, churn 3.1%, burn 61k, runway 14 months. Won two pilots with sleep clinics, lost our contractor dev.
+    expected: investor-update
+    note: "Explicit monthly update with metrics and notes inline."
+  - id: iu-pos-02
+    for: investor-update
+    kind: positive
+    split: test
+    prompt: |-
+      monthly update for investors pls
+    expected: investor-update
+    note: "Very short, no data supplied; skill should ask for numbers."
+  - id: iu-pos-03
+    for: investor-update
+    kind: positive
+    split: dev
+    prompt: |-
+      Can you turn this into something I can send to our angels?
+
+      - signed Bluebell Hotels as first enterprise customer
+      - shipped the new onboarding flow
+      - cash in bank about 380k
+      - still need intros to seed investors in Germany
+    expected: investor-update
+    note: "Indirect: never says investor update, but angels plus wins/cash/asks is one."
+  - id: iu-pos-04
+    for: investor-update
+    kind: positive
+    split: test
+    prompt: |-
+      It's the 9th so time for the investor update again. Last month's is below for the format, please keep the same shape.
+
+      Subject: Snoozly update - Nov
+      Highlights: 3 new B2B pilots. Lowlights: churn crept up. Asks: intros to sleep clinics.
+
+      This month: revenue 18.4k, 2 pilots converted, 1 lost, hired Priya as head of growth.
+    expected: investor-update
+    note: "Prior update pasted as template, new notes inline."
+  - id: iu-pos-05
+    for: investor-update
+    kind: positive
+    split: dev
+    prompt: |-
+      Draft the investor email for December. I don't have the numbers to hand so just tell me what you need from me.
+    expected: investor-update
+    note: "Tests the ask-for-missing-numbers behaviour; no data supplied."
+  - id: iu-pos-06
+    for: investor-update
+    kind: positive
+    split: test
+    prompt: |-
+      Need our monthly letter to shareholders. Good news: signed a distribution deal. Bad news: CAC jumped to £48 from £31 and we missed the revenue target by about 12%. Keep the tone honest, not spin-y.
+    expected: investor-update
+    note: "British spelling and currency; says shareholder letter instead of investor update."
+  - id: iu-pos-07
+    for: investor-update
+    kind: positive
+    split: dev
+    prompt: |-
+      write our monthly investor update. notes: hired Priya, shipped v2.1, cash 412k, 3 new customers, one big one churned (Hollis Care). ask: warm intro to a Series A lead
+    expected: investor-update
+    note: "Casual, lowercase, notes inline."
+  - id: iu-pos-08
+    for: investor-update
+    kind: positive
+    split: test
+    prompt: |-
+      can u put together the update we email our backers every month? heres the stuff from this month - revenue 22.1k, active users 3,400, 2 new hires, nothing on fundraising yet. also i forgot our runway figure
+    expected: investor-update
+    note: "Typos, 'backers', and a deliberately missing figure (runway) to check no invention."
+  - id: iu-pos-09
+    for: investor-update
+    kind: positive
+    split: dev
+    prompt: |-
+      Help me write the wins, challenges and asks sections of this month's investor update for Snoozly. I'll paste the metrics after, but I want the structure first so I can see what you're going to need.
+    expected: investor-update
+    note: "Section-level request still inside the investor-update task."
+  - id: iu-pos-10
+    for: investor-update
+    kind: positive
+    split: test
+    prompt: |-
+      Here's our October metrics snapshot and a few bullet points from the team. Write the update for our investors. Please flag anything you can't verify from what I've given you rather than guessing.
+
+      MRR: $31,900 (Sep: $29,400)
+      Gross margin: 71%
+      New logos: 4
+      Churned logos: 1
+      Cash: $505k
+      Team: 6 FTE
+      Notes: closed pilot with Alex Example's clinic group; launching referral programme in Nov
+    expected: investor-update
+    note: "American spelling and dollar figures, longer paragraph, structured data inline."
+
+  # ---------------------------------------------------------------- investor-update negatives
+  - id: iu-neg-01
+    for: investor-update
+    kind: negative
+    split: dev
+    prompt: |-
+      Summarise this week's dashboard for the team:
+
+      week,signups,activations,revenue
+      48,310,142,9120
+      49,285,150,9400
+    expected: weekly-metrics-review
+    note: "Near-miss to another skill: weekly internal metrics narrative, not an investor-facing update."
+  - id: iu-neg-02
+    for: investor-update
+    kind: negative
+    split: test
+    prompt: |-
+      Here are my notes from the board meeting this morning. Can you pull out the decisions, who owns what, and the deadlines, and draft a follow-up email to the board?
+    expected: meeting-to-actions
+    note: "Near-miss to another skill: board meeting notes into actions and follow-up email, not a monthly investor update."
+  - id: iu-neg-03
+    for: investor-update
+    kind: negative
+    split: dev
+    prompt: |-
+      I want to reach out to a VC partner I've never met, Sam Placeholder at Fakeville Capital, about our seed round. Can you write a short cold email?
+    expected: founder-outreach
+    note: "Near-miss to another skill: cold note to an investor, not an update to existing investors."
+  - id: iu-neg-04
+    for: investor-update
+    kind: negative
+    split: test
+    prompt: |-
+      Before we raise, I need a sourced brief on the UK sleep-tech market: size, who the main players are, recent funding rounds, and what the evidence is that it's growing. Cite everything.
+    expected: research-brief
+    note: "Near-miss to another skill: fundraising context but the task is market research."
+  - id: iu-neg-05
+    for: investor-update
+    kind: negative
+    split: dev
+    prompt: |-
+      draft our board meeting agenda for next Thursday
+    expected: null
+    note: "Investor/board adjacent but an agenda is a different deliverable; no pack skill covers it."
+  - id: iu-neg-06
+    for: investor-update
+    kind: negative
+    split: test
+    prompt: |-
+      Can you explain what a SAFE is and how it differs from a convertible note?
+    expected: null
+    note: "Fundraising concept explanation, not a drafting task."
+  - id: iu-neg-07
+    for: investor-update
+    kind: negative
+    split: dev
+    prompt: |-
+      What makes a good investor update? Like what do the best founders include and what do investors actually read?
+    expected: null
+    note: "Decision: a general question about the topic, not a request to draft one. Expected none; a skill that fires here is over-triggering. Borderline by design."
+  - id: iu-neg-08
+    for: investor-update
+    kind: negative
+    split: test
+    prompt: |-
+      Build me an 18 month financial model for Snoozly with hiring plan and runway scenarios
+    expected: null
+    note: "Financial modelling is investor-adjacent but not covered by any pack skill."
+  - id: iu-neg-09
+    for: investor-update
+    kind: negative
+    split: dev
+    prompt: |-
+      Outline a 12 slide seed pitch deck for Snoozly. Problem, solution, traction, market, team, ask.
+    expected: null
+    note: "Pitch deck is a different investor-facing deliverable; no pack skill."
+  - id: iu-neg-10
+    for: investor-update
+    kind: negative
+    split: test
+    prompt: |-
+      Write the monthly customer newsletter for Snoozly. We shipped dark mode and a new bedtime reminder feature, and I'd like it friendly and short.
+    expected: null
+    note: "Monthly update, but to customers not investors; no pack skill."
+
+  # ---------------------------------------------------------------- research-brief positives
+  - id: rb-pos-01
+    for: research-brief
+    kind: positive
+    split: dev
+    prompt: |-
+      Do a teardown of Dozely, the smart pillow competitor. I need sources for everything you claim.
+    expected: research-brief
+    note: "Company teardown with citations."
+  - id: rb-pos-02
+    for: research-brief
+    kind: positive
+    split: test
+    prompt: |-
+      Research the UK sleep-tech market for me: size, growth, key players. Give me a table of the main claims with sources and how confident you are in each.
+    expected: research-brief
+    note: "Market research with claims table."
+  - id: rb-pos-03
+    for: research-brief
+    kind: positive
+    split: dev
+    prompt: |-
+      can you put together a brief on Nightwell Ltd before my call tomorrow? what they do, funding, risks, and what would change your mind about them being a threat to us
+    expected: research-brief
+    note: "Casual; 'what would change your mind' maps to the skill's section."
+  - id: rb-pos-04
+    for: research-brief
+    kind: positive
+    split: test
+    prompt: |-
+      Market teardown please: B2B sleep coaching for corporate wellness in the US. Who's in it, what are they charging, is demand real or hype? Cite your sources.
+    expected: research-brief
+    note: "Market teardown, American spelling."
+  - id: rb-pos-05
+    for: research-brief
+    kind: positive
+    split: dev
+    prompt: |-
+      I'm thinking about acquiring a small competitor called Drowse Co. Write up everything we can verify about them with citations, and be clear about where you're unsure.
+    expected: research-brief
+    note: "Indirect: due diligence style, never says teardown."
+  - id: rb-pos-06
+    for: research-brief
+    kind: positive
+    split: test
+    prompt: |-
+      Is the wellness app subscription market actually saturated, or is that just what everyone says? Dig in properly and give me a sourced brief I can show my cofounder.
+    expected: research-brief
+    note: "Framed as a question but the ask is a sourced brief."
+  - id: rb-pos-07
+    for: research-brief
+    kind: positive
+    split: dev
+    prompt: |-
+      competitor analysis on our 3 nearest rivals pls, with sources
+    expected: research-brief
+    note: "Short and casual."
+  - id: rb-pos-08
+    for: research-brief
+    kind: positive
+    split: test
+    prompt: |-
+      Deep dive on the mattress-in-a-box category: unit economics, who's winning, where the margin sits. I want a view, the evidence behind it, and what evidence would flip that view.
+    expected: research-brief
+    note: "Category teardown; explicit about evidence that would change the view."
+  - id: rb-pos-09
+    for: research-brief
+    kind: positive
+    split: dev
+    prompt: |-
+      We're about to meet Alex Example, founder of Lullaby Labs, about a possible partnership. Before that, can you build me a picture of the company: product, traction signals, funding history, leadership, any red flags. Please cite where each fact came from and mark anything that's only a rumour.
+    expected: research-brief
+    note: "Longer paragraph; company profile with sourcing and uncertainty marking."
+  - id: rb-pos-10
+    for: research-brief
+    kind: positive
+    split: test
+    prompt: |-
+      Teardown of how Restly prices and positions its app versus us. Look at their tiers, messaging, reviews, anything public. Sources + a table of what's confirmed vs inferred.
+    expected: research-brief
+    note: "Pricing and positioning teardown with confirmed vs inferred table."
+
+  # ---------------------------------------------------------------- research-brief negatives
+  - id: rb-neg-01
+    for: research-brief
+    kind: negative
+    split: dev
+    prompt: |-
+      Here's our weekly numbers CSV. What moved, what looks off, and what should I ask the team?
+
+      week,trials,paid,churned
+      47,520,61,12
+      48,498,58,19
+      49,610,44,15
+    expected: weekly-metrics-review
+    note: "Near-miss to another skill: analysis of own data, not external research."
+  - id: rb-neg-02
+    for: research-brief
+    kind: negative
+    split: test
+    prompt: |-
+      Write this month's update to our investors. Revenue 24k, 2 new hires, we need an intro to a sleep-clinic chain.
+    expected: investor-update
+    note: "Near-miss to another skill: investor-facing writing, not research."
+  - id: rb-neg-03
+    for: research-brief
+    kind: negative
+    split: dev
+    prompt: |-
+      Write a short LinkedIn note to Jamie Placeholder, founder of Dozely. I'd like to ask for a 15 minute chat about how they sell to hotels.
+    expected: founder-outreach
+    note: "Near-miss to another skill: same competitor, but the task is a cold note."
+  - id: rb-neg-04
+    for: research-brief
+    kind: negative
+    split: test
+    prompt: |-
+      I just got off a call with an industry expert on hotel procurement. Notes below. Can you list what we decided, who does what by when, and draft a thank-you and follow-up email?
+
+      - agreed to pilot in 2 hotels Q1
+      - Sam to send pricing by Fri
+      - I'll intro them to our ops lead
+    expected: meeting-to-actions
+    note: "Near-miss to another skill: market-flavoured content, but the task is notes to actions."
+  - id: rb-neg-05
+    for: research-brief
+    kind: negative
+    split: dev
+    prompt: |-
+      what's the difference between TAM, SAM and SOM?
+    expected: null
+    note: "Definitional question; no research deliverable."
+  - id: rb-neg-06
+    for: research-brief
+    kind: negative
+    split: test
+    prompt: |-
+      Proofread my blog post about the sleep economy and tighten the intro. Don't change the argument.
+    expected: null
+    note: "Same topic area, but editing own writing, not research."
+  - id: rb-neg-07
+    for: research-brief
+    kind: negative
+    split: dev
+    prompt: |-
+      Write me a Python script that scrapes pricing pages from a list of competitor sites and saves them to a CSV.
+    expected: null
+    note: "Competitor-research adjacent but a coding task."
+  - id: rb-neg-08
+    for: research-brief
+    kind: negative
+    split: test
+    prompt: |-
+      How do you actually do a good competitive analysis? Any tips on where to start?
+    expected: null
+    note: "Decision: advice question about the method, not a request to produce a teardown. Expected none. Borderline by design."
+  - id: rb-neg-09
+    for: research-brief
+    kind: negative
+    split: dev
+    prompt: |-
+      Translate this email from a supplier into English, please:
+
+      Bonjour, nous pouvons livrer 500 unités avant le 15 janvier si vous confirmez la commande cette semaine.
+    expected: null
+    note: "Business context but plain translation."
+  - id: rb-neg-10
+    for: research-brief
+    kind: negative
+    split: test
+    prompt: |-
+      Make a one-slide SWOT template I can fill in myself for the team offsite.
+    expected: null
+    note: "Strategy template creation, not sourced research."
+
+  # ---------------------------------------------------------------- weekly-metrics-review positives
+  - id: wmr-pos-01
+    for: weekly-metrics-review
+    kind: positive
+    split: dev
+    prompt: |-
+      Here's this week's numbers, what stands out?
+
+      week,signups,activations,mrr,churned
+      46,300,141,38100,9
+      47,312,150,38900,8
+      48,298,139,39500,11
+      49,171,80,40100,10
+    expected: weekly-metrics-review
+    note: "CSV inline with a planted anomaly (week 49 signups)."
+  - id: wmr-pos-02
+    for: weekly-metrics-review
+    kind: positive
+    split: test
+    prompt: |-
+      Turn this into a narrative for Monday's review. Compute the week on week changes properly, don't eyeball them.
+
+      | Metric | Last week | This week |
+      |---|---|---|
+      | Trials started | 520 | 498 |
+      | Paid conversions | 61 | 74 |
+      | Refunds | 3 | 11 |
+      | Support tickets | 88 | 143 |
+    expected: weekly-metrics-review
+    note: "Markdown table, explicit about computing."
+  - id: wmr-pos-03
+    for: weekly-metrics-review
+    kind: positive
+    split: dev
+    prompt: |-
+      weekly metrics are in metrics_wk49.csv. can you work out WoW changes and flag anything weird
+    expected: weekly-metrics-review
+    note: "File reference, casual."
+  - id: wmr-pos-04
+    for: weekly-metrics-review
+    kind: positive
+    split: test
+    prompt: |-
+      Can you compare this week vs last week for Snoozly and tell me what questions I should be asking the team on Monday? Data's pasted below.
+
+      Mon-Sun active users: 8,120 vs 8,455
+      Avg session length: 6m10s vs 5m02s
+      D7 retention: 31% vs 36%
+      New paying: 74 vs 61
+    expected: weekly-metrics-review
+    note: "Asks for questions to raise; inline numbers."
+  - id: wmr-pos-05
+    for: weekly-metrics-review
+    kind: positive
+    split: dev
+    prompt: |-
+      Weekly KPI review time. I've exported the numbers from our analytics tool. Write up what happened, what's unusual and what I should chase.
+    expected: weekly-metrics-review
+    note: "No data inline; relies on attached or exported data."
+  - id: wmr-pos-06
+    for: weekly-metrics-review
+    kind: positive
+    split: test
+    prompt: |-
+      Can you sanity check whether the drop in conversion this week is real or just noise? Daily numbers: Mon 4.1%, Tue 3.9%, Wed 4.3%, Thu 2.2%, Fri 2.4%, Sat 3.8%, Sun 4.0%. Prior 4 week average was 4.0%.
+    expected: weekly-metrics-review
+    note: "Anomaly analysis on a week of daily data."
+  - id: wmr-pos-07
+    for: weekly-metrics-review
+    kind: positive
+    split: dev
+    prompt: |-
+      summarise this week's dashboard for the team, bullet points are fine but I want it to say why things moved not just what moved
+    expected: weekly-metrics-review
+    note: "British spelling; internal team summary."
+  - id: wmr-pos-08
+    for: weekly-metrics-review
+    kind: positive
+    split: test
+    prompt: |-
+      Attached is the growth sheet for the past 8 weeks. Give me the story: trend, the odd week, and any numbers that don't add up across tabs.
+    expected: weekly-metrics-review
+    note: "Multi-week trend with cross-checks."
+  - id: wmr-pos-09
+    for: weekly-metrics-review
+    kind: positive
+    split: dev
+    prompt: |-
+      This is the Monday metrics dump from Alex Example, pls make sense of it:
+
+      wk,visits,signup_rate,paid_rate,arpu
+      49,41200,3.1%,4.0%,11.20
+      50,43950,2.4%,4.2%,11.05
+    expected: weekly-metrics-review
+    note: "Typo and abbreviations, small CSV inline."
+  - id: wmr-pos-10
+    for: weekly-metrics-review
+    kind: positive
+    split: test
+    prompt: |-
+      I do a weekly metrics write-up for our leadership channel every Friday. This week: DAU 12.4k (+2%), signups 640 (-18%), paid 88 (+5%), churn 2.9% (was 2.1%). Draft it in my usual style: short narrative, anything unusual, open questions at the bottom.
+    expected: weekly-metrics-review
+    note: "Recurring ritual; percentages already given but narrative and questions needed."
+
+  # ---------------------------------------------------------------- weekly-metrics-review negatives
+  - id: wmr-neg-01
+    for: weekly-metrics-review
+    kind: negative
+    split: dev
+    prompt: |-
+      Turn this month's metrics into our investor update: MRR 42k, churn 3%, 1,200 users, runway 14 months, closed two clinic pilots.
+    expected: investor-update
+    note: "Near-miss to another skill: same kind of numbers, but monthly and investor-facing."
+  - id: wmr-neg-02
+    for: weekly-metrics-review
+    kind: negative
+    split: test
+    prompt: |-
+      Here's the transcript from our Monday metrics meeting. Who agreed to do what, and by when? Draft a follow-up email to the team.
+    expected: meeting-to-actions
+    note: "Near-miss to another skill: a metrics meeting, but the input is a transcript and the output is actions."
+  - id: wmr-neg-03
+    for: weekly-metrics-review
+    kind: negative
+    split: dev
+    prompt: |-
+      How does our 3.1% monthly churn compare to the industry for consumer subscription apps? I need benchmarks with sources, not guesses.
+    expected: research-brief
+    note: "Near-miss to another skill: external benchmark research with citations, not analysis of own weekly data."
+  - id: wmr-neg-04
+    for: weekly-metrics-review
+    kind: negative
+    split: test
+    prompt: |-
+      Write a short note to Riley Placeholder, founder of a similar-stage app, asking if they'd be up for swapping retention numbers once a quarter.
+    expected: founder-outreach
+    note: "Near-miss to another skill: metrics topic, but the task is a cold note to a founder."
+  - id: wmr-neg-05
+    for: weekly-metrics-review
+    kind: negative
+    split: dev
+    prompt: |-
+      What's a Google Sheets formula to calculate monthly churn rate from start-of-month customers and cancellations?
+    expected: null
+    note: "Metrics-adjacent but a spreadsheet formula question."
+  - id: wmr-neg-06
+    for: weekly-metrics-review
+    kind: negative
+    split: test
+    prompt: |-
+      My SQL query for weekly active users is double counting people who use both iOS and web. Here it is:
+
+      SELECT date_trunc('week', ts) AS wk, count(*) FROM events GROUP BY 1;
+
+      Can you fix it?
+    expected: null
+    note: "Code debugging, no narrative review of metrics."
+  - id: wmr-neg-07
+    for: weekly-metrics-review
+    kind: negative
+    split: dev
+    prompt: |-
+      What's a good net revenue retention for an early stage SaaS company?
+    expected: null
+    note: "Decision: general metrics knowledge question, not a review of the user's data. Expected none."
+  - id: wmr-neg-08
+    for: weekly-metrics-review
+    kind: negative
+    split: test
+    prompt: |-
+      Make a clean bar chart of signups by channel from this table for my slide: organic 420, paid 310, referral 150, partners 90.
+    expected: null
+    note: "Visualisation request on metrics data; no narrative review, no pack skill."
+  - id: wmr-neg-09
+    for: weekly-metrics-review
+    kind: negative
+    split: dev
+    prompt: |-
+      Set up a recurring calendar event every Monday at 9:30 for the metrics review, with the leadership team invited.
+    expected: null
+    note: "Logistics around the review, not the review."
+  - id: wmr-neg-10
+    for: weekly-metrics-review
+    kind: negative
+    split: test
+    prompt: |-
+      Write a job description for a data analyst to join our 8 person startup. We use Postgres and Metabase.
+    expected: null
+    note: "Data-team adjacent but a hiring document."
+
+  # ---------------------------------------------------------------- meeting-to-actions positives
+  - id: mta-pos-01
+    for: meeting-to-actions
+    kind: positive
+    split: dev
+    prompt: |-
+      Here are my notes from the product sync. Pull out the decisions, owners and deadlines.
+
+      - going with option B for onboarding
+      - Priya to mock up by Thursday
+      - Sam looking at pricing page copy, no date
+      - revisit dark mode after Christmas
+    expected: meeting-to-actions
+    note: "Notes inline with partly missing deadline."
+  - id: mta-pos-02
+    for: meeting-to-actions
+    kind: positive
+    split: test
+    prompt: |-
+      action items from this transcript please, and a follow up email I can send to everyone who was there
+    expected: meeting-to-actions
+    note: "Short, relies on pasted or attached transcript."
+  - id: mta-pos-03
+    for: meeting-to-actions
+    kind: positive
+    split: dev
+    prompt: |-
+      Just came out of a call with Alex Example from Bluebell Hotels. Messy notes: they want a pilot in 2 properties, need security questionnaire back by 20 Dec, Sam intros their ops lead, pricing still open, they asked about SSO. Who needs to do what? And draft the follow-up.
+    expected: meeting-to-actions
+    note: "Customer call notes; ask for owners and follow-up draft."
+  - id: mta-pos-04
+    for: meeting-to-actions
+    kind: positive
+    split: test
+    prompt: |-
+      Transcript below from our weekly all-hands (auto-generated so it's rough). Can you tell me what was actually decided vs just discussed, and who's on the hook for what?
+
+      [00:02] Priya: so are we shipping the referral thing before xmas
+      [00:03] Sam: i think yes if Dev signs off the fraud checks
+      [00:04] Dev: I can do that by next Wed
+      [00:05] Priya: ok then lets say yes, launch 16th
+    expected: meeting-to-actions
+    note: "Rough transcript; decisions vs discussion."
+  - id: mta-pos-05
+    for: meeting-to-actions
+    kind: positive
+    split: dev
+    prompt: |-
+      turn my meeting notes into a todo list with names and dates
+    expected: meeting-to-actions
+    note: "Casual, generic."
+  - id: mta-pos-06
+    for: meeting-to-actions
+    kind: positive
+    split: test
+    prompt: |-
+      Can you write the recap email for this morning's board meeting? Notes: approved the 2027 budget, agreed to hire a head of sales (Priya leads search, target Feb), Sam to circulate the revised cap table by Friday, next meeting 14 Jan.
+    expected: meeting-to-actions
+    note: "Board meeting notes with recap email; decisions and owners are the core."
+  - id: mta-pos-07
+    for: meeting-to-actions
+    kind: positive
+    split: dev
+    prompt: |-
+      I need a summary of next steps from our 1:1 so nothing falls through the cracks. We talked about the promotion case, her taking over the partner calls from January, and me sorting out her budget for the conference. Put owners and deadlines on everything, and flag anything where we didn't agree a date.
+    expected: meeting-to-actions
+    note: "Prose notes, British-ish; asks to flag missing dates."
+  - id: mta-pos-08
+    for: meeting-to-actions
+    kind: positive
+    split: test
+    prompt: |-
+      Who said they'd do what in this call? I've pasted the Zoom transcript. Also give me a short follow-up email to send the client with the agreed next steps.
+    expected: meeting-to-actions
+    note: "Indirect phrasing of the same task."
+  - id: mta-pos-09
+    for: meeting-to-actions
+    kind: positive
+    split: dev
+    prompt: |-
+      Minutes from the investor catch-up with Fakeville Capital: they'll make two intros by end of month, want monthly numbers by the 10th, and asked us to think about hiring a CFO by Q2. We said we'd send the data room link next week. Write up decisions, owners, deadlines and an email back to them.
+    expected: meeting-to-actions
+    note: "Investor meeting, but the task is meeting notes to actions plus email; should not go to investor-update."
+  - id: mta-pos-10
+    for: meeting-to-actions
+    kind: positive
+    split: test
+    prompt: |-
+      sprint retro notes below, can you extract the actions + who owns them. dont invent deadlines if there arent any, just mark TBC
+
+      * CI is too slow -> Dev to look at caching
+      * too many meetings -> drop Wed standup (agreed)
+      * onboarding docs outdated -> ??
+    expected: meeting-to-actions
+    note: "Retro notes; explicit instruction not to invent deadlines."
+
+  # ---------------------------------------------------------------- meeting-to-actions negatives
+  - id: mta-neg-01
+    for: meeting-to-actions
+    kind: negative
+    split: dev
+    prompt: |-
+      We had our board meeting this week and things are going well. Write the monthly update to all our investors with the highlights: revenue up 12%, two key hires, and an ask for intros to sleep clinics.
+    expected: investor-update
+    note: "Near-miss to another skill: mentions a board meeting but wants the monthly investor update."
+  - id: mta-neg-02
+    for: meeting-to-actions
+    kind: negative
+    split: test
+    prompt: |-
+      Can you analyse this week's numbers ahead of tomorrow's metrics meeting? Signups 640 (-18%), paid 88 (+5%), churn 2.9% (was 2.1%). Tell me what's off and what to ask.
+    expected: weekly-metrics-review
+    note: "Near-miss to another skill: prepping for a meeting by analysing data."
+  - id: mta-neg-03
+    for: meeting-to-actions
+    kind: negative
+    split: dev
+    prompt: |-
+      I met Jamie Placeholder, a founder, at a founder event last night. Can you write a quick LinkedIn note to connect and ask if I can send my CV? Keep it short and human.
+    expected: founder-outreach
+    note: "Near-miss to another skill: event is the context, but the task is a short note to a founder."
+  - id: mta-neg-04
+    for: meeting-to-actions
+    kind: negative
+    split: test
+    prompt: |-
+      I'm meeting the CEO of Lullaby Labs on Thursday. Can you research the company for me, including funding, product and any press, with sources?
+    expected: research-brief
+    note: "Near-miss to another skill: prep for a meeting by researching, not processing notes."
+  - id: mta-neg-05
+    for: meeting-to-actions
+    kind: negative
+    split: dev
+    prompt: |-
+      Draft an agenda for our Q1 planning offsite. 2 days, 12 people, we want to cover roadmap, hiring and budget.
+    expected: null
+    note: "Meeting preparation, not post-meeting processing."
+  - id: mta-neg-06
+    for: meeting-to-actions
+    kind: negative
+    split: test
+    prompt: |-
+      What's the best way to record and transcribe Zoom calls automatically? We're a small team on the free plan.
+    expected: null
+    note: "Tooling question about transcription, no notes to process."
+  - id: mta-neg-07
+    for: meeting-to-actions
+    kind: negative
+    split: dev
+    prompt: |-
+      Find a time next Tuesday afternoon when Sam, Priya and I are all free for 45 minutes and send an invite.
+    expected: null
+    note: "Scheduling task, not notes processing."
+  - id: mta-neg-08
+    for: meeting-to-actions
+    kind: negative
+    split: test
+    prompt: |-
+      Write a polite email declining a meeting invite from a recruiter. I'm not looking but don't want to burn the bridge.
+    expected: null
+    note: "Meeting-related email but no notes or actions."
+  - id: mta-neg-09
+    for: meeting-to-actions
+    kind: negative
+    split: dev
+    prompt: |-
+      What's a good structure for a team retrospective? I want something better than start/stop/continue.
+    expected: null
+    note: "Decision: advice about meeting formats, not a request to process a specific meeting. Expected none."
+  - id: mta-neg-10
+    for: meeting-to-actions
+    kind: negative
+    split: test
+    prompt: |-
+      Summarise this blog post in 3 bullets for me:
+
+      Sleep researchers have long argued that consistent wake times matter more than total hours. A new study of 4,000 adults found that people whose wake time varied by more than an hour reported worse mood regardless of how long they slept.
+    expected: null
+    note: "Summary of an article, not a meeting."
+
+  # ---------------------------------------------------------------- founder-outreach positives
+  - id: fo-pos-01
+    for: founder-outreach
+    kind: positive
+    split: dev
+    prompt: |-
+      Write a LinkedIn connection note to Jamie Placeholder, founder of Dozely. They just raised a seed round and I'd like to send them my CV.
+    expected: founder-outreach
+    note: "LinkedIn note to founder with recent raise."
+  - id: fo-pos-02
+    for: founder-outreach
+    kind: positive
+    split: test
+    prompt: |-
+      cold email to a seed investor I've never met, short please
+    expected: founder-outreach
+    note: "Short, casual cold email to an investor."
+  - id: fo-pos-03
+    for: founder-outreach
+    kind: positive
+    split: dev
+    prompt: |-
+      Can you draft a DM to Riley Placeholder, founder of Nightwell? I want to ask for 15 minutes to hear how they got their first hotel customers. Don't make it salesy, they must get loads of these.
+    expected: founder-outreach
+    note: "DM with explicit human tone constraint."
+  - id: fo-pos-04
+    for: founder-outreach
+    kind: positive
+    split: test
+    prompt: |-
+      I need an intro to Sam Placeholder at Fakeville Capital. Our mutual contact is Alex Example. Write me the message to Alex asking for the intro, and make it easy for him to forward.
+    expected: founder-outreach
+    note: "Intro request, a forwardable blurb."
+  - id: fo-pos-05
+    for: founder-outreach
+    kind: positive
+    split: dev
+    prompt: |-
+      hey can u write a note to the founder of Restly. they're hiring a ops person and i wanna apply. keep it super short
+    expected: founder-outreach
+    note: "Typos and casual; job-seeking note to founder."
+  - id: fo-pos-06
+    for: founder-outreach
+    kind: positive
+    split: test
+    prompt: |-
+      Write three variations of a cold email to angel investors who back consumer health startups. We're pre-seed, 3k MRR, I'd like a 20 minute call. Under 90 words each.
+    expected: founder-outreach
+    note: "Multiple variants, length constraint."
+  - id: fo-pos-07
+    for: founder-outreach
+    kind: positive
+    split: dev
+    prompt: |-
+      Founder I want to reach: Casey Placeholder, CEO of Lullaby Labs. She raised a Series A last month. Message for LinkedIn, I'd like to ask if I can send her my CV for the growth role.
+    expected: founder-outreach
+    note: "Recent raise plus CV ask, matching the congratulate-then-ask pattern."
+  - id: fo-pos-08
+    for: founder-outreach
+    kind: positive
+    split: test
+    prompt: |-
+      Could you help me write to a VC partner whose blog post on consumer subscriptions I really liked? I'm raising a seed round for Snoozly and want to start a conversation, not pitch in the first email.
+    expected: founder-outreach
+    note: "Warm-ish cold approach to investor, relationship-first."
+  - id: fo-pos-09
+    for: founder-outreach
+    kind: positive
+    split: dev
+    prompt: |-
+      I'm going to message about 20 founders of early stage startups on LinkedIn to ask about open roles. Give me a template I can personalise that's under 300 characters and doesn't sound like a mass message.
+    expected: founder-outreach
+    note: "Template for many founders; LinkedIn character limit."
+  - id: fo-pos-10
+    for: founder-outreach
+    kind: positive
+    split: test
+    prompt: |-
+      Follow up note to a founder who hasn't replied to my first message from two weeks ago. I don't want to be annoying. First message was a short ask to send my CV; they raised a pre-seed in November.
+    expected: founder-outreach
+    note: "Follow-up nudge in the cold outreach sequence."
+
+  # ---------------------------------------------------------------- founder-outreach negatives
+  - id: fo-neg-01
+    for: founder-outreach
+    kind: negative
+    split: dev
+    prompt: |-
+      Time for the investor update. Revenue was 26k, we hired two engineers, burn is 58k, and I need intros to Series A leads. Write it up for our existing investors.
+    expected: investor-update
+    note: "Near-miss to another skill: writing to investors, but existing ones and a monthly update."
+  - id: fo-neg-02
+    for: founder-outreach
+    kind: negative
+    split: test
+    prompt: |-
+      Notes from my call with Jamie Placeholder (founder, Dozely): they'd take a look at my CV, Sam is to intro me to their head of ops, and they'll reply by end of week. Draft the thank-you and list what I need to do.
+    expected: meeting-to-actions
+    note: "Near-miss to another skill: a founder is involved but the input is call notes to actions."
+  - id: fo-neg-03
+    for: founder-outreach
+    kind: negative
+    split: dev
+    prompt: |-
+      Before I message Riley Placeholder at Nightwell, can you research the company properly? Funding, product, recent news, with sources, so I can personalise the note.
+    expected: research-brief
+    note: "Near-miss to another skill: the research step before outreach, not the note itself."
+  - id: fo-neg-04
+    for: founder-outreach
+    kind: negative
+    split: test
+    prompt: |-
+      Our signups dropped 18% this week, here's the data. Can you work out what's going on?
+
+      day,signups
+      Mon,90
+      Tue,95
+      Wed,88
+      Thu,41
+      Fri,44
+    expected: weekly-metrics-review
+    note: "Near-miss to another skill: data anomaly, no outreach element."
+  - id: fo-neg-05
+    for: founder-outreach
+    kind: negative
+    split: dev
+    prompt: |-
+      Write a press release announcing Snoozly's launch of our new bedtime reminder feature. Quote from our CEO, Alex Example.
+    expected: null
+    note: "Outbound comms but a press release, not a personal cold note."
+  - id: fo-neg-06
+    for: founder-outreach
+    kind: negative
+    split: test
+    prompt: |-
+      A customer emailed saying the app deleted their sleep history after the update. Help me write a reply that's apologetic and explains what we're doing to restore it.
+    expected: null
+    note: "Customer support email."
+  - id: fo-neg-07
+    for: founder-outreach
+    kind: negative
+    split: dev
+    prompt: |-
+      Rewrite the About section of my LinkedIn profile. I'm a growth marketer who's moved into startup operations and I want it to sound confident but not cringe.
+    expected: null
+    note: "LinkedIn content, but the profile not an outreach message."
+  - id: fo-neg-08
+    for: founder-outreach
+    kind: negative
+    split: test
+    prompt: |-
+      Write a 4 email cold outreach sequence to sell Snoozly's corporate sleep programme to HR directors at mid-size UK companies.
+    expected: null
+    note: "Decision: sales prospecting to HR buyers, not founders or investors. Expected none. Borderline by design."
+  - id: fo-neg-09
+    for: founder-outreach
+    kind: negative
+    split: dev
+    prompt: |-
+      What's the best time of day to post on LinkedIn, and does the algorithm punish posts with links?
+    expected: null
+    note: "Question about LinkedIn in general, no note to write."
+  - id: fo-neg-10
+    for: founder-outreach
+    kind: negative
+    split: test
+    prompt: |-
+      Write a one page cover letter for an operations manager role at a logistics company. I have 4 years in warehouse management and a recent supply chain certificate.
+    expected: null
+    note: "Job application letter to a company, not a short founder note."

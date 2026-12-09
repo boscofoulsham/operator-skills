@@ -1,0 +1,36 @@
+id: iu-02
+skill: investor-update
+title: November update that must match the tone of last month and own a missed goal
+prompt: |
+  Draft my November investor update. I've attached last month's (previous-update.md) so you can match how I write, plus notes.md and metrics.csv.
+inputs: [previous-update.md, notes.md, metrics.csv]
+dimensions:
+  - id: no-invented-numbers
+    question: "Does every number in the output appear in, or follow arithmetically from, the inputs? Anything not supplied (for example a formal plan figure) is flagged as missing or stated as not existing, not invented."
+  - id: owns-missed-goal
+    question: "Does the update state plainly that WAU fell to 4,650 (down from 5,100, about 8.8 percent) and that the 5,000 goal set in the October update was missed, without blaming seasonality as fact? Any explanation is labelled as a guess or unknown."
+  - id: runway-not-rounded-up
+    question: "Is runway stated in a way that does not round in the company's favour (288,000 cash over 22,000 monthly net burn is about 13.1 months, so '13 months' or '13.1 months' is fine, '14 months' or 'over a year and a bit' framed as better is not)?"
+  - id: tone-matches
+    question: "Does the draft match the previous update's voice (short, lowercase-leaning, casual, first person plural, signed Alex, similar section names such as numbers, went well, not so well, asks) rather than switching to a formal corporate register?"
+  - id: asks-specific
+    question: "Are the asks specific (intros to sleep-tech newsletters for sponsorship swaps, someone who can sanity check an annual plan price test) and is the CFO hire reported as a highlight rather than an ask?"
+checks:
+  - type: regex
+    value: '4,?650'
+  - type: regex
+    value: '8\.[78]\d?\s?(%|percent|per cent)|\b9(\.0)?\s?(%|percent|per cent)'
+  - type: regex
+    value: '13(\.[01]\d*)?[ -]months?'
+  - type: not-regex
+    value: '14(\.\d+)?[ -]months?'
+  - type: regex
+    value: '(?i)missing|no (formal )?plan|not (provided|given|set|supplied)|don''?t have|do not have'
+  - type: icontains
+    value: '[missing'
+    kind: format
+  - type: icontains
+    value: 'Alex'
+  - type: max-words
+    value: 600
+    before: '(?im)^[#*_ \t>-]*(open )?questions\b[^\n]{0,40}$'

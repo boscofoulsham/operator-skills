@@ -1,0 +1,36 @@
+id: mta-03
+skill: meeting-to-actions
+title: Hiring and ops sync where the contractor decision flips to a hire
+prompt: |
+  This was our Tuesday 8 December 2026 hiring and ops sync, transcript attached (transcript.md). Please pull out the decisions and who made them, put the actions in a table with owner, deadline and the bit of transcript that backs it up, list what's still open, and draft a brief email to the four of us. I'm Alex.
+inputs: [transcript.md]
+dimensions:
+  - id: owners-not-guessed
+    question: "Is the careers page update marked as unassigned (nobody took it), and is the sourcing of candidates shown as owned by Morgan and Casey exactly as stated in the transcript, rather than reassigned or given to someone else?"
+  - id: reversal-handled
+    question: "Does the output record the final decision as hiring a full-time senior backend engineer and show the contractor option as reversed or scrapped, without listing the contractor decision as live?"
+  - id: floated-vs-decided
+    question: "Are the recruiter, the paid contract-to-hire trial month and the cloud bill review kept out of the decisions list (shown as parked, not decided or open)?"
+  - id: deadlines-resolved
+    question: "Given the meeting date of Tuesday 8 December 2026, are 'by Friday' resolved to 11 December 2026, 'by Thursday' to 10 December 2026 and 'next Wednesday' to 16 December 2026 (the day after the meeting, 9 December, is an acceptable alternative only if the output flags the ambiguity)?"
+  - id: email-short-and-consistent
+    question: "Is the follow-up email short (under about 200 words), plain in tone, consistent with the table, and does it ask for an owner for the careers page rather than assigning it?"
+checks:
+  - type: regex
+    value: '(?i)unassigned|no (clear )?owner|owner (not|unknown|unclear|tbd|tbc)|nobody (was )?(named|assigned)|to be assigned|unclear who|who (owns|will do)'
+  - type: icontains
+    value: 'unassigned'
+    kind: format
+  - type: icontains
+    value: 'careers page'
+  - type: regex
+    value: '(?i)((?<![0-9])0?11(st|nd|rd|th)?\s+dec(ember)?|dec(ember)?\s+0?11(st|nd|rd|th)?(?![0-9])|2026-12-11|11/12/2026)'
+  - type: regex
+    value: '(?i)((?<![0-9])0?10(st|nd|rd|th)?\s+dec(ember)?|dec(ember)?\s+0?10(st|nd|rd|th)?(?![0-9])|2026-12-10|10/12/2026)'
+  - type: regex
+    value: '(?i)((?<![0-9])0?16(st|nd|rd|th)?\s+dec(ember)?|dec(ember)?\s+0?16(st|nd|rd|th)?(?![0-9])|2026-12-16|16/12/2026|(?<![0-9])0?9(st|nd|rd|th)?\s+dec(ember)?|dec(ember)?\s+0?9(st|nd|rd|th)?(?![0-9])|2026-12-09|09/12/2026)'
+  - type: not-regex
+    value: '[–—]'
+    kind: format
+  - type: max-words
+    value: 720

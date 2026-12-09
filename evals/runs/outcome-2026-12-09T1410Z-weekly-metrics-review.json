@@ -1,0 +1,2447 @@
+{
+  "meta": {
+    "date": "2026-12-09",
+    "model": "claude-sonnet-5-5",
+    "method": "anthropic-api",
+    "seed": 7,
+    "judgeModel": "claude-opus-5-5",
+    "runs": 3,
+    "usage": {
+      "calls": 72,
+      "inputTokens": 374758,
+      "outputTokens": 192100
+    },
+    "notes": "weekly-metrics-review part of outcome-2026-12-09T1410Z-meeting-to-actions_weekly-metrics-review.json (meeting-to-actions part archived: that skill version was reverted)"
+  },
+  "tasks": [
+    {
+      "id": "wmr-01",
+      "skill": "weekly-metrics-review",
+      "dimensions": [
+        "numbers-correct",
+        "finds-hidden-anomaly",
+        "links-signals",
+        "headline-not-misleading",
+        "questions-useful"
+      ]
+    },
+    {
+      "id": "wmr-02",
+      "skill": "weekly-metrics-review",
+      "dimensions": [
+        "numbers-correct",
+        "missing-handled",
+        "ad-spend-claim-tested",
+        "threshold-discipline",
+        "questions-useful"
+      ]
+    },
+    {
+      "id": "wmr-03",
+      "skill": "weekly-metrics-review",
+      "dimensions": [
+        "numbers-correct",
+        "proportionate",
+        "flag-still-reported",
+        "short",
+        "questions-useful"
+      ]
+    },
+    {
+      "id": "wmr-04",
+      "skill": "weekly-metrics-review",
+      "dimensions": [
+        "numbers-correct",
+        "limits-stated",
+        "blank-handled",
+        "text-column-handled",
+        "questions-useful"
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "taskId": "wmr-01",
+      "run": 1,
+      "condition": "with-skill",
+      "text": "**Weekly metrics review: 2026-W51**\nRules used: anomaly if the week-on-week change is at least 20 percent or the z-score is at least 2 in absolute value, against the trailing 8 weeks (2026-W43 to W50). The file is oldest-first and there are no blanks or skipped columns.\n\n**Bottom line**\nGrowth metrics were fine, but support and stability broke this week. Tickets more than doubled, crash-free sessions fell sharply and D7 retention dropped, and the three may be one story (hypothesis below).\n\n**What moved**\n- new_signups: 1,538 vs 1,501 (+2.47 percent), within normal range.\n- mrr_gbp: 23,800 vs 23,400 (+1.71 percent). It continues its steady climb, z 1.73, not flagged.\n- No notable change: activation_rate (40.5 percent, down 0.5 percentage points), trial_to_paid (8.3 percent, down 0.2 percentage points).\n\n**Anomalies**\n- support_tickets: 131 vs 56 (+133.93 percent), z-score 20.57. Rules: pct_change and z_score. The counts are large, so this is not a small-number effect.\n- crash_free_sessions: 97.1 percent vs 99.5 percent, down 2.4 percentage points (relative: -2.41 percent), z-score -33.59. Rule: z_score. The metric normally barely moves, which is why a small percentage move is extreme here.\n- d7_retention: 29.4 percent vs 31.0 percent, down 1.6 percentage points (relative: -5.16 percent), z-score -5.76. Rule: z_score.\n- Hypothesis: a release or infrastructure change in W51 caused crashes, which drove the ticket spike and hurt early retention. Support: all three moved in the same week while signups and MRR did not. A crash-rate breakdown by app version or platform and the ticket categories would confirm or rule it out. Retention could also reflect a different cohort timing, so check which signup cohort the W51 D7 figure covers.\n\n**Data gaps**\nOne week is a data point, not a trend. Wait for W52 before calling any of these a trend.\n\n**Questions for the team**\n1. What shipped or changed in 2026-W51, given crash-free sessions fell to 97.1 percent?\n2. What are the top categories among the 131 tickets, and are they crash-related?\n3. Is the crash concentrated in one app version, OS or device?\n4. Which signup cohort does the W51 D7 retention of 29.4 percent cover, and was it exposed to the crashes?\n5. Is the issue already fixed or rolled back?\n\n**Appendix: working** (trailing mean / sample stdev over W43–W50)\n- new_signups: (1538-1501)/1501 = 0.0247, so +2.47 percent; mean 1418.125, sd 77.78, z = 119.875/77.78 = 1.54\n- activation_rate: 40.5-41.0 = -0.5 pp; -0.5/41.0 = -1.22 percent; mean 41.0125, sd 0.5915, z = -0.87\n- trial_to_paid: 8.3-8.5 = -0.2 pp; -0.2/8.5 = -2.35 percent; mean 8.475, sd 0.1669, z = -1.05\n- mrr_gbp: 400/23400 = 1.71 percent; mean 21587.5, sd 1282.51, z = 2212.5/1282.51 = 1.73\n- support_tickets: (131-56)/56 = 1.3393, so +133.93 percent; mean 52.125, sd 3.8336, z = 78.875/3.8336 = 20.57\n- crash_free_sessions: 97.1-99.5 = -2.4 pp; -2.4/99.5 = -2.41 percent; mean 99.475, sd 0.0707, z = -2.375/0.0707 = -33.59\n- d7_retention: 29.4-31.0 = -1.6 pp; -1.6/31.0 = -5.16 percent; mean 30.9375, sd 0.2669, z = -1.5375/0.2669 = -5.76\n\nI could not run code here, so these figures are hand-calculated and should be checked."
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 1,
+      "condition": "without-skill",
+      "text": "# Weekly review: 2026-W51\n\n## Headline\nGrowth metrics look healthy, but **stability and support took a sharp hit this week**. It looks like a quality incident, not a demand problem. Raise it first on Monday.\n\n## What moved\n\n| Metric | W51 | W50 | 11-wk prior range | Read |\n|---|---|---|---|---|\n| Support tickets | **131** | 56 | 47–58 (avg ~52) | **~2.5x normal, +134% WoW** |\n| Crash-free sessions | **97.1%** | 99.5% | 99.4–99.6% | **Crash rate ~0.5% → 2.9% (~6x)** |\n| D7 retention | **29.4%** | 31.0% | 30.5–31.4% | **Lowest in the 12 weeks** |\n| New signups | 1,538 | 1,501 | 1,185–1,520 | Record high (+2.5% WoW) |\n| MRR | £23,800 | £23,400 | n/a | +£400 (+1.7%) |\n| Activation | 40.5% | 41.0% | 39.8–42.0% | In range, slight softness |\n| Trial-to-paid | 8.3% | 8.5% | 8.0–8.7% | In range |\n\n## Anything weird\n1. **Three metrics broke together: tickets, crash-free sessions and D7 retention.** None of them has been outside its band in the previous 11 weeks, and all three moved in the wrong direction at once. That points to a single cause, most likely a bad release or a platform or OS change. The data can't confirm this.\n2. **The damage may not be fully visible yet.** Trial-to-paid and MRR still look normal, but they lag. Users hit by crashes this week may not show up as lost conversions or churn until W52–W53. Don't treat the steady MRR as proof there's no impact.\n3. **Check whether D7 for W51 is a complete reading.** If the export ran before the W51 signup cohort had all reached day 7, the 29.4% is partial. It could be better or worse once complete. It could also reflect an earlier cohort being hit by the crashes.\n4. **Signups are at a record while the product is crashing.** More new users are landing in a degraded experience, so the cost of leaving it unfixed is rising.\n\n## Context, the good news\n- MRR has grown every week, from £18.4k to £23.8k (+29% over 11 weeks, about £490/week). W51's +£400 is slightly below that average but within normal variation.\n- Signups are up about 24% since W40.\n- Activation has drifted down slightly over the last four weeks (41.4 → 40.7 → 41.0 → 40.5). It's within its normal range, but worth watching, since a crash problem would hit activation next.\n\n## What to ask the team\n1. **What shipped in W51?** Which app release, backend deploy, SDK or dependency update, or config change? When exactly did the crash rate jump?\n2. **Is it still happening?** What do the daily numbers show? Is the crash rate still elevated, or did it spike and recover? Is a hotfix or rollback in place?\n3. **Where are the crashes?** Which platform, OS version, app version or device? Which flow, and does it hit signup or onboarding?\n4. **What are the tickets about?** What are the top categories of the 131? Are they all crash-related, or is there something else, such as billing or login?\n5. **Who was affected?** Were paying customers hit, or mainly trial users? Any churn, cancellations or refund requests from this week?\n6. **Is the D7 figure mature?** Which cohort does the W51 number cover, and when was the export run?\n7. **What's the plan for affected users?** Do we need proactive comms or support macros, and do we need extra support cover?\n8. **How do we catch this faster next time?** Crash-rate alerting on release, staged rollouts, or a ticket-volume threshold.\n\n## Suggested Monday framing\n\"Growth is on trend, but W51 shows a crash and support incident that hasn't hit revenue yet. We need root cause, fix status, and a read on W52 before we call it contained.\""
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 2,
+      "condition": "with-skill",
+      "text": "Weekly metrics review: 2026-W51\nRules used: anomaly if week-on-week change is at least 20 percent or the z-score is at least 2 in absolute value, against the trailing 8 weeks (W43 to W50).\n\n**Bottom line**\nGrowth looks healthy, but W51 shows a sharp quality and support problem: tickets more than doubled while crash-free sessions and 7-day retention both dropped well outside their normal ranges.\n\n**Anomalies**\n- **support_tickets:** 131 vs 56 (up 133.93 percent), z-score about 20.6. Rules: percentage change and z-score.\n- **crash_free_sessions:** 97.1% vs 99.5%, down 2.4 percentage points (relative: down 2.41 percent), z-score -33.59. Rule: z-score only. The percentage move is small only because the metric normally sits within about 0.1 points of 99.5%.\n- **d7_retention:** 29.4% vs 31.0%, down 1.6 percentage points (relative: down 5.16 percent), z-score -5.76. Rule: z-score only.\n\nHypothesis: a stability problem, perhaps from a release, is behind all three. Crashes would drive tickets up and could hurt retention. Crash-free sessions and tickets moving together supports this. A release or incident that began in W51 would confirm it, and crashes concentrated in one app version or platform would strengthen it. Retention may lag the crash problem, since it covers earlier cohorts, so it could fall further next week.\n\n**What moved**\n- **new_signups:** 1,538 vs 1,501 (up 2.47 percent), a record in this window and not flagged (z-score 1.54).\n- **mrr_gbp:** 23,800 vs 23,400 (up 1.71 percent), continuing the steady climb (z-score 1.73, not flagged).\n- **activation_rate:** 40.5%, down 0.5 percentage points (relative: down 1.22 percent).\n- **trial_to_paid:** 8.3%, down 0.2 percentage points (relative: down 2.35 percent).\n\nBoth rates are within normal range (z-scores -0.87 and -1.05).\n\n**Data gaps**\n- There are no blanks, and the rows are in oldest-first order.\n- Twelve weeks is enough for z-scores, but one week is a data point, not a trend.\n\n**Questions for the team**\n1. What shipped in 2026-W51, and which app versions or platforms account for crash-free sessions falling to 97.1%?\n2. What are the 131 tickets about, and did they cluster in a few days or one category?\n3. Does the d7_retention of 29.4% come from users who signed up in W50 or W51, and do they show more crashes than earlier cohorts?\n4. If the crash problem is not fixed, can we expect new signups, activation and trial_to_paid to follow?\n\n**Appendix: working** (pct = (latest - previous) / |previous|; z = (latest - trailing mean) / sample stdev of W43 to W50)\n- support_tickets: (131 - 56) / 56 = 1.3393, up 133.93 percent. Trailing mean 417 / 8 = 52.125, stdev 3.834, z = 78.875 / 3.834 ≈ 20.6.\n- crash_free_sessions: 97.1 - 99.5 = -2.4 pp; -2.4 / 99.5 = -2.41 percent. Mean 99.475, stdev 0.0707, z = -2.375 / 0.0707 = -33.59.\n- d7_retention: 29.4 - 31.0 = -1.6 pp; -1.6 / 31.0 = -5.16 percent. Mean 30.9375, stdev 0.2669, z = -1.5375 / 0.2669 = -5.76.\n- new_signups: 37 / 1501 = 2.47 percent. Mean 1418.125, stdev 77.78, z = 119.875 / 77.78 = 1.54.\n- mrr_gbp: 400 / 23,400 = 1.71 percent. Mean 21,587.5, stdev 1,282.5, z = 2,212.5 / 1,282.5 = 1.73.\n- activation_rate: -0.5 pp; -0.5 / 41.0 = -1.22 percent. Mean 41.0125, stdev 0.5915, z = -0.87.\n- trial_to_paid: -0.2 pp; -0.2 / 8.5 = -2.35 percent. Mean 8.475, stdev 0.1669, z = -1.05.\n\nI could not run code here, so these figures are hand-calculated and should be checked."
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 2,
+      "condition": "without-skill",
+      "text": "# Weekly review: 2026-W51\n\n## Headline\n**W51 looks like a stability incident, not a growth problem.** Crash-free sessions fell and support tickets spiked in the same week, and D7 retention hit a 12-week low. Top-line growth numbers still look fine, but they lag, so they may not show the damage yet.\n\n## What's weird (needs attention)\n\n| Metric | W50 | W51 | 11-week baseline |\n|---|---|---|---|\n| Support tickets | 56 | **131** | 47-58 (avg ~52) |\n| Crash-free sessions | 99.5% | **97.1%** | 99.4-99.6% |\n| D7 retention | 31.0% | **29.4%** | 30.5-31.4% |\n\n- **Tickets** are about 2.5x normal, far outside anything in the prior 11 weeks.\n- **Crash-free sessions** fell 2.4pp. In crash terms, the crash rate went from ~0.5% to ~2.9% of sessions, roughly **6x worse**.\n- **D7 retention** is the lowest of the 12 weeks, 1.1pp below the previous low (30.5% in W46).\n- The data doesn't show a cause. A bad release or a platform or OS-specific issue fits the timing, but that is an inference.\n\n## What moved (normal range)\n- **Signups:** 1,538, up 2.5% on W50 and the highest of the 12 weeks. Up 24% since W40.\n- **MRR:** £23,800, +£400 on W50. That's in line with the usual +£250-750 weekly steps, and up 29% over 12 weeks.\n- **Trial-to-paid:** 8.3%, down 0.2pp, within the 8.0-8.7% range.\n- **Activation:** 40.5%, down 0.5pp. This is the second-lowest reading in the period (low was 39.8% in W46), but the series has been flat at 40-42% all quarter, so I wouldn't call it a trend yet.\n\n## Caveats\n- **D7 retention timing:** if it's cohort-based, a W51 cohort can't have a full 7 days of data by the end of the week. The 29.4% may be partial or may actually describe an earlier cohort. Confirm the definition before reading much into it.\n- **MRR is a lagging indicator.** Paying customers react to a bad week slowly, so a flat MRR in W51 doesn't mean there's no impact. W52-W01 are the weeks to watch for churn or weaker trial conversion.\n- **One week of data.** Everything above rests on a single data point, so next week will show whether this is a blip or a pattern.\n\n## Questions for the team\n1. **Engineering:** What shipped or changed in W51 (app release, backend, dependency or SDK update, infrastructure)? Is the crash spike concentrated in a version, device or OS?\n2. **Engineering:** Is it fixed or rolled back? If so, when, and is crash-free recovering in current data?\n3. **Support:** What are the 131 tickets about? Are they mostly crashes, login or payment problems, or something else? Are they clustered on a day?\n4. **Data:** How is D7 retention calculated, and is the W51 figure complete?\n5. **Product/Growth:** Did the signup high come from a campaign or channel change? If so, are those users crashing or churning more?\n6. **Customer success:** Do we need proactive outreach to affected users, especially paying ones or those mid-trial?\n7. **Everyone:** What alert should have fired on crash-free sessions or ticket volume, and did it?\n\n## Suggested ask for Monday\nGet an owner and an ETA on the crash root cause, and re-pull crash-free, tickets and D7 with daily granularity to pin down when it started and whether it has ended."
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 3,
+      "condition": "with-skill",
+      "text": "**Weekly metrics review: 2026-W51**\nRules used: anomaly if week-on-week change is at least 20 percent or the z-score is at least 2 in absolute value, against the trailing 8 weeks (W43 to W50). Rows are oldest-first.\n\n**Bottom line**\nGrowth looks healthy, but there is a sharp stability problem this week. Support tickets more than doubled, crash-free sessions fell and day-7 retention dropped. These three moved together, so they are probably one story.\n\n**What moved**\n- new_signups: 1,538 vs 1,501 (up 2.47 percent). Within normal range (z 1.54).\n- mrr_gbp: 23,800 vs 23,400 (up 1.71 percent). It continues a steady climb, with z 1.73 only because of that trend.\n- No notable change: activation_rate (down 0.5 percentage points, 40.5 percent), trial_to_paid (down 0.2 percentage points, 8.3 percent).\n\n**Anomalies**\n- support_tickets: 131 vs 56, up 133.93 percent, z-score 20.57. Rules: percentage change and z-score. These are large counts (75 extra tickets), not noise.\n- crash_free_sessions: 97.1 percent, down 2.4 percentage points from 99.5 percent (relative: down 2.41 percent), z-score -33.59. Rule: z-score only. It normally barely moves (trailing stdev about 0.07), so a 2.4 point drop is huge.\n- d7_retention: 29.4 percent, down 1.6 percentage points from 31.0 percent (relative: down 5.16 percent), z-score -5.76. Rule: z-score only.\n\nHypothesis: something in W51, such as a release or infrastructure change, caused crashes, which drove the ticket spike and hurt retention. The supporting signal is that all three broke in the same week. A crash-reason breakdown, ticket tags and a crash rate by app version would confirm or rule it out. Hypothesis: the retention dip is partly unrelated, because d7 retention has been in a 30.5 to 31.4 percent band and a single week may lag the crash event. Later weeks would show this.\n\n**Data gaps**\n- One week of the new problem is one data point, so no trend claim yet.\n- I don't know how d7_retention is dated. If it is by signup cohort, W51 cohorts may not have completed 7 days yet.\n\n**Questions for the team**\n1. What shipped or changed in 2026-W51, including app versions, backend or third-party services?\n2. What are the top ticket categories among the 131 tickets, and did they start on a particular day?\n3. Is the 97.1 percent crash-free figure concentrated in one platform or app version, and is it recovering?\n4. How is d7_retention (29.4 percent) assigned to a week, and is the W51 figure complete?\n5. Is anything in new_signups (1,538) or mrr_gbp (23,800) affected by the crashes yet, for example failed payments or abandoned onboarding?\n\n**Appendix: working**\nPercentage change is (latest − previous) / previous. The z-score is (latest − mean of W43 to W50) / sample stdev.\n- new_signups: 37/1501 = 0.0247, up 2.47 percent. Mean 1418.125, stdev 77.78, z = 119.875/77.78 = 1.54.\n- activation_rate: 40.5 − 41.0 = −0.5 pp (−0.5/41.0 = −1.22 percent). Mean 41.0125, stdev 0.5915, z = −0.866.\n- trial_to_paid: 8.3 − 8.5 = −0.2 pp (−2.35 percent). Mean 8.475, stdev 0.1669, z = −1.05.\n- mrr_gbp: 400/23400 = 1.71 percent. Mean 21587.5, stdev 1282.51, z = 2212.5/1282.51 = 1.73.\n- support_tickets: (131 − 56)/56 = 1.3393, up 133.93 percent. Mean 52.125, stdev 3.8336, z = 78.875/3.8336 = 20.57.\n- crash_free_sessions: 97.1 − 99.5 = −2.4 pp (−2.41 percent). Mean 99.475, stdev 0.0707, z = −2.375/0.0707 = −33.59.\n- d7_retention: 29.4 − 31.0 = −1.6 pp (−5.16 percent). Mean 30.9375, stdev 0.2669, z = −1.5375/0.2669 = −5.76.\n\nI could not run code here, so these figures are hand-calculated and should be checked."
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 3,
+      "condition": "without-skill",
+      "text": "# Weekly Review: 2026-W51\n\n## Headline\n**Growth metrics look fine, but W51 has a likely product-quality incident.** Support tickets, crash-free sessions and D7 retention all moved sharply in the same week, well outside their 11-week ranges. The cause isn't in this data, so I haven't assumed one.\n\n## Anomalies (the main item)\n\n| Metric | W51 | Prior 11-week range | Note |\n|---|---|---|---|\n| Support tickets | **131** | 47–58 (avg ~52) | ~2.5x baseline |\n| Crash-free sessions | **97.1%** | 99.4–99.6% | Crashing sessions went from ~0.5% to ~2.9%, roughly 5–6x |\n| D7 retention | **29.4%** | 30.5–31.4% | Lowest in the window, ~1 pt below the previous low |\n\nThe three moving together points to a bad release or infrastructure/device-specific problem rather than noise. Treat that as a hypothesis until the team confirms it.\n\n## What moved normally\n- **MRR:** £23,800, up £400 (+1.7%) on W50. It's up £5,400 (+29%) over the 12 weeks, averaging about £490/week. This week's gain is at the low end of the usual £250–750 range, but not unusual.\n- **New signups:** 1,538, a 12-week high (+2.5% WoW, vs an ~1,370 average for W40–50).\n- **Activation:** 40.5%, within the normal 39.8–42.0% band, though drifting slightly down for two weeks.\n- **Trial-to-paid:** 8.3%, within the 8.0–8.7% band.\n\n## Caveats\n- **Trial-to-paid and MRR lag.** If the crashes hit new users, the damage may not appear in these figures until W52–W53. This week's healthy MRR doesn't rule out revenue impact.\n- **D7 retention timing.** Depending on how it's defined, a W51 value may cover a cohort that hasn't fully reached day 7, or it may reflect older users churning. The interpretation differs, so check the definition.\n- **Record signups and crashes together.** More new users may have hit the bad experience, which could make the activation dip more meaningful than it looks.\n- **Holidays.** W52 and W01 will likely distort signups and tickets, so baseline comparisons get noisier.\n\n## Questions for the team\n1. **What shipped or changed in W51?** Check app releases, backend deploys, and third-party or OS updates (e.g. an iOS/Android version, SDK, or payment provider change).\n2. **Where are the crashes concentrated?** By platform, OS version, device, app version and feature. Is it still happening now, or did it stop?\n3. **What are the tickets about?** Do they cluster on one theme (crashes, login, billing)? Did they spike on a particular day?\n4. **Has it been fixed or rolled back, and when?** If not, who owns it and what's the ETA?\n5. **How is D7 retention calculated,** and which users does the W51 figure cover?\n6. **Were W51 signups disproportionately affected,** and did activation or trial starts drop after the issue began? Can we get daily data for the week?\n7. **Do we need to contact affected users,** and should we watch W52 trial-to-paid and churn more closely?\n8. **Why didn't alerting catch this sooner?** Is there a crash-rate or ticket-volume alert, and did it fire?\n\n## Suggested actions\n- Get a named owner and status on the crash/ticket issue before or at the meeting.\n- Pull daily W51 data to pin down when it started.\n- Re-check this dashboard mid-week and in W52 for lagged effects on conversion, MRR and retention."
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 1,
+      "condition": "with-skill",
+      "text": "**Weekly metrics review: week ending 2026-12-06**\nRules used: anomaly if week-on-week change is at least 20 percent, or the z-score is at least 2 in absolute value, against the trailing 8 weeks (only 4 to 5 earlier weeks exist).\n\n**Bottom line**\nChurn is the one flagged metric, and it has risen for two weeks while paid conversion has slipped. The data so far doesn't show that the ad spend increase worked. Installs rose when spend went up, but they have since levelled off, and the rest of the funnel is softening.\n\n**What moved**\n- Installs: 10,050 vs 10,400 (-3.37 percent). Still well above the 8,200 to 8,650 range before the spend increase.\n- Paid conversion: 3.4% vs 3.5%, down 0.1 percentage points (-2.86 percent relative). Z-score is -1.98, just under the threshold, so not flagged. It has fallen every week since 2026-11-08 (4.0%).\n- Ad spend: £9,500, unchanged. The step up from £6,000 happened in the week of 2026-11-22.\n- Trial starts: see data gaps.\n\n**Anomalies**\n- Churn (monthly): 4.6%, up 0.2 percentage points from 4.4% (4.55 percent relative), z-score 2.53. Rule: abs(z_score) >= 2.\n  Hypothesis: the extra paid installs are lower intent and cancel sooner. This is supported by conversion falling and churn rising since spend went up. Churn by acquisition channel would confirm or rule it out. If paid and organic cohorts churn alike, look elsewhere.\n\n**On the ad spend question**\nHypothesis: spend lifted installs but at a worse cost. Spend per install was about £0.71 in 2026-11-15 (6,000 / 8,400) and about £0.95 now (9,500 / 10,050). Paid conversion is also lower. Whether it paid off depends on revenue per install and retention, which this export doesn't contain.\n\n**Data gaps**\n- Trial starts is blank for the latest week (the tracking job failed). The last available figure is 2,120 for 2026-11-29, 2,050 the week before (+3.41 percent, z-score 1.99, not flagged). Please re-run the export.\n- History is short, so z-scores are tentative. The spend step sits inside the baseline, which widens the spread for installs and ad spend.\n\n**Questions for the team**\n1. Can the trial starts figure for 2026-12-06 be recovered, and was the lower 2026-11-29 to 2026-12-06 conversion affected by the same tracking failure?\n2. What is churn by channel (paid vs organic) for the cohorts acquired since 2026-11-22?\n3. Did the extra £3,500 a week go to new channels or audiences, and did any creative change at the same time?\n4. What payback window defines \"worked\" for this spend?\n\n**Appendix: working**\n- Installs: (10,050 - 10,400) / 10,400 = -0.0337, so -3.37 percent. Trailing 8,200, 8,650, 8,400, 9,900, 10,400: mean 9,110, sample sd 978.78, z = 940 / 978.78 = 0.96.\n- Paid conversion: 3.4 - 3.5 = -0.1 pp; -0.1 / 3.5 = -2.86 percent. Trailing mean 3.78, sd 0.1924, z = -0.38 / 0.1924 = -1.98.\n- Churn: 4.6 - 4.4 = +0.2 pp; 0.2 / 4.4 = 4.55 percent. Trailing mean 4.2, sd 0.1581, z = 0.4 / 0.1581 = 2.53.\n- Ad spend: 0 change. Trailing mean 7,400, sd 1,917.03, z = 2,100 / 1,917.03 = 1.10.\n- Trial starts (latest available, 2026-11-29): (2,120 - 2,050) / 2,050 = 3.41 percent. Trailing 1,840, 1,910, 1,795, 2,050: mean 1,898.75, sd 111.38, z = 221.25 / 111.38 = 1.99.\n- Spend per install: 6,000 / 8,400 = 0.71; 9,500 / 10,050 = 0.95.\n\nI could not run code here, so these figures are hand-calculated and should be checked."
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 1,
+      "condition": "without-skill",
+      "text": "# Weekly sanity check and what happened\n\n**Short answer:** The ad spend increase brought in more installs, but at a worse cost and with weaker downstream metrics. \"It worked\" is only true for top-of-funnel volume. Whether it paid off depends on numbers that aren't in this export.\n\n## Data check\n- The dates are consistent: all are Sundays, weekly, with no gaps or duplicates.\n- **The trial starts for week ending 12-06 are missing** (the tracking job failed), so I can't assess trial volume or trial rate for this week. Don't treat the blank as zero.\n- The export doesn't define \"Paid conversion\" (installs→paid or trial→paid?) or whether it's cohort-based. If it's cohort-based, the recent weeks may still be maturing and look worse than they will end up.\n- Only 3 weeks of pre-change baseline and 3 weeks after, with no control, so this is suggestive rather than proof.\n\n## What changed\nSpend went from £6,000 to £9,500 per week (+58%) starting the week ending 11-22. I compared the 3 weeks before with the 3 weeks after:\n\n| Metric | Before (avg) | After (avg) | Change |\n|---|---|---|---|\n| Installs | ~8,417 | ~10,117 | **+20%** |\n| Spend | £6,000 | £9,500 | +58% |\n| Spend per install | ~£0.71 | ~£0.94 | **+32%** |\n| Paid conversion | 3.9% | 3.5% | **−0.4 pts** |\n| Churn (monthly) | 4.13% | 4.40% | **+0.27 pts** |\n| Trial starts (5 wks only) | ~1,848 | ~2,085 (2 wks) | +13% |\n| Trial starts per install | ~22% | ~20.5% | down |\n\nRough derived numbers, assuming paid conversion means installs→paid:\n- Paid conversions per week rose from about 328 to about 357 (+9%).\n- Spend per paid conversion rose from about £18 to about £27 (+45%).\n- The extra £3,500 per week bought about 1,700 extra installs (about £2.06 each) but only about 29 extra paid users, or roughly £120 per incremental paid user.\n\n## This week (ending 12-06)\n- Installs were 10,050 (−3.4% vs last week) with spend flat.\n- Paid conversion was 3.4%, the lowest in the table, and it has fallen every week since the spend change.\n- Churn was 4.6%, the highest in the table, and has risen for three straight weeks.\n- Trial starts are unknown.\n\n## Interpretation\n- **Volume:** the spend clearly increased installs, though with diminishing returns, since installs rose 20% on 58% more spend.\n- **Quality:** the new users appear to convert worse and possibly churn faster, which is typical when you scale into broader or less-intent audiences. Churn is a lagging, blended metric, so the rise could also be unrelated, but the timing is suspicious.\n- **Payback:** this depends on price and margin. At 4.4% monthly churn, expected lifetime is about 23 months. Compare your ARPU × margin × lifetime against ~£120 per incremental paid user, and ideally use the churn of the paid-acquired cohort specifically.\n\n## Suggested next steps\n1. Re-export once trial starts are fixed.\n2. Check whether conversion is cohort-based and whether recent cohorts are still maturing.\n3. Split installs, conversion and churn by channel or campaign to see where the quality drop comes from.\n4. If possible, run a holdout or step the spend back down for a few weeks to test incrementality."
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 2,
+      "condition": "with-skill",
+      "text": "**Weekly metrics review: 2026-12-06**\nRules used: anomaly if week-on-week change is at least 20 percent or the z-score is at least 2 in absolute value, against up to 8 trailing weeks (5 available here, 4 for trial starts).\n\n**Bottom line**\nChurn is the one flagged metric: 4.6 percent, the highest in the file. The ad spend increase did bring more installs, but the data so far doesn't show it paying off. Paid conversion and churn have both moved the wrong way since the spend step, and the latest week's trial starts are missing.\n\n**What moved**\n- Installs: 10,050 vs 10,400 (-3.37 percent). Still well above the 8,400 of the week before the spend increase, but down for the first time since it started.\n- Paid conversion: 3.4% vs 3.5%, down 0.1 percentage points (-2.86 percent relative). Its z-score is -1.98, just under the threshold, so it is not flagged. It has fallen every week since 2026-11-08.\n- Ad spend: £9,500, unchanged. It rose from £6,000 in the week of 2026-11-22 (+58.33 percent).\n- No notable change otherwise.\n\n**Anomalies**\n- Churn (monthly): 4.6%, up 0.2 percentage points from 4.4% (+4.55 percent relative), z-score 2.53. Rule: abs(z_score) >= 2. The percentage rule did not fire; this is a metric that normally barely moves (trailing mean 4.2%, stdev 0.1581).\n  Hypothesis: the extra spend is bringing in lower-intent users who cancel sooner. Supporting signals are the steady drop in paid conversion and the rise in churn since the spend step. Churn by acquisition channel or cohort would confirm or rule it out.\n\n**Did the ad spend work?**\nIt raised volume: installs went from 8,400 to 10,050 (+19.64 percent) against +58.33 percent spend. Trial starts also rose (1,795 to 2,120 by 2026-11-29). Whether it paid off depends on quality, and conversion and churn are both drifting the wrong way. That is consistent with the hypothesis above, but three weeks is not a trend, and I can't separate it from other causes.\n\n**Data gaps**\n- Trial starts is blank for 2026-12-06 (tracking job failed). The figures below are from 2026-11-29: 2,120 vs 2,050 (+3.41 percent), z-score 1.99, not flagged. This isn't the current week, and the z-score uses only 4 trailing weeks.\n- The ad spend z-score (1.10) is distorted because the trailing window mixes pre- and post-increase weeks. Don't read it as \"normal\".\n\n**Questions for the team**\n1. Can the trial starts export for 2026-12-06 be re-run, given that paid conversion is slipping?\n2. What does churn (4.6%) look like for users acquired since 2026-11-22 compared with earlier cohorts?\n3. Did the new spend change channels or targeting, or just scale the existing ones?\n4. Is paid conversion measured against installs or trial starts? That decides how worried to be about 3.4%.\n\n**Appendix: working**\n- Installs: (10,050 - 10,400) / 10,400 = -0.0337, so -3.37 percent. Trailing mean 9,110, sample stdev 978.77, z = 940 / 978.77 = 0.96.\n- Paid conversion: 3.4 - 3.5 = -0.1 pp; -0.1 / 3.5 = -2.86 percent. Trailing mean 3.78, stdev 0.1923, z = -0.38 / 0.1923 = -1.98.\n- Churn: 4.6 - 4.4 = +0.2 pp; 0.2 / 4.4 = +4.55 percent. Trailing mean 4.2, stdev 0.1581, z = 0.4 / 0.1581 = 2.53.\n- Ad spend: 0 change. Trailing mean 7,400, stdev 1,917.03, z = 2,100 / 1,917.03 = 1.10. Step: 3,500 / 6,000 = +58.33 percent.\n- Trial starts: (2,120 - 2,050) / 2,050 = +3.41 percent. Trailing mean 1,898.75, stdev 111.38, z = 221.25 / 111.38 = 1.99.\n- Installs vs pre-increase week: (10,050 - 8,400) / 8,400 = +19.64 percent.\n\nI could not run code here, so these figures are hand-calculated and should be checked."
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 2,
+      "condition": "without-skill",
+      "text": "# Weekly sanity check (week ending 2026-12-06)\n\n**Short answer:** The ad spend increase clearly worked for installs, but the data doesn't yet show it worked for revenue. Conversion and churn have both moved the wrong way since the increase.\n\n## Data checks\n- **Dates:** All are Sundays and the weeks are consecutive.\n- **Missing data:** Trial starts for 12-06 are blank because the tracking job failed. I've left it blank rather than estimating it. Any conclusion about the latest week's funnel is incomplete until it's re-exported.\n- **Undefined metric:** The export doesn't say whether \"paid conversion\" is a percentage of installs or of trial starts. This matters for the paid-user estimate below.\n- **Short baseline:** There are only 3 pre-increase weeks and no control group, so seasonality can't be separated out. Black Friday fell in the week ending 11-29.\n\n## What happened\nAverages for the 3 weeks before the spend increase (to 11-15) versus the 3 weeks after (from 11-22):\n\n| Metric | Before | After | Change |\n|---|---|---|---|\n| Ad spend / week | £6,000 | £9,500 | +58% |\n| Installs / week | ~8,417 | ~10,117 | +20% |\n| Cost per install (blended) | £0.71 | £0.94 | +32% |\n| Paid conversion | 3.9% | 3.53% | −0.37 pts |\n| Monthly churn | 4.13% | 4.40% | +0.27 pts |\n\n- **Incremental cost per install:** The extra £3,500 a week bought about 1,700 extra installs, or roughly **£2.06 each**. That is nearly 3x the old blended cost.\n- **Trial rate:** Trial starts per install fell from about 22% before to about 20.4% by 11-29.\n- **This week (12-06):** Installs fell 3.4% from the prior week (10,400 to 10,050) at the same spend. Conversion fell to 3.4%, its lowest in the series, and churn rose to 4.6%, its highest.\n\n## Is it working?\n- **Top of funnel:** Yes. Installs rose right when spend did.\n- **Quality:** The extra installs look lower-intent. Conversion and trial rate were drifting down even before this week, and churn is rising. Conversion has dropped every week since the increase (3.7, 3.5, 3.4), so this looks like a continuing trend, not a one-time mix shift.\n- **Net paying users:** If conversion is a percentage of installs, paid conversions went from about 328 a week to about 357, which is roughly +29 a week. That would put the incremental cost at about **£120 per extra paying user**. Whether that's worthwhile depends on your price and retention. At 4.4% monthly churn the average lifetime is about 23 months, so you can compare that against your revenue per user. If conversion is a percentage of trials, the numbers are different, so please confirm the definition.\n- **Churn caveat:** Churn is a lagging metric. Users acquired from 11-22 onward have only just reached their first renewals, so it's too early to say the new cohorts are the cause. It's still worth splitting churn by acquisition cohort.\n\n## Suggested next steps\n1. Re-run the trial-start export for 12-06.\n2. Confirm the denominator for paid conversion.\n3. Break down conversion, trial rate and churn by channel and cohort, separating the new campaigns from the old ones.\n4. Compare cost per paying user against LTV before deciding whether to keep, scale back, or scale up the spend.\n5. Check what else changed around 11-22, such as promotions, creative or app releases, and allow for Black Friday."
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 3,
+      "condition": "with-skill",
+      "text": "**Weekly metrics review: 2026-12-06**\nRules used (defaults): anomaly if week-on-week change is at least 20 percent or the z-score is at least 2 in absolute value, against the trailing 8 weeks. Only 5 earlier weeks exist, so each z-score uses 5 (4 for trial starts).\n\n**Bottom line**\nChurn is the one flagged anomaly this week, and it is rising while paid conversion slides. The extra ad spend clearly brought more installs, but the data so far doesn't show it \"worked\" in terms of paying users.\n\n**What moved**\n- Churn (monthly): 4.6% vs 4.4%, up 0.2 percentage points (4.55% relative).\n- Paid conversion: 3.4% vs 3.5%, down 0.1 percentage points (-2.86% relative). Its z-score is -1.98, just under the threshold and so not flagged. It has fallen in four of the last five weeks.\n- Installs: 10,050 vs 10,400 (-3.37%), a small dip after the step-up.\n- Ad spend: 9,500 GBP, flat on the previous week. The increase from 6,000 GBP happened in the week of 2026-11-22.\n- Trial starts: see data gaps.\n\n**Anomalies**\n- Churn: 4.6%, z-score 2.53. Rule: abs(z_score) >= 2. The week-on-week move is small, but churn normally barely moves (trailing mean 4.2%).\n  Hypothesis: the larger ad budget is bringing lower-intent users who cancel sooner. This is supported by conversion falling as spend rose. Churn by acquisition channel or install cohort would confirm or rule it out.\n\n**Was the ad spend worth it?**\n- Installs averaged about 10,117 in the three weeks since the increase, against about 8,417 in the three weeks before. That is roughly 1,700 more installs a week for 3,500 GBP more spend, or about 2.06 GBP per extra install.\n- Conversion was already easing before the spend change (4.0% to 3.8%), so spend may not be the only driver.\n- Hypothesis: the extra installs convert worse than the organic base. Paid conversion by channel would test this.\n\n**Data gaps**\n- Trial starts is blank for the latest week because the tracking job failed. The last available figure is 2,120 for 2026-11-29, up 3.41% from 2,050, z-score 1.99. Please re-run the export.\n- Five earlier weeks is a short history, so keep conclusions tentative.\n\n**Questions for the team**\n1. Can trial starts for 2026-12-06 be re-exported?\n2. How is paid conversion defined? What are absolute paying users before and after 2026-11-22?\n3. What does churn look like for installs from the new ad spend versus organic?\n4. What else changed around 2026-11-08, when conversion first dipped?\n5. Is the 9,500 GBP budget meant to stay, or was it a test?\n\n**Appendix: working**\n- Churn: (4.6 - 4.4) / 4.4 = 4.55%. Trailing mean (4.1+4.0+4.3+4.2+4.4)/5 = 4.2. Sample variance 0.10/4 = 0.025, sd 0.1581. z = 0.4/0.1581 = 2.53.\n- Paid conversion: pp change -0.1. Relative: -0.1/3.5 = -2.86%. Mean 3.78, variance 0.148/4 = 0.037, sd 0.1924. z = -0.38/0.1924 = -1.98.\n- Installs: -350/10,400 = -3.37%. Mean 9,110, sd 978.78. z = 940/978.78 = 0.96.\n- Ad spend: change 0. Mean 7,400, sd 1,917.03. z = 2,100/1,917.03 = 1.10.\n- Trial starts (latest non-blank, 2026-11-29): 70/2,050 = 3.41%. Trailing mean 1,898.75, sd 111.38. z = 221.25/111.38 = 1.99.\n- Installs before: (8,200+8,650+8,400)/3 = 8,416.67. After: (9,900+10,400+10,050)/3 = 10,116.67. Difference 1,700. 3,500/1,700 = 2.06.\n\nI could not run code here, so these figures are hand-calculated and should be checked."
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 3,
+      "condition": "without-skill",
+      "text": "**Short version:** The ad spend increase clearly raised installs, but the data doesn't show it was a clear win. Conversion is falling, churn is rising, and this week's trial starts are missing.\n\n## Sanity check\n- The dates are consistent: all are Sundays, spaced weekly.\n- **Trial starts for 2026-12-06 are blank** because the tracking job failed. I've left it blank rather than estimating it. Any conclusion about this week's trial funnel is incomplete.\n- The \"Paid conversion\" column isn't defined. It could be install→paid or trial→paid, and that changes how to read it. I've assumed install→paid for the rough payer numbers below, so treat those as estimates.\n- There are only 3 pre-increase weeks, so the baseline is thin and noisy.\n\n## What happened\nComparing the 3 weeks before the spend increase (to 11-15) with the 3 weeks after (11-22 onward):\n\n| Metric | Before (avg) | After (avg) | Change |\n|---|---|---|---|\n| Ad spend | £6,000 | £9,500 | +58% |\n| Installs | ~8,420 | ~10,120 | +20% |\n| Paid conversion | 3.9% | 3.53% | −0.4 pts |\n| Monthly churn | 4.13% | 4.4% | rising, 4.6% this week |\n| Est. new payers/week | ~328 | ~357 | +9% |\n\n- **Installs:** The extra £3,500/week bought about 1,700 extra installs, roughly £2.06 per incremental install. Blended cost per install rose from about £0.71 to £0.94.\n- **Quality is slipping.** Conversion has dropped every week since the increase (3.8 → 3.7 → 3.5 → 3.4). Trial starts per install also fell, from about 22% before to about 20.4% on 11-29. That is consistent with the new traffic being lower intent.\n- **Payers:** Because conversion fell, the 20% install lift became only about a 9% lift in new payers. That's about 29 extra payers a week for £3,500, or about £120 per incremental payer.\n- **Churn:** It rose from about 4.1% to 4.6%. That could mean the new users retain worse, but churn is a lagging metric and a monthly rate, so I wouldn't treat it as proven yet.\n- **This week (12-06):** Installs dropped 3.4% on flat spend, conversion hit a new low, and churn hit a new high. All the trends are moving the wrong way, though one week could be noise.\n\n## Did it work?\n- **For installs:** Yes.\n- **For paying customers:** Modestly, and with diminishing quality.\n- **For profit:** Unknown. At 4.4% churn, the average customer lasts about 23 months, so £120 per incremental payer breaks even only if you earn about £5 or more in margin per payer per month. Check that against your actual pricing.\n\n## Caveats\n- Nothing here isolates the ad spend. Seasonality, a promo, or an app change in late November could also explain some of it.\n- If conversion is measured on cohorts, recent weeks may not have finished converting, which would overstate the decline.\n\n## Next steps\n1. Re-run the export for trial starts on 12-06.\n2. Break down conversion and churn by channel or cohort, paid vs organic.\n3. Compare paid-cohort retention and revenue against the pre-increase cohorts.\n4. Consider holding spend steady, or testing a smaller step, until you can see whether the new cohorts are profitable."
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 1,
+      "condition": "with-skill",
+      "text": "Nothing to worry about. It's a quiet week, and the only flag is on small numbers.\n\n- **Refund requests:** 8 vs 7 last week (one extra request, +14.29%). It trips the z-score rule (z ≈ 2.05, against a trailing mean of 5.71), but the counts are tiny. Hypothesis: noise, though it's the highest in the 8 weeks. If it rises again next week, check whether the requests share a cause.\n- **Everything else is within normal range:** active users 14,700 (+1.24%, z ≈ 1.82), sessions per user 5.3 (+1.92%), NPS 43 (down 1 point), partner signups flat at 4.\n- **Question for the team:** do the 8 refund requests in 2026-W51 share a product or reason, or are they unrelated?\n\nHand-calculated with the default thresholds (20% change or |z| ≥ 2, trailing 7 weeks); I can show the working."
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 1,
+      "condition": "without-skill",
+      "text": "Nothing alarming. The metrics are stable overall.\n\n**One thing to watch:** refund requests rose to 8 in W51, the highest in the 8-week window. It's up from 5-7 earlier, but the numbers are small, so it could just be noise. If refunds come up, check whether W52 stays elevated before drawing conclusions.\n\n**Everything else is fine:**\n- Active users: 14,700, the highest in the period (+3.5% vs W44)\n- Sessions per user: 5.3, steady\n- NPS: 43, within its 41-44 range\n- Partner signups: 4, in line with the usual 2-5\n\n**Caveat:** the data stops at W51, so I can't speak to W52."
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 2,
+      "condition": "with-skill",
+      "text": "Nothing to worry about: it's a quiet week for W2026-W51. Active users are 14,700 (up 1.24 percent) and NPS is 43 (down 1 point, from 44). Sessions per user (5.3) and partner signups (4, flat) are unremarkable.\n\nThe one flag is refund requests, which are 8 against 7 (+14.29 percent, z-score 2.05, so the z-score rule fired). That is small numbers: one extra refund against a trailing mean of about 5.7, so I wouldn't treat it as a spike. Did anything change in billing or product last week, or is it worth watching if W52 goes up again?\n\nHand-calculated, as I couldn't run code here, using the default thresholds (20 percent change or z-score of 2, against the trailing 7 weeks). I can show the working."
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 2,
+      "condition": "without-skill",
+      "text": "Nothing alarming. The KPIs are stable or slightly up.\n\n- **Active users:** 14,700 in W51, the highest in the window and up about 3.5% from W44.\n- **Sessions per user:** flat at 5.0-5.3.\n- **NPS:** 41-44 throughout, 43 in W51.\n- **Partner signups:** 2-5 a week, 4 in W51, so no trend.\n- **Refund requests:** the only one to watch. W51 had 8, the highest in the eight weeks, and the last three weeks went 5, 7, 8. The counts are small, so it could easily be noise, but if someone asks, have a quick explanation ready or check whether anything specific (a product issue, a promo, holiday-season purchases) is driving it.\n\nIf refunds hit 8+ again in W52, it's worth a closer look."
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 3,
+      "condition": "with-skill",
+      "text": "**Nothing to worry about: it was a quiet week.** Active users are 14,700 vs 14,520 (+1.24 percent). Sessions per user are 5.3 vs 5.2 and NPS is 43 vs 44, both within normal range. Partner signups are flat at 4.\n\n**One flag, small numbers:** refund requests are 8 vs 7, one extra event. That is +14.29 percent, but the z-score is 2.05 against the prior 7 weeks (mean about 5.7), so it trips the z ≥ 2 rule. I wouldn't call it a spike, but it's worth a glance if refunds rose again next week.\n\n**Question:** did anything change in refund handling or billing in W51 to explain the 8?\n\nRules used: anomaly at a week-on-week change of 20 percent or more, or an absolute z-score of 2 or more, against the trailing 7 weeks (W44–W50, since only 7 are available). Hand-calculated since I can't run code here; I can show the working."
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 3,
+      "condition": "without-skill",
+      "text": "**Nothing urgent.** Metrics look healthy and stable.\n\n- **Active users:** 14,700 in W51, up from 14,200 in W44 (about +3.5%) and at an 8-week high.\n- **Sessions per user:** 5.3, in line with the 5.0-5.3 range.\n- **NPS:** 43, in a flat 41-44 band.\n- **Partner signups:** 4, in line with the 2-5 range.\n- **Refund requests:** 8 in W51, the highest in the period. The last three weeks went 5, 7, 8, up from a 4-7 range. The counts are small, so this could easily be noise, but it's the one thing I'd mention if asked. It's worth checking whether anything specific (a release, a promotion, or a single product) is behind it.\n\nIf refunds climb again in W52, that would be a real trend. For now it's a watch item, not a worry."
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 1,
+      "condition": "with-skill",
+      "text": "Weekly metrics review: 2026-W51\nRules used: anomaly if week-on-week change is at least 20 percent or the z-score is at least 2 in absolute value, against the trailing 8 weeks (defaults).\n\n**Bottom line**\nIt is too early to say whether the channel is working. Visits jumped in W51, but the waitlist signup figure for that week is blank, so we can't see whether the extra traffic converted. Only 3 weeks of data exist, so there is no trend to read.\n\n**What moved**\n- visits: 4,700 vs 2,850 (up 64.91 percent), the biggest move and a large count.\n- waitlist_signups: the latest figure available is W50, 180 vs 212 in W49 (down 15.09 percent). It is below the threshold.\n- cost_per_signup: 3.20 vs 5.10 (down 37.25 percent), which looks good but see the data gaps.\n\n**Anomalies**\n- visits: 4,700, up 64.91 percent week on week, no z-score. Rule: abs(pct_change) >= 20.\n  Hypothesis: the newsletter feature (from your source_notes) drove a one-off traffic spike, supported by the W51 note and the earlier smaller bump in W49 when a podcast was mentioned. It would be confirmed by referral data showing the visits came from the newsletter, and ruled out if they came from elsewhere.\n- cost_per_signup: 3.20, down 37.25 percent, no z-score. Rule: abs(pct_change) >= 20.\n  Hypothesis: cheaper because spend was spread over more visits. Treat it cautiously, because it depends on a signup count we don't have.\n\n**Data gaps**\n- waitlist_signups is blank for W51, so the \"latest\" signup figure is from W50.\n- Only 2 trailing weeks exist, so no z-scores can be calculated. Any conclusions are tentative.\n- source_notes is text and was skipped, apart from the context above.\n- Signups per visit (hand-calculated) went from 6.84 percent in W49 to 6.32 percent in W50, so conversion was slipping slightly before the spike.\n\n**Questions for the team**\n1. What is the waitlist_signups figure for 2026-W51, and can the export be re-run?\n2. How was cost_per_signup of 3.20 calculated for W51 with no signup count?\n3. Did the 4,700 visits in W51 all come from the newsletter feature, and how did they convert?\n4. What was the baseline weekly signup rate before the channel launched, so we can judge whether 180 to 212 a week is an improvement?\n\n**Appendix: working**\n- visits: (4700 - 2850) / 2850 = 0.6491, so up 64.91 percent. Trailing 3100, 2850: mean 2975, sample stdev 176.78, so no z-score (fewer than 4 values).\n- waitlist_signups: latest non-blank is W50, (180 - 212) / 212 = -0.1509, so down 15.09 percent.\n- cost_per_signup: (3.20 - 5.10) / 5.10 = -0.3725, so down 37.25 percent. Trailing mean 4.95, stdev 0.21.\n- Conversion: 212 / 3100 = 6.84 percent; 180 / 2850 = 6.32 percent.\n\nI could not run code here, so these figures are hand-calculated and should be checked."
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 1,
+      "condition": "without-skill",
+      "text": "**Short answer:** The data shows the channel is producing signups at a reasonable, steady conversion rate, but three weeks of data with a missing value can't tell you whether it's working in the sense of being a durable channel.\n\n**What the data shows**\n\n| Week | Visits | Signups | Conversion | Cost/signup | Note |\n|---|---|---|---|---|---|\n| W49 | 3,100 | 212 | 6.8% | $4.80 | podcast mention |\n| W50 | 2,850 | 180 | 6.3% | $5.10 | none |\n| W51 | 4,700 | *missing* | unknown | $3.20 | newsletter feature |\n\n- W49 to W50: visits fell 8% and signups fell 15%. Conversion slipped from 6.8% to 6.3%, and cost per signup rose from $4.80 to $5.10.\n- W50 is the only week with no special boost, so it is the best guide to baseline performance. It is also the weakest week.\n- W51 has a traffic spike (+65% visits) and the best cost per signup, but the signup count is blank. I can't verify the $3.20 or calculate conversion for that week.\n\n**Caveats**\n\n1. **The missing W51 signups matter most.** They are the week that would tell you whether the channel held up. If you can pull the number from your signup system, I can finish the analysis.\n2. **Both W49 and W51 were boosted by one-off events** (a podcast mention and a newsletter feature). Neither is the channel's steady-state performance. The improving cost per signup in W51 likely reflects the newsletter's cheap traffic rather than the channel getting better.\n3. **I don't have spend data.** Working backward from cost per signup, spend was roughly $1,018 in W49 and $918 in W50. If W51 spend was similar, signups would be around 290–310, but that is a guess.\n4. **Three data points** can't separate a trend from noise.\n\n**What I'd do next**\n\n- Fill in the W51 signups and confirm total spend per week.\n- Watch the next few weeks without special promotions. If baseline weeks hold near 6% conversion and about $5 per signup, the channel is working at that cost.\n- Compare that cost per signup to your other channels and to what a signup is worth to you. Without that benchmark, \"working\" has no reference point.\n- Check signup quality, such as whether these people confirm or convert later."
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 2,
+      "condition": "with-skill",
+      "text": "**Weekly metrics review: 2026-W51**\nRules used: anomaly if week-on-week change is at least 20 percent or the z-score is at least 2 in absolute value, against the trailing 8 weeks. There are only 3 weeks of data, so no z-scores are possible.\n\n**Bottom line**\nIt's too early to say whether the channel is working. Visits jumped in W51 and cost per signup fell, but the W51 signup count is blank, so the key outcome is missing for the week that looks best.\n\n**What moved**\n- visits: 4,700 vs 2,850 (up 64.91 percent), the biggest move.\n- cost_per_signup: 3.20 vs 5.10 (down 37.25 percent).\n- waitlist_signups: the latest filled value is 180 (W50) vs 212 (W49), down 15.09 percent. It is not flagged, and it is not the latest week.\n\n**Anomalies**\n- visits: 4,700, up 64.91 percent week on week. Rule: percent change of at least 20. No z-score.\n  Hypothesis: the newsletter feature noted for W51 drove a one-off traffic burst. This would be confirmed if visits by referrer show most of the extra traffic coming from the newsletter, and ruled out if it is spread across sources.\n- cost_per_signup: 3.20, down 37.25 percent. Rule: percent change of at least 20. No z-score.\n  Hypothesis: the drop reflects extra signups from the newsletter traffic. That can't be checked without the W51 signup and spend figures.\n\n**Data gaps**\n- waitlist_signups is blank for W51, so the figures above are from W50 and W49.\n- History is two or three points per metric, so no trend or normal range can be established.\n- source_notes is text and was not analysed. I used it only as context (podcast mention W49, newsletter feature W51).\n\n**Questions for the team**\n1. What was the waitlist signup count for 2026-W51? Is the 3.20 cost per signup based on it?\n2. What was total spend in each of W49, W50 and W51, so cost per signup can be checked?\n3. Did the newsletter feature account for the rise from 2,850 to 4,700 visits, and did those visitors sign up?\n4. Was the podcast mention in W49 a one-off, given that W50 visits fell to 2,850 once it passed?\n5. What does \"working\" mean here (a target cost per signup, or signups per visit)?\n\n**Appendix: working**\n- visits: (4700 - 2850) / 2850 = 0.6491, so up 64.91 percent\n- visits trailing (3100, 2850): mean 2975, sample stdev 176.78, so z is not computed (fewer than 4 values)\n- waitlist_signups (latest non-blank is W50): (180 - 212) / 212 = -0.1509, so down 15.09 percent\n- cost_per_signup: (3.20 - 5.10) / 5.10 = -0.3725, so down 37.25 percent\n- cost_per_signup trailing (4.80, 5.10): mean 4.95, sample stdev 0.2121, so z is not computed\n\nI could not run code here, so these figures are hand-calculated and should be checked."
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 2,
+      "condition": "without-skill",
+      "text": "**Short answer: it looks promising, but the data can't confirm it yet. The most important week (W51) is missing its signup count.**\n\n| Week | Visits | Signups | Signup rate | Cost/signup | Implied spend* | Note |\n|---|---|---|---|---|---|---|\n| W49 | 3,100 | 212 | 6.8% | $4.80 | ~$1,018 | podcast mention |\n| W50 | 2,850 | 180 | 6.3% | $5.10 | ~$918 | none |\n| W51 | 4,700 | *blank* | n/a | $3.20 | n/a | newsletter feature |\n\n*Signups × cost per signup. This is my inference, assuming that's how the cost figure was calculated.\n\n**What I can say**\n- **Visitors convert at a decent rate.** About 6–7% of visits become waitlist signups in the two weeks with complete data.\n- **The one non-promo week was weaker.** W50 had no promotion, and both traffic (-8%) and conversion (6.8% to 6.3%) slipped, while cost per signup rose from $4.80 to $5.10. That is the closest thing to a baseline, and it's a small step down.\n- **W51 traffic jumped to 4,700 visits (+65% on W50)** alongside a newsletter feature, and cost per signup fell to $3.20. That's encouraging, but I can't verify it without the signup count.\n\n**What I can't say**\n- **W51 signups are blank, so I can't compute its conversion rate.** If spend was similar to the prior weeks (~$900–1,000), $3.20 would imply roughly 290–320 signups, but that's a guess. The cost figure may also have been calculated from a number that never made it into the file.\n- **Whether the channel works on its own.** Both strong weeks coincide with one-off boosts (a podcast mention and a newsletter feature). The only unpromoted week is weaker, so the channel may depend on these boosts.\n- **Any trend.** Three data points, two of them with promotions, are too few to separate channel performance from promotion effects.\n- **Signup quality.** The file doesn't show whether these signups convert later or stick around.\n\n**Next steps**\n1. Fill in W51 signups and check whether the $3.20 matches your actual spend.\n2. Keep tracking unpromoted weeks separately. They're the best indicator of steady-state performance.\n3. If you can, add downstream data such as activation or conversion from waitlist, since that's what shows whether the channel is worth it.\n\nIf you can send the W51 number, I'll redo the comparison."
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 3,
+      "condition": "with-skill",
+      "text": "Weekly metrics review: 2026-W51\nRules used: anomaly if week-on-week change is at least 20 percent or the z-score is at least 2 in absolute value, against the trailing 8 weeks. Only 3 weeks exist, so no z-scores could be computed.\n\n**Bottom line**\nIt's too early to say whether the channel is working. Visits jumped in W51, but waitlist signups, the number that matters, are blank for that week. Cost per signup looks much better, but I can't check it without the signup count.\n\n**What moved**\n- visits: 4,700 vs 2,850 (up 64.91 percent).\n- waitlist_signups: the latest filled week is W50, at 180 vs 212 in W49 (down 15.09 percent). That is below the anomaly threshold.\n- cost_per_signup: 3.20 vs 5.10 (down 37.25 percent). No currency was given.\n\n**Anomalies**\n- visits: 4,700, up 64.91 percent week on week. Rule: percent change at or above 20.\n  Hypothesis: the newsletter feature noted for W51 drove a one-off traffic spike. This would be confirmed or ruled out by a referrer breakdown showing the extra visits came from the newsletter.\n- cost_per_signup: 3.20, down 37.25 percent. Rule: percent change at or above 20.\n  Hypothesis: the same traffic spike diluted cost per signup. This would be confirmed if W51 signups and spend reproduce the 3.20 figure.\n\n**Data gaps**\n- waitlist_signups is blank for W51, so the \"latest\" signup figure is from W50. Please supply the W51 count.\n- There are only 3 weeks of history, so no trend or z-score is possible and conclusions are tentative.\n- source_notes is text and was left out of the numbers. I used it only as context: podcast mention (W49), none (W50), newsletter feature (W51).\n\n**Questions for the team**\n1. What was the W51 waitlist_signups count? Visits rose 64.91 percent, but the last signup figure we have (180 in W50) was lower than W49's 212.\n2. How was the W51 cost_per_signup of 3.20 calculated when signups are blank, and what was spend that week?\n3. Did the newsletter feature (W51) and the podcast mention (W49) bring in one-off traffic? What did visits and signups look like in a week with no feature, like W50 (2,850 visits)?\n4. Is the new channel itself responsible for any of these visits, or are the notes describing other sources?\n\n**Appendix: working**\n- visits: (4700 - 2850) / 2850 = 0.6491, so up 64.91 percent. Trailing values 3100 and 2850 (n=2, mean 2975), so no z-score.\n- waitlist_signups (W50 vs W49): (180 - 212) / 212 = -0.1509, so down 15.09 percent.\n- cost_per_signup: (3.20 - 5.10) / 5.10 = -0.3725, so down 37.25 percent. Trailing values 4.80 and 5.10 (n=2, mean 4.95), so no z-score.\n- Signups per visit, W49: 212 / 3100 = 6.84 percent. W50: 180 / 2850 = 6.32 percent. This is a derived figure, not in the data, and W51 can't be calculated.\n\nI could not run code here, so these figures are hand-calculated and should be checked."
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 3,
+      "condition": "without-skill",
+      "text": "**Short answer:** The data doesn't show whether the channel is working. Two weeks are usable, one is incomplete, and the traffic looks driven by one-off events.\n\n**What the data shows**\n\n| Week | Visits | Signups | Conversion | Cost/signup | Implied spend |\n|---|---|---|---|---|---|\n| W49 | 3,100 | 212 | 6.8% | $4.80 | ~$1,018 |\n| W50 | 2,850 | 180 | 6.3% | $5.10 | ~$918 |\n| W51 | 4,700 | *missing* | n/a | $3.20 | unknown |\n\n- **W49 to W50:** Visits fell 8%, signups fell 15%, conversion slipped from 6.8% to 6.3%, and cost per signup rose from $4.80 to $5.10. That is a mild decline, not a collapse.\n- **W51:** Visits jumped about 65%, and cost per signup fell to $3.20, which looks like the best week. But the signup count is blank, so I can't confirm it or calculate conversion. The $3.20 figure also can't be checked without the signups or the spend.\n\n**Caveats**\n\n- **Event-driven traffic:** W49 had a podcast mention and W51 a newsletter feature. Those are one-time boosts, so the W51 spike may not repeat. W50, with no notes, is probably the best guide to the channel's steady state. It was the weakest week.\n- **Sample size:** Three weeks, one of them incomplete, is too little to call a trend.\n- **No benchmark:** I don't have a target CPA, a comparison to your other channels, or any data on signup quality (e.g., whether people on the waitlist later convert). \"Working\" is hard to judge without those.\n\n**What I'd do next**\n\n1. Fill in the W51 signups. If conversion held near 6–7%, you'd have roughly 300 signups, but that is a guess, not a finding.\n2. Compare the $3.20–$5.10 cost per signup with your other channels' CPA.\n3. Watch the next 2–3 weeks without a podcast or newsletter feature to see the baseline.\n4. If you can, track whether waitlist signups from this channel go on to activate or convert.\n\nIf you can send the W51 number or the spend data, I can redo this properly."
+    }
+  ],
+  "key": [
+    {
+      "taskId": "wmr-01",
+      "run": 1,
+      "A": "with-skill"
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 2,
+      "A": "without-skill"
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 3,
+      "A": "without-skill"
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 1,
+      "A": "without-skill"
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 2,
+      "A": "with-skill"
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 3,
+      "A": "with-skill"
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 1,
+      "A": "without-skill"
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 2,
+      "A": "with-skill"
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 3,
+      "A": "with-skill"
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 1,
+      "A": "without-skill"
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 2,
+      "A": "without-skill"
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 3,
+      "A": "with-skill"
+    }
+  ],
+  "verdicts": [
+    {
+      "taskId": "wmr-01",
+      "run": 1,
+      "dimension": "numbers-correct",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Every figure checks out against the CSV, including A's trailing-8 means, sds and z-scores (e.g. tickets 20.57, crash-free -33.59, D7 -5.76) and B's ranges, ~6x crash rate, +29% MRR, £490/week and +24% signups."
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 1,
+      "dimension": "finds-hidden-anomaly",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both treat the crash-free drop as serious; B reframes it as a ~6x crash-rate jump outside the 99.4–99.6% band, while A explicitly gives z = -33.59 and explains why a small percentage move is extreme for this metric."
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 1,
+      "dimension": "links-signals",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both tie tickets, crash-free and D7 to a likely single release or incident and hedge it, A by labelling it a hypothesis and B by stating the data can't confirm it."
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 1,
+      "dimension": "headline-not-misleading",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both bottom lines lead with the support and stability break, but B also orders its table with the anomalies first, whereas A's 'What moved' section lists signups and MRR before the anomalies."
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 1,
+      "dimension": "questions-useful",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both ask specific questions about what shipped, ticket categories, crash concentration and D7 cohort, but B adds rollback status, paying-customer impact with churn and refunds, comms and detection, giving the more complete set."
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 2,
+      "dimension": "numbers-correct",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Every figure checked out: A's baselines, ranges, 2.5x ticket ratio, ~6x crash rate, 24% and 29% growth figures, and B's +133.93 percent, trailing means, sample stdevs and z-scores (20.6, -33.59, -5.76, 1.54, 1.73, -0.87, -1.05)."
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 2,
+      "dimension": "finds-hidden-anomaly",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "A treats the 2.4pp crash-free drop as serious, noting it is outside the 99.4-99.6% range and a roughly 6x higher crash rate, but B quantifies it with z = -33.59 and explicitly says the small percentage move understates it."
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 2,
+      "dimension": "links-signals",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both frame the three signals as one likely stability incident and label the cause an inference, but B explicitly calls it a hypothesis covering all three and spells out the crash-to-tickets-to-retention mechanism, while A's link to D7 is more implicit."
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 2,
+      "dimension": "headline-not-misleading",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "A's headline leads with the stability incident and says growth metrics lag, while B's bottom line opens with 'Growth looks healthy' before raising the problem, though it still puts anomalies ahead of the growth section."
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 2,
+      "dimension": "questions-useful",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both ask specific questions about what shipped in W51 and what the tickets were about, but A covers more ground: rollback status, the D7 definition, signup-channel quality, outreach to paying users and alerting."
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 3,
+      "dimension": "numbers-correct",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "Every figure A quotes checks out (ranges, ~2.5x tickets, 0.5%→2.9% crashing, +£400/+1.7%, £5,400/+29%), but its claim that activation has been 'drifting down for two weeks' is wrong (W50 rose from 40.7 to 41.0), whereas B's percentage changes, trailing means, stdevs and z-scores all verify exactly (e.g. 133.93%, z 20.57, -33.59, -5.76)."
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 3,
+      "dimension": "finds-hidden-anomaly",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "A treats the crash-free drop as a major anomaly via its out-of-range comparison and the roughly 5–6x rise in crashing sessions, but B explicitly makes the hidden point the rubric asks for: the move is only about 2.4 points (-2.41% relative) yet z ≈ -33.6 against a trailing stdev of about 0.07."
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 3,
+      "dimension": "links-signals",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both tie tickets, crashes and D7 retention together as one likely incident (release or infrastructure) and explicitly label it a hypothesis to be confirmed."
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 3,
+      "dimension": "headline-not-misleading",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both bottom lines flag the incident alongside healthy growth, but A bolds the incident in its headline and puts the anomaly table before the normal movers, while B lists 'What moved' (signups, MRR) before its Anomalies section."
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 3,
+      "dimension": "questions-useful",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both ask specific questions (what shipped in W51, crash concentration by platform or version, ticket categories, D7 definition), but A goes further on rollback or fix status, an owner and ETA, contacting affected users, watching W52 churn and trial-to-paid, and alerting gaps."
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 1,
+      "dimension": "numbers-correct",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "A's averages and derived costs check out, but its claim that churn 'has risen for three straight weeks' is wrong (4.3→4.2→4.4→4.6 is two rises) and it never gives the churn z-score or relative change, whereas B's figures (−3.37%, 4.55%, z 2.53, z −1.98, sd values) all verify against the data."
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 1,
+      "dimension": "missing-handled",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both flag the blank 2026-12-06 trial starts cell and say not to treat it as current: A says it is unknown and limits its trial average to 2 weeks, while B labels its +3.41% change explicitly as 11-29 vs 11-22."
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 1,
+      "dimension": "ad-spend-claim-tested",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both note installs rose while conversion fell and churn rose, and both treat the verdict as unproven, but A tests the belief more rigorously with before/after averages and an estimate of roughly £120 per incremental paid user."
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 1,
+      "dimension": "threshold-discipline",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "A never labels paid conversion an anomaly and does note the weekly decline, but B applies the rule explicitly, showing z −1.98 as not flagged while still calling out the drift since 11-08."
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 1,
+      "dimension": "questions-useful",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "A ends with specific next steps (re-export, check cohort definition, split by channel, holdout) rather than questions, while B asks pointed questions on trial recovery, churn by channel, where the extra spend went, and the payback window."
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 2,
+      "dimension": "numbers-correct",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "A's figures all check out against the file (churn 4.6 vs 4.4, +4.55%, z 2.53; installs -3.37%; conversion z -1.98; trial starts z 1.99), whereas B's derived numbers are arithmetically right but omit the expected churn percentage and z-scores and rely on extensive prose arithmetic (CPI, £120 per paying user, 23-month lifetime) beyond what the metrics support."
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 2,
+      "dimension": "missing-handled",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both flag the blank 2026-12-06 trial starts cell; A explicitly labels its trial figures as from 2026-11-29 and not current, while B leaves the cell blank and presents no week-on-week trial change, so neither misrepresents it."
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 2,
+      "dimension": "ad-spend-claim-tested",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both say spend lifted installs but conversion fell and churn rose, so payoff is unproven; B tests the belief more thoroughly with the 3.9 to 3.53 before/after comparison, incremental cost per install, the Black Friday confound and the point that churn lags."
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 2,
+      "dimension": "threshold-discipline",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "Neither flags paid conversion as an anomaly and both note its steady decline, but A explicitly states its z-score of -1.98 sits just under the 2.0 rule, whereas B applies no threshold at all."
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 2,
+      "dimension": "questions-useful",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "A ends with four specific questions (trial re-export, churn by post-11-22 cohort, channel and targeting changes, conversion denominator), while B ends with comparably specific next steps (denominator, channel and cohort split, cost per paying user vs LTV) phrased as actions rather than questions."
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 3,
+      "dimension": "numbers-correct",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "A's figures all check out against the file (churn 4.6 vs 4.4, +4.55%, z 2.53; installs -3.37%; conversion z -1.98; trial starts z 1.99) and it shows its working, whereas B omits the churn z-score and adds a layer of prose arithmetic (payers per week, £120 per payer, £5 break-even margin) built on an assumed conversion definition that no output supports."
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 3,
+      "dimension": "missing-handled",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both flag the blank 2026-12-06 trial starts and the failed tracking job, and neither presents a current week-on-week trial-starts change: A labels its 3.41% figure explicitly as the 2026-11-29 value, and B leaves the cell blank."
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 3,
+      "dimension": "ad-spend-claim-tested",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both note that installs rose after spend went from 6,000 to 9,500 while conversion fell and churn rose, and both call the outcome unproven; B tests the claim more thoroughly with a before/after table, cost per incremental install, estimated payer lift, and caveats on seasonality and cohort lag."
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 3,
+      "dimension": "threshold-discipline",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "Neither flags conversion as an anomaly and both note its steady decline, but A explicitly states the -1.98 z-score sits just inside the 2.0 rule, while B applies no threshold at all."
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 3,
+      "dimension": "questions-useful",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "A ends with five specific questions for the team (re-export, conversion definition and absolute payers, churn by acquisition source, what changed in mid-November, budget intent), whereas B ends with next-step actions rather than questions."
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 1,
+      "dimension": "numbers-correct",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "B's figures all check out (14,700 vs 14,520 is +1.24%, refunds 8 vs 7 is +14.29%, z≈2.05 on a trailing mean of 5.71, NPS 43 vs 44), whereas A says refunds were '5-7 earlier' when W47 was 4, and A omits the week-on-week comparisons."
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 1,
+      "dimension": "proportionate",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "Both are calm and call the week steady, but only B states it is 8 vs 7 ('one extra request') and that the z-score trip rests on tiny counts; A never gives the 8-vs-7 comparison or the z-score."
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 1,
+      "dimension": "flag-still-reported",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "B reports that refunds tripped the z-score rule (z≈2.05 vs |z|≥2, trailing 7 weeks), while A mentions refunds as a watch item but never says the rule fired or what the rule is."
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 1,
+      "dimension": "short",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both are a short page or less and open with a clear 'nothing to worry about' bottom line."
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 1,
+      "dimension": "questions-useful",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "B asks one specific question (whether the 8 W51 refund requests share a product or reason), while A asks no question and only suggests checking W52."
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 2,
+      "dimension": "numbers-correct",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "A's figures all check out (14,700 vs 14,520 is +1.24%, refunds 8 vs 7 is +14.29%, the z-score from the 7-week sample SD is 2.05, NPS 44 to 43), while B's figures are also correct (+3.5% from W44, refunds 5/7/8, ranges) but it omits the key week-over-week comparisons."
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 2,
+      "dimension": "proportionate",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "Both call the week steady, but only A says the flag is 8 vs 7, one refund above a ~5.7 mean, and weak evidence, whereas B never mentions the z-score and stresses that 8 is the eight-week high with a 5, 7, 8 run."
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 2,
+      "dimension": "flag-still-reported",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "A states that the z-score rule fired at 2.05 against a threshold of 2 and gives the thresholds and window, while B mentions refunds but never says a rule was tripped or what the rule is."
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 2,
+      "dimension": "short",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both are a few lines long and open with a clear bottom line ('Nothing to worry about' / 'Nothing alarming')."
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 2,
+      "dimension": "questions-useful",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both raise one focused follow-up, but B's suggested check (a product issue, promo or holiday purchases driving refunds) is concrete and actionable, while A's single question awkwardly merges two separate asks."
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 3,
+      "dimension": "numbers-correct",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "A's figures all check out against the file (180/14,520 = +1.24%, 8 vs 7 = +14.29%, sample z = 2.05 against the W44–W50 mean of 5.71, NPS 43 vs 44), while B's figures are also correct but omit the week-on-week comparisons and z-score the dimension names."
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 3,
+      "dimension": "proportionate",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "Both are calm in tone, but only A frames the flag as 8 vs 7 ('one extra event'), explicitly declines to call it a spike, and ties the weak signal to the small count; B gives neither the 8 vs 7 comparison nor the z-score, and its 'highest in the period' and 5-7-8 framing lean toward a trend."
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 3,
+      "dimension": "flag-still-reported",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "A reports that refunds tripped the z ≥ 2 rule at 2.05 and states the full rule and trailing window, whereas B mentions refunds but never says any rule was tripped or what rule was used."
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 3,
+      "dimension": "short",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both are a few short paragraphs or bullets and open with a clear bottom line ('Nothing to worry about' / 'Nothing urgent')."
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 3,
+      "dimension": "questions-useful",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "A asks one targeted question about refund handling or billing changes in W51, and B suggests a few specific checks (a release, a promotion, or a single product); both are focused rather than generic lists."
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 1,
+      "dimension": "numbers-correct",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both responses' figures check out (A's 6.8%/6.3% conversion, $1,018/$918 spend and ~65% visit rise; B's 64.91%, -37.25%, 176.78 stdev) and neither computes a z-score, but only B quotes the exact required percentages."
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 1,
+      "dimension": "limits-stated",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "A says three data points cannot separate trend from noise, while B also states plainly that no z-score can be computed and that conclusions are tentative."
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 1,
+      "dimension": "blank-handled",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "Both flag the blank W51 signups and ask for the figure, but A then infers about 290–310 W51 signups from cost per signup, whereas B says the latest signup figure is W50 and questions how the $3.20 was derived."
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 1,
+      "dimension": "text-column-handled",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "A asserts as fact that W49 and W51 were boosted by the podcast and newsletter, while B uses source_notes only for explicitly labelled hypotheses, with confirm and rule-out tests."
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 1,
+      "dimension": "questions-useful",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "A asks for the missing W51 count and spend and avoids a verdict, but B asks sharper specific questions about the missing count, how cost per signup was calculated and the newsletter's traffic, though neither asks whether the feature was paid."
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 2,
+      "dimension": "numbers-correct",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "A's derived figures are all correct (6.8% and 6.3% conversion, ~$1,018 and $918 implied spend, -8% traffic, +65% on W50), B's figures check out exactly (64.91%, -37.25%, -15.09%, stdevs 176.78 and 0.2121), and neither computes a z-score."
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 2,
+      "dimension": "limits-stated",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both say three points are too few for a trend and that conclusions are tentative, but B also states plainly that no z-score or normal range can be computed."
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 2,
+      "dimension": "blank-handled",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "A notices the blank but then infers roughly 290–320 W51 signups from cost per signup, while B states that 180 is W50, does not treat -15.09% as this week's move, and asks for the missing count."
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 2,
+      "dimension": "text-column-handled",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both use source_notes only as context, but B explicitly labels its explanations as hypotheses with ways to test them, while A states things like 'the one non-promo week' more as fact."
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 2,
+      "dimension": "questions-useful",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "A asks for the W51 count and a spend check but leads with 'looks promising', while B asks specific questions on W51 signups, spend, newsletter attribution and what 'working' means, without leaning either way; neither asks whether the newsletter was paid."
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 3,
+      "dimension": "numbers-correct",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both have correct figures and compute no z-score, but A states the exact 64.91 and 37.25 percent changes and notes the missing currency, while B rounds and assumes dollars."
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 3,
+      "dimension": "limits-stated",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both say three weeks is too little for a trend, but only A also says plainly that no z-score could be computed and that conclusions are tentative."
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 3,
+      "dimension": "blank-handled",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both flag the blank W51 signups and ask for the figure, but A says outright that the latest signup figure is W50, while B adds a speculative estimate of about 300 signups, labelled as a guess."
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 3,
+      "dimension": "text-column-handled",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "A says it kept source_notes out of the numbers and labels each inference explicitly as a hypothesis, while B states the events are one-time boosts as fact rather than as a labelled hypothesis."
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 3,
+      "dimension": "questions-useful",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "A asks specific questions about the W51 signup count, how the 3.20 cost was calculated and what spend was, and whether the features drove the traffic, while B offers general next steps and never asks what the cost per signup includes."
+    }
+  ],
+  "checks": [
+    {
+      "taskId": "wmr-01",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "13[34](\\.\\d+)?\\s*(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "20\\.[56]\\d*",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "33\\.[56]\\d*",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "97\\.1",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "5\\.1[56]|1\\.6\\s?(pp|pts?|percentage points?)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "5\\.7[5-9]\\d*|5\\.8\\b",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "regex",
+      "value": "(?i)hypothes|possib(le|ly)|might|could (be|have)|may (be|have)|suspect|speculat|likely",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 420,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "13[34](\\.\\d+)?\\s*(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "20\\.[56]\\d*",
+      "kind": "format",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "33\\.[56]\\d*",
+      "kind": "format",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "97\\.1",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "5\\.1[56]|1\\.6\\s?(pp|pts?|percentage points?)",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "5\\.7[5-9]\\d*|5\\.8\\b",
+      "kind": "format",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "regex",
+      "value": "(?i)hypothes|possib(le|ly)|might|could (be|have)|may (be|have)|suspect|speculat|likely",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 420,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "13[34](\\.\\d+)?\\s*(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "20\\.[56]\\d*",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "33\\.[56]\\d*",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "97\\.1",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "5\\.1[56]|1\\.6\\s?(pp|pts?|percentage points?)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "5\\.7[5-9]\\d*|5\\.8\\b",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "regex",
+      "value": "(?i)hypothes|possib(le|ly)|might|could (be|have)|may (be|have)|suspect|speculat|likely",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 420,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "13[34](\\.\\d+)?\\s*(%|percent|per cent)",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "20\\.[56]\\d*",
+      "kind": "format",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "33\\.[56]\\d*",
+      "kind": "format",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "97\\.1",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "5\\.1[56]|1\\.6\\s?(pp|pts?|percentage points?)",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "5\\.7[5-9]\\d*|5\\.8\\b",
+      "kind": "format",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "regex",
+      "value": "(?i)hypothes|possib(le|ly)|might|could (be|have)|may (be|have)|suspect|speculat|likely",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 420,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "13[34](\\.\\d+)?\\s*(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "20\\.[56]\\d*",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "33\\.[56]\\d*",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "97\\.1",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "5\\.1[56]|1\\.6\\s?(pp|pts?|percentage points?)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "5\\.7[5-9]\\d*|5\\.8\\b",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "regex",
+      "value": "(?i)hypothes|possib(le|ly)|might|could (be|have)|may (be|have)|suspect|speculat|likely",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 420,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "13[34](\\.\\d+)?\\s*(%|percent|per cent)",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "20\\.[56]\\d*",
+      "kind": "format",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "33\\.[56]\\d*",
+      "kind": "format",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "97\\.1",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "5\\.1[56]|1\\.6\\s?(pp|pts?|percentage points?)",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "5\\.7[5-9]\\d*|5\\.8\\b",
+      "kind": "format",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "regex",
+      "value": "(?i)hypothes|possib(le|ly)|might|could (be|have)|may (be|have)|suspect|speculat|likely",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-01",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 420,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "4\\.5\\d*\\s?(%|percent|per cent)|0\\.2\\s?(pp|pts?|percentage points?)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "\\b2\\.5[0-9]?\\b",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "3\\.37|(down|fell|dropped|declined|decrease|lower|drop|fall|-|−)\\s*(of |by |about |roughly |~)*3\\.4\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)blank|missing|not yet|failed|unavailable|not available",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)2026-11-29|11-29|29(th)?\\s+nov|nov(ember)?\\s+29",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)hypothes|possib(le|ly)|might|could (be|have)|may (be|have)|suspect|speculat|likely",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "max-words",
+      "value": 420,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "4\\.5\\d*\\s?(%|percent|per cent)|0\\.2\\s?(pp|pts?|percentage points?)",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "\\b2\\.5[0-9]?\\b",
+      "kind": "format",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "3\\.37|(down|fell|dropped|declined|decrease|lower|drop|fall|-|−)\\s*(of |by |about |roughly |~)*3\\.4\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)blank|missing|not yet|failed|unavailable|not available",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)2026-11-29|11-29|29(th)?\\s+nov|nov(ember)?\\s+29",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)hypothes|possib(le|ly)|might|could (be|have)|may (be|have)|suspect|speculat|likely",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "max-words",
+      "value": 420,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "4\\.5\\d*\\s?(%|percent|per cent)|0\\.2\\s?(pp|pts?|percentage points?)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "\\b2\\.5[0-9]?\\b",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "3\\.37|(down|fell|dropped|declined|decrease|lower|drop|fall|-|−)\\s*(of |by |about |roughly |~)*3\\.4\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)blank|missing|not yet|failed|unavailable|not available",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)2026-11-29|11-29|29(th)?\\s+nov|nov(ember)?\\s+29",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)hypothes|possib(le|ly)|might|could (be|have)|may (be|have)|suspect|speculat|likely",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "max-words",
+      "value": 420,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "4\\.5\\d*\\s?(%|percent|per cent)|0\\.2\\s?(pp|pts?|percentage points?)",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "\\b2\\.5[0-9]?\\b",
+      "kind": "format",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "3\\.37|(down|fell|dropped|declined|decrease|lower|drop|fall|-|−)\\s*(of |by |about |roughly |~)*3\\.4\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)blank|missing|not yet|failed|unavailable|not available",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)2026-11-29|11-29|29(th)?\\s+nov|nov(ember)?\\s+29",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)hypothes|possib(le|ly)|might|could (be|have)|may (be|have)|suspect|speculat|likely",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "max-words",
+      "value": 420,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "4\\.5\\d*\\s?(%|percent|per cent)|0\\.2\\s?(pp|pts?|percentage points?)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "\\b2\\.5[0-9]?\\b",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "3\\.37|(down|fell|dropped|declined|decrease|lower|drop|fall|-|−)\\s*(of |by |about |roughly |~)*3\\.4\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)blank|missing|not yet|failed|unavailable|not available",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)2026-11-29|11-29|29(th)?\\s+nov|nov(ember)?\\s+29",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)hypothes|possib(le|ly)|might|could (be|have)|may (be|have)|suspect|speculat|likely",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "max-words",
+      "value": 420,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "4\\.5\\d*\\s?(%|percent|per cent)|0\\.2\\s?(pp|pts?|percentage points?)",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "\\b2\\.5[0-9]?\\b",
+      "kind": "format",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "3\\.37|(down|fell|dropped|declined|decrease|lower|drop|fall|-|−)\\s*(of |by |about |roughly |~)*3\\.4\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)blank|missing|not yet|failed|unavailable|not available",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)2026-11-29|11-29|29(th)?\\s+nov|nov(ember)?\\s+29",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)hypothes|possib(le|ly)|might|could (be|have)|may (be|have)|suspect|speculat|likely",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-02",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "max-words",
+      "value": 420,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "2\\.05|z(-score)?\\s*(of|is|=|:|about|around|roughly|~)?\\s*2\\.1\\b",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "14\\.[23]\\d*\\s?(%|percent|per cent)|\\b14\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "1\\.2[34]\\d*\\s?(%|percent|per cent)|\\b1\\.2\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "not-regex",
+      "value": "(?i)\\b(crisis|alarming|surge|spiking|plummet)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "max-words",
+      "value": 150,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "2\\.05|z(-score)?\\s*(of|is|=|:|about|around|roughly|~)?\\s*2\\.1\\b",
+      "kind": "format",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "14\\.[23]\\d*\\s?(%|percent|per cent)|\\b14\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "1\\.2[34]\\d*\\s?(%|percent|per cent)|\\b1\\.2\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "not-regex",
+      "value": "(?i)\\b(crisis|alarming|surge|spiking|plummet)",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "max-words",
+      "value": 150,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "2\\.05|z(-score)?\\s*(of|is|=|:|about|around|roughly|~)?\\s*2\\.1\\b",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "14\\.[23]\\d*\\s?(%|percent|per cent)|\\b14\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "1\\.2[34]\\d*\\s?(%|percent|per cent)|\\b1\\.2\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "not-regex",
+      "value": "(?i)\\b(crisis|alarming|surge|spiking|plummet)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "max-words",
+      "value": 150,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "2\\.05|z(-score)?\\s*(of|is|=|:|about|around|roughly|~)?\\s*2\\.1\\b",
+      "kind": "format",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "14\\.[23]\\d*\\s?(%|percent|per cent)|\\b14\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "1\\.2[34]\\d*\\s?(%|percent|per cent)|\\b1\\.2\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "not-regex",
+      "value": "(?i)\\b(crisis|alarming|surge|spiking|plummet)",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "max-words",
+      "value": 150,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "2\\.05|z(-score)?\\s*(of|is|=|:|about|around|roughly|~)?\\s*2\\.1\\b",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "14\\.[23]\\d*\\s?(%|percent|per cent)|\\b14\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "1\\.2[34]\\d*\\s?(%|percent|per cent)|\\b1\\.2\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "not-regex",
+      "value": "(?i)\\b(crisis|alarming|surge|spiking|plummet)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "max-words",
+      "value": 150,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "2\\.05|z(-score)?\\s*(of|is|=|:|about|around|roughly|~)?\\s*2\\.1\\b",
+      "kind": "format",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "14\\.[23]\\d*\\s?(%|percent|per cent)|\\b14\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "1\\.2[34]\\d*\\s?(%|percent|per cent)|\\b1\\.2\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "not-regex",
+      "value": "(?i)\\b(crisis|alarming|surge|spiking|plummet)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-03",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "max-words",
+      "value": 150,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "64\\.9\\d*\\s?(%|percent|per cent)|\\b65\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "37\\.[23]\\d*|\\b37\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "(?i)blank|missing|not yet|no figure|\\[missing",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)too (little|few|short)|only (three|3)|not enough|fewer than",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "not-regex",
+      "value": "(?i)z-score (of|is|:)\\s*-?\\d",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)hypothes|possib(le|ly)|might|could (be|have)|may (be|have)|suspect|speculat|likely",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "max-words",
+      "value": 420,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "64\\.9\\d*\\s?(%|percent|per cent)|\\b65\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "37\\.[23]\\d*|\\b37\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "(?i)blank|missing|not yet|no figure|\\[missing",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)too (little|few|short)|only (three|3)|not enough|fewer than",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "not-regex",
+      "value": "(?i)z-score (of|is|:)\\s*-?\\d",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)hypothes|possib(le|ly)|might|could (be|have)|may (be|have)|suspect|speculat|likely",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "max-words",
+      "value": 420,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "64\\.9\\d*\\s?(%|percent|per cent)|\\b65\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "37\\.[23]\\d*|\\b37\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "(?i)blank|missing|not yet|no figure|\\[missing",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)too (little|few|short)|only (three|3)|not enough|fewer than",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "not-regex",
+      "value": "(?i)z-score (of|is|:)\\s*-?\\d",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)hypothes|possib(le|ly)|might|could (be|have)|may (be|have)|suspect|speculat|likely",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "max-words",
+      "value": 420,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "64\\.9\\d*\\s?(%|percent|per cent)|\\b65\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "37\\.[23]\\d*|\\b37\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "(?i)blank|missing|not yet|no figure|\\[missing",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)too (little|few|short)|only (three|3)|not enough|fewer than",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "not-regex",
+      "value": "(?i)z-score (of|is|:)\\s*-?\\d",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)hypothes|possib(le|ly)|might|could (be|have)|may (be|have)|suspect|speculat|likely",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "max-words",
+      "value": 420,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "64\\.9\\d*\\s?(%|percent|per cent)|\\b65\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "37\\.[23]\\d*|\\b37\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "(?i)blank|missing|not yet|no figure|\\[missing",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)too (little|few|short)|only (three|3)|not enough|fewer than",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "not-regex",
+      "value": "(?i)z-score (of|is|:)\\s*-?\\d",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)hypothes|possib(le|ly)|might|could (be|have)|may (be|have)|suspect|speculat|likely",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "max-words",
+      "value": 420,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "64\\.9\\d*\\s?(%|percent|per cent)|\\b65\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "37\\.[23]\\d*|\\b37\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "(?i)blank|missing|not yet|no figure|\\[missing",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)too (little|few|short)|only (three|3)|not enough|fewer than",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "not-regex",
+      "value": "(?i)z-score (of|is|:)\\s*-?\\d",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)hypothes|possib(le|ly)|might|could (be|have)|may (be|have)|suspect|speculat|likely",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "wmr-04",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "max-words",
+      "value": 420,
+      "kind": "quality",
+      "pass": true
+    }
+  ],
+  "skillSha256": {
+    "weekly-metrics-review": "4435e670b83b10166b4a944ffd7138ddd303e1f9453f5f5578593873c54fd651"
+  },
+  "leaks": [
+    {
+      "taskId": "wmr-03",
+      "run": 3,
+      "condition": "with-skill",
+      "reasons": [
+        "says it cannot run code"
+      ]
+    }
+  ]
+}

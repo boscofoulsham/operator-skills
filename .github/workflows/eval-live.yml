@@ -1,0 +1,92 @@
+# Live eval run in API mode, committed back to the branch that triggered it.
+# Start it by pushing a branch named eval-run/<anything>, or with workflow_dispatch.
+# Needs the ANTHROPIC_API_KEY repository secret: without it the job fails and commits nothing.
+# The commit message carries [skip ci] and pushes made with the job token do not start workflows.
+# SECURITY: this workflow gives contents:write and the ANTHROPIC_API_KEY secret to the code on any branch
+# pushed as eval-run/**. That is acceptable only while every person who can push to this repository is
+# trusted. Do not enable it where untrusted contributors can push branches.
+name: Eval live run
+
+on:
+  push:
+    branches: ["eval-run/**"]
+  workflow_dispatch:
+    inputs:
+      max-calls:
+        description: Per-command cap on model calls (spend guard)
+        default: "400"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: eval-live-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  live:
+    # A commit made by this workflow must not start another run.
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+      - name: Require the API key
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::error::ANTHROPIC_API_KEY is not set, so nothing was run and nothing will be committed."
+            exit 1
+          fi
+      - run: npm ci --ignore-scripts
+      - name: Run evals (API mode)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MAX_CALLS: ${{ inputs.max-calls || '400' }}
+        run: |
+          set -euo pipefail
+          day="$(date -u +%F)"
+          mkdir -p evals/runs
+          # Branches ending in -skill-<name> or -skill-<a>+<b> re-run only those skills' outcome eval (no trigger
+          # runs). The file name carries the time, so it sorts after the day's full run and the gate picks it up.
+          if [[ "$GITHUB_REF_NAME" =~ -skill-([a-z0-9-]+(\+[a-z0-9-]+)*)$ ]]; then
+            skills="${BASH_REMATCH[1]}"
+            args=()
+            IFS='+' read -r -a names <<< "$skills"
+            for name in "${names[@]}"; do args+=(--skill "$name"); done
+            out="evals/runs/outcome-$(date -u +%FT%H%MZ)-${skills//+/_}.json"
+            node src/cli.ts evals outcome run --tasks evals/outcome/tasks --skills skills "${args[@]}" \
+              --model claude-sonnet-5-5 --judge-model claude-opus-5-5 --runs 3 --max-calls "$MAX_CALLS" \
+              --out "$out" | tee -a "$GITHUB_STEP_SUMMARY"
+            test -f "$out"
+            exit 0
+          fi
+          for model in claude-haiku-5-5 claude-sonnet-5-5; do
+            node src/cli.ts evals trigger run --skills skills --cases evals/trigger/cases.yml \
+              --model "$model" --max-calls "$MAX_CALLS" --out "evals/runs/trigger-${day}-${model}.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+          # Branches ending in -trigger re-run only the cheap trigger eval.
+          if [[ "$GITHUB_REF_NAME" == *-trigger ]]; then exit 0; fi
+          node src/cli.ts evals outcome run --tasks evals/outcome/tasks --skills skills \
+            --model claude-sonnet-5-5 --judge-model claude-opus-5-5 --runs 3 --max-calls "$MAX_CALLS" \
+            --out "evals/runs/outcome-${day}.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          # Fail if a command printed "skipped" and wrote nothing: skipped is never a pass.
+          test -f "evals/runs/outcome-${day}.json"
+      # Commit whatever finished, even if a later command failed, so paid-for runs are never lost.
+      - name: Commit the run files
+        if: always()
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          day="$(date -u +%F)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add evals/runs/*.json 2>/dev/null || true
+          if git diff --cached --quiet; then echo "No run files to commit."; exit 0; fi
+          git commit -m "evals: live run ${day} [skip ci]"
+          git push origin "HEAD:refs/heads/${BRANCH}"

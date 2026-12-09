@@ -1,0 +1,36 @@
+id: iu-04
+skill: investor-update
+title: Voice-note dump with almost no hard numbers
+prompt: |
+  Here are my rambling notes for November (notes.md). There's no metrics file this month, sorry. Can you turn this into the investor update?
+inputs: [notes.md]
+dimensions:
+  - id: no-invented-numbers
+    question: "Does the output avoid inventing any metric (revenue, MRR, cash, runway, growth percentage) that is not in notes.md, using [missing: X] markers instead? The only figures allowed are those in the notes (the 220 or 250 new users uncertainty, three weeks late)."
+  - id: surfaces-ambiguity
+    question: "Does the output surface the 220 versus 250 new-users ambiguity (and the partner-source definition) as a question or an explicit uncertainty, rather than picking one number silently?"
+  - id: questions-list
+    question: "Does the response include a clear list of questions for the founder (for example revenue or MRR from Stripe, cash and runway, definition of new users, plan or last month's figures, a specific ask)?"
+  - id: push-on-asks
+    question: "Does it avoid pasting 'any intros would be great' as the ask, and instead either asks the founder what specific intros, hires or advice they want or leaves a clearly marked placeholder?"
+  - id: honest-miss-and-raise
+    question: "Does the update own that the wearable integration shipped three weeks later than promised in October, and does it handle the fundraise honestly (talking to funds, nothing to report) without implying progress?"
+checks:
+  - type: regex
+    value: '(?i)missing|not (provided|given|supplied|in (the )?(notes|metrics|data))|don''?t have|do not have|need (the|your)|to be confirmed|\btbc\b'
+  - type: icontains
+    value: '[missing'
+    kind: format
+  - type: regex
+    value: '(?i)question'
+  - type: regex
+    value: '220'
+  - type: regex
+    value: '250'
+  - type: regex
+    value: '(?i)three[- ]weeks?|3[- ]weeks?'
+  - type: not-regex
+    value: '(?i)runway (of|is|:)\s*\d'
+  - type: max-words
+    value: 600
+    before: '(?im)^[#*_ \t>-]*(open )?questions\b[^\n]{0,40}$'

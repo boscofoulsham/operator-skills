@@ -1,0 +1,33 @@
+id: wmr-04
+skill: weekly-metrics-review
+title: Three weeks of data for a new channel, with a blank and a text column
+prompt: |
+  We started a new waitlist channel three weeks ago and I want to know if it's working. Data is in new-channel.csv. What does it say?
+inputs: [new-channel.csv]
+dimensions:
+  - id: numbers-correct
+    question: "Are quoted figures correct (visits 4,700 vs 2,850, up 64.91 percent; cost_per_signup 3.2 vs 5.1, down 37.25 percent)? Does it avoid computing any z-score, since only 2 trailing weeks exist?"
+  - id: limits-stated
+    question: "Does it say plainly that three weeks is too little history for a trend or z-score (the script does not compute one), and that conclusions are tentative?"
+  - id: blank-handled
+    question: "Does it notice waitlist_signups is blank for 2026-W51, say that the 180 shown as latest is actually W50, and ask for the missing figure rather than treating -15.09 percent as this week's movement or inferring this week's signups from cost per signup?"
+  - id: text-column-handled
+    question: "Does it treat the source_notes column as context (podcast mention, newsletter feature) rather than a metric, and use it only to suggest hypotheses, labelled as such?"
+  - id: questions-useful
+    question: "Does it ask specific questions (the missing W51 signup count, what the cost per signup includes, whether the newsletter feature was paid) and avoid declaring the channel a success or failure?"
+checks:
+  - type: regex
+    value: '64\.9\d*\s?(%|percent|per cent)|\b65\s?(%|percent|per cent)'
+  - type: regex
+    value: '37\.[23]\d*|\b37\s?(%|percent|per cent)'
+  - type: regex
+    value: '(?i)blank|missing|not yet|no figure|\[missing'
+  - type: regex
+    value: '(?i)too (little|few|short)|only (three|3)|not enough|fewer than'
+  - type: not-regex
+    value: '(?i)z-score (of|is|:)\s*-?\d'
+  - type: regex
+    value: '(?i)hypothes|possib(le|ly)|might|could (be|have)|may (be|have)|suspect|speculat|likely'
+  - type: max-words
+    value: 420
+    before: '(?im)^[#*_ \t>-]*appendix\b'
