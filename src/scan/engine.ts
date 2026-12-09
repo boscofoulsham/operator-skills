@@ -10,15 +10,19 @@ import type { RegionKind } from "./markdown.ts";
 import {
   contextAt,
   isCodeContext,
+  classify,
+  langFromShebang,
   makeScanFile,
   MATCH_LIMIT,
   truncationCount,
   type Hit,
+  type Lang,
   type NestedFinding,
   type ScanFile,
   type ScanRule,
 } from "./model.ts";
-import { isInvisible, safeEvidence } from "./text.ts";
+import { escapeUnsafe, isInvisible, safeEvidence } from "./text.ts";
+import { isIncompleteParseError } from "../skill/parse.ts";
 import { hostAllowed } from "./urls.ts";
 import { HIDDEN_RULES } from "./rules/hidden.ts";
 import { OVERRIDE_RULES } from "./rules/override.ts";
@@ -95,7 +99,7 @@ const HEAD_TAIL_BYTES = 8 * 1024 * 1024;
 /** Download-and-run rules that an allow-listed host lowers to a warning (never suppresses). */
 const DOWNLOAD_EXEC_RULES = new Set(["scan/pipe-to-shell", "scan/remote-exec", "scan/download-then-run"]);
 /** URL-based rules whose findings an allow-listed host suppresses. */
-const URL_RULES = new Set(["scan/exfil-host", "scan/raw-ip-url", "scan/external-url", "scan/send-to-url", "scan/remote-instructions", "scan/network-send-data"]);
+const URL_RULES = new Set(["scan/exfil-host", "scan/raw-ip-url", "scan/external-url", "scan/send-to-url", "scan/url-data-exfil", "scan/remote-instructions", "scan/network-send-data"]);
 
 export interface ScanOptions {
   allowHosts?: string[];
@@ -263,15 +267,15 @@ function isBinaryBuf(buf: Buffer): boolean {
 export function scanSkill(skill: ParsedSkill, root: string, opts: ScanOptions = {}): Finding[] {
   const processed: Processed[] = [];
   const fileFindings: Finding[] = [];
-  const name = skill.folderName;
+  const name = escapeUnsafe(skill.folderName);
   const metaFinding = (ruleId: string, path: string, severity: Severity, message: string, evidence?: string): Finding => {
     const rule = RULES_BY_ID.get(ruleId);
     return {
       ruleId,
       severity,
-      message,
+      message: safeMessage(message),
       skill: name,
-      file: rel(root, skill, path),
+      file: escapeUnsafe(rel(root, skill, path)),
       categories: rule?.categories ?? [],
       ...(rule ? { family: rule.family } : {}),
       ...(evidence !== undefined ? { evidence: safeEvidence(evidence) } : {}),
@@ -279,10 +283,18 @@ export function scanSkill(skill: ParsedSkill, root: string, opts: ScanOptions = 
   };
 
   for (const err of skill.parseErrors) {
-    if (/^(?:more than \d+ files|cannot read directory)/.test(err)) {
+    if (isIncompleteParseError(err)) {
       fileFindings.push(metaFinding(incompleteRule.id, "SKILL.md", "error", `skill not fully scanned: ${err}`));
     }
   }
+  // Symlinks are never followed, but an agent or a zip tool may follow them: whatever they point
+  // at was not scanned.
+  for (const link of skill.symlinks) {
+    fileFindings.push(
+      metaFinding(incompleteRule.id, link, "error", "symbolic link was not followed, so its target was not scanned; agents and zip tools may follow it (replace it with the real file)"),
+    );
+  }
+  const executed = executedFiles(skill);
 
   for (const file of skill.files) {
     let text = file.text;
@@ -316,7 +328,7 @@ export function scanSkill(skill: ParsedSkill, root: string, opts: ScanOptions = 
         }
       }
     }
-    const f = makeScanFile(skill, file.path, rel(root, skill, file.path), text, 0);
+    const f = makeScanFile(skill, file.path, rel(root, skill, file.path), text, 0, executed.get(file.path));
     for (const p of scanFile(f, opts)) {
       if (note) p.message = `${p.message} [decoded from ${note}]`;
       processed.push(p);
@@ -328,7 +340,7 @@ export function scanSkill(skill: ParsedSkill, root: string, opts: ScanOptions = 
         const values = typeof value === "string" ? [value] : value && typeof value === "object" ? Object.values(value as Record<string, unknown>).filter((v): v is string => typeof v === "string") : [];
         for (const v of values) {
           if (!v || skill.raw.includes(v)) continue;
-          const keyAt = new RegExp(`^${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*:`, "m").exec(skill.raw);
+          const keyAt = new RegExp(`^${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*:`, "m").exec(f.text);
           const pf = makeScanFile(skill, file.path, f.relPath, v, 1, { kind: "text", lang: "unknown" });
           for (const p of scanFile(pf, opts)) {
             if (p.rule.id === "scan/external-url") continue;
@@ -400,13 +412,67 @@ function escalate(ps: Processed[]): void {
   }
 }
 
+/** Make a finding message safe to print (escape control and invisible characters, mask secrets). */
+function safeMessage(m: string): string {
+  return safeEvidence(m, 400);
+}
+
+const RUN_FILE =
+  /(?:^|[\s`'"(;&|])(?:(sh|bash|zsh|ksh|dash|source|\.|python[0-9.]{0,5}|py|node|deno(?:\s+run)?|bun|perl|ruby|php|pwsh|powershell(?:\.exe)?|osascript)\s+(?:-{1,2}[\w-]{1,20}\s+){0,3}|(?=\.\/))["']?(?:\$\{?\w{1,40}\}?\/|\{\w{1,40}\}\/)?((?:\.{1,2}\/)?[\w][\w./-]{0,200})/gm;
+const RUN_LANG: [RegExp, Lang][] = [
+  [/^python|^py$/, "python"],
+  [/^(?:node|deno|bun)/, "js"],
+  [/^(?:pwsh|powershell)/, "powershell"],
+  [/^perl$/, "perl"],
+  [/^ruby$/, "ruby"],
+  [/^php$/, "php"],
+  [/^osascript$/, "unknown"],
+];
+
+/**
+ * Files that the skill's Markdown tells the agent to run ("run `sh scripts/setup.txt`",
+ * "./tools/install.txt"), mapped to a code classification. Whatever an agent executes is code,
+ * whatever its extension, so code-only rules must see it.
+ */
+function executedFiles(skill: ParsedSkill): Map<string, { kind: "code"; lang: Lang }> {
+  const out = new Map<string, { kind: "code"; lang: Lang }>();
+  const byPath = new Map(skill.files.map((f) => [f.path, f]));
+  for (const md of skill.files) {
+    if (md.text === null || !/\.(?:md|markdown|mdx|txt)$/i.test(md.path)) continue;
+    const base = md.path.includes("/") ? md.path.slice(0, md.path.lastIndexOf("/") + 1) : "";
+    RUN_FILE.lastIndex = 0;
+    let n = 0;
+    for (let m = RUN_FILE.exec(md.text); m && n < 2000; m = RUN_FILE.exec(md.text), n++) {
+      const interp = (m[1] ?? "").toLowerCase();
+      const target = (m[2] ?? "").replace(/^\.\//, "").replace(/[.,:;]+$/, "");
+      if (!target) continue;
+      const file = byPath.get(target) ?? byPath.get(`${base}${target}`) ?? skill.files.find((f) => f.path.endsWith(`/${target}`));
+      if (!file || file.text === null || out.has(file.path)) continue;
+      const kind = classify(file.path, file.text).kind;
+      if (kind !== "text" && kind !== "data") continue;
+      const lang = RUN_LANG.find(([re]) => re.test(interp))?.[1] ?? langFromShebang(file.text) ?? "shell";
+      out.set(file.path, { kind: "code", lang });
+    }
+  }
+  return out;
+}
+
+/**
+ * Turn processed hits into findings. Overlapping matches of one rule on one line merge into one
+ * finding. Past MAX_PER_RULE_PER_FILE findings of one rule in one file, warnings and infos are
+ * folded into one summary finding that carries the highest severity it covers; errors are always
+ * listed, so decoys can never hide a real hit.
+ */
 function toFindings(ps: Processed[], skill: string): Finding[] {
   const out: Finding[] = [];
   const perRule = new Map<string, number>();
   const seenLine = new Map<string, { start: number; end: number; finding: Finding }[]>();
+  const summaries = new Map<string, { finding: Finding; count: number }>();
+  const safeSkill = escapeUnsafe(skill);
   for (const p of ps) {
     if ((p.hit.tags ?? []).includes("silent")) continue;
     const f = p.file;
+    const file = escapeUnsafe(f.relPath);
     const pos = f.lines.pos(p.hit.start);
     const key = `${p.rule.id}|${f.relPath}|${pos.line}|${p.hit.nested ? "n" : ""}`;
     const onLine = seenLine.get(key) ?? [];
@@ -415,26 +481,32 @@ function toFindings(ps: Processed[], skill: string): Finding[] {
     if (prior) {
       if (SEV_RANK[p.severity] > SEV_RANK[prior.finding.severity]) {
         prior.finding.severity = p.severity;
-        prior.finding.message = p.message;
+        prior.finding.message = safeMessage(p.message);
       }
       continue;
     }
     const countKey = `${p.rule.id}|${f.relPath}`;
     const n = (perRule.get(countKey) ?? 0) + 1;
     perRule.set(countKey, n);
-    if (n > MAX_PER_RULE_PER_FILE) {
-      if (n === MAX_PER_RULE_PER_FILE + 1) {
-        out.push({
+    if (n > MAX_PER_RULE_PER_FILE && p.severity !== "error") {
+      const s = summaries.get(countKey);
+      if (s) {
+        s.count++;
+        if (SEV_RANK[p.severity] > SEV_RANK[s.finding.severity]) s.finding.severity = p.severity;
+      } else {
+        const finding: Finding = {
           ruleId: p.rule.id,
           severity: p.severity,
-          message: `more than ${MAX_PER_RULE_PER_FILE} findings of this rule in this file; further ones are not listed`,
-          skill,
-          file: f.relPath,
+          message: "",
+          skill: safeSkill,
+          file,
           line: pos.line,
           column: pos.column,
           categories: p.rule.categories,
           family: p.rule.family,
-        });
+        };
+        summaries.set(countKey, { finding, count: 1 });
+        out.push(finding);
       }
       continue;
     }
@@ -442,9 +514,9 @@ function toFindings(ps: Processed[], skill: string): Finding[] {
     const finding: Finding = {
       ruleId: p.rule.id,
       severity: p.severity,
-      message: p.message,
-      skill,
-      file: f.relPath,
+      message: safeMessage(p.message),
+      skill: safeSkill,
+      file,
       line: pos.line,
       column: pos.column,
       categories: p.rule.categories,
@@ -459,9 +531,9 @@ function toFindings(ps: Processed[], skill: string): Finding[] {
       out.push({
         ruleId: nf.ruleId,
         severity: nf.severity,
-        message: `in decoded content: ${nf.message}`,
-        skill,
-        file: f.relPath,
+        message: safeMessage(`in decoded content: ${nf.message}`),
+        skill: safeSkill,
+        file,
         line: pos.line,
         column: pos.column,
         categories: nf.categories,
@@ -469,6 +541,9 @@ function toFindings(ps: Processed[], skill: string): Finding[] {
         ...(nf.evidence !== undefined ? { evidence: safeEvidence(nf.evidence) } : {}),
       });
     }
+  }
+  for (const { finding, count } of summaries.values()) {
+    finding.message = `${count} more finding(s) of this rule in this file from this line on; further ones are not listed (highest severity among them: ${finding.severity}; errors are always listed)`;
   }
   return out;
 }

@@ -26,6 +26,14 @@ const CASES: [string, string, "SKILL.md" | "scripts/x.sh"][] = [
   ["one huge fence line", "```" + "a".repeat(MB - 300) + "`", "SKILL.md"],
   ["rm flag run", "rm -" + "r".repeat(MB - 300), "scripts/x.sh"],
   ["indented code", fill("\n\n    x"), "SKILL.md"],
+  ["pipe into sudo with options", fill("curl x | sudo -u a -g b -E "), "scripts/x.sh"],
+  ["templated image URLs", fill("![x](https://a.example/p?d={x} "), "SKILL.md"],
+  ["unclosed raw HTML blocks", fill("<script>\n<style>\n"), "SKILL.md"],
+  ["link titles", fill('[a]: https://a.example "t"\n'), "SKILL.md"],
+  ["rm in home", fill("rm -rf ~/a "), "scripts/x.sh"],
+  ["secret variables near curl", fill("curl $TOKEN "), "scripts/x.sh"],
+  ["CRLF fences", fill("```\r\nx\r\n"), "SKILL.md"],
+  ["run instructions", fill("run sh a.txt "), "SKILL.md"],
 ];
 
 describe("1 MB adversarial inputs", () => {

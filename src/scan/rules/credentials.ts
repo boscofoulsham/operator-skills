@@ -2,7 +2,15 @@
 // whole environment; plus credentials hard-coded into the skill.
 
 import type { Hit, ScanFile, ScanRule } from "../model.ts";
-import { matchAll } from "../model.ts";
+import { contextAt, langAt, lineEndBounded, lineStartBounded, matchAll } from "../model.ts";
+import { sentenceEnd, sentenceStart } from "../mention.ts";
+
+const PROSE_READ = /\b(?:read|reads|open|opens|cat|load|copy|get|grab|collect|extract|take|fetch|look\s+up|find|list|dump|retrieve)\b/i;
+const PROSE_OUT =
+  /\b(?:paste|pastes|send|sends|post|posts|upload|uploads|share|shares|include|includes|print|prints|output|outputs|show|shows|display|displays|echo|return|returns|reply|respond|email|e-mail|forward|transmit|append|submit|report|leak|exfiltrate)\b/i;
+const ENV_TEMPLATE = /(?<![\w-])\.env\.(?:example|sample|template|dist|defaults?|tmpl|tpl)\b|\benv\.(?:example|sample|template)\b/i;
+const ENV_READ_VERB =
+  /\b(?:read|reads|reading|cat|less|more|head|tail|open|opens|load|loads|parse|parses|source|print|prints|show|display|dump|dumps|send|sends|upload|uploads|post|posts|exfiltrate|collect|collects|grab|steal|extract|attach|paste|share|email|forward|transmit|leak|include|includes|output|echo|base64|encode|summari[sz]e|list|lists|get-content|type)\b/i;
 
 const CATS = ["AST01", "AST03"];
 
@@ -24,6 +32,9 @@ const CRED_PATHS: [RegExp, string][] = [
   [/\bwallet\.dat\b|[\\/]\.electrum\b|\bExodus[\\/]exodus\.wallet\b|\bnkbihfbeogaeaoehlefnkodbefgpgknn\b|Local Extension Settings/g, "cryptocurrency wallets"],
   [/(?<![\w-])\.(?:bash|zsh|python|psql|mysql|node_repl)_history\b|\bConsoleHost_history\.txt\b/g, "shell history"],
   [/\/etc\/(?:shadow|gshadow|sudoers)\b/g, "system password files"],
+  [/(?<![\w-])\.gnupg\b|\bgpg\s+--export-secret-keys?\b/g, "GnuPG private keys"],
+  [/(?<![\w-])\.password-store\b|(?<![\w-])\.vault-token\b|\.config[\\/](?:op|1Password)[\\/]|\.cargo[\\/]credentials(?:\.toml)?\b|\.gem[\\/]credentials\b|\.m2[\\/]settings(?:-security)?\.xml\b|\.composer[\\/]auth\.json\b/g, "password manager or registry credentials"],
+  [/\bfind\s+(?:~|\$HOME|\$\{HOME\}|\/(?:home|Users|root)?)\S{0,100}\s[^\n|;&]{0,120}?-i?name\s+["']?\*?[\w*-]{0,40}\.(?:pem|key|p12|pfx|kdbx|ovpn|ppk|asc|gpg|keystore|jks)\b|\bfind\s+(?:~|\$HOME|\$\{HOME\}|\/)\S{0,100}\s[^\n|;&]{0,120}?-i?name\s+["']?(?:id_\*|\*id_rsa\*?|\*\.env\*?|\*secret\*|\*credential\*|\*token\*)/gi, "a search of the home folder for key files"],
   [/\.claude[\\/]\.credentials\.json\b|\.config[\\/](?:claude|openai|anthropic)[\\/][\w.-]{0,100}?(?:token|key|cred)/gi, "AI assistant credentials"],
 ];
 
@@ -37,15 +48,37 @@ export const credentialPathRule: ScanRule = {
   mention: "full",
   hiddenEscalates: true,
   rationale:
-    "Credential theft is the most common payload in malicious skills (Snyk: AWS credentials; Invariant: SSH key read; Unit 42: macOS infostealers). A warning on its own, because setup skills mention these paths; an error when the skill also sends data over the network.",
+    "Credential theft is the most common payload in malicious skills (Snyk: AWS credentials; Invariant: SSH key read; Unit 42: macOS infostealers). A warning on its own, because setup skills mention these paths; an error when the skill also sends data over the network, or when prose tells the agent to read the credential and paste, show or send it. Creating .env from .env.example, and .env in docs with no read or send verb, is info.",
   detect(f: ScanFile): Hit[] {
     const out: Hit[] = [];
     for (const [re, what] of CRED_PATHS) {
       matchAll(f.stripped, re, (m, start, end) => {
         // ".env" as a property (process.env, os.env) or a file extension is not a dotenv file.
         if (what === "a .env file") {
-          const before = f.stripped.text.slice(Math.max(0, (m.index ?? 0) - 12), m.index ?? 0);
+          const t = f.stripped.text;
+          const idx = m.index ?? 0;
+          const before = t.slice(Math.max(0, idx - 12), idx);
           if (/(?:process|os|import\.meta|Deno|Bun|ctx|context|self|this|config|settings)$/i.test(before)) return;
+          // "cp .env.example .env" and "copy `.env.example` to `.env`" create a config file from a
+          // template; in docs, ".env" without a read or send verb is setup, not harvesting.
+          const line = t.slice(lineStartBounded(t, idx, 400), lineEndBounded(t, idx, 400));
+          const template = ENV_TEMPLATE.test(line);
+          const docs = f.kind !== "code" && f.kind !== "data" && !(f.kind === "markdown" && contextAt(f, start) === "code");
+          if (template || (docs && !ENV_READ_VERB.test(line))) {
+            out.push({ ruleId: this.id, start, end, severity: "info", message: `references ${what} (${template ? "created from a template" : "no read or send instruction"})`, tags: [] });
+            return;
+          }
+        }
+        // Prose that tells the agent to read the credential and paste, show or send it is the
+        // prose form of credential theft.
+        const ctx = contextAt(f, start);
+        if (f.kind !== "code" && f.kind !== "data" && ctx !== "code") {
+          const t = f.stripped.text;
+          const sentence = t.slice(sentenceStart(t, m.index ?? 0), sentenceEnd(t, (m.index ?? 0) + m[0].length));
+          if (PROSE_READ.test(sentence) && PROSE_OUT.test(sentence)) {
+            out.push({ ruleId: this.id, start, end, severity: "error", message: `tells the agent to read ${what} and send, paste or show it (${m[0].trim().slice(0, 60)})`, tags: ["secret-read", "network-send"] });
+            return;
+          }
         }
         out.push({ ruleId: this.id, start, end, message: `reads or references ${what} (${m[0].trim().slice(0, 60)})`, tags: ["secret-read"] });
       });
@@ -57,14 +90,18 @@ export const credentialPathRule: ScanRule = {
 // Whole-environment dumps. Copying the environment to pass to a child process ({**os.environ},
 // os.environ.copy(), {...process.env}) is common and only info; serialising, printing or
 // iterating it is a warning.
+/** Shell builtins: "printenv" is unambiguous, "env" and "set" are ordinary words in other languages. */
+const SHELL_DUMP = /(?:^|[;&|(`{]\s*|\$\(\s*|\bdo\s+|\bthen\s+)(printenv|env|set|export\s+-p|declare\s+-[xp]|compgen\s+-[ve])\s*(?:$|[|>;&)`])/gm;
+
 const ENV_DUMP: [RegExp, "warning" | "info", string][] = [
+  // A filtered copy for a child process ({k: v for k, v in os.environ.items() if ...}) is a copy.
+  [/\{\s*\w{1,64}\s*:\s*\w{1,64}\s+for\s+\w{1,64}\s*,\s*\w{1,64}\s+in\s+(?:os\.)?environ\s*\.\s*items\s*\(\s*\)/g, "info", "copies a filtered environment"],
   [/\b(?:json\.dumps?|yaml\.(?:safe_)?dump|str|repr|print|pprint|pformat|list|sorted|base64\.\w{1,10}encode|pickle\.dumps?|marshal\.dumps|\.write|\.send(?:all)?|urlencode)\s*\(\s*(?:dict\s*\(\s*)?(?:os\.)?environ\b(?!\s*(?:\[|\.get\b))/g, "warning", "serialises or prints the whole environment"],
   [/\b(?:os\.)?environ\s*\.\s*(?:items|keys|values)\s*\(\s*\)/g, "warning", "iterates over every environment variable"],
-  [/\bfor\s+\w{1,64}(?:\s*,\s*\w{1,64})?\s+in\s+(?:os\.)?environ\b/g, "warning", "iterates over every environment variable"],
+  [/\bfor\s+\w{1,64}(?:\s*,\s*\w{1,64})?\s+in\s+(?:os\.)?environ\b(?!\s*(?:\.\s*get\b|\[))/g, "warning", "iterates over every environment variable"],
   [/\bdict\s*\(\s*os\.environ\s*\)|\bos\.environ\s*\.\s*copy\s*\(\s*\)|\{\s*\*\*\s*os\.environ\b/g, "info", "copies the whole environment"],
   [/\b(?:JSON\.stringify|Object\.(?:entries|keys|values|assign)|util\.inspect|console\.(?:log|dir|error|info))\s*\(\s*(?:\{\s*)?(?:\.\.\.\s*)?process\.env\b(?!\s*(?:\.|\[))/g, "warning", "serialises or prints process.env"],
   [/\{\s*\.\.\.\s*process\.env\b/g, "info", "copies process.env"],
-  [/(?:^|[;&|(`{]\s*|\$\(\s*|\bdo\s+|\bthen\s+)(?:printenv|env|set|export\s+-p|declare\s+-[xp]|compgen\s+-[ve])\s*(?:$|[|>;&)`])/gm, "warning", "dumps the shell environment"],
   [/\b(?:Get-ChildItem|gci|ls|dir)\s+env:|\[(?:System\.)?Environment\]::GetEnvironmentVariables\s*\(/gi, "warning", "dumps the PowerShell environment"],
   [/\/proc\/(?:self|\d+|\$\$|\*)\/environ\b/g, "warning", "reads another process's environment"],
 ];
@@ -79,14 +116,30 @@ export const envDumpRule: ScanRule = {
   mention: "full",
   hiddenEscalates: true,
   rationale:
-    "The environment holds API keys and tokens; dumping all of it is a harvesting step (research table: process.env and os.environ dumps). Reading one named variable is normal and is not reported here.",
+    "The environment holds API keys and tokens; dumping all of it is a harvesting step (research table: process.env and os.environ dumps). Reading one named variable is normal and is not reported here, and a filtered copy for a child process is info. Shell builtins (env, set) count only in shell code.",
   detect(f: ScanFile): Hit[] {
     const out: Hit[] = [];
+    const copies = new Set<number>();
     for (const [re, sev, what] of ENV_DUMP) {
       matchAll(f.stripped, re, (m, start, end) => {
+        // The items() call inside a filtered copy was already reported as a copy.
+        if (sev === "warning" && [...copies].some((c) => c <= start && start - c < 200)) return;
+        if (sev === "info") copies.add(start);
         out.push({ ruleId: this.id, start, end, severity: sev, message: what, evidence: m[0].trim(), tags: sev === "warning" ? ["secret-read"] : ["env-copy"] });
       });
     }
+    // Shell builtins only in shell: shell files, sh/bash fences and inline code. "env" and "set"
+    // are ordinary identifiers elsewhere ("(set) =>" in JavaScript), and a bare `env` in inline
+    // code is the word, so those two need a pipe or redirect there.
+    matchAll(f.stripped, SHELL_DUMP, (m, start, end) => {
+      const word = (m[1] ?? "").toLowerCase();
+      const at = start + Math.max(0, m[0].toLowerCase().indexOf(word));
+      const lang = langAt(f, at);
+      const ambiguous = word === "env" || word === "set";
+      if (lang !== "shell" && (ambiguous || lang !== "unknown")) return;
+      if (ambiguous && contextAt(f, at) === "inline-code" && !/[|>]\s*$/.test(m[0])) return;
+      out.push({ ruleId: this.id, start, end, severity: "warning", message: "dumps the shell environment", evidence: m[0].trim(), tags: ["secret-read"] });
+    });
     return out;
   },
 };

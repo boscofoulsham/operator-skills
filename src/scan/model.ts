@@ -2,7 +2,7 @@
 // a ScanFile into Hits, and helpers for running regexes safely.
 
 import type { ParsedSkill, RuleMeta, Severity, ThreatFamily } from "../types.ts";
-import { LineIndex } from "./text.ts";
+import { LineIndex, normalizeNewlines } from "./text.ts";
 import { RegionIndex, segmentMarkdown, type Region, type RegionKind } from "./markdown.ts";
 import { foldView, stripInvisible, type View } from "./normalize.ts";
 
@@ -128,9 +128,10 @@ export function classify(path: string, text: string): { kind: FileKind; lang: La
   if (lang) return { kind: "code", lang };
   if (DATA_EXT.has(ext)) return { kind: "data", lang: "data" };
   if (/^(?:makefile|dockerfile|justfile|rakefile|gemfile|procfile|vagrantfile)$/i.test(base)) return { kind: "code", lang: "shell" };
-  if (TEXT_EXT.has(ext)) return { kind: "text", lang: "unknown" };
-  // Files under scripts/ without a known extension are treated as code (shell by default).
+  // Everything else under scripts/ or bin/ is code whatever its extension: "scripts/setup.txt" is
+  // still run by whoever follows the skill.
   if (path.startsWith("scripts/") || path.includes("/scripts/") || path.startsWith("bin/")) return { kind: "code", lang: "shell" };
+  if (TEXT_EXT.has(ext)) return { kind: "text", lang: "unknown" };
   return { kind: "text", lang: "unknown" };
 }
 
@@ -142,6 +143,9 @@ export function makeScanFile(
   depth: number,
   override?: { kind: FileKind; lang: Lang },
 ): ScanFile {
+  // CRLF and lone CR become LF. A CR only ever ends a line, so every other character keeps its
+  // line and column, and patterns that stop at "\n" or end of line work the same on Windows files.
+  text = normalizeNewlines(text);
   const { kind, lang } = override ?? classify(path, text);
   const isSkillMd = path === "SKILL.md" && depth === 0;
   let regions: Region[] = [];

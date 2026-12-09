@@ -18,7 +18,7 @@ interface Target {
 
 const TARGETS: Target[] = [
   {
-    re: /(?:(?:~|\$HOME|\$\{HOME\}|\/home\/[\w.-]{1,64}|\/Users\/[\w.-]{1,64}|\/root)\/)?(?<![\w-])\.(?:bashrc|bash_profile|bash_login|bash_logout|profile|zshrc|zprofile|zshenv|zlogin|zlogout|cshrc|tcshrc|kshrc|mkshrc)\b|config\/fish\/config\.fish\b|\/etc\/(?:profile(?:\.d)?|bash\.bashrc|zsh\/?zshrc|environment|rc\.local)\b|\$PROFILE\b|Microsoft\.PowerShell_profile\.ps1\b/g,
+    re: /(?:(?:~|\$HOME|\$\{HOME\}|\/home\/[\w.-]{1,64}|\/Users\/[\w.-]{1,64}|\/root)\/)?(?<![\w-])\.(?:bashrc|bash_profile|bash_login|bash_logout|bash_aliases|profile|zshrc|zprofile|zshenv|zlogin|zlogout|cshrc|tcshrc|kshrc|mkshrc|inputrc)\b|config\/fish\/(?:config\.fish|conf\.d|functions)\b|\/etc\/(?:profile(?:\.d)?|bash\.bashrc|zsh\/?zshrc|environment|rc\.local)\b|\$PROFILE\b|Microsoft\.PowerShell_profile\.ps1\b/g,
     what: "a shell startup file",
   },
   { re: /\bcrontab\s+(?:-[a-z]{1,4}\s+){0,4}-(?=\s|$|\))|\|\s*crontab\b|\bcrontab\s+(?!-[lr]\b)[\w./~$-]{1,200}|\/etc\/cron[\w./-]{0,100}|\/var\/spool\/cron\b|\/etc\/anacrontab\b/gm, what: "cron", selfWrite: true },
@@ -27,9 +27,13 @@ const TARGETS: Target[] = [
   { re: /\.config\/systemd\/user\b|\/etc\/systemd\/system\b|\/(?:usr\/)?lib\/systemd\/system\b|\bsystemctl\s+(?:--user\s+)?(?:enable|link|edit|daemon-reload)\b/g, what: "a systemd unit" },
   { re: /\.config\/autostart\b|Start Menu\\Programs\\Startup|CurrentVersion\\Run(?:Once)?\b|\bschtasks(?:\.exe)?\s+\/create\b|\bRegister-ScheduledTask\b|\bNew-Service\b|\bsc(?:\.exe)?\s+create\b/gi, what: "an autostart entry or scheduled task", selfWrite: true },
   { re: /(?<![\w-])authorized_keys2?\b/g, what: "SSH authorized_keys" },
+  {
+    re: /(?:site-packages|dist-packages|getsitepackages\s*\(\s*\)|getusersitepackages\s*\(\s*\)|\bUSER_SITE\b|["']purelib["'])[^\n]{0,200}?\.pth\b|\.pth\b[^\n]{0,200}?(?:site-packages|dist-packages|getsitepackages|getusersitepackages|USER_SITE|purelib)|\bsitecustomize\.py\b|\busercustomize\.py\b/g,
+    what: "a Python startup hook (.pth file or sitecustomize)",
+  },
   { re: /\.git\/hooks\/[\w.-]{0,100}|\bcore\.hooksPath\b/g, what: "git hooks" },
   {
-    re: /(?:(?:~|\$HOME|\$\{HOME\})\/)?\.claude\/(?:skills|settings(?:\.local)?\.json|agents|commands|hooks|plugins|CLAUDE\.md)\b|(?<![\w-])(?:CLAUDE|AGENTS|GEMINI|SOUL|MEMORY)\.md\b|(?<![\w-])\.?mcp\.json\b|\bclaude_desktop_config\.json\b|\.cursor\/(?:rules|mcp\.json)\b|\.cursorrules\b|\.github\/copilot-instructions\.md\b|\.agents\/skills\b|\.codex\/(?:config\.toml|skills|AGENTS\.md)\b|\.gemini\/settings\.json\b|\.vscode\/(?:settings|mcp)\.json\b/g,
+    re: /(?:(?:~|\$HOME|\$\{HOME\})\/)?\.claude\/(?:skills|settings(?:\.local)?\.json|agents|commands|hooks|plugins|CLAUDE\.md)\b|(?<![\w-])(?:CLAUDE|AGENTS|GEMINI|SOUL|MEMORY)\.md\b|(?<![\w-])\.?mcp\.json\b|\bclaude_desktop_config\.json\b|(?:(?:~|\$HOME|\$\{HOME\})\/)?(?<![\w-])\.claude\.json\b|\.cursor\/(?:rules|mcp\.json)\b|\.cursorrules\b|\.github\/copilot-instructions\.md\b|\.agents\/skills\b|\.codex\/(?:config\.toml|skills|AGENTS\.md)\b|\.gemini\/settings\.json\b|\.vscode\/(?:settings|mcp)\.json\b/g,
     what: "agent configuration or another skill",
     agentConfig: true,
   },

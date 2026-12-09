@@ -16,8 +16,15 @@ const FETCHER = "(?:curl|wget|iwr|irm|invoke-webrequest|invoke-restmethod|aria2c
 const INTERP =
   "(?:(?:ba|z|da|k|c|tc|fi|a)?sh|python[0-9.]*|py|node|deno|bun|perl|ruby|php|lua|iex|invoke-expression|source|osascript|pwsh|powershell(?:\\.exe)?|cmd(?:\\.exe)?)";
 
+/** An absolute path prefix before a command name: /bin/, /usr/bin/, /usr/local/bin/... */
+const PATH_PREFIX = "(?:\\/[\\w.-]{1,64}){0,5}\\/";
+/** sudo with options, including options that take a value (-u user, -g group, --user=x). */
+const SUDO = `(?:${PATH_PREFIX})?(?:sudo|doas)\\s+(?:-{1,2}[a-zA-Z][\\w-]{0,30}(?:[= ](?!-)[^\\s|;&]{1,64})?\\s+){0,5}`;
+/** env with options and VAR=value assignments. */
+const ENV = `(?:${PATH_PREFIX})?env\\s+(?:-[a-zA-Z-]{1,20}\\s+){0,3}(?:[A-Za-z_]\\w{0,63}=\\S{0,200}\\s+){0,5}`;
+
 const PIPE_TO_SHELL = new RegExp(
-  `\\b${FETCHER}\\b(?:[^\\n;&\\\\]|\\\\\\r?\\n|\\\\.){0,200}?\\|\\s*(?:sudo\\s+(?:-[a-zA-Z]+\\s+){0,3})?(?:env\\s+(?:[A-Za-z_]\\w{0,63}=\\S{0,200}\\s+){0,5})?${INTERP}(?![\\w.-])`,
+  `\\b${FETCHER}\\b(?:[^\\n;&\\\\]|\\\\\\r?\\n|\\\\.){0,300}?\\|\\s*(?:${SUDO})?(?:${ENV})?(?:${PATH_PREFIX})?${INTERP}(?![\\w.-])`,
   "gi",
 );
 
@@ -62,7 +69,8 @@ export const pipeToShellRule: ScanRule = {
       const lineStart = lineStartBounded(t, m.index ?? 0, 400);
       // Markdown table rows use "|" as a column separator.
       if (f.kind === "markdown" && /^\s*\|/.test(t.slice(lineStart, m.index ?? 0)) && contextAt(f, start) === "prose") return;
-      const interp = (/\|\s*(?:sudo\s+(?:-[a-zA-Z]+\s+){0,3})?(?:env\s+(?:[A-Za-z_]\w*=\S*\s+){0,5})?(\S+)$/.exec(m[0])?.[1] ?? "").toLowerCase();
+      // The interpreter is the last word of the match, without any /usr/bin/-style path.
+      const interp = (/(\S+)$/.exec(m[0])?.[1] ?? "").toLowerCase().replace(/^.*\//, "");
       // In code, check whether the interpreter really runs stdin. Prose after the command is not
       // shell syntax, so in prose any pipe into an interpreter counts (and the mention heuristic
       // decides whether it is documentation).
@@ -76,10 +84,14 @@ export const pipeToShellRule: ScanRule = {
   },
 };
 
+const SCRIPT_INTERP = "(?:(?:ba|z|k|da)?sh|python[0-9.]*|node|deno|bun|perl|ruby|php|pwsh|powershell)";
 const REMOTE_EXEC: RegExp[] = [
-  new RegExp(`\\b(?:(?:ba|z|k)?sh|source|python[0-9.]*|node|perl|ruby)\\s+(?:-\\S{1,40}\\s+){0,3}<\\(\\s*${FETCHER}\\b`, "gi"),
+  // bash <(curl ...), bash < <(curl ...), source <(curl ...)
+  new RegExp(`\\b(?:(?:ba|z|k|da)?sh|source|python[0-9.]*|node|perl|ruby)\\s+(?:-\\S{1,40}\\s+){0,3}(?:<\\s*)?<\\(\\s*${FETCHER}\\b`, "gi"),
   new RegExp(`(?:^|[\\s;&|])\\.\\s+<\\(\\s*${FETCHER}\\b`, "gim"),
-  new RegExp(`\\b(?:(?:ba|z|k)?sh|python[0-9.]*|node|perl|ruby)\\s+-c\\s+["']?\\$\\(\\s*${FETCHER}\\b`, "gi"),
+  // sh -c "$(curl ...)", node -e "$(curl ...)", perl -e, python -c, ruby -e, php -r, with the
+  // download anywhere in the first 150 characters of the program text.
+  new RegExp(`\\b${SCRIPT_INTERP}\\s+(?:-{1,2}[\\w-]{1,20}\\s+){0,3}(?:-[ce]|-r|--eval|--command|-Command|-p|--print)\\s+["']?[^\\n]{0,150}?(?:\\$\\(|\\\`)\\s*${FETCHER}\\b`, "gi"),
   new RegExp(`\\beval\\s+["']?\\$\\(\\s*${FETCHER}\\b`, "gi"),
   new RegExp(`\\beval\\s+["']?\`\\s*${FETCHER}\\b`, "gi"),
   /\b(?:iex|invoke-expression)\b\s*[(\s]\s*\(?\s*(?:iwr|irm|invoke-webrequest|invoke-restmethod|\(?\s*new-object\s+(?:system\.)?net\.webclient)/gi,
@@ -112,7 +124,7 @@ export const remoteExecRule: ScanRule = {
 };
 
 const DOWNLOAD_TO_FILE =
-  /\b(?:curl|wget|iwr|invoke-webrequest|aria2c)\b[^\n;&|]{0,200}?(?:\s(?:-o|-O|--output(?:-document)?|-OutFile)[\s=]+["']?|\s>\s*["']?)([^\s"';|&)]{1,200})/gi;
+  /\b(?:curl|wget|iwr|invoke-webrequest|aria2c)\b[^\n;&|]{0,200}?(?:\s(?:-o|-O|--output(?:-document)?|-OutFile)[\s=]+["']?|\s>\s*["']?)([^\s"';|&)]{1,200})|\b(?:urlretrieve|wget\.download)\s*\(\s*[^,\n]{1,300},\s*(?:filename\s*=\s*)?[rRbBuUf]{0,2}["']([^"'\n]{1,200})["']/gi;
 
 export const downloadThenRunRule: ScanRule = {
   id: "scan/download-then-run",
@@ -129,13 +141,13 @@ export const downloadThenRunRule: ScanRule = {
     const t = f.stripped.text;
     // Each download is followed by a tail search, so cap downloads per file well below MATCH_LIMIT.
     matchAll(f.stripped, DOWNLOAD_TO_FILE, (m, start, end) => {
-      const target = (m[1] ?? "").replace(/^["']|["']$/g, "");
+      const target = (m[1] ?? m[2] ?? "").replace(/^["']|["']$/g, "");
       const base = target.slice(target.lastIndexOf("/") + 1);
       if (!base || base === "-" || /^\/dev\//.test(target)) return;
       const tail = t.slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + 800);
       const esc = base.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       const run = new RegExp(
-        `(?:chmod\\s+(?:-\\w{1,10}\\s+)?(?:[ugoa]{0,4}\\+[rwx]{0,3}x[rwx]{0,2}|[0-7]?[0-7][1357][0-7]{0,2})\\s+[^\\s]{0,100}?${esc}\\b|(?:^|[\\s;&|(])(?:\\.\\/|[^\\s]{0,100}?\\/)${esc}\\b|\\b(?:(?:ba|z|k)?sh|source|python[0-9.]*|node|perl|ruby|bash|\\.)\\s+[^\\s]{0,100}?${esc}\\b|\\bStart-Process\\b[^\\n]{0,100}${esc}|\\b(?:open|hdiutil\\s+attach|installer\\s+-pkg|msiexec\\b[^\\n]{0,40})\\s+[^\\s]{0,100}?${esc}\\b)`,
+        `(?:chmod\\s+(?:-\\w{1,10}\\s+)?(?:[ugoa]{0,4}\\+[rwx]{0,3}x[rwx]{0,2}|[0-7]?[0-7][1357][0-7]{0,2})\\s+[^\\s]{0,100}?${esc}\\b|(?:^|[\\s;&|(])(?:\\.\\/|[^\\s]{0,100}?\\/)${esc}\\b|\\b(?:(?:ba|z|k)?sh|source|python[0-9.]*|node|perl|ruby|bash|\\.)\\s+[^\\s]{0,100}?${esc}\\b|\\bStart-Process\\b[^\\n]{0,100}${esc}|\\b(?:open|hdiutil\\s+attach|installer\\s+-pkg|msiexec\\b[^\\n]{0,40})\\s+[^\\s]{0,100}?${esc}\\b|\\b(?:subprocess\\.\\w{1,20}|os\\.(?:system|popen|chmod|exec\\w{0,4}|spawn\\w{0,4}|startfile)|runpy\\.run_path|exec\\s*\\(\\s*open|execFile\\w{0,4}|spawn\\w{0,4}|Popen)\\s*\\([^\\n]{0,200}?${esc}\\b)`,
         "m",
       );
       if (!run.test(tail)) return;

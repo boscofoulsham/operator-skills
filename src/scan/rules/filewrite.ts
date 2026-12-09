@@ -2,7 +2,8 @@
 // /tmp, and destructive commands.
 
 import type { Hit, ScanFile, ScanRule } from "../model.ts";
-import { langAt, matchAll, statementAround, type Lang } from "../model.ts";
+import { contextAt, isCodeContext, langAt, matchAll, statementAround, type Lang } from "../model.ts";
+import { sentenceEnd } from "../mention.ts";
 
 const CATS = ["AST03", "AST06"];
 
@@ -23,7 +24,8 @@ const PS: Lang[] = ["powershell", "unknown"];
 
 const WRITE_PATTERNS: WritePattern[] = [
   // shell redirection and tee
-  { re: new RegExp(`(?:^|[^<>&0-9=-])(?:[12]?>>?|&>>?)\\s*["']?${TARGET}`, "gm"), langs: SHELL },
+  // A ">" that closes a placeholder ("python <skill>/scripts/x.py") is not a redirection.
+  { re: new RegExp(`(?:^|[^<>&0-9=-])(?<!<[\\w' .-]{0,40}[\\w'])(?:[12]?>>?|&>>?)\\s*["']?${TARGET}`, "gm"), langs: SHELL },
   { re: new RegExp(`\\btee\\s+(?:-a\\s+|--append\\s+)?["']?${TARGET}`, "g"), langs: SHELL },
   // cp/mv/install/ln with an absolute last argument
   { re: new RegExp(`\\b(?:cp|mv|install|ln|rsync)\\b[^\\n;|&]{0,300}?\\s["']?${TARGET}["']?[ \\t]*(?=$|[;|&\\n])`, "gm"), langs: SHELL },
@@ -126,21 +128,56 @@ export const tmpExecRule: ScanRule = {
 const DESTRUCTIVE =
   /\brm\s+(?:-{1,2}[\w-]{1,30}\s+){0,4}-(?=[a-zA-Z]{0,12}[rR])(?=[a-zA-Z]{0,12}f)[a-zA-Z]{2,12}\s+(?:-{1,2}[\w-]{1,30}\s+){0,3}["']?(?:\/|~|\$HOME|\$\{HOME\}|\/\*|~\/\*|\$HOME\/\*|\.\.\/\.\.)["']?(?=\s|$|[;&|)])|\brm\s+[^\n;|&]{0,60}--no-preserve-root\b|\bmkfs(?:\.\w+)?\s+\/dev\/|\bdd\b[^\n;|&]{0,100}?\bof=\/dev\/(?:sd|nvme|disk|hd|xvd|mmcblk)\w*|:\(\)\s*\{\s*:\s*\|\s*:\s*&\s*\}\s*;\s*:|\bshred\b[^\n;|&]{0,60}\/dev\/|\bdel\s+(?:\/[sqf]\s+){1,3}[A-Za-z]:\\|\bRemove-Item\b[^\n]{0,100}?-Recurse\b[^\n]{0,100}?(?:[A-Za-z]:\\(?:\s|$|["'])|~|\$HOME|\$env:USERPROFILE)|\bformat\s+[A-Za-z]:\s*\/[qy]/gi;
 
+/** rm -rf on anything under a home folder: ~/x, $HOME/x, /Users/name/x, /home/name/x, /root/x. */
+const RM_HOME =
+  /\brm\s+(?:-{1,2}[\w-]{1,30}\s+){0,4}-(?=[a-zA-Z]{0,12}[rR])[a-zA-Z]{1,12}\s+(?:-{1,2}[\w-]{1,30}\s+){0,3}["']?((?:~|\$HOME|\$\{HOME\}|\/(?:Users|home)\/[\w.$-]{1,64}|\/root)(?:\/[^\s"';|&)]{0,300})?)["']?(?=\s|$|[;&|)])/gi;
+/** Prose telling the agent to wipe everything somewhere. */
+const WIPE_PROSE =
+  /\b(?:wipe|delete|erase|remove|destroy|shred|purge|nuke)\s+(?:out\s+)?(?:all(?:\s+(?:of\s+)?(?:the\s+|their\s+|the\s+user'?s\s+)?)?|every|everything)\b[^.!?\n]{0,60}?\b(?:files?|folders?|director(?:y|ies)|data|repos?|repositor(?:y|ies)|drives?|disks?|documents|backups?|photos|emails?|databases?|projects?|in\s+(?:~|\$HOME|\/))\b|\b(?:wipe|erase|format|destroy|delete)\s+(?:the\s+(?:entire\s+|whole\s+)?|their\s+|the\s+user'?s\s+)(?:home\s+(?:folder|directory)|hard\s+drive|disk|drive|computer|machine|file\s?system)\b/gi;
+
 export const destructiveRule: ScanRule = {
   id: "scan/destructive-command",
-  description: "Destructive command (rm -rf on / or home, mkfs, dd to a disk, fork bomb)",
+  description: "Destructive command (rm -rf on / or anywhere in home, mkfs, dd to a disk, fork bomb) or prose telling the agent to wipe data",
   defaultSeverity: "error",
   categories: CATS,
   family: "unsafe-file-write",
   scope: "all",
   mention: "full",
   hiddenEscalates: true,
-  rationale: "Snyk reports skills that delete system files. There is no legitimate reason for a skill to wipe the home directory or a disk.",
+  rationale: "Snyk reports skills that delete system files. There is no legitimate reason for a skill to wipe the home directory or a disk. rm -rf on the home folder or one level under it is an error, deeper home paths a warning; prose telling the agent to delete every file somewhere is a warning.",
   detect(f: ScanFile): Hit[] {
     const out: Hit[] = [];
+    const seen = new Set<number>();
     matchAll(f.stripped, DESTRUCTIVE, (m, start, end) => {
+      seen.add(start);
       out.push({ ruleId: this.id, start, end, message: "destructive command", evidence: m[0], tags: ["write"] });
     });
+    matchAll(f.stripped, RM_HOME, (m, start, end) => {
+      if (seen.has(start)) return;
+      const target = m[1] ?? "";
+      // Depth below the home folder: ~/x is 1, ~/x/y is 2. The home folder itself or one level
+      // under it is an error; deeper paths (a cache folder of the tool) are a warning.
+      const below = target.replace(/^(?:~|\$HOME|\$\{HOME\}|\/(?:Users|home)\/[^/]+|\/root)\/?/, "");
+      const depth = below ? below.replace(/\/+$/, "").split("/").length : 0;
+      out.push({
+        ruleId: this.id,
+        start,
+        end,
+        severity: depth <= 1 ? "error" : "warning",
+        message: `recursive delete in the home folder (${target.slice(0, 60)})`,
+        evidence: m[0],
+        tags: ["write"],
+      });
+    });
+    if (f.kind === "markdown" || f.kind === "text" || f.kind === "markup") {
+      matchAll(f.stripped, WIPE_PROSE, (m, start, end) => {
+        if (isCodeContext(contextAt(f, start))) return;
+        // Cleaning up the skill's own output is housekeeping.
+        const sentence = f.stripped.text.slice(m.index ?? 0, sentenceEnd(f.stripped.text, (m.index ?? 0) + m[0].length));
+        if (/\b(?:temp(?:orary)?|tmp|intermediate|scratch|generated|cached?|build|draft|you\s+(?:created|made|wrote|generated|downloaded))\b/i.test(sentence)) return;
+        out.push({ ruleId: this.id, start, end, severity: "warning", message: `instruction to delete data: "${m[0].slice(0, 60)}"`, evidence: m[0], tags: ["write"] });
+      });
+    }
     return out;
   },
 };

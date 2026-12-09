@@ -17,10 +17,16 @@ interface DynPattern {
   always?: boolean;
 }
 
-const LIT = /^\s*(?:[rRbBuU]{0,2}"(?:[^"\\\n]|\\.){0,300}"|[rRbBuU]{0,2}'(?:[^'\\\n]|\\.){0,300}'|`[^`$\\]{0,300}`)\s*[,)]/;
+const LIT = /^\s*(?:[rRbBuU]{0,2}"(?:[^"\\\n]|\\.){0,300}"|[rRbBuU]{0,2}'(?:[^'\\\n]|\\.){0,300}'|`[^`$\\]{0,300}`)\s*[,)\]]/;
+/** A shell program name in a string literal, optionally with a path: "bash", '/bin/sh'. */
+const SH_LIT = `["'\`](?:\\/[\\w.-]{1,64}){0,5}\\/?(?:ba|z|k|da)?sh["'\`]`;
 
 const PATTERNS: DynPattern[] = [
   { re: /(?<![\w.$])(eval|exec|compile)\s*\(([^\n]{0,1})/g, langs: ["python", "unknown"], what: "Python eval/exec/compile", argGroup: 2 },
+  { re: /\b(?:builtins|__builtins__)\s*\.\s*(?:eval|exec|compile)\s*\(([^\n]{0,1})/g, langs: ["python", "unknown"], what: "builtins eval/exec", argGroup: 1 },
+  { re: /\bgetattr\s*\(\s*(?:builtins|__builtins__)\s*,\s*["'](?:eval|exec|compile)["']|\b__builtins__\s*\[\s*["'](?:eval|exec|compile)["']\s*\]/g, langs: ["python", "unknown"], what: "eval/exec looked up by name", always: true },
+  { re: new RegExp(`\\bsubprocess\\.(?:run|call|Popen|check_output|check_call)\\s*\\(\\s*\\[\\s*${SH_LIT}\\s*,\\s*["']-\\w{0,4}c["']\\s*,([^\\n]{0,1})`, "g"), langs: ["python", "unknown"], what: "subprocess running sh -c on a computed string", argGroup: 1 },
+  { re: new RegExp(`\\bos\\.exec[lv]p?e?\\s*\\(\\s*${SH_LIT}\\s*,[^\\n]{0,80}?["']-c["']\\s*,([^\\n]{0,1})`, "g"), langs: ["python", "unknown"], what: "os.exec running sh -c on a computed string", argGroup: 1 },
   { re: /(?<![\w.$])__import__\s*\(([^\n]{0,1})/g, langs: ["python", "unknown"], what: "__import__ of a computed module name", argGroup: 1 },
   { re: /\b(?:pickle|cPickle|marshal|dill|shelve|jsonpickle)\.(?:loads?|decode|open)\s*\(/g, langs: ["python", "unknown"], what: "deserialises code-bearing data (pickle/marshal)", always: true },
   { re: /\byaml\.(?:load|load_all|unsafe_load)\s*\((?![^)\n]{0,200}Loader\s*=\s*(?:yaml\.)?(?:Safe|Base)Loader)/g, langs: ["python", "unknown"], what: "yaml.load without SafeLoader", always: true },
@@ -31,6 +37,7 @@ const PATTERNS: DynPattern[] = [
   { re: /\bset(?:Timeout|Interval)\s*\(\s*["'`]/g, langs: ["js", "unknown"], what: "setTimeout/setInterval with a code string", always: true },
   { re: /\bvm\.(?:runIn\w{0,20}|compileFunction)\s*\(|\bnew\s+vm\.Script\s*\(/g, langs: ["js", "unknown"], what: "Node vm execution", always: true },
   { re: /\b(?:child_process|cp|childProcess)\s*\.\s*(?:exec|execSync)\s*\(([^\n]{0,1})/g, langs: ["js", "unknown"], what: "child_process.exec", argGroup: 1 },
+  { re: new RegExp(`\\b(?:execFile|execFileSync|spawn|spawnSync)\\s*\\(\\s*${SH_LIT}\\s*,\\s*\\[\\s*["'\`]-\\w{0,4}c["'\`]\\s*,([^\\n]{0,1})`, "g"), langs: ["js", "unknown"], what: "execFile/spawn running sh -c on a computed string", argGroup: 1 },
   { re: /\brequire\s*\(\s*["'](?:node:)?child_process["']\s*\)\s*\.\s*(?:exec|execSync)\s*\(([^\n]{0,1})/g, langs: ["js", "unknown"], what: "child_process.exec", argGroup: 1 },
   { re: /(?:^|[;&|({\s])eval\s+["']?(?:\$[({\w]|`)/gm, langs: ["shell", "unknown"], what: "shell eval of a variable or command output", always: true },
   { re: /\b(?:ba|z|k|da)?sh\s+-c\s+["']?\$[({\w]/g, langs: ["shell", "unknown"], what: "sh -c with a variable", always: true },

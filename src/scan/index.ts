@@ -6,6 +6,7 @@ import { buildReport } from "../report.ts";
 import { ALL_SCAN_RULES, scanSkill, type ScanOptions } from "./engine.ts";
 import { symlinkedSkillFolders } from "./symlinks.ts";
 import { incompleteRule } from "./rules/size.ts";
+import { escapeUnsafe, safeEvidence } from "./text.ts";
 
 export { CATEGORY_VERSION, CATEGORIES } from "./categories.ts";
 
@@ -30,9 +31,9 @@ export function scanSkills(root: string, opts: ScanOptions = {}): CheckReport {
     const f: Finding = {
       ruleId: incompleteRule.id,
       severity: "error",
-      message: `skill folder "${name}" is a symbolic link and was not scanned; skillcheck does not follow symlinks, but some agents do`,
-      skill: name,
-      file: name,
+      message: safeEvidence(`skill folder "${name}" is a symbolic link and was not scanned; skillcheck does not follow symlinks, but some agents do`, 400),
+      skill: escapeUnsafe(name),
+      file: escapeUnsafe(name),
       categories: incompleteRule.categories,
       family: incompleteRule.family,
     };

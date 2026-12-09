@@ -34,6 +34,7 @@ export const SCAN_SOURCES: Record<string, string> = {
   "scan/raw-ip-url": S.unit42,
   "scan/external-url": S.research,
   "scan/send-to-url": S.cisco,
+  "scan/url-data-exfil": `${S.owaspList} (AST05) ; general practice (markdown image exfiltration in prompt injection)`,
   "scan/network-send-data": `${S.snyk} ; ${S.cisco}`,
   "scan/network-access": `${S.owaspList} (AST06)`,
   "scan/dns-exfil": `${S.research} ; general practice`,

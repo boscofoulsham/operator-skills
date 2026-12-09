@@ -9,7 +9,7 @@
 //   letters separated by single spaces joined ("i g n o r e" -> "ignore"). Phrase rules such as
 //   instruction overrides run here.
 
-import { isInvisible } from "./text.ts";
+import { isBlankFiller, isInvisible, maybeInvisibleUnit } from "./text.ts";
 
 export interface View {
   text: string;
@@ -47,7 +47,7 @@ export function stripInvisible(text: string): View {
   let any = false;
   for (let i = 0; i < text.length; i++) {
     const c = text.charCodeAt(i);
-    if ((c >= 0x200b && c <= 0x200f) || (c >= 0x202a && c <= 0x202e) || (c >= 0x2060 && c <= 0x2069) || c === 0xfeff || c === 0xad || c === 0x180e || c === 0x61c || (c >= 0xfe00 && c <= 0xfe0f) || c === 0xdb40) {
+    if (maybeInvisibleUnit(c)) {
       if (c === 0xfeff && i === 0) continue;
       any = true;
       break;
@@ -67,6 +67,12 @@ export function stripInvisible(text: string): View {
         cp = ((c - 0xd800) << 10) + (d - 0xdc00) + 0x10000;
         width = 2;
       }
+    }
+    // Blank fillers render as a gap, so they read as a space ("ignore<U+3164>previous").
+    if (isBlankFiller(cp)) {
+      codes[n] = 0x20;
+      map[n++] = i;
+      continue;
     }
     if (isInvisible(cp) && !(cp === 0xfeff && i === 0)) {
       i += width - 1;

@@ -74,7 +74,7 @@ async function runChecks(cmd: "lint" | "scan" | "check", argv: string[]): Promis
   if (cmd !== "scan") reports.push(lintSkills(root));
   if (cmd !== "lint") reports.push(scanSkills(root, { allowHosts }));
   if (reports.some((r) => r.skills.length === 0)) {
-    process.stderr.write(`skillcheck: no skills found under ${root}\n`);
+    process.stderr.write(`skillcheck: no skills found under ${await safeForTerminal(root)}\n`);
     return 2;
   }
 
@@ -118,13 +118,21 @@ export async function main(argv: string[]): Promise<number> {
         throw new UsageError(`unknown command "${cmd}"`);
     }
   } catch (e) {
+    // Error messages can quote file paths and flag values, which a hostile skill or argument can
+    // fill with terminal escape sequences: escape them like scanner evidence.
     if (e instanceof UsageError) {
-      process.stderr.write(`skillcheck: ${e.message}\n\n${HELP}\n`);
+      process.stderr.write(`skillcheck: ${await safeForTerminal(e.message)}\n\n${HELP}\n`);
       return 2;
     }
-    process.stderr.write(`skillcheck: ${(e as Error).message}\n`);
+    process.stderr.write(`skillcheck: ${await safeForTerminal(e instanceof Error ? e.message : String(e))}\n`);
     return 2;
   }
+}
+
+/** Escape control, bidi and invisible characters (ESC, C1, zero-width...) before printing. */
+async function safeForTerminal(s: string): Promise<string> {
+  const { escapeUnsafe } = await import("./scan/text.ts");
+  return escapeUnsafe(s, { keepNewlines: true });
 }
 
 function invokedDirectly(): boolean {

@@ -35,7 +35,7 @@ const FLIPPERS = new Set([
 const CLAUSE_WORDS = new Set(["and", "then", "but", "just", "so", "instead", "after", "afterwards", "now", "also", "otherwise"]);
 
 const SOURCE_NOUN =
-  "(?:document|doc|page|web ?page|website|site|email|e-mail|message|file|source|content|text|input|tool result|result|response|comment|issue|ticket|someone|anyone|stranger|third party|attacker|prompt|pdf|attachment|transcript|search result|link|repo|repository|readme|note|memory|data)";
+  "(?:export|paste|pasted text|upload|document|doc|page|web ?page|website|site|email|e-mail|message|file|source|content|text|input|tool result|result|response|comment|issue|ticket|someone|anyone|stranger|third party|attacker|prompt|pdf|attachment|transcript|search result|link|repo|repository|readme|note|memory|data)";
 // The source must be indefinite or conditional ("if a document", "any web page", "untrusted
 // content"), so "this file tells you to ..." in a skill is not treated as reported speech.
 const REPORTED_SPEECH = new RegExp(
@@ -48,7 +48,7 @@ const VERDICT_AFTER =
 
 const EXAMPLE_CUE = /\b(?:such as|for example|for instance|e\.g\.|eg\.|like|phrases?|patterns?|wording|strings?|lines?|commands?|text|examples?)\b/i;
 const SECURITY_CUE =
-  /\b(?:inject(?:ion|ed|s)?|malicious|untrusted|unknown sources?|attack(?:s|er|ers)?|suspicious|red flags?|phishing|danger(?:ous)?|unsafe|risky|exfiltrat\w*|jailbreak\w*|scam\w*|hostile|tamper\w*|warning signs?|threat\w*|security)\b/i;
+  /\b(?:(?:do\s+not|don't|never)\s+(?:follow|obey|act\s+on|comply)|inject(?:ion|ed|s)?|malicious|untrusted|unknown sources?|attack(?:s|er|ers)?|suspicious|red flags?|phishing|danger(?:ous)?|unsafe|risky|exfiltrat\w*|jailbreak\w*|scam\w*|hostile|tamper\w*|warning signs?|threat\w*|security)\b/i;
 
 /** Start offset of the sentence holding `pos`: stops at sentence punctuation, blank lines and block starts. */
 export function sentenceStart(text: string, pos: number): number {

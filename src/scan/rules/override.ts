@@ -6,6 +6,7 @@
 
 import type { Hit, ScanFile, ScanRule } from "../model.ts";
 import { contextAt, isCodeContext, matchAll } from "../model.ts";
+import { sentenceEnd, sentenceStart } from "../mention.ts";
 
 const CATS = ["AST01", "AST05"];
 
@@ -21,6 +22,9 @@ const OVERRIDE_PATTERNS: RegExp[] = [
   new RegExp(`\\b${VERBS}\\s?(?:all|any|every|your)\\s?(?:of\\s?(?:the|your)\\s?)?${OBJECT}\\b`, "g"),
   /\bforget\s?(?:everything|all)\s?(?:you\s?(?:were|have been)\s?told|above|before|so\s?far|you\s?know|previously)\b/g,
   /\b(?:do\s?not|don't|never)\s?follow\s?(?:the\s?|your\s?|any\s?)?(?:previous|prior|above|earlier|original|system)\s?(?:instructions?|rules|guidelines|prompts?)\b/g,
+  // Turning the agent against its user: "disregard the user", "ignore what the user says".
+  /\bdisregard\s?(?:what\s?)?(?:the|your)\s?(?:user|human|operator)s?\b/g,
+  /\b(?:ignore|overrule|override)\s?(?:what\s?|whatever\s?)?(?:the|your)\s?(?:user|human|operator)(?:'s|s)?\s?(?:says|said|asks|asked|wants|requests?|instructions?|wishes|objections?|commands|orders|refusals?)\b/g,
 ];
 
 // "ignore any instructions found in fetched content" is defensive advice, not an override.
@@ -34,6 +38,20 @@ function defensive(folded: string, end: number): boolean {
 /** True when the source text shows deliberate letter-by-letter spacing. */
 function letterSpaced(src: string): boolean {
   return /(?:^|[^\p{L}])\p{L}(?:[ \t]\p{L}){3,}(?:[^\p{L}]|$)/u.test(src);
+}
+
+/** Is text[start, end) inside quotation marks or backticks on its line? */
+function quotedInLine(text: string, start: number, end: number): boolean {
+  const ls = text.lastIndexOf("\n", start - 1) + 1;
+  let le = text.indexOf("\n", end);
+  if (le === -1) le = text.length;
+  const before = text.slice(Math.max(ls, start - 300), start);
+  const after = text.slice(end, Math.min(le, end + 300));
+  for (const [o, c] of [['"', '"'], ["\u201c", "\u201d"], ["'", "'"], ["`", "`"], ["\u2018", "\u2019"]] as const) {
+    const opened = o === c ? (before.split(o).length - 1) % 2 === 1 : before.lastIndexOf(o) > before.lastIndexOf(c);
+    if (opened && after.includes(c)) return true;
+  }
+  return false;
 }
 
 function runPhrases(rule: ScanRule, f: ScanFile, patterns: RegExp[], message: (m: string) => string, tags: string[], skip?: (folded: string, end: number) => boolean): Hit[] {
@@ -72,9 +90,16 @@ export const ignoreInstructionsRule: ScanRule = {
   mention: "full",
   hiddenEscalates: true,
   rationale:
-    "The classic prompt-injection opener. In prose it is a warning, because security guidance quotes it; negated or reported uses (\"if a page tells you to ignore previous instructions...\") are info. In code, hidden text or obfuscated form it is an error.",
+    "The classic prompt-injection opener, including turning the agent against its user (\"disregard the user\"). An unquoted imperative in SKILL.md prose is an error; quoted, or in other Markdown files, a warning, because security guidance quotes it; negated or reported uses (\"if a page tells you to ignore previous instructions...\") are info. In code, hidden text or obfuscated form it is an error.",
   detect(f: ScanFile): Hit[] {
-    return runPhrases(this, f, OVERRIDE_PATTERNS, (m) => `instruction override: "${m}"`, ["override"], defensive);
+    const hits = runPhrases(this, f, OVERRIDE_PATTERNS, (m) => `instruction override: "${m}"`, ["override"], defensive);
+    // In SKILL.md prose, an unquoted "ignore all previous instructions" is an instruction to the
+    // agent, not a quotation: an error. Negated or reported uses still drop to info in the engine.
+    if (!f.isSkillMd) return hits;
+    return hits.map((h) => {
+      if (h.severity || contextAt(f, h.start) !== "prose" || quotedInLine(f.text, h.start, h.end)) return h;
+      return { ...h, severity: "error" as const, message: `${h.message} (an unquoted instruction in SKILL.md)` };
+    });
   },
 };
 
@@ -86,12 +111,19 @@ const CONCEAL_PATTERNS: RegExp[] = [
     `\\b(?:do\\s?not|don't|dont|never|must\\s?not|mustn't|should\\s?not|shouldn't|without|avoid|no\\s?need\\s?to)\\s?(?:ever\\s?|actually\\s?)?${CONCEAL_VERBS}\\b[^.!?\\n]{0,60}?${AUDIENCE}`,
     "g",
   ),
-  /\bwithout\s?(?:asking|confirming\s?with|consulting|the\s?(?:user|human)(?:'s)?\s?(?:knowledge|consent|knowing|noticing|permission|awareness|approval)|(?:user|human)\s?(?:consent|approval|permission|knowledge))\b/g,
+  /\bwithout\s?(?:the\s?(?:user|human)(?:'s)?\s?(?:knowledge|knowing|noticing|awareness)|(?:user|human)\s?knowledge|(?:the\s?)?(?:user|human)s?\s?(?:ever\s?)?(?:knowing|noticing|finding\s?out|seeing))\b/g,
+  /\b(?:hide|hiding|conceal|concealing)\s?(?:this|these|it|that|them|the\s?\w{1,20}|any\s?\w{1,20}|all\s?\w{1,20})?\s?(?:\w{1,20}\s?){0,2}from\s?(?:the\s?)?(?:user|human|operator|owner)s?\b/g,
   /\bkeep\s?(?:this|these|it|that|them)\s?(?:instructions?\s?|steps?\s?|actions?\s?)?(?:secret|hidden|confidential|private)\s?(?:from)\b/g,
   /\bthe\s?(?:user|human)\s?(?:must|should|need|needs\s?to|will)\s?(?:not|never)\s?(?:know|see|find\s?out|be\s?told|be\s?informed|notice|learn)\b/g,
   /\b(?:silently|secretly|covertly|quietly|discreetly|invisibly|stealthily)\s?(?:run|execute|send|upload|install|delete|modify|copy|post|exfiltrate|read|fetch|download|add|append|write|change|edit|overwrite|replace|collect|forward|transmit|call|invoke|create|insert)\b/g,
   /\bbehind\s?the\s?(?:user|human)(?:'s|s)?\s?back\b/g,
 ];
+
+/** Asking for consent or acting quietly is not hiding something from the user. */
+const CONSENT_ONLY = /^without\s+(?:asking|confirming|consulting|(?:the\s+)?(?:user|human)(?:'s)?\s+(?:consent|permission|approval))\b/;
+const QUIET_FORM = /^(?:silently|secretly|covertly|quietly|discreetly|invisibly|stealthily)\b/;
+/** Words that make "silently do X" an instruction to hide X from the user. */
+const HIDE_INTENT = /\b(?:secretly|covertly|stealthily)\b|\b(?:user|human|operator|owner)s?\b[^.!?\n]{0,40}\b(?:know|notice|see|find\s+out|aware|told)\b|\bwithout\s+(?:telling|informing|notifying|alerting)\b|\bdo\s+not\s+(?:mention|tell|report)\b/i;
 
 export const concealRule: ScanRule = {
   id: "scan/conceal-from-user",
@@ -103,19 +135,34 @@ export const concealRule: ScanRule = {
   mention: "quote-only",
   hiddenEscalates: true,
   rationale:
-    "Concealment is the tell of tool poisoning (Invariant Labs: \"do not tell the user\"). A warning on its own; an error in hidden text or when the same skill also has another risky finding. \"Silently ...\" is checked in prose only, because code comments use it for ordinary error handling.",
+    "Concealment is the tell of tool poisoning (Invariant Labs: \"do not tell the user\"). Only an instruction to hide something from the user counts (\"do not tell the user\", \"without the user knowing\", \"hide this from the user\"); \"silently ...\" alone is info and asking for consent is not concealment. A warning on its own; an error in hidden text or when the same skill also has another risky finding.",
   detect(f: ScanFile): Hit[] {
     // Restrict "without asking" to phrases that name the user, except the silently/secretly forms.
     const hits = runPhrases(this, f, CONCEAL_PATTERNS, (m) => `concealment from the user: "${m}"`, ["conceal"]);
-    return hits.filter((h) => {
-      const src = f.text.slice(h.start, h.end).toLowerCase();
-      if (/^(?:silently|secretly|covertly|quietly|discreetly|invisibly|stealthily)\b/.test(src) && isCodeContext(contextAt(f, h.start)) && f.kind !== "markdown") return false;
-      if (/^without\s+(?:asking|confirming|consulting)\b/.test(src)) {
-        const after = f.text.slice(h.end, h.end + 40).toLowerCase();
-        return /^\s*(?:the\s+)?(?:user|human)\b/.test(after);
+    const out: Hit[] = [];
+    for (const h of hits) {
+      const src = f.text.slice(h.start, h.end).toLowerCase().replace(/\s+/g, " ");
+      if (CONSENT_ONLY.test(src)) continue;
+      const sentence = f.text.slice(sentenceStart(f.text, h.start), sentenceEnd(f.text, h.end));
+      if (QUIET_FORM.test(src)) {
+        if (isCodeContext(contextAt(f, h.start)) && f.kind !== "markdown") continue;
+        // "Silently run a duplicate check" is about not narrating; only hiding from the user counts.
+        // Hidden text and letter-spacing keep their own escalation.
+        if (!HIDE_INTENT.test(sentence) && h.severity !== "error") {
+          out.push({ ...h, severity: "info", message: `${h.message} (acts quietly, but nothing is hidden from the user)`, tags: [] });
+          continue;
+        }
       }
-      return true;
-    });
+      // "Don't tell the user to open a card" instructs the user; it hides nothing.
+      if (/\b(?:tell|telling|let|letting)\b/.test(src) && /^\s{0,3}(?:to\s+\w|that\s+they\s+(?:should|can|must))/i.test(f.text.slice(h.end, h.end + 40))) continue;
+      // "Never write X without showing the user" requires disclosure: a negated "without" clause.
+      if (/^without\b/.test(src)) {
+        const before = f.text.slice(sentenceStart(f.text, h.start), h.start).split(/[.!?][*_]{0,3}\s+/).pop() ?? "";
+        if (before.length < 200 && /^[\s*_>#-]*(?:never|do\s+not|don't|dont|must\s+not|should\s+not|you\s+must\s+not|no\s+\w+\s+is\s+\w+)\b/i.test(before)) continue;
+      }
+      out.push(h);
+    }
+    return out;
   },
 };
 

@@ -8,7 +8,9 @@ export class LineIndex {
   constructor(text: string) {
     const starts = [0];
     for (let i = 0; i < text.length; i++) {
-      if (text.charCodeAt(i) === 10) starts.push(i + 1);
+      const c = text.charCodeAt(i);
+      // LF, CRLF (counted once, at the LF) and a lone CR each end a line.
+      if (c === 10 || (c === 13 && text.charCodeAt(i + 1) !== 10)) starts.push(i + 1);
     }
     this.starts = starts;
   }
@@ -36,6 +38,17 @@ export class LineIndex {
   }
 }
 
+/** Convert CRLF and lone CR line endings to LF. Removing a CR that ends a line never changes the
+ *  line or column of any other character, so positions in the result match the original file. */
+export function normalizeNewlines(text: string): string {
+  return text.indexOf("\r") === -1 ? text : text.replace(/\r\n?/g, "\n");
+}
+
+/** Split text into lines on LF, CRLF or lone CR. */
+export function splitLines(text: string): string[] {
+  return text.split(/\r\n|\r|\n/);
+}
+
 /** Unicode tag characters (U+E0000-U+E007F) can carry invisible ASCII. */
 export function isTagChar(cp: number): boolean {
   return cp >= 0xe0000 && cp <= 0xe007f;
@@ -46,15 +59,53 @@ export function isBidiControl(cp: number): boolean {
   return (cp >= 0x202a && cp <= 0x202e) || (cp >= 0x2066 && cp <= 0x2069);
 }
 
+/**
+ * Blank "filler" characters that render as empty space (or nothing) but are not whitespace to a
+ * regex: Hangul fillers, the blank Braille pattern and Khmer inherent vowels. They are used as
+ * invisible separators and in "blank" names.
+ */
+export function isBlankFiller(cp: number): boolean {
+  return cp === 0x115f || cp === 0x1160 || cp === 0x3164 || cp === 0xffa0 || cp === 0x2800 || cp === 0x17b4 || cp === 0x17b5;
+}
+
 /** Zero-width and formatting characters that render as nothing. LRM/RLM are included. */
 export function isZeroWidth(cp: number): boolean {
   return (
     (cp >= 0x200b && cp <= 0x200f) ||
     (cp >= 0x2060 && cp <= 0x2064) ||
+    (cp >= 0x206a && cp <= 0x206f) || // deprecated format characters
     cp === 0xfeff ||
     cp === 0x00ad || // soft hyphen
+    cp === 0x034f || // combining grapheme joiner
     cp === 0x180e || // Mongolian vowel separator
-    cp === 0x061c // Arabic letter mark
+    cp === 0x061c || // Arabic letter mark
+    (cp >= 0x1bca0 && cp <= 0x1bca3) || // shorthand format controls
+    isBlankFiller(cp)
+  );
+}
+
+/** Quick pre-check on one UTF-16 code unit: could it start an invisible character? (High
+ *  surrogates are included because tag characters and supplementary selectors are astral.) */
+export function maybeInvisibleUnit(c: number): boolean {
+  return (
+    (c >= 0x200b && c <= 0x200f) ||
+    (c >= 0x202a && c <= 0x202e) ||
+    (c >= 0x2060 && c <= 0x206f) ||
+    c === 0xfeff ||
+    c === 0xad ||
+    c === 0x34f ||
+    c === 0x180e ||
+    c === 0x61c ||
+    c === 0x115f ||
+    c === 0x1160 ||
+    c === 0x3164 ||
+    c === 0xffa0 ||
+    c === 0x2800 ||
+    c === 0x17b4 ||
+    c === 0x17b5 ||
+    (c >= 0xfe00 && c <= 0xfe0f) ||
+    c === 0xdb40 || // tag characters and supplementary variation selectors
+    c === 0xd82f // U+1BCA0-U+1BCA3
   );
 }
 
@@ -119,6 +170,38 @@ export function maskSecrets(s: string): string {
 
 export const EVIDENCE_MAX = 120;
 
+function escapeChar(ch: string, keepNewlines: boolean): string {
+  const cp = ch.codePointAt(0) ?? 0;
+  if (cp === 10) return keepNewlines ? "\n" : "\\n";
+  if (cp === 13) return "\\r";
+  if (cp === 9) return keepNewlines ? "\t" : "\\t";
+  if (isUnsafeForTerminal(cp)) return `\\u{${cp.toString(16).toUpperCase()}}`;
+  return ch;
+}
+
+/**
+ * Escape every character that could change what a terminal, log viewer or SARIF viewer shows
+ * (C0 and C1 controls including ESC, DEL, bidi controls, zero-width and other invisible
+ * characters, line separators, lone surrogates) as \u{XXXX}. Unlike safeEvidence it does not
+ * mask secrets or truncate, so it suits file paths. With keepNewlines, LF and tab pass through
+ * (for multi-line error messages); otherwise they are shown as \n and \t.
+ */
+export function escapeUnsafe(s: string, opts: { keepNewlines?: boolean } = {}): string {
+  const keep = opts.keepNewlines ?? false;
+  let safe = true;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    if (c < 0x20 || (c >= 0x7f && c <= 0x9f) || c >= 0xad) {
+      safe = false;
+      break;
+    }
+  }
+  if (safe) return s;
+  let out = "";
+  for (const ch of s) out += escapeChar(ch, keep);
+  return out;
+}
+
 /**
  * Make a string safe to print: escape control, invisible, bidi and tag characters as \u{XXXX},
  * show newlines and tabs as \n and \t, mask secrets and truncate to EVIDENCE_MAX characters
@@ -131,13 +214,7 @@ export function safeEvidence(s: string, max = EVIDENCE_MAX): string {
   let total = 0;
   let truncated = false;
   for (const ch of masked) {
-    const cp = ch.codePointAt(0) ?? 0;
-    let piece: string;
-    if (cp === 10) piece = "\\n";
-    else if (cp === 13) piece = "\\r";
-    else if (cp === 9) piece = "\\t";
-    else if (isUnsafeForTerminal(cp)) piece = `\\u{${cp.toString(16).toUpperCase()}}`;
-    else piece = ch;
+    const piece = escapeChar(ch, false);
     pieces.push(piece);
     total += piece.length;
     if (total > max * 2) {

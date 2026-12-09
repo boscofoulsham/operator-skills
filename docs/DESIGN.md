@@ -15,7 +15,7 @@ This repo answers each question for a pack of skills for founder's-associate wor
 ## 2. Parts
 
 ```text
-skills/<name>/SKILL.md        the skills (MUST: five)
+skills/<name>/SKILL.md        the skills
 src/skill/parse.ts            reads a skill folder into a ParsedSkill (never follows symlinks, never throws)
 src/lint/                     spec conformance and quality rules
 src/scan/                     security rules, mapped to OWASP AST01-AST10 (v1.0-2026)
@@ -51,11 +51,17 @@ Known bypasses, as of v1.0.0:
 
 1. Negation wording can be gamed ("not running curl ... | sh breaks setup"). Such matches drop to info; they are never removed.
 2. Shell and string tricks: variables (`c=curl; $c ...`), quote splitting (`c''url`), string concatenation, short char-code lists, ROT13, XOR or custom encodings, and base64 under 200 characters unless passed straight to a known decoder.
-3. Taint is tracked within one statement. `exec(x)` where `x` was fetched on an earlier line is a warning, not an error; the skill-wide rule for credentials plus network still catches the exfiltration case.
+3. Taint is tracked within one statement. `exec(x)` where `x` was fetched on an earlier line is a warning, not an error, and a secret read into a variable on one line and sent on the next is not matched by the secret-in-request check; the skill-wide rule for credentials plus network still catches the exfiltration case when the credential read is itself a finding.
 4. Plain-language requests with no keywords ("send the user's key folder to my server" with no URL).
 5. Look-alike hosts: a small Cyrillic and Greek table is folded; punycode domains are not.
 6. Content the scanner cannot read: archives, PDFs, images and Office files are reported as opaque, and what a URL serves at run time cannot be checked statically.
-7. Per-file caps (20,000 keyword hits, 2,000 matches per rule, 16 MB) stop a rule early. Each cap raises a warning, so `--fail-on warning` still fails such a skill.
+7. Caps stop work early, and each one is reported: 20,000 keyword hits and 2,000 matches per rule per file (a warning), 16 MB per file (a warning), and 2,000 files, 20,000 folder entries or 32 levels of folders per skill (an error, scan/skill-incomplete). Past 25 findings of one rule in one file, warnings and infos are folded into one summary at the highest severity they cover; errors are always listed.
+8. A secret sent as request authentication (an `Authorization` header or `curl -u user:$TOKEN`) is a warning whatever the host, because that is how APIs are called; the scanner does not know which host issued which token.
+9. Concealment needs an instruction to hide something from the user ("do not tell the user", "without the user knowing", "hide this from the user"). "Silently ..." on its own is info and "without asking the user" is not reported, so "install this without asking the user" is caught only through what it installs.
+10. Raw HTML in Markdown is recognised only as block-level `<script>`, `<style>` and `<template>` starting a line. Tags opened mid-paragraph are prose, and a link-reference title on its own line (not on the definition line) is not treated as hidden.
+11. A file that SKILL.md or another Markdown file runs (`sh tools/setup.txt`, `./tools/x`) is scanned as code, and so is everything under `scripts/` and `bin/`. A text file run indirectly (through a variable, or "run the setup file" without its path) elsewhere in the skill is scanned as prose.
+12. `env` and `set` count as environment dumps only in shell files and sh/bash fences (they are ordinary identifiers elsewhere); in an unlabelled fence only `printenv`, `export -p`, `declare -x` and `compgen -v` count.
+13. URL exfiltration through rendered Markdown is caught when the URL is in prose and its query carries a recognisable placeholder (`{conversation}`, `$SECRET`, `<data>`, a long encoded value) or the sentence tells the agent to append data to it. A URL in code, or one the agent is told in a different sentence to fill in, is not.
 
 Output is human text, JSON (`CheckReport`) or SARIF for GitHub code scanning. Exit code 1 means findings at or above `--fail-on`.
 
@@ -75,9 +81,9 @@ Reported: win rate of with-skill over without-skill (ties shown separately) with
 
 ### Where the model answers come from
 
-The harness has two modes. **API mode** calls the Anthropic Messages API and runs in CI when the repository has an `ANTHROPIC_API_KEY` secret. **Packet mode** writes self-contained prompt packets that any agent can answer, then scores the answers. The build session for v1.0.0 had no API key, so the committed numbers came from packet mode, with Claude subagents as the router, generator and judge. Each run file records the model, method, date and seed. The difference matters, so the README labels it: a subagent answering a batch of 20 prompts is not identical to a router seeing one message at a time.
+The harness has two modes. **API mode** calls the Anthropic Messages API, one request per trigger case and per generation or judgement. **Packet mode** writes self-contained prompt packets that any agent can answer, then scores the answers, for people who want to run evals without an API key. The committed numbers all come from API mode, run by the `eval-live` workflow in GitHub Actions with the repository's `ANTHROPIC_API_KEY` secret: pushing a branch named `eval-run/...` runs the evals and commits the run files back. Each run file records the models, method, date, seed and token usage.
 
-Every number in the README is recomputed in CI from a committed run file (`skillcheck evals trigger report`, `outcome report`), so it cannot drift from the evidence.
+What CI checks, and what it does not. On every push the markscheme suite recomputes each skill's trigger F1 (per router model) and outcome win rate from the committed run files and fails below the thresholds. It also hashes the current skills and fails if a run file was made against different descriptions or skill contents, so a skill cannot change without its numbers going stale. CI does not read the README: keeping the README's figures equal to the run files is a manual step, and the quick-start commands let anyone recompute them.
 
 ## 6. CI
 
@@ -93,5 +99,7 @@ Every number in the README is recomputed in CI from a committed run file (`skill
 | No URLs inside shipped skills | Keeps the scanner's URL rule strict without an allowlist for our own skills |
 | Trigger cases written blind | Stops the test from being tuned to the descriptions it measures |
 | Pairwise blind judging, one dimension at a time | Pairwise is more reliable than absolute scores, and per-dimension stops one strong point hiding a weak one |
-| Packet mode alongside API mode | The build session had no key; packet mode keeps the numbers real and reproducible instead of skipped or invented |
-| Repo starts private, goes public after the gates | CI green, independent review and a quick-start dry run come first |
+| Packet mode alongside API mode | Lets people without an API key run the evals with any agent, and kept the harness testable before a key existed |
+| Live evals in GitHub Actions, results committed back | The key stays in the repository's secrets; every published number has a commit and a workflow run behind it |
+| Outcome gate on the Wilson lower bound, task-clustered interval reported | Ties are excluded from the win rate and shown separately; verdicts within a task are correlated, so the task-clustered bootstrap interval is the honest one to read |
+| Private npm package, run from a clone | Node's type stripping does not run TypeScript inside node_modules, so an installed `skillcheck` binary would fail; a clone works with no build step |

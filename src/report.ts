@@ -2,7 +2,7 @@
 // codes for CI.
 
 import type { CheckReport, Finding, Severity } from "./types.ts";
-import { safeEvidence } from "./scan/text.ts";
+import { escapeUnsafe, safeEvidence } from "./scan/text.ts";
 
 const SEV_RANK: Record<Severity, number> = { info: 0, warning: 1, error: 2 };
 
@@ -18,12 +18,16 @@ function compareFindings(a: Finding, b: Finding): number {
   );
 }
 
-/** Assemble a report with findings sorted and counts filled in. */
+/**
+ * Assemble a report with findings sorted and counts filled in. Folder names and the root come from
+ * the file system and may hold escape sequences, so they are escaped like finding fields (lint and
+ * scan already escape message, file and skill where findings are built).
+ */
 export function buildReport(tool: "lint" | "scan", root: string, skills: string[], findings: Finding[]): CheckReport {
   const sorted = [...findings].sort(compareFindings);
   const counts: Record<Severity, number> = { error: 0, warning: 0, info: 0 };
   for (const f of sorted) counts[f.severity]++;
-  return { tool, root, skills: [...skills], findings: sorted, counts };
+  return { tool, root: escapeUnsafe(root), skills: skills.map((s) => escapeUnsafe(s)), findings: sorted, counts };
 }
 
 const ANSI = {

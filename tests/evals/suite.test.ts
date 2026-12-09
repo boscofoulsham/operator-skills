@@ -108,7 +108,8 @@ describe("markscheme-agent", () => {
     const dir = tmp();
     const runs = join(dir, "runs");
     mkdirSync(runs);
-    const committed = join(import.meta.dirname, "..", "..", "evals", "runs", "trigger-2026-12-09-claude-haiku-5-5.json");
+    // A frozen copy of a real run file, so this test does not depend on which runs are committed.
+    const committed = join(import.meta.dirname, "fixtures", "trigger-run.json");
     writeFileSync(join(runs, "trigger-2026-12-09-claude-haiku-5-5.json"), readFileSync(committed, "utf8"));
     const other = run("trigger-report claude-sonnet-5-5 macro", runs);
     expect(other.code).toBe(3);

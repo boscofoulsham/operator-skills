@@ -11,6 +11,8 @@ export interface Region {
   kind: Exclude<RegionKind, "prose">;
   /** Info-string language of a fenced code block, lower-cased, when given. */
   lang?: string;
+  /** For hidden regions that are not HTML comments: what hides them. */
+  hidden?: "style" | "template" | "link-title" | "link-comment";
 }
 
 export interface Segmented {
@@ -23,6 +25,16 @@ const FENCE_OPEN = /^[ \t]*(`{3,}|~{3,})(.*)$/;
 const LIST_ITEM = /^\s*(?:[-*+]|\d{1,9}[.)])\s+/;
 const REF_COMMENT = /^ {0,3}\[[^\]\n]*\]:[ \t]*(?:#|<>)[ \t]*(?:\([^\n]*\)|"[^\n]*"|'[^\n]*')?[ \t]*$/;
 const HEADING = /^ {0,3}#{1,6}(?:\s|$)/;
+// A reference definition with a title: the title is never rendered (at most a hover tooltip).
+const REF_TITLE = /^ {0,3}\[(?:[^\]\n\\]|\\.){1,500}\]:[ \t]*(?:<[^>\n]{0,1000}>|\S{1,2000})[ \t]+("[^"\n]{0,2000}"|'[^'\n]{0,2000}'|\([^()\n]{0,2000}\))[ \t]*$/;
+// Raw HTML blocks (CommonMark block type 1, plus <template>): <script> content is code; <style>
+// and <template> content is never rendered.
+const RAW_BLOCK = /^ {0,3}<(script|style|template)(?=[\s>/]|$)([^>\n]{0,500})/i;
+const SCRIPT_TYPE_LANG: [RegExp, string][] = [
+  [/python/i, "python"],
+  [/(?:x-sh|shell|bash)/i, "bash"],
+  [/powershell/i, "powershell"],
+];
 
 function indentWidth(line: string): number {
   let w = 0;
@@ -68,6 +80,7 @@ export function segmentMarkdown(text: string, bodyStart = 0): Segmented {
   if (bodyStart > 0) regions.push({ start: 0, end: bodyStart, kind: "frontmatter" });
 
   const closeComment = new NextFinder(text, "-->");
+  const closeTags = new Map<string, RegexNextFinder>();
   // Paragraph spans [start, end) of prose lines, handed to the inline pass.
   const paragraphs: [number, number][] = [];
   let paraStart = -1;
@@ -86,8 +99,9 @@ export function segmentMarkdown(text: string, bodyStart = 0): Segmented {
   while (pos < text.length) {
     let nl = text.indexOf("\n", pos);
     if (nl === -1) nl = text.length;
-    const line = text.slice(pos, nl);
-    const lineEnd = nl;
+    // A CR before the LF (Windows line endings) is not part of the line's content.
+    const lineEnd = nl > pos && text.charCodeAt(nl - 1) === 13 ? nl - 1 : nl;
+    const line = text.slice(pos, lineEnd);
     const next = nl + 1;
     const blank = line.trim() === "";
 
@@ -142,9 +156,53 @@ export function segmentMarkdown(text: string, bodyStart = 0): Segmented {
     // Link-reference "comments" such as [//]: # (hidden text).
     if (REF_COMMENT.test(line)) {
       flushPara();
-      regions.push({ start: pos, end: lineEnd, kind: "comment" });
+      regions.push({ start: pos, end: lineEnd, kind: "comment", hidden: "link-comment" });
       prevBlank = false;
       pos = next;
+      continue;
+    }
+
+    // Reference definitions with a title: the title is hidden, the rest is checked as prose.
+    const refTitle = REF_TITLE.exec(line);
+    if (refTitle) {
+      flushPara();
+      const title = refTitle[1] ?? "";
+      const titleStart = pos + line.lastIndexOf(title);
+      paragraphs.push([pos, titleStart]);
+      regions.push({ start: titleStart, end: titleStart + title.length, kind: "comment", hidden: "link-title" });
+      prevBlank = false;
+      pos = next;
+      continue;
+    }
+
+    // Raw <script>, <style> and <template> blocks run until the line holding the closing tag (or
+    // the end of the file when it never closes, as in CommonMark).
+    const raw = RAW_BLOCK.exec(line);
+    if (raw) {
+      flushPara();
+      const tag = (raw[1] ?? "").toLowerCase();
+      let finder = closeTags.get(tag);
+      if (!finder) {
+        finder = new RegexNextFinder(text, new RegExp(`</${tag}\\s*>`, "gi"));
+        closeTags.set(tag, finder);
+      }
+      const close = finder.find(pos + raw[0].length);
+      let end = text.length;
+      let resume = text.length;
+      if (close !== -1) {
+        const e = text.indexOf("\n", close);
+        end = e === -1 ? text.length : e;
+        resume = e === -1 ? text.length : e + 1;
+      }
+      if (tag === "script") {
+        const lang = SCRIPT_TYPE_LANG.find(([re]) => re.test(raw[2] ?? ""))?.[1] ?? (/\btype\s*=/i.test(raw[2] ?? "") && !/javascript|module/i.test(raw[2] ?? "") ? undefined : "js");
+        regions.push({ start: pos, end, kind: "code", ...(lang ? { lang } : {}) });
+      } else {
+        regions.push({ start: pos, end, kind: "comment", hidden: tag === "style" ? "style" : "template" });
+      }
+      pos = resume;
+      prevBlank = false;
+      prevIndentedCode = false;
       continue;
     }
 
@@ -200,6 +258,28 @@ export function segmentMarkdown(text: string, bodyStart = 0): Segmented {
   for (const [s, e] of paragraphs) inlinePass(text, s, e, regions);
   regions.sort((a, b) => a.start - b.start);
   return { text, regions };
+}
+
+/** Like NextFinder, for a global regex: next match start at or after `from`, linear over calls. */
+class RegexNextFinder {
+  private readonly text: string;
+  private readonly re: RegExp;
+  private lastFrom = -1;
+  private lastHit = -1;
+
+  constructor(text: string, re: RegExp) {
+    this.text = text;
+    this.re = re;
+  }
+
+  find(from: number): number {
+    if (this.lastFrom >= 0 && from >= this.lastFrom && (this.lastHit === -1 || this.lastHit >= from)) return this.lastHit;
+    this.lastFrom = from;
+    this.re.lastIndex = from;
+    const m = this.re.exec(this.text);
+    this.lastHit = m ? m.index : -1;
+    return this.lastHit;
+  }
 }
 
 /**

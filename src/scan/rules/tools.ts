@@ -72,7 +72,8 @@ export function judgeTool(e: ToolEntry): ToolVerdict | null {
     if (args === null || args === "" || WILDCARD_ARGS.test(args)) {
       return { severity: "warning", message: `"${e.raw}" pre-approves any shell command; scope it, e.g. Bash(git status:*)` };
     }
-    const cmd = args.replace(/^["']|["']$/g, "");
+    // Judge the command by its basename: Bash(/usr/bin/sudo:*) is Bash(sudo:*).
+    const cmd = args.replace(/^["']|["']$/g, "").replace(/^(?:[A-Za-z]:)?[^\s:*()]*[\\/](?=[^\\/\s])/, "");
     if (ESCALATION_CMDS.test(cmd)) return { severity: "error", message: `"${e.raw}" pre-approves privilege escalation` };
     if (/^\*/.test(cmd)) return { severity: "warning", message: `"${e.raw}" starts with a wildcard and matches any command` };
     if (RISKY_CMDS.test(cmd)) {

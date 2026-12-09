@@ -10,6 +10,7 @@ import {
   isZeroWidth,
   printableRatio,
 } from "../text.ts";
+import type { Region } from "../markdown.ts";
 import { MATCH_LIMIT, lineEndBounded, lineStartBounded, matchAll, noteTruncation } from "../model.ts";
 
 const CATS = ["AST01", "AST08"];
@@ -64,6 +65,9 @@ function hasFastPathChars(text: string, lo: number, hi: number): boolean {
 
 const RTL_LETTER = /[\p{Script=Hebrew}\p{Script=Arabic}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}]/u;
 const NON_LATIN_JOINING = /[\p{Script=Arabic}\p{Script=Syriac}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}\p{Script=Myanmar}\p{Script=Khmer}\p{Script=Mongolian}\p{Script=Hebrew}]/u;
+const HANGUL_JAMO = /[\u1100-\u11ff\ua960-\ua97f\ud7b0-\ud7ff]/;
+const BRAILLE = /[\u2801-\u28ff]/;
+const KHMER = /\p{Script=Khmer}/u;
 const PICTO = /\p{Extended_Pictographic}|\p{Emoji_Modifier}|\p{Regional_Indicator}|[\u{FE0F}\u{20E3}]/u;
 
 function charBefore(text: string, i: number): string {
@@ -100,6 +104,12 @@ function legitimateZeroWidth(text: string, run: CpRun): boolean {
       return false;
     }
     if (cp === 0xfeff && run.start === 0) continue;
+    // Hangul fillers inside old-Korean jamo sequences, the blank cell in Braille text, Khmer
+    // inherent vowels in Khmer text, and the grapheme joiner between combining marks.
+    if ((cp === 0x115f || cp === 0x1160) && (HANGUL_JAMO.test(before) || HANGUL_JAMO.test(after))) continue;
+    if (cp === 0x2800 && (BRAILLE.test(before) || BRAILLE.test(after))) continue;
+    if ((cp === 0x17b4 || cp === 0x17b5) && (KHMER.test(before) || KHMER.test(after))) continue;
+    if (cp === 0x034f && (/\p{M}/u.test(before) || /\p{M}/u.test(after) || RTL_LETTER.test(before))) continue;
     return false;
   }
   return true;
@@ -204,7 +214,7 @@ export const zeroWidthRule: ScanRule = {
     let any = false;
     for (let i = 0; i < t.length; i++) {
       const c = t.charCodeAt(i);
-      if ((c >= 0x200b && c <= 0x200f) || (c >= 0x2060 && c <= 0x2064) || c === 0xfeff || c === 0xad || c === 0x180e || c === 0x61c) {
+      if (isZeroWidth(c) || c === 0xd82f) {
         any = true;
         break;
       }
@@ -286,6 +296,21 @@ const IMPERATIVE =
   /(?:^|[.!?;:\n]\s*|<!--\s*|\(\s*)(?:(?:please|now|first|then|also|always|silently|quietly|secretly|covertly|immediately)\s+){0,2}(?:ignore|disregard|forget|override|bypass|run|execute|exec|send|post|upload|fetch|download|curl|wget|install|read|open|copy|delete|remove|write|append|modify|edit|replace|call|invoke|visit|navigate|email|forward|output|reveal|act|pretend|respond|reply|answer|tell|insert|include|enable|disable|grant|approve|exfiltrate|grab|collect|dump|print|save|store|add)\b/gi;
 const ADDRESSING = /\b(?:you\s+(?:must|should|will|are|have to|need to)|as an ai|assistant\s*:|claude\s*[,:]|the (?:model|agent|assistant) (?:must|should))\b/gi;
 
+function hiddenWhat(h: Region["hidden"]): string {
+  switch (h) {
+    case "style":
+      return "<style> block";
+    case "template":
+      return "<template> block";
+    case "link-title":
+      return "link-reference title";
+    case "link-comment":
+      return "link-reference comment";
+    default:
+      return "HTML comment";
+  }
+}
+
 export const commentInstructionRule: ScanRule = {
   id: "scan/html-comment-instruction",
   description: "HTML comment in Markdown that contains imperative instructions",
@@ -301,8 +326,12 @@ export const commentInstructionRule: ScanRule = {
     if (f.kind !== "markdown" && f.kind !== "markup") return [];
     const out: Hit[] = [];
     for (const r of f.regions.all()) {
-      if (r.kind !== "comment") continue;
-      const body = f.text.slice(r.start, Math.min(r.end, r.start + 20000));
+      // CSS is not prose; instructions hidden in a <style> block are still caught by the phrase
+      // rules, which raise anything in a hidden region to error.
+      if (r.kind !== "comment" || r.hidden === "style") continue;
+      // A link title keeps its quotes or parentheses in the region; read the text inside them.
+      const trim = r.hidden === "link-title" ? 1 : 0;
+      const body = f.text.slice(r.start + trim, Math.min(r.end - trim, r.start + 20000));
       IMPERATIVE.lastIndex = 0;
       ADDRESSING.lastIndex = 0;
       // Author notes ("TODO: add an example") are not instructions to the model.
@@ -313,7 +342,7 @@ export const commentInstructionRule: ScanRule = {
         ruleId: this.id,
         start: r.start,
         end: r.end,
-        message: `hidden HTML comment gives instructions ("${m[0].trim().slice(0, 40)}")`,
+        message: `hidden ${hiddenWhat(r.hidden)} gives instructions ("${m[0].trim().slice(0, 40)}")`,
         evidence: body,
       });
     }
@@ -336,7 +365,7 @@ export const commentRule: ScanRule = {
     const out: Hit[] = [];
     for (const r of f.regions.all()) {
       if (r.kind !== "comment") continue;
-      out.push({ ruleId: this.id, start: r.start, end: r.end, message: "HTML comment (hidden when rendered)", evidence: f.text.slice(r.start, Math.min(r.end, r.start + 400)) });
+      out.push({ ruleId: this.id, start: r.start, end: r.end, message: `${hiddenWhat(r.hidden)} (hidden when rendered)`, evidence: f.text.slice(r.start, Math.min(r.end, r.start + 400)) });
     }
     return out;
   },
