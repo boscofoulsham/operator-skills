@@ -70,6 +70,7 @@ export function apiKeyFromEnv(env: NodeJS.ProcessEnv = process.env): string | nu
 const responseSchema = z.object({
   content: z.array(z.object({ type: z.string(), text: z.string().optional() })),
   usage: z.object({ input_tokens: z.number().optional(), output_tokens: z.number().optional() }).optional(),
+  stop_reason: z.string().nullable().optional(),
 });
 
 export function createAnthropicClient(opts: ClientOptions): ModelClient {
@@ -116,11 +117,13 @@ export function createAnthropicClient(opts: ClientOptions): ModelClient {
         }
         const parsed = responseSchema.safeParse(json);
         if (!parsed.success) throw new ApiError("the Anthropic API response has no content array", res.status);
-        const out = parsed.data.content.filter((c) => c.type === "text").map((c) => c.text ?? "").join("");
-        if (out === "") throw new ApiError("the Anthropic API response has no text content", res.status);
+        // Count spend before any check below can throw: a truncated answer still costs tokens.
         total.calls++;
         total.inputTokens += parsed.data.usage?.input_tokens ?? 0;
         total.outputTokens += parsed.data.usage?.output_tokens ?? 0;
+        const out = parsed.data.content.filter((c) => c.type === "text").map((c) => c.text ?? "").join("");
+        if (parsed.data.stop_reason === "max_tokens") throw new ApiError(`the answer was cut off at max_tokens (${req.maxTokens ?? 4096})`, res.status);
+        if (out === "") throw new ApiError("the Anthropic API response has no text content", res.status);
         return out;
       }
       throw lastError ?? new ApiError("request failed");

@@ -159,7 +159,7 @@ export async function runTriggerApi(o: ApiRunOptions): Promise<{ picks: TriggerP
       let last: unknown;
       for (let attempt = 0; attempt < 2; attempt++) {
         try {
-          const text = await o.client.complete({ model: o.model, system, user: c.prompt, maxTokens: 100 });
+          const text = await o.client.complete({ model: o.model, system, user: c.prompt, maxTokens: 2048 });
           const { skill } = parseModelJson(text, apiAnswer);
           if (skill !== null && !names.includes(skill)) throw new EvalError(`"${skill}" is not a known skill`);
           return { id: c.id, pick: skill };

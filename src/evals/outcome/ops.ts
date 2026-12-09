@@ -185,13 +185,13 @@ export async function runOutcomeApi(o: {
   );
   const outputs = await mapConcurrent(jobs, o.concurrency, async (j): Promise<OutcomeOutput> => {
     const prompt = buildGenPrompt(j.task, j.condition === "with-skill" ? skillFor(j.task, o.skills) : null);
-    const text = await o.client.complete({ model: o.genModel, user: prompt, maxTokens: 4096 });
+    const text = await o.client.complete({ model: o.genModel, user: prompt, maxTokens: 16000 });
     return { taskId: j.task.id, run: j.run, condition: j.condition, text };
   });
   const manifest: OutcomeManifest = { seed: o.seed, runs: o.runs, tasks: o.tasks.map((t) => ({ id: t.id, skill: t.skill })), skillSha256: {} };
   const blind = blindPackets(o.tasks, outputs, manifest, o.seed);
   const judged = await mapConcurrent(blind.packets, o.concurrency, async (p) => {
-    const text = await o.client.complete({ model: o.judgeModel, user: p.text, maxTokens: 2048 });
+    const text = await o.client.complete({ model: o.judgeModel, user: p.text, maxTokens: 8000 });
     return parseJsonLines(text, verdictsLine, `judge ${p.taskId}/${p.run}`) as DimensionVerdict[];
   });
   const verdicts = validateVerdicts(judged.flat().map((v) => JSON.stringify(v)).join("\n"), "judge output", o.tasks, blind.key);
