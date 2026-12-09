@@ -30,6 +30,14 @@ Tools used: [web search and page fetch / none, user-provided material only].
 - Market structure: [how it is shaped, with source tag]
 - Recent events: [dated items, with source tags]
 
+## How we compare (optional, only if the user asked)
+
+| Dimension | Our product (provided by user) | [Competitor A] | [Competitor B] |
+|-----------|--------------------------------|----------------|----------------|
+| [Dimension the user cares about] | [What the user supplied, or [missing: X]] | [Fact, source tag] | [Fact, source tag] |
+
+Claims about our product come only from what the user supplied. Competitor cells use source tags from the claims table.
+
 ## Risks
 
 - [Risk], because [evidence, source tag]. Affects: [the company / the decision].
@@ -49,7 +57,7 @@ Tools used: [web search and page fetch / none, user-provided material only].
 
 ## Style notes
 
-- Plain British English. No em dashes or en dashes.
+- Match the user's spelling and style; default to plain, direct English.
 - Write sources as descriptions with dates: "Snoozly pricing page, accessed 3 Dec 2026". Add the address where one exists.
 - Keep the answer paragraph under about 150 words.
 - If no tools were available, the first line after the title says so, and every row's "How verified" says "provided by user" or "not verified".

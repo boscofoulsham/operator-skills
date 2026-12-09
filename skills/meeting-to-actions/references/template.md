@@ -21,10 +21,10 @@ Source: [transcript / notes], [length or timestamps range].
 
 | # | Action | Owner | Deadline | Source |
 |---|--------|-------|----------|--------|
-| 1 | [Verb-first action] | [Name] | [Fri 11 Dec 2026 (said: "by Friday")] | [00:14:20 "I'll send it over"] |
+| 1 | [Verb-first action] | [Name] | [Fri 4 Dec 2026 (said: "by Friday")] | [00:14:20 "I'll send it over"] |
 | 2 | [Action] | owner: unassigned | none stated | [00:31:05 "someone needs to..."] |
 
-Deadline note: [anchor used, for example "meeting held Thu 3 Dec 2026; 'end of next week' read as Fri 11 Dec 2026"].
+Deadline note: [anchor used, for example "meeting held Thu 3 Dec 2026; 'by Friday' read as Fri 4 Dec 2026, 'end of next week' as Fri 11 Dec 2026"].
 
 ## Open questions
 
@@ -57,6 +57,7 @@ One question: [open question].
 
 ## Notes on the layout
 
+- Target roughly 400 to 600 words in total for a typical one-hour meeting; the action table is the core.
 - Keep quotes short and verbatim. If the transcript is auto-generated and the quote is garbled, quote it as it is and add [sic] rather than tidying it into something nobody said.
 - The deadline note appears only when at least one deadline was relative or unresolved.
 - If the sender is unknown, end the email with [sender name] and ask the user who it is from.

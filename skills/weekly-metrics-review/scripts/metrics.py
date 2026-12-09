@@ -10,6 +10,7 @@ import argparse
 import csv
 import json
 import math
+import re
 import statistics
 import sys
 
@@ -33,19 +34,54 @@ def parse_number(raw):
     return -value if negative else value
 
 
+def label_key(label):
+    """Return a sortable key for a week or date label, or None if not recognised.
+
+    Handles ISO dates (2026-12-03, 2026/12/03), year-month (2026-12), ISO weeks
+    (2026-W51, 2026W51) and bare week numbers (W51, Week 3, wk3).
+    """
+    text = label.strip()
+    m = re.fullmatch(r"(\d{4})[-/](\d{1,2})[-/](\d{1,2})", text)
+    if m:
+        return ("date", int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    m = re.fullmatch(r"(\d{4})[-/](\d{1,2})", text)
+    if m:
+        return ("month", int(m.group(1)), int(m.group(2)), 0)
+    m = re.fullmatch(r"(\d{4})[-_ ]?[Ww](?:eek)?[-_ ]?(\d{1,2})", text)
+    if m:
+        return ("isoweek", int(m.group(1)), int(m.group(2)), 0)
+    m = re.fullmatch(r"(?:[Ww](?:eek|k)?)[-_ ]?(\d{1,3})", text)
+    if m:
+        return ("week", 0, int(m.group(1)), 0)
+    return None
+
+
+def detect_order(labels):
+    """Return 'ascending', 'descending' or 'unknown' from the row labels."""
+    keys = [label_key(l) for l in labels]
+    if len(keys) < 2 or any(k is None for k in keys) or len({k[0] for k in keys}) != 1:
+        return "unknown"
+    if all(a < b for a, b in zip(keys, keys[1:])):
+        return "ascending"
+    if all(a > b for a, b in zip(keys, keys[1:])):
+        return "descending"
+    return "unknown"
+
+
 def clean(x, places=4):
     if x is None:
         return None
     return round(x, places)
 
 
-def analyse_metric(name, labels, values, window, pct_threshold, z_threshold):
+def analyse_metric(name, labels, values, window, pct_threshold, z_threshold, is_rate=False):
     points = [(l, v) for l, v in zip(labels, values) if v is not None]
     result = {
         "metric": name,
         "rows_total": len(values),
         "rows_blank": len(values) - len(points),
         "latest_is_last_row": bool(values) and values[-1] is not None,
+        "is_rate": is_rate,
     }
     if not points:
         result["note"] = "no numeric values"
@@ -57,6 +93,8 @@ def analyse_metric(name, labels, values, window, pct_threshold, z_threshold):
     result["previous"] = None
     result["abs_change"] = None
     result["pct_change"] = None
+    if is_rate:
+        result["pp_change"] = None
     result["trailing_n"] = 0
     result["trailing_mean"] = None
     result["trailing_stdev"] = None
@@ -67,6 +105,8 @@ def analyse_metric(name, labels, values, window, pct_threshold, z_threshold):
         result["previous_label"] = prev_label
         result["previous"] = clean(prev)
         result["abs_change"] = clean(latest - prev)
+        if is_rate:
+            result["pp_change"] = clean(latest - prev, 2)
         if prev == 0:
             notes.append("previous is zero, pct_change undefined")
         else:
@@ -125,6 +165,18 @@ def main(argv):
 
     header = [h.strip() for h in rows[0]]
     data = rows[1:]
+    warnings = []
+    order = detect_order([(r[0].strip() if r else "") for r in data])
+    if len(data) < 2:
+        order_text = "single row"
+    elif order == "ascending":
+        order_text = "oldest-first input"
+    elif order == "descending":
+        data = data[::-1]
+        order_text = "reversed newest-first input"
+    else:
+        order_text = "unknown, file order kept"
+        warnings.append("Could not tell from the row labels whether the file is oldest-first or newest-first, so file order was used and the last row was treated as the latest. Confirm the order before relying on the figures.")
     labels = [(r[0].strip() if r else "") for r in data]
     metrics, skipped = [], []
     for idx in range(1, len(header)):
@@ -140,13 +192,16 @@ def main(argv):
         if bad > 0 and bad >= numeric:
             skipped.append({"column": header[idx], "reason": "non-numeric text in %d of %d rows" % (bad, len(raw_cells))})
             continue
-        analysed = analyse_metric(header[idx], labels, values, args.window, args.pct_threshold, args.z_threshold)
+        is_rate = any("%" in c for c in raw_cells)
+        analysed = analyse_metric(header[idx], labels, values, args.window, args.pct_threshold, args.z_threshold, is_rate)
         if bad:
             analysed.setdefault("notes", []).append("%d non-numeric cell(s) treated as blank" % bad)
         metrics.append(analysed)
 
     output = {
         "source_rows": len(data),
+        "order": order_text,
+        "warnings": warnings,
         "first_label": labels[0],
         "last_label": labels[-1],
         "rules": {
@@ -156,6 +211,7 @@ def main(argv):
             "z_needs_trailing_n": MIN_TRAILING_FOR_Z,
             "anomaly": "abs(pct_change) >= pct_threshold OR abs(z_score) >= z_threshold",
             "pct_change": "(latest - previous) / abs(previous) * 100, rounded to 2 places",
+            "pp_change": "latest - previous, in percentage points; only for columns whose values carry a % sign (is_rate true)",
             "stdev": "sample standard deviation of trailing values, latest excluded",
         },
         "metrics": metrics,

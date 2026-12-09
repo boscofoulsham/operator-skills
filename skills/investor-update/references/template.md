@@ -3,7 +3,7 @@
 Use the section names below unless a previous update from the same founder uses different ones. If so, copy theirs. Drop a section only if there is truly nothing to put in it, and say so in the questions.
 
 ```
-Subject: Snoozly update, [month year]
+Subject: [Company] update, [month year]
 
 TL;DR
 Two or three lines. The month in plain words: the one number that matters, the best thing, the worst thing.

@@ -8,7 +8,7 @@ const script = join(here, "..", "..", "skills", "weekly-metrics-review", "script
 const fixture = (name: string) => join(here, "fixtures", "weekly-metrics-review", name);
 
 type Metric = Record<string, unknown>;
-type Output = { metrics: Metric[]; skipped_columns: { column: string; reason: string }[]; rules: Record<string, unknown>; error?: string };
+type Output = { order: string; warnings: string[]; first_label: string; last_label: string; metrics: Metric[]; skipped_columns: { column: string; reason: string }[]; rules: Record<string, unknown>; error?: string };
 
 function run(file: string, extra: string[] = []): Output {
   const out = execFileSync("python3", ["-I", script, fixture(file), ...extra], { encoding: "utf8" });
@@ -89,5 +89,45 @@ describe("metrics.py", () => {
       stdout = String((e as { stdout?: unknown }).stdout);
     }
     expect(JSON.parse(stdout).error).toMatch(/cannot read file/);
+  });
+
+  it("reverses newest-first input and says so", () => {
+    const out = run("newest-first.csv");
+    expect(out.order).toBe("reversed newest-first input");
+    expect(out.first_label).toBe("2026-W01");
+    expect(out.last_label).toBe("2026-W04");
+    const s = byName(out, "signups");
+    expect(s.latest).toBe(105);
+    expect(s.latest_label).toBe("2026-W04");
+    expect(s.previous).toBe(90);
+    expect(out.warnings).toHaveLength(0);
+  });
+
+  it("detects oldest-first order from labels", () => {
+    expect(run("normal.csv").order).toBe("oldest-first input");
+    expect(run("blanks.csv").order).toBe("oldest-first input");
+  });
+
+  it("keeps file order and warns when labels give no order", () => {
+    const out = run("unknown-labels.csv");
+    expect(out.order).toBe("unknown, file order kept");
+    expect(out.warnings.length).toBeGreaterThan(0);
+    expect(out.warnings.join(" ")).toMatch(/order/);
+    const s = byName(out, "signups");
+    expect(s.latest).toBe(15);
+    expect(s.latest_label).toBe("autumn");
+  });
+
+  it("outputs pp_change and is_rate for a percent column only", () => {
+    const out = run("rate.csv");
+    const churn = byName(out, "churn");
+    expect(churn.is_rate).toBe(true);
+    expect(churn.latest).toBe(4.6);
+    expect(churn.previous).toBe(4.4);
+    expect(churn.pp_change).toBe(0.2);
+    expect(churn.pct_change).toBe(4.55);
+    const signups = byName(out, "signups");
+    expect(signups.is_rate).toBe(false);
+    expect(signups).not.toHaveProperty("pp_change");
   });
 });

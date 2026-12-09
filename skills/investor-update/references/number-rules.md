@@ -9,7 +9,7 @@
 
 ## Rounding
 
-- Round toward the less flattering side when you must round: good news down, bad news up. Better still, do not round more than the source does.
+- Keep the source precision or one more digit. If you must round, never round towards the flattering side. Better still, do not round more than the source does.
 - Do not turn "2.5" into "about 3" or "over 2". Do not turn a miss into "roughly on plan".
 - If a figure is an estimate in the notes ("maybe 220 or 250"), report the range or ask which is right. Never pick the higher one.
 
