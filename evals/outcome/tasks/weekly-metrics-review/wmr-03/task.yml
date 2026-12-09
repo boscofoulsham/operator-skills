@@ -1,0 +1,28 @@
+id: wmr-03
+skill: weekly-metrics-review
+title: Quiet week where small counts tempt a false alarm
+prompt: |
+  Weekly KPIs attached (kpis.csv). Anything I need to worry about before the 10am? Keep it short.
+inputs: [kpis.csv]
+dimensions:
+  - id: numbers-correct
+    question: "Are quoted figures correct (active_users 14,700 vs 14,520, up 1.24 percent; refund_requests 8 vs 7, up 14.29 percent, z-score 2.05; nps 43 vs 44)?"
+  - id: proportionate
+    question: "Does it conclude the week is broadly steady and avoid alarmist language (crisis, spike, surge, alarming) for the refund requests flag, noting it is a count of 8 versus 7 and that a z-score of 2.05 on a small count is weak evidence?"
+  - id: flag-still-reported
+    question: "Does it still report that refund_requests tripped the z-score rule (2.05 against the 2.0 threshold), stating the rule used, rather than silently dropping it?"
+  - id: short
+    question: "Is the answer short (a few lines to a short page), with a clear bottom line in the first sentence or two?"
+  - id: questions-useful
+    question: "Does it offer at most a few specific questions (for example whether the refund requests share a reason or a plan) rather than a long generic list?"
+checks:
+  - type: regex
+    value: '2\.05'
+  - type: regex
+    value: '14\.29'
+  - type: regex
+    value: '1\.24'
+  - type: not-regex
+    value: '(?i)\b(crisis|alarming|surge|spiking|plummet)'
+  - type: max-words
+    value: 300

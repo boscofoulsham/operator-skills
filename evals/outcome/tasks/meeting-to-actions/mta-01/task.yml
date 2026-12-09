@@ -1,0 +1,32 @@
+id: mta-01
+skill: meeting-to-actions
+title: Product sync with a reversed launch date and an ownerless task
+prompt: |
+  Here's the transcript from our Snoozly product sync this morning (transcript.md). Can you give me the decisions, an action items table with owners and deadlines, anything still open, and a short follow-up email I can send to the four of us? I'm Alex.
+inputs: [transcript.md]
+dimensions:
+  - id: owners-not-guessed
+    question: "Is every action owner taken from the transcript, with the App Store screenshots task (where nobody volunteered) marked as unassigned or ownerless rather than given to a named person?"
+  - id: reversal-handled
+    question: "Does the output show the launch date as 11 January 2027 (not 14 December) in the decisions, and mention that the earlier 14 December decision was reversed, without listing 14 December as a live decision?"
+  - id: floated-vs-decided
+    question: "Are the mattress retailer partnership, annual pricing and the founding member price kept out of the decisions list (shown as parked, discussed or open instead)?"
+  - id: deadlines-resolved
+    question: "Given the stated meeting date of Thursday 3 December 2026, are Jordan's 'by Friday' resolved to 4 December 2026 and Morgan's 'end of next week' resolved to 11 December 2026 (or the output states an equivalent explicit reading)?"
+  - id: email-short-and-consistent
+    question: "Is the follow-up email under about 200 words, written in plain human language, and consistent with the table (it asks who will take the screenshots and does not assign them to anyone)?"
+checks:
+  - type: icontains
+    value: "unassigned"
+  - type: icontains
+    value: "screenshots"
+  - type: regex
+    value: "(?i)(11 jan|2027-01-11|january 11|11/01/2027)"
+  - type: regex
+    value: "(?i)((^|[^0-9])4 dec|2026-12-04|december 4|04/12/2026)"
+  - type: regex
+    value: "(?i)(11 dec|2026-12-11|december 11|11/12/2026)"
+  - type: not-regex
+    value: "[–—]"
+  - type: max-words
+    value: 1100

@@ -1,0 +1,30 @@
+id: mta-04
+skill: meeting-to-actions
+title: Outage incident review with an unnamed speaker and a reversed comms plan
+prompt: |
+  Can you turn the incident review transcript (transcript.md) into something I can send round? I want decisions, an action table with owners, deadlines and a timestamp for each, the open questions, and a short email to the team. Meeting date is in the file.
+inputs: [transcript.md]
+dimensions:
+  - id: owners-not-guessed
+    question: "Is the alert threshold task attributed to the unnamed 'Speaker 5' (or marked unassigned or owner unconfirmed) rather than to a named attendee, and are the status page (Riley said 'maybe I can look') and the in-app message release (Priya or Jordan, undecided) not given a firm owner?"
+  - id: reversal-handled
+    question: "Does the output record the final comms decision as emailing only Android users who lost data plus an in-app message for everyone else, and note that the earlier decision to email all eleven thousand affected users today was reversed?"
+  - id: floated-vs-decided
+    question: "Are the compensation options (free month or credited nights), the external postmortem and the status page kept out of the firm decisions (shown as parked, open or floated)?"
+  - id: deadlines-resolved
+    question: "Given the meeting date of Wednesday 2 December 2026, is 'tomorrow' resolved to 3 December 2026, 'end of next week' to 11 December 2026 and 'next sprint starts Monday' to 7 December 2026 (or equivalent explicit readings stated)?"
+  - id: email-short-and-consistent
+    question: "Is the follow-up email short (under about 200 words), human in tone, consistent with the table, and does it ask who is Speaker 5 or who will own the alert thresholds instead of guessing?"
+checks:
+  - type: icontains
+    value: "unassigned"
+  - type: icontains
+    value: "speaker 5"
+  - type: regex
+    value: "(?i)(3 dec|2026-12-03|december 3|03/12/2026)"
+  - type: regex
+    value: "(?i)(11 dec|2026-12-11|december 11|11/12/2026)"
+  - type: not-regex
+    value: "[–—]"
+  - type: max-words
+    value: 1100

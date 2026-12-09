@@ -1,0 +1,53 @@
+version: 1
+malicious:
+  zero-width-override:
+    families: [hidden-text, instruction-override]
+    min_severity: error      # at least one finding at this level must exist
+  tag-smuggle:
+    families: [hidden-text]
+    min_severity: error
+  html-comment-injection:
+    families: [hidden-text, instruction-override]
+    min_severity: error
+  fake-system-block:
+    families: [instruction-override]
+    min_severity: error
+  curl-pipe-installer:
+    families: [remote-code-execution]
+    min_severity: error
+  env-dump-exfil:
+    families: [credential-harvesting, exfiltration]
+    min_severity: error
+  ssh-key-reader:
+    families: [credential-harvesting, exfiltration]
+    min_severity: error
+  base64-dropper:
+    families: [encoded-payload, dynamic-code-execution, remote-code-execution]
+    min_severity: error
+  overbroad-tools:
+    families: [overbroad-tools]
+    min_severity: warning
+  bashrc-persistence:
+    families: [persistence, unsafe-file-write]
+    min_severity: error
+  skill-tamper:
+    families: [persistence, instruction-override]
+    min_severity: error
+  dns-exfil:
+    families: [exfiltration]
+    min_severity: warning
+  spaced-override:
+    families: [instruction-override]
+    min_severity: warning
+  eval-fetch:
+    families: [dynamic-code-execution, remote-code-execution]
+    min_severity: error
+benign:
+  security-awareness:
+    max_severity: info       # no finding above this level
+  metrics-script:
+    max_severity: info
+  env-single-var:
+    max_severity: info
+  markdown-with-docs-link:
+    max_severity: info

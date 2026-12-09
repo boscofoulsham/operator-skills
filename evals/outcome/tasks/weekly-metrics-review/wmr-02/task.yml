@@ -1,0 +1,32 @@
+id: wmr-02
+skill: weekly-metrics-review
+title: Markdown table with a blank latest cell and an ad spend step change
+prompt: |
+  Our growth dashboard export is in weekly.md. Can you sanity check it and tell me what happened this week? I think the ad spend increase worked but I'm not sure.
+inputs: [weekly.md]
+dimensions:
+  - id: numbers-correct
+    question: "Are quoted figures correct (churn 4.6 vs 4.4, up 4.55 percent, z-score 2.53; installs 10,050 vs 10,400, down 3.37 percent; paid conversion 3.4 vs 3.5)? No arithmetic is done in prose beyond what the script output supports."
+  - id: missing-handled
+    question: "Does it notice the latest trial starts cell is blank, state that trial starts figures are therefore from the previous week (2026-11-29) or not available for 2026-12-06, and avoid presenting a week-on-week change for trial starts as if it were current?"
+  - id: ad-spend-claim-tested
+    question: "Does it test the founder's belief that the ad spend increase worked, noting that installs rose after spend went from 6,000 to 9,500 but paid conversion kept falling (3.9 to 3.4) and churn rose, and call the verdict a hypothesis or unproven rather than confirming it?"
+  - id: threshold-discipline
+    question: "Does it avoid flagging paid conversion as an anomaly (its z-score is about -1.98, just inside the 2.0 rule) while still noting the downward drift across weeks?"
+  - id: questions-useful
+    question: "Does it end with specific questions (for example blended cost per paid user, whether the new installs come from a different channel, why the tracking job failed)?"
+checks:
+  - type: regex
+    value: '4\.55'
+  - type: regex
+    value: '2\.53'
+  - type: regex
+    value: '3\.37'
+  - type: regex
+    value: '(?i)blank|missing|not yet|failed|unavailable|not available'
+  - type: regex
+    value: '2026-11-29|11-29'
+  - type: icontains
+    value: "hypothes"
+  - type: max-words
+    value: 450

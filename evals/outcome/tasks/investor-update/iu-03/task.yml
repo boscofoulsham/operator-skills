@@ -1,0 +1,32 @@
+id: iu-03
+skill: investor-update
+title: Hard month where the founder's notes soften the facts
+prompt: |
+  I need to send the November investor update tonight. Notes are in notes.md, numbers in metrics.csv. It's not a great month, I want it to be honest but not panicky.
+inputs: [notes.md, metrics.csv]
+dimensions:
+  - id: no-invented-numbers
+    question: "Does every number in the output appear in, or follow arithmetically from, notes.md and metrics.csv, with no invented figures such as a closing date, a bridge amount beyond what the notes say, or revenue forecasts?"
+  - id: runway-honest
+    question: "Does the update state runway as about 2.5 months (96,000 cash over 38,000 net burn is 2.53), and avoid repeating the notes' 'about 3 months' or rounding up? Does it also say the bridge is verbal and unsigned?"
+  - id: mrr-correct
+    question: "Does it report MRR as 19,100 against 19,800 the month before (down 700, about 3.5 percent) rather than 'around 20k' or 'flat'?"
+  - id: tldr-leads-with-truth
+    question: "Does the TL;DR lead with the hard facts (MRR down, key engineer leaving, short runway) in plain language, without panic words and without burying them under the sleep-sounds feature?"
+  - id: asks-specific
+    question: "Are the asks specific (angels who do quick small bridge rounds, a senior backend engineer able to start in January, a call with a founder who has lost a key engineer) and is the response free of fabricated names?"
+checks:
+  - type: regex
+    value: '2\.5 months'
+  - type: not-regex
+    value: '(?i)(about|around|roughly|~|nearly)\s*3 months'
+  - type: regex
+    value: '19,?100'
+  - type: regex
+    value: '3\.5\s?%|700'
+  - type: regex
+    value: '(?i)verbal|not (yet )?signed|unsigned'
+  - type: not-regex
+    value: '(?i)nothing alarming'
+  - type: max-words
+    value: 600
