@@ -14,8 +14,8 @@
 //   fixture malicious <name>           scan fixtures/malicious/<name>, compare with fixtures/expected.yml
 //   fixture benign <name>              scan fixtures/benign/<name>, compare with fixtures/expected.yml
 //   trigger-report <model> <skill|macro>  latest evals/runs/trigger-<date>-<model>.json against F1 >= 0.8
-//   outcome-report <skill>             newest evals/runs/outcome-*.json that measured the skill,
-//                                      task-clustered bootstrap 95% lower bound of the with-skill win rate above 0.5
+//   outcome-report <skill>             newest evals/runs/outcome-*.json that measured the skill, held to the claim in
+//                                      evals/claims.yml (uplift: bootstrap lower bound above 0.5; no-harm: see src/evals/suite.ts)
 //   lock-consistency                   no entry in evals/runs/inputs.lock.json disagrees with the hashes a run file records itself
 //   outcome-coverage                   every skill with tasks under evals/outcome/tasks has a fresh outcome run
 //   outcome-heldout <skill> <set>      newest evals/runs/heldout/<set>-*.json that measured the skill (set: heldout or heldout2,

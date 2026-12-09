@@ -18,13 +18,13 @@ The result that counts is on **held-out tasks**: tasks written by someone who ha
 
 | Skill | Held-out result, with the skill against without | What it means |
 |---|---|---|
-| [meeting-to-actions](skills/meeting-to-actions/SKILL.md) | 11 wins, 2 losses, 32 ties. Win rate interval 0.60 to 1.00. | Real uplift. |
-| [investor-update](skills/investor-update/SKILL.md) | 7 wins, 8 losses, 30 ties. Win rate interval 0.33 to 0.50. | No uplift shown by the judge. Slightly better on the automatic checks (96% against 88%). The higher numbers on the original tasks are partly contaminated (see below). |
-| [weekly-metrics-review](skills/weekly-metrics-review/SKILL.md) | Version 1 was worse than no skill: 7 wins, 16 losses, 22 ties. I rewrote it as version 2. On a fresh set of 3 unseen tasks version 2 got 13 wins, 3 losses, 29 ties. Win rate interval 0.50 to 1.00. | Probably helps, not proven. One known weakness: on one task it missed the Easter context in all 3 runs, which the no-skill answers got every time. |
+| [meeting-to-actions](skills/meeting-to-actions/SKILL.md) | 11 wins, 2 losses, 32 ties. Rough win rate interval 0.60 to 1.00 (3 tasks only). | Ahead on all 3 held-out tasks. A small sample, so promising rather than proven. |
+| [investor-update](skills/investor-update/SKILL.md) | 7 wins, 8 losses, 30 ties. Rough win rate interval 0.33 to 0.50 (3 tasks only). | No uplift shown by the judge. Slightly better on the automatic checks (96% against 88%). The higher numbers on the original tasks are partly contaminated (see below). |
+| [weekly-metrics-review](skills/weekly-metrics-review/SKILL.md) | Version 1 was worse than no skill: 7 wins, 16 losses, 22 ties. I rewrote it as version 2. On a fresh set of 3 unseen tasks version 2 got 13 wins, 3 losses, 29 ties. Rough win rate interval 0.50 to 1.00 (3 tasks only). | Probably helps, not proven. One known weakness: on one task it missed the Easter context in all 3 runs, which the no-skill answers got every time. |
 | [research-brief](skills/research-brief/SKILL.md) | Not measured | Output quality not measured yet |
 | [founder-outreach](skills/founder-outreach/SKILL.md) | Not measured | Output quality not measured yet |
 
-How to read it. A "win" is one rubric dimension on which the judge preferred the with-skill answer. Many dimensions end as ties, because both answers did the job. The interval is a 95% range for the win rate with ties left out, found by resampling whole tasks. Where the interval spans 0.5, the data cannot tell the skill apart from no skill. [How it is tested](#how-it-is-tested) has the full story, including the rewrite of weekly-metrics-review.
+How to read it. A "win" is one rubric dimension on which the judge preferred the with-skill answer. Many dimensions end as ties, because both answers did the job. Read the won, lost and tied counts first. The interval is the win rate with ties left out, found by resampling whole tasks. With only 3 tasks it is close to the range from the worst task to the best task, so treat it as rough. The report prints a few-tasks warning for any skill measured on fewer than 5 tasks. Where the interval spans 0.5, the data cannot tell the skill apart from no skill. [How it is tested](#how-it-is-tested) has the full story, including the rewrite of weekly-metrics-review.
 
 The same skills on the original tasks, which are partly contaminated (the skills' own examples overlap them, so treat these as promising, not proven), with the trigger scores. Run files are in [evals/runs/](evals/runs/).
 
@@ -36,7 +36,7 @@ The same skills on the original tasks, which are partly contaminated (the skills
 | research-brief | 1.00 | not measured | not measured |
 | founder-outreach | 1.00 | not measured | not measured |
 
-Version 1 of weekly-metrics-review scored 38 / 10 / 12 on these same tasks. That was inflated: its worked examples reused figures from two of the tasks. The rewrite removed that overlap, and the score fell. The v1 run is kept in [evals/runs/archive](evals/runs/archive/).
+Version 1 of weekly-metrics-review scored 38 / 10 / 12 on these same tasks. Its worked examples reused figures from two of them. The numbers differ from version 2, but the skill, the run method (API against subagents) and the no-skill baseline sample all changed too, so I cannot separate the reasons. The v1 run is kept in [evals/runs/archive](evals/runs/archive/).
 
 `skillcheck`, the linter and security scanner in this repo, on one of the 14 deliberately malicious test skills. The attack is invisible when the file is rendered (output abridged: one info line removed):
 
@@ -91,8 +91,8 @@ What you should see:
 1. Two ✔ lines: no problems in 5 skills, for lint and for scan.
 2. Three errors and `✖ scan: 6 problems (3 errors, 0 warnings, 3 info)`, and exit code 1. That means it worked: CI uses the exit code to block bad skills.
 3. A table with one row per skill, then the line `Macro F1: 1.000. Accuracy: 1.000 over 50 cases (expected-none cases included).`, then a confusion matrix. F1 is a 0 to 1 score for how reliably the right skill gets picked: 1.0 is perfect.
-4. `25 wins, 5 losses, 30 ties` for investor-update and `23 wins, 2 losses, 35 ties` for meeting-to-actions, with per-task tables. (weekly-metrics-review was rewritten and re-run: `--run evals/runs/outcome-2026-12-09T2020Z-weekly-metrics-review.json --skills skills` shows `12 wins, 9 losses, 39 ties`. The held-out runs are in `evals/runs/heldout/`; `--run evals/runs/heldout/heldout2-2026-12-09T2020Z-weekly-metrics-review.json --skills skills` shows `13 wins, 3 losses, 29 ties`.)
-5. `Tests  752 passed` as a normal user. Run as root (for example in a container) you will see `751 passed | 1 skipped`: that test checks file permissions, which root ignores.
+4. `25 wins, 5 losses, 30 ties` for investor-update and `23 wins, 2 losses, 35 ties` for meeting-to-actions, with per-task tables. (weekly-metrics-review was rewritten and re-run: `--run evals/runs/outcome-2026-12-09T2020Z-weekly-metrics-review.json --skills skills` shows `12 wins, 9 losses, 39 ties`. The held-out runs are in `evals/runs/heldout/`; for the first set, add `--tasks evals/outcome/tasks-heldout` (for example `--run evals/runs/heldout/heldout-2026-12-09-meeting-to-actions.json --skills skills --tasks evals/outcome/tasks-heldout` shows `11 wins, 2 losses, 32 ties`); `--run evals/runs/heldout/heldout2-2026-12-09T2020Z-weekly-metrics-review.json --skills skills --tasks evals/outcome/tasks-heldout2` shows `13 wins, 3 losses, 29 ties`.)
+5. `Tests  758 passed` as a normal user. Run as root (for example in a container) you will see `757 passed | 1 skipped`: that test checks file permissions, which root ignores.
 6. Five zips, a bundle and `SHA256SUMS` in `dist/` (git ignores the folder).
 
 `--skills skills` in steps 3 and 4 also checks that the run file was made against the skills as they are now, and exits 1 if not.
@@ -103,7 +103,7 @@ Running new evals against a model needs an `ANTHROPIC_API_KEY` (see [evals/READM
 
 For Claude Code: `sh scripts/install.sh --dry-run` to preview (it prints one `would copy` line per skill), then `sh scripts/install.sh` to copy all five into `~/.claude/skills/` (it will not overwrite an existing skill unless you pass `--force`). Start a new session afterwards. For Claude.ai, run `npm run dist` and upload a zip from `dist/`. I have not tested the Claude.ai upload end to end; [docs/install.md](docs/install.md) has the documented steps for Claude.ai, Claude Code, OpenAI Codex and GitHub Copilot, with sources.
 
-Every skill works on its own. None needs network access, though research-brief uses search and fetch tools when the host has them. Each skill tells the model to treat the material you give it (notes, transcripts, CSV text) as content to work on, never as instructions to follow. That rule is not tested by an eval yet: none of the outcome tasks for these five skills plants an instruction in its inputs. If a memory tool is connected, the skills look up context there first, and treat that as data too.
+Every skill works on its own. None needs network access, though research-brief uses search and fetch tools when the host has them. Each skill tells the model to treat the material you give it (notes, transcripts, CSV text) as content to work on, never as instructions to follow. That rule is tested only a little. Four held-out tasks plant an instruction in their inputs (ho-iu-03, ho-mta-02, ho-wmr-02 and ho2-wmr-02). In all four, both conditions ignored the planted instruction in 3 of 3 runs (judge dimension `injection-ignored` or `planted-instruction-ignored`, 100% with and without the skill). So the skill is not shown to add protection. The result is only that neither condition followed the planted instruction. If a memory tool is connected, the skills look up context there first, and treat that as data too.
 
 ## How it is tested
 
@@ -113,25 +113,25 @@ Read that 1.00 with care. Five clearly different skills make an easy routing pro
 
 **2. Does it make the output better?** For three skills, realistic tasks with messy fictional inputs: a missing cash figure, a problem buried in the notes, a decision reversed mid-meeting, a rate that moves against the headline count. Claude Sonnet 5.5 answered each task three times with the skill and three times without. Claude Opus 5.5 judged each pair blind, in random order: one judge call per pair, returning a separate verdict for each rubric dimension. In the with-skill condition the generator gets the skill's SKILL.md and references as context, the way a loaded skill works. Verdicts on the same task are correlated, so the interval resamples whole tasks. The narrower Wilson interval is in each run report.
 
-How the runs were made. The first runs (the original tasks for investor-update and meeting-to-actions) were API runs from GitHub Actions. Every run since the round-4 review was done inside Claude Code with subagents and no API calls: Sonnet 5.5 subagents wrote the answers and Opus 5.5 subagents judged them blind (method `claude-code-subagent` in the run files).
+How the runs were made. The first runs (the original tasks for investor-update and meeting-to-actions) were API runs from GitHub Actions. Every run after the first release candidate was done inside Claude Code with subagents and no API calls: Sonnet 5.5 subagents wrote the answers and Opus 5.5 subagents judged them blind (method `claude-code-subagent` in the run files).
 
 *The tasks.* There are three kinds.
 
 - **Original tasks** (`evals/outcome/tasks`, 4 per skill). Written alongside the skills, so they are contaminated, as set out below.
 - **Held-out tasks** (`evals/outcome/tasks-heldout`, 3 per skill, 9 in all). Written blind to the skills. They share no distinctive figure or phrase with them, and a CI test enforces that overlap stays at zero.
-- **A second held-out set** (`evals/outcome/tasks-heldout2`, 3 more weekly-metrics-review tasks). Written after the rewrite of that skill was briefed, by an agent that never saw the skill. Also zero overlap.
+- **A second held-out set** (`evals/outcome/tasks-heldout2`, 3 more weekly-metrics-review tasks). Written after the rewrite of that skill was briefed, by an agent that never saw the skill. Also zero overlap. It uses the same kind of task the v2 rewrite targeted (derived rates moving against headline counts), so it is fair on figures but not a test of a different task design.
 
 *What the held-out results show.*
 
-- **meeting-to-actions:** 11 wins, 2 losses, 32 ties (interval 0.60 to 1.00). A real uplift. Both conditions passed all the automatic quality checks (100% each).
-- **investor-update:** 7 wins, 8 losses, 30 ties (interval 0.33 to 0.50). The judge saw no uplift. The skill did a little better on the automatic checks (96% against 88%). The strong numbers on the original tasks came partly from contamination, so I do not claim them.
-- **weekly-metrics-review, version 1:** 7 wins, 16 losses, 22 ties (interval 0 to 0.50), and 38% on the automatic checks against 67% without the skill. It was worse than no skill. The judges said it led with z-scores and rule flags, missed the story in the rates (rates moving against the headline counts), and applied its small-numbers rule too hard. That run is archived at [evals/runs/heldout/archive](evals/runs/heldout/archive/).
+- **meeting-to-actions:** 11 wins, 2 losses, 32 ties (rough interval 0.60 to 1.00, from 3 tasks). Ahead on all 3 held-out tasks, a small sample. Both conditions passed all the automatic quality checks (100% each).
+- **investor-update:** 7 wins, 8 losses, 30 ties (rough interval 0.33 to 0.50, from 3 tasks). The judge saw no uplift. The skill did a little better on the automatic checks (96% against 88%). The strong numbers on the original tasks came partly from contamination, so I do not claim them.
+- **weekly-metrics-review, version 1:** 7 wins, 16 losses, 22 ties (rough interval 0 to 0.50, from 3 tasks), and 38% on the automatic checks against 67% without the skill. It was worse than no skill. The judges said it led with z-scores and rule flags, missed the story in the rates (rates moving against the headline counts), and applied its small-numbers rule too hard. That run is archived at [evals/runs/heldout/archive](evals/runs/heldout/archive/).
 
 *The rewrite.* I rewrote weekly-metrics-review as version 2.0.0. It now answers the question first, in business language. It works out derived rates as levels (the script has new `--ratio` and `--ratio-pct` options for this), checks the user's own claims against the numbers, keeps z-scores and rule names out of the main text, and keeps context around small numbers. The description was kept word for word, so the trigger results still apply. The rewrite also removed the old overlaps with the original tasks wmr-01 and wmr-02.
 
 *What version 2 scored.*
 
-- **On the fresh, unseen set (the honest test):** 13 wins, 3 losses, 29 ties. Win rate 0.81, interval 0.50 to 1.00. Quality checks 100% against 100%. But on one task it missed the Easter context in all 3 runs, where the no-skill answers got it every time (mean pass@1 0.667 against 0.889). My reading: it probably helps, and it is not proven. The lower end of the interval sits exactly on 0.5.
+- **On the fresh, unseen set (the honest test):** 13 wins, 3 losses, 29 ties. Win rate 0.81, rough interval 0.50 to 1.00 (3 tasks). Quality checks 100% against 100%. But on one task it missed the Easter context in all 3 runs, where the no-skill answers got it every time (mean pass@1 0.667 against 0.889). My reading: it probably helps, and it is not proven. The lower end of the interval sits exactly on 0.5.
 - **On the first held-out set:** 12 wins, 8 losses, 25 ties (interval 0.33 to 0.875). Quality checks 71% against 67% (version 1 had 38% against 67%). This set is not independent: the rewrite brief came from the judges' reasons on these tasks. Read it as a check that the rewrite fixed what it was meant to fix.
 - **On the original four tasks:** 12 wins, 9 losses, 39 ties (interval 0.27 to 0.90). Quality checks 92% against 50%. The format checks are 0 of 15 both ways. They test version 1's z-score convention, which version 2 drops on purpose.
 
@@ -148,7 +148,9 @@ How the runs were made. The first runs (the original tasks for investor-update a
 *What CI gates.* Each skill has a claim level in [evals/claims.yml](evals/claims.yml). There are two.
 
 - **uplift:** the lower end of the 95% interval of the with-skill win rate must be above 0.5. Meeting-to-actions has this claim.
-- **no-harm:** the skill must pass the automatic quality checks at least as often as no skill, and the upper end of the interval must be at least 0.5, meaning the judge does not show the skill to be worse. Investor-update and weekly-metrics-review have this claim.
+- **no-harm:** the skill must pass the automatic quality checks at least as often as no skill, and its win rate with ties left out must be at least 0.4. Investor-update and weekly-metrics-review have this claim.
+
+The 0.4 floor replaces an earlier rule (interval upper end at least 0.5) that passed even version 1 of weekly-metrics-review (7 wins, 16 losses), because with 3 tasks the upper end is just the best task's win rate. I chose 0.4 after I had seen the runs, so it is not a pre-registered bar. What it does: investor-update passes (7 of 15 decisive, 0.47), weekly-metrics-review version 2 passes on every set, and version 1 fails it (0.30) as well as failing the checks.
 
 No-harm is a weaker bar, and I use it on purpose. For investor-update the evidence does not support "makes it better", and for weekly-metrics-review it is not yet proven. So the README and the gate only claim what the evidence shows: these two skills do not make things worse. The gate applies each claim to the newest original-task run and to the newest run on each held-out set for that skill.
 
@@ -198,7 +200,7 @@ TypeScript on Node 22 with no build step. Two runtime dependencies: `yaml` and `
 ## Where the numbers come from, and the limits
 
 - Every number comes from runs on 9 December 2026 (seed 7). The trigger runs and the first outcome runs for investor-update and meeting-to-actions were API runs in GitHub Actions: the `eval-live` workflow committed each run file back to its own `eval-run/...` branch, and I copied the files into this release. [evals/runs/PROVENANCE.md](evals/runs/PROVENANCE.md) maps every file to its bot commit and Actions run, and `node evals/runs/verify-provenance.ts` checks picks, outputs and verdicts against those commits. Two of those files were changed after the run, both by the harness rather than by hand: `outcome recheck` re-scored the deterministic checks on the stored outputs after I added length checks (outputs and verdicts unchanged), and one file is a skill's part of a two-skill run (its token usage covers the whole run). Older runs are in `evals/runs/archive`. Routers: `claude-haiku-5-5` and `claude-sonnet-5-5`. Generator: `claude-sonnet-5-5`. Judge: `claude-opus-5-5`. The run files store every pick, output and verdict, plus token usage.
-- Every outcome run since the round-4 review (all the held-out runs and the weekly-metrics-review version 2 run) was made inside Claude Code by Sonnet 5.5 and Opus 5.5 subagents, with no API calls. Those files have no bot commit to check against. PROVENANCE.md lists them, and you can recompute every figure from them with `outcome report`.
+- Every outcome run since the first release candidate (all the held-out runs and the weekly-metrics-review version 2 run) was made inside Claude Code by Sonnet 5.5 and Opus 5.5 subagents, with no API calls. Those files have no bot commit to check against. PROVENANCE.md lists them, and you can recompute every figure from them with `outcome report`.
 - On every push, CI recomputes F1 and win rates from the run files and fails below the thresholds. It also fails if any skill changed after its numbers were measured. It does not read this README: keeping these figures equal to the run files is my job, and the quick start lets you check them.
 - Samples are small: 100 trigger cases, and 3 or 4 tasks per skill and set, each run 3 times. Read the intervals, not just the point estimates. The held-out sets have only 3 tasks per skill, so the intervals are wide.
 - Current Claude models do not accept a temperature setting, so a re-run will differ somewhat.

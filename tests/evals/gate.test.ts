@@ -59,6 +59,18 @@ describe("markscheme.yml", () => {
     expect(ids).toContain("outcome-coverage-all-measured-skills");
     for (const t of loadTasks(join(repo, "evals", "outcome", "tasks"))) expect(ids).toContain(`outcome-winrate-${t.skill}`);
   });
+  it("has an outcome-heldout case for every skill measured on every held-out set, so dropping one fails", () => {
+    const ids = suite.cases.map((c) => c.id);
+    const sets = readdirSync(join(repo, "evals", "outcome")).filter((d) => /^tasks-heldout\d*$/.test(d));
+    expect(sets.length).toBeGreaterThan(0);
+    for (const d of sets) {
+      const set = d.replace(/^tasks-/, "");
+      for (const skill of new Set(loadTasks(join(repo, "evals", "outcome", d)).map((t) => t.skill))) {
+        expect(ids, `${set} ${skill}`).toContain(`outcome-${set}-${skill}`);
+        expect(suite.cases.find((c) => c.id === `outcome-${set}-${skill}`)?.input).toBe(`outcome-heldout ${skill} ${set}`);
+      }
+    }
+  });
 });
 
 // ---- Mutation tests in a temp copy of the repository ----

@@ -194,7 +194,7 @@ export function computeOutcomeReport(f: OutcomeRunFile): OutcomeReport {
 }
 
 /** Below this many tasks the clustered bootstrap has too few distinct resamples to mean anything, and the report says so. */
-export const FEW_TASKS = 3;
+export const FEW_TASKS = 5;
 
 const pct = (r: Rate) => (r.rate === null ? "n/a" : `${r.pass}/${r.total} (${(r.rate * 100).toFixed(0)}%)`);
 const interval = (i: [number, number] | null) => (i === null ? "n/a" : `${fmt(i[0])} to ${fmt(i[1])}`);

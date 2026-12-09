@@ -67,13 +67,13 @@ Archived files are earlier runs that were superseded. They are byte-identical to
 
 ## Runs made inside Claude Code (no bot commit)
 
-Every run file in this section was made after the round-4 review, with no GitHub Actions run and no API call. Claude Sonnet 5.5 subagents wrote the answers inside Claude Code and Claude Opus 5.5 subagents judged them blind (`meta.method` is `claude-code-subagent`, seed 7, 3 runs per task). So there is no bot commit to compare them with, and `node evals/runs/verify-provenance.ts` does not cover them. What backs them is the run file itself, which stores every output, verdict and blinding key, and `outcome report`, which recomputes every figure from it.
+Every run file in this section was made after the first release candidate, with no GitHub Actions run and no API call. Claude Sonnet 5.5 subagents wrote the answers inside Claude Code and Claude Opus 5.5 subagents judged them blind (`meta.method` is `claude-code-subagent`, seed 7, 3 runs per task). So there is no bot commit to compare them with, and `node evals/runs/verify-provenance.ts` does not cover them. What backs them is the run file itself, which stores every output, verdict and blinding key, and `outcome report`, which recomputes every figure from it.
 
 | File | Tasks | What it measured |
 |---|---|---|
 | `evals/runs/outcome-2026-12-09T2020Z-weekly-metrics-review.json` | the 4 original `weekly-metrics-review` tasks | weekly-metrics-review v2.0.0, with and without the skill. 12 wins, 9 losses, 39 ties. |
 | `evals/runs/heldout/heldout-2026-12-09T2020Z-weekly-metrics-review.json` | `evals/outcome/tasks-heldout/weekly-metrics-review` (3 tasks) | v2.0.0 on the first held-out set. Not independent: the rewrite was briefed from the judges' reasons on this set. 12 wins, 8 losses, 25 ties. |
-| `evals/runs/heldout/heldout2-2026-12-09T2020Z-weekly-metrics-review.json` | `evals/outcome/tasks-heldout2/weekly-metrics-review` (3 tasks) | v2.0.0 on tasks written after the rewrite was briefed, by an agent that never saw the skill. The fair test. 13 wins, 3 losses, 29 ties. |
+| `evals/runs/heldout/heldout2-2026-12-09T2020Z-weekly-metrics-review.json` | `evals/outcome/tasks-heldout2/weekly-metrics-review` (3 tasks) | v2.0.0 on tasks written after the rewrite was briefed, by an agent that never saw the skill. The fair test on figures, though it uses the same kind of task the v2 rewrite targeted (derived rates moving against headline counts). 13 wins, 3 losses, 29 ties. |
 
 The two earlier held-out files, `evals/runs/heldout/heldout-2026-12-09-investor-update.json` and `evals/runs/heldout/heldout-2026-12-09-meeting-to-actions.json`, were made the same way (Claude Code subagents, no API calls). They have no bot commit either.
 
