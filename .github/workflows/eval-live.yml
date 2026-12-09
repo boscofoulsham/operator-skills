@@ -54,11 +54,16 @@ jobs:
           done
           # Branches ending in -trigger re-run only the cheap trigger eval.
           if [[ "$GITHUB_REF_NAME" == *-trigger ]]; then exit 0; fi
-          node src/cli.ts evals outcome run --tasks evals/outcome/tasks --skills skills \
+          # Branches ending in -skill-<name> run the outcome eval for that one skill only.
+          suffix=""; only=()
+          if [[ "$GITHUB_REF_NAME" =~ -skill-([a-z0-9-]+)$ ]]; then
+            suffix="-${BASH_REMATCH[1]}"; only=(--skill "${BASH_REMATCH[1]}")
+          fi
+          node src/cli.ts evals outcome run --tasks evals/outcome/tasks --skills skills "${only[@]}" \
             --model claude-sonnet-5-5 --judge-model claude-opus-5-5 --runs 3 --max-calls "$MAX_CALLS" \
-            --out "evals/runs/outcome-${day}.json" | tee -a "$GITHUB_STEP_SUMMARY"
+            --out "evals/runs/outcome-${day}${suffix}.json" | tee -a "$GITHUB_STEP_SUMMARY"
           # Fail if a command printed "skipped" and wrote nothing: skipped is never a pass.
-          test -f "evals/runs/outcome-${day}.json"
+          test -f "evals/runs/outcome-${day}${suffix}.json"
       # Commit whatever finished, even if a later command failed, so paid-for runs are never lost.
       - name: Commit the run files
         if: always()

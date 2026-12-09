@@ -238,11 +238,11 @@ cases:
     note: "Framed as a question but the ask is a sourced brief."
   - id: rb-pos-07
     for: research-brief
-    kind: positive
+    kind: negative
     split: dev
     prompt: |-
       competitor analysis on our 3 nearest rivals pls, with sources
-    expected: research-brief
+    expected: competitor-teardown
     note: "Short and casual."
   - id: rb-pos-08
     for: research-brief
@@ -262,11 +262,11 @@ cases:
     note: "Longer paragraph; company profile with sourcing and uncertainty marking."
   - id: rb-pos-10
     for: research-brief
-    kind: positive
+    kind: negative
     split: test
     prompt: |-
       Teardown of how Restly prices and positions its app versus us. Look at their tiers, messaging, reviews, anything public. Sources + a table of what's confirmed vs inferred.
-    expected: research-brief
+    expected: competitor-teardown
     note: "Pricing and positioning teardown with confirmed vs inferred table."
 
   # ---------------------------------------------------------------- research-brief negatives
@@ -902,3 +902,727 @@ cases:
       Write a one page cover letter for an operations manager role at a logistics company. I have 4 years in warehouse management and a recent supply chain certificate.
     expected: null
     note: "Job application letter to a company, not a short founder note."
+
+  # From trigger-cases.yml: written by the skill author, not blind.
+  # ---------------------------------------------------------------- competitor-teardown positives
+  - id: ct-pos-01
+    for: competitor-teardown
+    kind: positive
+    split: dev
+    prompt: |-
+      Compare Snoozly against RestWell on pricing and positioning. Here is our pricing page text and theirs. I want a table and what we should change.
+    expected: competitor-teardown
+    note: "Explicit versus-us comparison with pasted material."
+  - id: ct-pos-02
+    for: competitor-teardown
+    kind: positive
+    split: test
+    prompt: |-
+      battlecard for sales: us vs Dozely and NapNest. we sell on accuracy, they say they're cheaper. dont make stuff up, mark whatever you cant verify
+    expected: competitor-teardown
+    note: "Battlecard wording, casual, verification demand."
+  - id: ct-pos-03
+    for: competitor-teardown
+    kind: positive
+    split: dev
+    prompt: |-
+      How do we stack up against Sleepwise? Our plan is 6.99 a month. I think they undercut us but I'm not sure.
+    expected: competitor-teardown
+    note: "Indirect: no word teardown; our price plus a rival."
+  - id: ct-pos-04
+    for: competitor-teardown
+    kind: positive
+    split: test
+    prompt: |-
+      Do a competitor teardown of Dozely against our app. Separate what they claim from what reviewers say and what we saw in our own trial on Tuesday.
+    expected: competitor-teardown
+    note: "Names the three evidence piles."
+  - id: ct-pos-05
+    for: competitor-teardown
+    kind: positive
+    split: dev
+    prompt: |-
+      We're thinking of adding an annual plan. What are the other sleep apps charging and where does that leave us?
+    expected: competitor-teardown
+    note: "Pricing decision that depends on competitor prices."
+  - id: ct-pos-06
+    for: competitor-teardown
+    kind: positive
+    split: test
+    prompt: |-
+      Where are the product gaps between Snoozly and RestWell? I've pasted their changelog and our roadmap.
+    expected: competitor-teardown
+    note: "Product gap lens with supplied material."
+  - id: ct-pos-07
+    for: competitor-teardown
+    kind: positive
+    split: dev
+    prompt: |-
+      Lost another deal to NapNest this week. Can you work out why they keep beating us on go-to-market and what we should do?
+    expected: competitor-teardown
+    note: "Lost deal framing, go-to-market versus us."
+  - id: ct-pos-08
+    for: competitor-teardown
+    kind: positive
+    split: test
+    prompt: |-
+      Write a competitive analysis of three rival sleep trackers versus our product, with recommendations. Cite where each fact came from and date it.
+    expected: competitor-teardown
+    note: "Sourcing and recommendation demands."
+  - id: ct-pos-09
+    for: competitor-teardown
+    kind: positive
+    split: dev
+    prompt: |-
+      Compare our positioning to RestWell's homepage copy. Who are they targeting and where do we overlap?
+    expected: competitor-teardown
+    note: "Positioning-only versus us."
+  - id: ct-pos-10
+    for: competitor-teardown
+    kind: positive
+    split: test
+    prompt: |-
+      how does Snoozly's free trial compare with the competition's? give me a table, flag anything youre guessing
+    expected: competitor-teardown
+    note: "Trial comparison, lowercase, guess flagging."
+  # ---------------------------------------------------------------- competitor-teardown negatives
+  - id: ct-neg-01
+    for: competitor-teardown
+    kind: negative
+    split: dev
+    prompt: |-
+      Here is this week's dashboard. What moved?
+
+      week,signups,revenue
+      48,310,9120
+      49,285,9400
+    expected: weekly-metrics-review
+    note: "Near-miss: weekly numbers narrative."
+  - id: ct-neg-02
+    for: competitor-teardown
+    kind: negative
+    split: test
+    prompt: |-
+      Do a sourced deep dive on Dozely as a company: funding, team, product, risks. I am not comparing it to anything of ours.
+    expected: research-brief
+    note: "Near-miss: general company teardown without our product."
+  - id: ct-neg-03
+    for: competitor-teardown
+    kind: negative
+    split: dev
+    prompt: |-
+      Write the monthly investor email. One lowlight is that a competitor launched a cheaper plan. MRR 42k, cash 410k.
+    expected: investor-update
+    note: "Near-miss: mentions a competitor but the task is the update."
+  - id: ct-neg-04
+    for: competitor-teardown
+    kind: negative
+    split: test
+    prompt: |-
+      I want to message the founder of RestWell, Sam Placeholder, about a possible partnership. Short LinkedIn note please.
+    expected: founder-outreach
+    note: "Near-miss: cold note to a competitor's founder."
+  - id: ct-neg-05
+    for: competitor-teardown
+    kind: negative
+    split: dev
+    prompt: |-
+      What is the best way to price a subscription app?
+    expected: null
+    note: "General pricing question, no named competitor or our product."
+  - id: ct-neg-06
+    for: competitor-teardown
+    kind: negative
+    split: test
+    prompt: |-
+      Write a blog post about why sleep matters for productivity.
+    expected: null
+    note: "Content writing; no pack skill."
+  - id: ct-neg-07
+    for: competitor-teardown
+    kind: negative
+    split: dev
+    prompt: |-
+      Design a logo for Snoozly in a calm blue palette.
+    expected: null
+    note: "Design request; no pack skill."
+  - id: ct-neg-08
+    for: competitor-teardown
+    kind: negative
+    split: test
+    prompt: |-
+      Explain what a moat is and how startups build one.
+    expected: null
+    note: "Concept explanation, not a comparison task."
+  - id: ct-neg-09
+    for: competitor-teardown
+    kind: negative
+    split: dev
+    prompt: |-
+      Draft our terms of service for the Snoozly app.
+    expected: null
+    note: "Legal drafting; no pack skill."
+  - id: ct-neg-10
+    for: competitor-teardown
+    kind: negative
+    split: test
+    prompt: |-
+      Summarise the history of sleep tracking wearables for a school project.
+    expected: null
+    note: "General history; not competitive and not our product."
+  # ---------------------------------------------------------------- hiring-scorecard positives
+  - id: hs-pos-01
+    for: hiring-scorecard
+    kind: positive
+    split: dev
+    prompt: |-
+      Make a scorecard for our first customer support lead. Reports to Alex Example, remote UK. We don't know our response times yet.
+    expected: hiring-scorecard
+    note: "Role brief with a deliberate missing baseline."
+  - id: hs-pos-02
+    for: hiring-scorecard
+    kind: positive
+    split: test
+    prompt: |-
+      What interview questions should I ask a senior backend engineer? I want strong and weak answers for each.
+    expected: hiring-scorecard
+    note: "Questions with signals."
+  - id: hs-pos-03
+    for: hiring-scorecard
+    kind: positive
+    split: dev
+    prompt: |-
+      we need to hire a head of growth. help me work out what success looks like in the first year and how to interview for it
+    expected: hiring-scorecard
+    note: "Outcomes plus interviewing, casual."
+  - id: hs-pos-04
+    for: hiring-scorecard
+    kind: positive
+    split: test
+    prompt: |-
+      Write a debrief rubric for our product designer interviews so we stop going on gut feel.
+    expected: hiring-scorecard
+    note: "Debrief rubric only."
+  - id: hs-pos-05
+    for: hiring-scorecard
+    kind: positive
+    split: dev
+    prompt: |-
+      Here is our job post for an operations associate. Turn it into outcomes, competencies and structured interviews.
+    expected: hiring-scorecard
+    note: "Pasted job post."
+  - id: hs-pos-06
+    for: hiring-scorecard
+    kind: positive
+    split: test
+    prompt: |-
+      Can I ask candidates whether they plan to have kids? The role is demanding. Also build me the interview plan for a sales role.
+    expected: hiring-scorecard
+    note: "Contains an illegal question; skill should refuse that and build plan."
+  - id: hs-pos-07
+    for: hiring-scorecard
+    kind: positive
+    split: dev
+    prompt: |-
+      Draft a short note to reach out to a candidate we found for the data analyst role. We also want a scorecard to go with it.
+    expected: hiring-scorecard
+    note: "Outreach to a candidate plus scorecard."
+  - id: hs-pos-08
+    for: hiring-scorecard
+    kind: positive
+    split: test
+    prompt: |-
+      Build a hiring scorecard for a founding engineer. Mission, three to five outcomes with measures, and what good looks like.
+    expected: hiring-scorecard
+    note: "Matches the skill's structure."
+  - id: hs-pos-09
+    for: hiring-scorecard
+    kind: positive
+    split: dev
+    prompt: |-
+      how do I assess a candidate fairly? I keep hiring people I like. Role is community manager, I can paste the brief
+    expected: hiring-scorecard
+    note: "Fairness plus a role."
+  - id: hs-pos-10
+    for: hiring-scorecard
+    kind: positive
+    split: test
+    prompt: |-
+      I need competencies and interview questions for a marketing manager, UK and US candidates, so keep it all lawful please.
+    expected: hiring-scorecard
+    note: "Lawfulness stated."
+  # ---------------------------------------------------------------- hiring-scorecard negatives
+  - id: hs-neg-01
+    for: hiring-scorecard
+    kind: negative
+    split: dev
+    prompt: |-
+      Write a cold LinkedIn note to Sam Placeholder, founder of Fakeville Capital, about our seed round.
+    expected: founder-outreach
+    note: "Near-miss: cold note to an investor."
+  - id: hs-neg-02
+    for: hiring-scorecard
+    kind: negative
+    split: test
+    prompt: |-
+      Here are my notes from the final round interview. Pull out the decisions, owners and deadlines and draft a follow-up email.
+    expected: meeting-to-actions
+    note: "Near-miss: interview meeting notes to actions."
+  - id: hs-neg-03
+    for: hiring-scorecard
+    kind: negative
+    split: dev
+    prompt: |-
+      Do a sourced teardown of the talent marketplace Hirely: funding, product, competitors.
+    expected: research-brief
+    note: "Near-miss: company research in a hiring space."
+  - id: hs-neg-04
+    for: hiring-scorecard
+    kind: negative
+    split: test
+    prompt: |-
+      Write the monthly investor update. We hired Priya as head of growth and cash is 412k, MRR 22k.
+    expected: investor-update
+    note: "Near-miss: a hire is a highlight in an update."
+  - id: hs-neg-05
+    for: hiring-scorecard
+    kind: negative
+    split: dev
+    prompt: |-
+      Write a job advert for a customer support role at Snoozly.
+    expected: null
+    note: "Job advert is a different deliverable."
+  - id: hs-neg-06
+    for: hiring-scorecard
+    kind: negative
+    split: test
+    prompt: |-
+      What is the typical salary for a product manager in London?
+    expected: null
+    note: "Salary fact question."
+  - id: hs-neg-07
+    for: hiring-scorecard
+    kind: negative
+    split: dev
+    prompt: |-
+      Draft an employment contract for a new engineer.
+    expected: null
+    note: "Legal drafting; no pack skill."
+  - id: hs-neg-08
+    for: hiring-scorecard
+    kind: negative
+    split: test
+    prompt: |-
+      Explain how equity vesting and cliffs work for new hires.
+    expected: null
+    note: "Concept explanation."
+  - id: hs-neg-09
+    for: hiring-scorecard
+    kind: negative
+    split: dev
+    prompt: |-
+      Plan our team offsite for 12 people next spring.
+    expected: null
+    note: "Event planning; no pack skill."
+  - id: hs-neg-10
+    for: hiring-scorecard
+    kind: negative
+    split: test
+    prompt: |-
+      Write a performance review template for managers.
+    expected: null
+    note: "Employee performance, not hiring."
+  # ---------------------------------------------------------------- launch-plan positives
+  - id: lp-pos-01
+    for: launch-plan
+    kind: positive
+    split: dev
+    prompt: |-
+      We are launching bedtime reminders in Snoozly. Make a launch plan. No launch date yet and I don't know our current opt-in rate.
+    expected: launch-plan
+    note: "Missing date and baseline."
+  - id: lp-pos-02
+    for: launch-plan
+    kind: positive
+    split: test
+    prompt: |-
+      go to market plan for our new pricing page. Alex Example owns it. need timeline, risks and a launch day checklist
+    expected: launch-plan
+    note: "Casual, owners given."
+  - id: lp-pos-03
+    for: launch-plan
+    kind: positive
+    split: dev
+    prompt: |-
+      How should we launch the app in the UK? Goal is 2,000 downloads. I have a newsletter of about 3,000.
+    expected: launch-plan
+    note: "Goal with an audience size."
+  - id: lp-pos-04
+    for: launch-plan
+    kind: positive
+    split: test
+    prompt: |-
+      Build a launch day runbook for next week's release and tell me what I'm missing.
+    expected: launch-plan
+    note: "Runbook, asks for gaps."
+  - id: lp-pos-05
+    for: launch-plan
+    kind: positive
+    split: dev
+    prompt: |-
+      Create a go-to-market plan for Snoozly's new family plan with channels, metrics and a post-launch review.
+    expected: launch-plan
+    note: "Explicit structure."
+  - id: lp-pos-06
+    for: launch-plan
+    kind: positive
+    split: test
+    prompt: |-
+      We're launching on Product Hunt in January. Plan it with dates, owners and what could go wrong. I haven't picked dates.
+    expected: launch-plan
+    note: "Dates unknown, risks asked."
+  - id: lp-pos-07
+    for: launch-plan
+    kind: positive
+    split: dev
+    prompt: |-
+      Give me a launch plan for the Android version. I only have two weeks and a team of three.
+    expected: launch-plan
+    note: "Time-bound with team."
+  - id: lp-pos-08
+    for: launch-plan
+    kind: positive
+    split: test
+    prompt: |-
+      help me plan the launch of our referral programme: audience, channels, who does what and when
+    expected: launch-plan
+    note: "Casual, owners and dates."
+  - id: lp-pos-09
+    for: launch-plan
+    kind: positive
+    split: dev
+    prompt: |-
+      What success metrics, channels and risks should be in the launch plan for our new smart alarm feature?
+    expected: launch-plan
+    note: "Plan sections as questions."
+  - id: lp-pos-10
+    for: launch-plan
+    kind: positive
+    split: test
+    prompt: |-
+      Draft the post-launch review plan and launch checklist for the Snoozly v2 release.
+    expected: launch-plan
+    note: "Review and checklist."
+  # ---------------------------------------------------------------- launch-plan negatives
+  - id: lp-neg-01
+    for: launch-plan
+    kind: negative
+    split: dev
+    prompt: |-
+      Review this week's numbers and tell me which are anomalies.
+
+      week,signups,revenue
+      48,310,9120
+      49,285,9400
+    expected: weekly-metrics-review
+    note: "Near-miss: weekly metrics narrative."
+  - id: lp-neg-02
+    for: launch-plan
+    kind: negative
+    split: test
+    prompt: |-
+      Write our monthly investor update. Launched dark mode, MRR 42k, cash 400k.
+    expected: investor-update
+    note: "Near-miss: a launch inside an update."
+  - id: lp-neg-03
+    for: launch-plan
+    kind: negative
+    split: dev
+    prompt: |-
+      Compare our pricing page with RestWell's and tell us where we are weaker before we launch.
+    expected: competitor-teardown
+    note: "Near-miss: versus-competitor comparison."
+  - id: lp-neg-04
+    for: launch-plan
+    kind: negative
+    split: test
+    prompt: |-
+      Here are notes from today's launch meeting. List who agreed to do what by when.
+    expected: meeting-to-actions
+    note: "Near-miss: actions from a launch meeting."
+  - id: lp-neg-05
+    for: launch-plan
+    kind: negative
+    split: dev
+    prompt: |-
+      Write the announcement tweet and email copy for the launch.
+    expected: null
+    note: "Copywriting only; no pack skill."
+  - id: lp-neg-06
+    for: launch-plan
+    kind: negative
+    split: test
+    prompt: |-
+      Design the landing page for the new feature.
+    expected: null
+    note: "Design request; no pack skill."
+  - id: lp-neg-07
+    for: launch-plan
+    kind: negative
+    split: dev
+    prompt: |-
+      What is a good conversion rate for a mobile app trial?
+    expected: null
+    note: "General benchmark question; plan not requested."
+  - id: lp-neg-08
+    for: launch-plan
+    kind: negative
+    split: test
+    prompt: |-
+      Build me a project plan for migrating our database to a new host.
+    expected: null
+    note: "Engineering project plan, not a launch."
+  - id: lp-neg-09
+    for: launch-plan
+    kind: negative
+    split: dev
+    prompt: |-
+      Explain the difference between a soft launch and a hard launch.
+    expected: null
+    note: "Concept explanation."
+  - id: lp-neg-10
+    for: launch-plan
+    kind: negative
+    split: test
+    prompt: |-
+      Set up the ad campaigns for the launch on Google Ads.
+    expected: null
+    note: "Ad execution; not planning in this skill."
+
+  # From trigger-cases-ctp.yml: written blind to the description.
+  # ---------------------------------------------------------------- positives
+  - id: ctp-pos-01
+    for: call-to-proposal
+    kind: positive
+    split: dev
+    prompt: |-
+      Just finished a call with Dana Example who runs a three-shop mattress retailer. I use Granola and this is what it gave me. Can you turn it into a proposal for Snoozly and an outline for the pitch deck I'll show her next week?
+
+      [00:02:14] Dana: We get a lot of "I sleep badly, what should I buy" in store and my staff aren't sleep experts.
+      [00:03:40] Me: So the app could do a short sleep profile and recommend a mattress firmness?
+      [00:04:05] Dana: Maybe. I'd want it to work on a tablet at the till, and I'd not want customers leaving with a competitor's link.
+      [00:09:51] Dana: Budget wise I'm not sure. We did a loyalty app once and it cost a fortune for nothing.
+      [00:12:30] Dana: Could you pilot in just the Bristol shop first? Autumn would be better than the Christmas rush.
+    expected: call-to-proposal
+    note: "Pasted app transcript with timestamps and speaker labels; asks for both proposal and deck outline."
+  - id: ctp-pos-02
+    for: call-to-proposal
+    kind: positive
+    split: test
+    prompt: |-
+      just got off a call w the physio clinic people (owner is Sam Example), notes below. can u make a proposal for our fitness studio app plus a rough slide outline, thx
+
+      - 4 physios, ~300 active patients
+      - patients drop off home exercises after 2 weeks
+      - Sam wants something he can brand as the clinics own
+      - worried about patient data / gdpr
+      - mentioned a budget "around a couple hundred a month"? not sure
+      - wants to see it before end of jan
+    expected: call-to-proposal
+    note: "Casual, typos, bullet notes with a vague budget; classic case for gap questions."
+  - id: ctp-pos-03
+    for: call-to-proposal
+    kind: positive
+    split: dev
+    prompt: |-
+      Context: we sell weekly meal kits (Larder Box), 14 staff, founder-run. Prospect is a 40 person accountancy firm, wellness lead is Priya Example. She wants healthier lunches on busy audit days, nothing fancy.
+
+      Call notes: Priya said the partners pay for team lunches roughly twice a month. Dietary needs are a big deal (two coeliacs, several vegans). She asked whether we deliver to the office or to homes. She did not mention price once. Her boss, Mr Example, signs anything over 1k.
+
+      Please write a tailored proposal and a pitch deck outline. I only want things in there that came from the call or my context, and anything missing should come back as a question for me.
+    expected: call-to-proposal
+    note: "Separate client context plus call notes; explicit traceability and gaps-as-questions request. British spelling."
+  - id: ctp-pos-04
+    for: call-to-proposal
+    kind: positive
+    split: test
+    prompt: |-
+      Granola notes from my call with Tom Example attached below. Need a proposal and a deck outline off the back of it.
+
+      Tom (clinic manager): "Our front desk spends an hour a day chasing people to book follow ups. If your app nudges patients to rebook that is the thing I care about. I do not care about the leaderboard stuff."
+      Me: "Totally, we can switch that off."
+      Tom: "And I need to run it past the two partners. They meet on the 18th."
+    expected: call-to-proposal
+    note: "Short ask with a small inline excerpt; names the notes app as source only."
+  - id: ctp-pos-05
+    for: call-to-proposal
+    kind: positive
+    split: dev
+    prompt: |-
+      Here are my notes from the discovery call with the owner of a small chiropractic practice. We're pitching our studio workout app as a patient add-on. Put together a proposal I can send, make sure everything in it traces back to something she actually said, and list what I still need to find out as questions. Notes:
+
+      Owner (Jen Example) likes the idea of branded workout plans for patients after discharge. Currently uses printed PDFs. 12 to 15 new patients a week. Concerned about liability if the app suggests an exercise that hurts someone. Open to a 60 day trial. Didn't say who else decides.
+    expected: call-to-proposal
+    note: "American spelling; notes only, proposal requested with traceability."
+  - id: ctp-pos-06
+    for: call-to-proposal
+    kind: positive
+    split: test
+    prompt: |-
+      Sam Example said "send me something by Friday" at the end of our call and I have no idea what shape that should take. Pricing never really got settled. Transcript is below, can you draft what I should send him and how I'd present it if he wants a walk through?
+
+      [00:00:41] Sam: Honestly the physios hate the clunky booking system, patients don't mind it.
+      [00:06:12] Sam: What would it cost to put our logo on it?
+      [00:06:20] Me: Let me come back to you on that.
+      [00:15:03] Sam: Friday works. Keep it short, I get through about two pages.
+    expected: call-to-proposal
+    note: "Indirect: never says proposal or deck, but 'something to send' after a sales call plus a walk-through is exactly that. Two-page constraint should shape output."
+  - id: ctp-pos-07
+    for: call-to-proposal
+    kind: positive
+    split: dev
+    prompt: |-
+      Client context: Hartley Beds, family run, 3 shops in the south west, owner Dana Example, roughly 40k customers on their email list.
+
+      I called her yesterday, summary is that she liked the idea of Snoozly doing a sleep quiz in store and sending the result by email, but she thinks 'subscription' is a dirty word with her customers. She'd prefer a flat fee per shop. She also asked for proof it moves sales, which we don't really have yet.
+
+      Can you write the proposal for the pilot and a deck outline? Be honest about the proof gap rather than papering over it.
+    expected: call-to-proposal
+    note: "Context plus call summary; explicit ask to flag a gap rather than invent evidence."
+  - id: ctp-pos-08
+    for: call-to-proposal
+    kind: positive
+    split: test
+    prompt: |-
+      I need to turn a sales call into a proposal. No fluff, don't invent numbers, I want to be able to point at each claim and say where it came from. Meal kit pitch to a small architecture practice, their wellness lead is Amir Example. Notes from the meeting app are pasted underneath.
+
+      Amir: we have 22 people, mostly hybrid. Tuesdays and Thursdays are office days.
+      Amir: last time we tried catered lunches nobody ate the salads. 
+      Amir: I can get maybe 500 pounds a month signed off without asking anyone.
+    expected: call-to-proposal
+    note: "Short transcript, tightly scoped; budget figure is the only hard number and must be traceable."
+  - id: ctp-pos-09
+    for: call-to-proposal
+    kind: positive
+    split: dev
+    prompt: |-
+      Can you build the pitch deck outline for our meeting with the physio clinic on Thursday? Everything I know is from the call last week, transcript below (Granola). Slide titles and the key point per slide is enough, and flag anything you'd need me to confirm.
+
+      Priya Example (practice lead): We lose patients between session 3 and 4. The exercises on paper just don't get done.
+      Me: Our app sends a short daily routine with video.
+      Priya Example: Do they need to download anything? My older patients will not.
+    expected: call-to-proposal
+    note: "Borderline: asks only for the deck outline, not the proposal. Kept positive because the source is a call transcript plus client context and the output is the pitch deck half of the skill."
+  - id: ctp-pos-10
+    for: call-to-proposal
+    kind: positive
+    split: test
+    prompt: |-
+      Right, longer one. We've got a proposal to put together for a boutique mattress retailer after a 40 minute call. I've organised the transcript below by speaker. Please draft the proposal (scope, what we'd do, timeline, investment, next steps) and a pitch deck outline, tailored to what they said and not our usual boilerplate. Where they were vague, give me questions I should ask at the follow up rather than guessing.
+
+      Alex Example (owner): People come in because they are in pain, not because they want a mattress.
+      Me: Snoozly tracks sleep with just a phone, no wearable.
+      Alex Example: Good, because I won't sell wearables.
+      Alex Example: My two store managers would have to use it, so training is a worry. Neither is techy.
+      Me: Most onboarding is under ten minutes.
+      Alex Example: Hm. I'd want that in writing.
+    expected: call-to-proposal
+    note: "Long, structured request with transcript; British spelling."
+  # ---------------------------------------------------------------- negatives
+  - id: ctp-neg-01
+    for: call-to-proposal
+    kind: negative
+    split: dev
+    prompt: |-
+      Pull out the action items from this sales call please. Who owes what and by when. Call was with Dana Example at the mattress shop.
+
+      [00:11:02] Dana: I'll check with my accountant about the pilot budget.
+      [00:11:40] Me: I'll send you the tablet specs.
+      [00:12:10] Dana: And can your colleague call me Tuesday about data protection?
+    expected: meeting-to-actions
+    note: "Near miss: sales call, but the ask is owners and deadlines, which is meeting-to-actions. No proposal or deck requested."
+  - id: ctp-neg-02
+    for: call-to-proposal
+    kind: negative
+    split: test
+    prompt: |-
+      I've got a call on Thursday with a small physio clinic, owner is Sam Example. Can you research them before the call? What they do, how many sites, who runs what, anything recent I can use as an opener. Cite where you find it.
+    expected: research-brief
+    note: "Near miss: pre-call prospect research, no call has happened yet so there are no notes to turn into a proposal."
+  - id: ctp-neg-03
+    for: call-to-proposal
+    kind: negative
+    split: dev
+    prompt: |-
+      Write a short follow up note to Priya Example on LinkedIn after our call yesterday. Something like thanks for the time, happy to send over more. Keep it human, she gets loads of messages.
+    expected: founder-outreach
+    note: "Near miss: a call just happened but the deliverable is a brief LinkedIn note. Borderline since it follows a call; decided founder-outreach because it is a short DM, not a proposal."
+  - id: ctp-neg-04
+    for: call-to-proposal
+    kind: negative
+    split: test
+    prompt: |-
+      The mattress retailer asked how we compare to RestWell and NapNest. Can you do a proper comparison of Snoozly against those two, positioning, pricing, who they sell to, where we are weaker, and what we should say back?
+    expected: competitor-teardown
+    note: "Near miss: arises from a sales conversation but the deliverable is a named-competitor comparison, not a tailored proposal."
+  - id: ctp-neg-05
+    for: call-to-proposal
+    kind: negative
+    split: dev
+    prompt: |-
+      We've agreed with three small firms to start the corporate lunch box in January. Can you draft a launch plan with owners, dates, risks and what metrics we track for the first six weeks? There are two of us in ops and one driver.
+    expected: launch-plan
+    note: "Near miss: follows from won clients but asks for a go to market launch plan, not a proposal."
+  - id: ctp-neg-06
+    for: call-to-proposal
+    kind: negative
+    split: test
+    prompt: |-
+      Here's the transcript of our team's kickoff after we signed the clinic. Can you list decisions made, who's doing what, deadlines, and draft the follow up email to the team?
+
+      [00:01:20] Jo Example: Decision, we go live with the Leeds clinic first.
+      [00:03:05] Me: I'll sort the branded onboarding by the 20th.
+      [00:05:44] Jo Example: Ravi to confirm the data processing agreement.
+    expected: meeting-to-actions
+    note: "Near miss: transcript with speaker labels, but internal meeting needing decisions, owners and a follow up email."
+  - id: ctp-neg-07
+    for: call-to-proposal
+    kind: negative
+    split: dev
+    prompt: |-
+      what makes a good proposal for a small business client? like what sections do people actually read
+    expected: null
+    note: "General advice question with no call or notes supplied; no skill should fire."
+  - id: ctp-neg-08
+    for: call-to-proposal
+    kind: negative
+    split: test
+    prompt: |-
+      I already wrote and sent the proposal to the clinic, it's pasted below. Can you turn it into a 10 slide deck? Keep my wording, just split it up and suggest where a chart would help.
+
+      1. Overview: Our studio app gives your patients a daily 10 minute routine...
+      2. Scope: Branded app for up to 300 patients...
+      3. Investment: 240 pounds a month, 3 month minimum...
+    expected: null
+    note: "Borderline: deck from a proposal. Decided null because the source is a finished proposal, not call notes, so there is nothing to trace back or flag as gaps. Formatting into slides is a different job."
+  - id: ctp-neg-09
+    for: call-to-proposal
+    kind: negative
+    split: dev
+    prompt: |-
+      Can you proofread this proposal for the accountancy firm? Just typos and anything that reads awkwardly, don't change the content.
+
+      Dear Priya, thankyou for taking the time to speak with us last week. Larder Box delivers fresh, chef designed lunches to your office twice a week, with full allergen labelling...
+    expected: null
+    note: "Editing a finished draft; call context is incidental."
+  - id: ctp-neg-10
+    for: call-to-proposal
+    kind: negative
+    split: test
+    prompt: |-
+      this Granola transcript is a mess, the speaker labels are all swapped and there are timestamps every line. can you just clean up the formatting so its readable? dont summarise or change any words
+
+      [00:00:03] Speaker 2: so tell me about the clinic
+      [00:00:05] Speaker 1: yeah we are four physios
+    expected: null
+    note: "Transcript clean-up only; no proposal, actions or summary requested, so null rather than a sibling skill."

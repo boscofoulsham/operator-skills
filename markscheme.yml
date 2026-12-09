@@ -165,6 +165,46 @@ cases:
     assert:
       - type: contains
         value: "RESULT: PASS"
+  - id: real-lint-call-to-proposal
+    input: lint skills/call-to-proposal
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: real-scan-call-to-proposal
+    input: scan skills/call-to-proposal
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: real-lint-competitor-teardown
+    input: lint skills/competitor-teardown
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: real-scan-competitor-teardown
+    input: scan skills/competitor-teardown
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: real-lint-hiring-scorecard
+    input: lint skills/hiring-scorecard
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: real-scan-hiring-scorecard
+    input: scan skills/hiring-scorecard
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: real-lint-launch-plan
+    input: lint skills/launch-plan
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: real-scan-launch-plan
+    input: scan skills/launch-plan
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
   # Trigger eval, from the latest committed run file: every F1 at least 0.8.
   - id: trigger-macro-f1
     input: trigger-report macro
@@ -196,6 +236,26 @@ cases:
     assert:
       - type: contains
         value: "RESULT: PASS"
+  - id: trigger-f1-call-to-proposal
+    input: trigger-report call-to-proposal
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: trigger-f1-competitor-teardown
+    input: trigger-report competitor-teardown
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: trigger-f1-hiring-scorecard
+    input: trigger-report hiring-scorecard
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: trigger-f1-launch-plan
+    input: trigger-report launch-plan
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
   # Outcome eval, from the latest committed run file: with-skill beats without-skill (win rate above 0.5).
   - id: outcome-winrate-investor-update
     input: outcome-report investor-update
@@ -209,6 +269,11 @@ cases:
         value: "RESULT: PASS"
   - id: outcome-winrate-meeting-to-actions
     input: outcome-report meeting-to-actions
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: outcome-winrate-call-to-proposal
+    input: outcome-report call-to-proposal
     assert:
       - type: contains
         value: "RESULT: PASS"

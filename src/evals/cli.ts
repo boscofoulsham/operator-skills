@@ -19,9 +19,9 @@ trigger run     --skills DIR --cases FILE --model ID --out FILE [--concurrency 4
 trigger score   --skills DIR --cases FILE --picks FILE --model ID --method NAME --out FILE [--seed 7] [--work DIR] [--notes TEXT] [--split S]
 trigger report  --run FILE --cases FILE [--format md|json] [--min-f1 0.8] [--split S]
 
-outcome prepare --tasks DIR --skills DIR --out DIR [--runs 3] [--seed 7]
+outcome prepare --tasks DIR --skills DIR --out DIR [--runs 3] [--seed 7] [--skill NAME]
 outcome blind   --work DIR [--tasks DIR] [--seed 7]
-outcome run     --tasks DIR --skills DIR --model ID --judge-model ID --out FILE [--runs 3] [--seed 7] [--concurrency 4] [--max-calls 400]
+outcome run     --tasks DIR --skills DIR --model ID --judge-model ID --out FILE [--runs 3] [--seed 7] [--concurrency 4] [--max-calls 400] [--skill NAME]
 outcome score   --work DIR --verdicts FILE --gen-model ID --judge-model ID --method NAME --out FILE [--tasks DIR] [--notes TEXT]
 outcome report  --run FILE [--format md|json]
 
@@ -51,7 +51,7 @@ const OPTS = {
   split: { type: "string" }, model: { type: "string" }, concurrency: { type: "string" }, picks: { type: "string" }, method: { type: "string" },
   notes: { type: "string" }, run: { type: "string" }, format: { type: "string" }, "min-f1": { type: "string" }, work: { type: "string" },
   tasks: { type: "string" }, runs: { type: "string" }, verdicts: { type: "string" }, "gen-model": { type: "string" }, "judge-model": { type: "string" },
-  date: { type: "string" }, "max-calls": { type: "string" }, help: { type: "boolean", short: "h" },
+  date: { type: "string" }, skill: { type: "string" }, "max-calls": { type: "string" }, help: { type: "boolean", short: "h" },
 } as const;
 
 type Values = ReturnType<typeof parseArgs<{ options: typeof OPTS; allowPositionals: true }>>["values"];
@@ -133,7 +133,10 @@ async function outcome(sub: string, v: Values): Promise<number> {
     say(format(v.format) === "json" ? JSON.stringify(report, null, 2) : formatOutcomeReport(report, file.meta));
     return 0;
   }
-  const tasks = loadTasks(v.tasks ?? "evals/outcome/tasks");
+  const allTasks = loadTasks(v.tasks ?? "evals/outcome/tasks");
+  // --skill limits a run to one skill's tasks, so adding a skill does not mean paying to re-run the others.
+  const tasks = v.skill ? allTasks.filter((t) => t.skill === v.skill) : allTasks;
+  if (tasks.length === 0) throw new EvalError(`no outcome tasks for skill "${v.skill}"`);
   const runs = intOpt(v.runs, 3, "runs", 1);
   const notes = v.notes;
   const metaBase = (model: string, judgeModel: string, method: string) => ({ date: v.date ?? today(), model, method, seed, judgeModel, ...(notes ? { notes } : {}) });

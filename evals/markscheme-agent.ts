@@ -67,9 +67,14 @@ function main(): string[] {
     return judgeTrigger(JSON.parse(out.stdout) as TriggerReport, f, a);
   }
   if (cmd === "outcome-report" && a) {
-    const f = latest("outcome");
-    const out = cli(["evals", "outcome", "report", "--run", join(runsDir, f), "--format", "json"]);
-    return judgeOutcome(JSON.parse(out.stdout) as OutcomeReport, f, a);
+    // Outcome runs can cover a subset of skills (--skill), so use the newest run file that measured this one.
+    latest("outcome");
+    const files = readdirSync(runsDir).filter((n) => /^outcome-.*\.json$/.test(n)).sort().reverse();
+    for (const f of files) {
+      const report = JSON.parse(cli(["evals", "outcome", "report", "--run", join(runsDir, f), "--format", "json"]).stdout) as OutcomeReport;
+      if (report.skills.some((x) => x.skill === a)) return judgeOutcome(report, f, a);
+    }
+    return judgeOutcome({ skills: [] }, files[0] ?? "none", a);
   }
   throw new Error(`unrecognised input "${input}"`);
 }
