@@ -14,7 +14,7 @@ Exit codes: 0 fine, 1 a threshold was missed, 2 bad usage or invalid input.
 
 ## Two ways to get model answers
 
-**API mode** (`trigger run`, `outcome run`) calls the Anthropic Messages API directly with `fetch`, at temperature 0, and needs `ANTHROPIC_API_KEY`. Model output is untrusted: it is parsed strictly, and anything outside the allowed set (an unknown skill, extra keys, prose around the JSON) fails the whole run rather than being counted as "none". Requests retry on 429 and 5xx with backoff, at most four tries each. `--concurrency` defaults to 4. `--max-calls` (default 400) stops a run before it spends more, and the run files record total calls and tokens in `meta.usage`.
+**API mode** (`trigger run`, `outcome run`) calls the Anthropic Messages API directly with `fetch` and needs `ANTHROPIC_API_KEY`. Model output is untrusted: it is parsed strictly, and anything outside the allowed set (an unknown skill, extra keys, prose around the JSON) fails the whole run rather than being counted as "none". Requests retry on 429 and 5xx with backoff, at most four tries each. `--concurrency` defaults to 4. `--max-calls` (default 400) stops a run before it spends more, and the run files record total calls and tokens in `meta.usage`.
 
 **Packet mode** (`prepare`, then `score`) writes self-contained packets to a work folder. Someone else answers them (here, Claude Code subagents) into a picks or verdicts file, and `score` computes everything. Work folders live in `.eval-work/` and are not committed.
 
@@ -114,4 +114,4 @@ The `judged-trigger` job on `main` runs a live trigger eval with `claude-haiku-5
 - **Small n means wide intervals.** The win-rate interval treats verdicts as independent, but dimensions within one task and run are correlated, so it is optimistic. With a handful of tasks, a difference between two skills or two models is rarely meaningful. The trigger cases are about 100 across five skills, so a per-skill F1 moves a lot on a single case.
 - **Descriptions were tuned against the cases.** Use the `test` split for the number you quote, and treat any figure measured on `dev` after tuning as optimistic.
 - **Fictional data, hand-written tasks.** Tasks are made up by the authors, so they measure what the authors thought to test.
-- **One run is one sample.** Models are sampled at temperature 0, which does not make them deterministic. That is why outcome runs repeat each task three times and report pass^k.
+- **One run is one sample.** Current Claude models do not accept a temperature setting (the API rejects it), so every call samples at the model default and repeat runs can differ. That is why outcome runs repeat each task three times and report pass^k.

@@ -21,7 +21,8 @@ describe("createAnthropicClient", () => {
     expect(init.headers["x-api-key"]).toBe("k-test");
     expect(init.headers["anthropic-version"]).toBe("2023-06-01");
     const body = JSON.parse(init.body);
-    expect(body).toMatchObject({ model: "m", temperature: 0, system: "S", messages: [{ role: "user", content: "U" }] });
+    expect(body).not.toHaveProperty("temperature");
+    expect(body).toMatchObject({ model: "m", system: "S", messages: [{ role: "user", content: "U" }] });
     await c.complete({ model: "m", user: "U2" });
     expect(c.usage()).toEqual({ calls: 2, inputTokens: 20, outputTokens: 4 });
   });

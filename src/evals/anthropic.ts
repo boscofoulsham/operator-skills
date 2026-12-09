@@ -87,7 +87,6 @@ export function createAnthropicClient(opts: ClientOptions): ModelClient {
       const body = JSON.stringify({
         model: req.model,
         max_tokens: req.maxTokens ?? 4096,
-        temperature: 0,
         ...(req.system ? { system: req.system } : {}),
         messages: [{ role: "user", content: req.user }],
       });
