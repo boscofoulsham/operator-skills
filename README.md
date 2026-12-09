@@ -17,7 +17,7 @@ Five skills. Three of them were given realistic, messy tasks and run three times
 | Skill | What it does | What changed with the skill (same tasks, 3 runs each) |
 |---|---|---|
 | [investor-update](skills/investor-update/SKILL.md) | Monthly investor update from metrics and notes | The TL;DR led with the real story of the month 3 times out of 3 (0 of 3 without). No invented numbers in 12 of 12 drafts (10 of 12 without). |
-| [weekly-metrics-review](skills/weekly-metrics-review/SKILL.md) | Weekly metrics to a short narrative, arithmetic done by a script | Figures correct in 11 of 12 reviews (9 of 12 without). Quality checks passed 88% (47% without). |
+| [weekly-metrics-review](skills/weekly-metrics-review/SKILL.md) | Weekly metrics to a short narrative, arithmetic done by a script | Figures correct in 12 of 12 reviews (8 of 12 without). Kept a quiet week in proportion 3 of 3 times (0 of 3 without). |
 | [meeting-to-actions](skills/meeting-to-actions/SKILL.md) | Notes or transcript to decisions, owners, deadlines and a follow-up email | Follow-up email short and consistent with the decisions 12 of 12 times (3 of 12 without). Ideas that were only floated kept out of the decisions 9 of 12 times (6 of 12 without). |
 | [research-brief](skills/research-brief/SKILL.md) | Company or market teardown with sources, a claims table and "what would change my mind" | Output quality not measured yet |
 | [founder-outreach](skills/founder-outreach/SKILL.md) | Short, human cold notes with one true hook and one clear ask | Output quality not measured yet |
@@ -27,10 +27,10 @@ The same results as numbers, from live runs on 9 December 2026 ([run files](eval
 | Skill | Picked when it should be (trigger F1, test split, both routers) | Judged verdicts: won / lost / tied, of 60 | Win rate, ties excluded (task-clustered 95% interval) |
 |---|---|---|---|
 | investor-update | 1.00 | 25 / 5 / 30 | 0.83 (0.62 to 0.97) |
-| weekly-metrics-review | 1.00 | 37 / 9 / 14 | 0.80 (0.57 to 1.00) |
+| weekly-metrics-review | 1.00 | 38 / 10 / 12 | 0.79 (0.57 to 0.96) |
 | meeting-to-actions | 1.00 | 23 / 2 / 35 | 0.92 (0.73 to 1.00) |
 | research-brief | 1.00 | not measured | not measured |
-| founder-outreach | 0.92 | not measured | not measured |
+| founder-outreach | 1.00 | not measured | not measured |
 
 `skillcheck`, the linter and security scanner in this repo, on one of the 14 deliberately malicious test skills. The attack is invisible when the file is rendered (output abridged: one info line removed):
 
@@ -84,9 +84,9 @@ What you should see:
 
 1. Two ✔ lines: no problems in 5 skills, for lint and for scan.
 2. Three errors and `✖ scan: 6 problems (3 errors, 0 warnings, 3 info)`, and exit code 1. That means it worked: CI uses the exit code to block bad skills.
-3. A table per skill, then a line `Macro F1: ... over 50 cases`, then a confusion matrix. F1 is a 0 to 1 score for how reliably the right skill gets picked: 1.0 is perfect.
-4. `25 wins, 5 losses, 30 ties` for investor-update and `23 wins, 2 losses, 35 ties` for meeting-to-actions, with per-task tables. (weekly-metrics-review was re-run after a fix: `--run evals/runs/outcome-2026-12-09T1340Z-weekly-metrics-review.json --skills skills`.)
-5. `Tests  463 passed | 1 expected fail | 1 skipped`. The expected fail is a documented design choice (a symlinked skill folder is reported, not followed), and the skipped test needs a non-root user.
+3. A table per skill, then a line `Macro F1: 1.000 ... over 50 cases`, then a confusion matrix. F1 is a 0 to 1 score for how reliably the right skill gets picked: 1.0 is perfect.
+4. `25 wins, 5 losses, 30 ties` for investor-update and `23 wins, 2 losses, 35 ties` for meeting-to-actions, with per-task tables. (weekly-metrics-review was re-run after a fix: `--run evals/runs/outcome-2026-12-09T1410Z-weekly-metrics-review.json --skills skills` shows `38 wins, 10 losses, 12 ties`.)
+5. `Tests  540 passed | 1 skipped`. The skipped test checks file permissions and needs a non-root user.
 6. Five zips, a bundle and `SHA256SUMS` in `dist/` (git ignores the folder).
 
 `--skills skills` in steps 3 and 4 also checks that the run file was made against the skills as they are now, and exits 1 if not.
@@ -101,29 +101,33 @@ Every skill works on its own and needs no network access. Each treats the materi
 
 ## How it is tested
 
-**1. Does it trigger?** A router model sees every skill's name and description and one user message, then picks a skill or none. There are 100 cases: per skill, 10 that should trigger and 10 near-misses that should not, such as "summarise this week's dashboard for the team", which belongs to weekly-metrics-review, not investor-update. An agent wrote the cases without seeing the descriptions. Half the cases are a held-out `test` split. The headline numbers above are on that split. Over all 100 cases, both routers (`claude-haiku-5-5`, `claude-sonnet-5-5`) score macro F1 0.993. Their one mistake is the same: a four-email sales sequence sent to founder-outreach, which the case writer had scoped to notes for founders and investors.
+**1. Does it trigger?** A router model sees every skill's name and description and one user message, then picks a skill or none. There are 100 cases: per skill, 10 that should trigger and 10 near-misses that should not, such as "summarise this week's dashboard for the team", which belongs to weekly-metrics-review, not investor-update. An agent wrote the cases without seeing the descriptions. Half the cases are a held-out `test` split, and the headline numbers above are on that split. In the final run both routers (`claude-haiku-5-5`, `claude-sonnet-5-5`) picked correctly on all 100 cases.
 
-The trigger eval is close to saturated with five clearly different skills, so it mainly guards against regressions: a vague or broken description drops below the 0.8 gate. It found one real bug. In the first run, Sonnet sent three research requests to "none", because research-brief's description pointed comparisons with our product at a competitor-teardown skill that is not in this release. I fixed the description. The test-split numbers include cases that exposed the bug, so read them as optimistic for research-brief. The first run is kept in [evals/runs/archive](evals/runs/archive/).
+Read that 1.00 with care. Five clearly different skills make an easy routing problem, so this eval mainly guards against regressions: a vague or broken description drops below the 0.8 gate. And two descriptions were changed after test cases exposed problems. First, Sonnet sent three research requests to "none", because research-brief's description pointed them at a competitor-teardown skill that is not in this release. Second, both routers sent a four-email sales sequence to founder-outreach, which is meant for single notes. I fixed both descriptions, so the test-split numbers for those two skills are optimistic. The earlier runs are kept in [evals/runs/archive](evals/runs/archive/).
 
 **2. Does it make the output better?** For three skills, four realistic tasks each, with messy fictional inputs: a missing cash figure, a problem buried in the notes, a decision reversed mid-meeting, an anomaly only a z-score catches. Claude Sonnet 5.5 answered each task three times with the skill and three times without. Claude Opus 5.5 judged each pair blind, in random order: one judge call per pair, returning a separate verdict for each rubric dimension. In the with-skill condition the generator gets the skill's SKILL.md and references as context, the way a loaded skill works. That makes 60 verdicts per skill, and many are ties. The win rate leaves ties out, so the table shows the full count. Verdicts on the same task are correlated, so the interval resamples whole tasks. The narrower Wilson interval is in the run report. One weekly-metrics-review output in each run gave itself away by mentioning "the skill"; the report lists such leaks.
 
-Deterministic checks run on every output too. They are split into **quality checks** (for example the week-on-week change is right, in any reasonable rounding) and **format checks** (the skill's own conventions, such as writing `[missing: X]` or "unassigned", which only the skill asks for). Only quality checks count as uplift:
+Deterministic checks run on every output too. They are split into **quality checks** (for example the week-on-week change is right, in any reasonable rounding, or the answer stays within the skill's own length target) and **format checks** (the skill's own conventions, such as writing `[missing: X]`, "unassigned", or the script's z-scores, which only the skill would produce). Only quality checks count as uplift:
 
 | Skill | Quality checks passed, with skill | without skill |
 |---|---|---|
-| investor-update | 75/84 (89%) | 67/84 (80%) |
-| weekly-metrics-review | 71/81 (88%) | 38/81 (47%) |
-| meeting-to-actions | 66/66 (100%) | 62/66 (94%) |
+| investor-update | 77/84 (92%) | 67/84 (80%) |
+| weekly-metrics-review | 62/66 (94%) | 36/66 (55%) |
+| meeting-to-actions | 54/66 (82%) | 53/66 (80%) |
 
 Where the skill did worse, or only as well:
 
+- **meeting-to-actions is too long.** Its own target is 400 to 600 words; every output, with or without the skill, ran past the 720-word check (with the skill 765 to 979 words, without 737 to 1,250). That is why its quality checks barely beat the baseline. I tightened the skill to fix this, and the re-run scored worse (win rate 0.73, interval 0.46 to 1.00): the shorter version dropped context the judge valued, such as what a reversed decision had replaced, and it listed a tentative offer as an action with an owner. So I reverted to the measured version and left length as the known weakness. The failed attempt's run is in the archive.
 - **investor-update:** drafts with the skill failed "asks are specific" once in 9 and "matches the tone of the last update" once in 3 (the baseline passed both every time). On one of the four tasks the skill won and lost 3 verdicts each, so the uplift rests on the other three.
-- **weekly-metrics-review:** on the task with the strongest anomaly (wmr-01) the skill lost 5 verdicts and won 4. The first run also showed it ignored "keep it short" (about 430 words against 120 without it), so I fixed that and re-ran this skill alone: "short" went from 0 of 3 to 3 of 3.
-- **Strictest measure:** pass^3 means every dimension and quality check passed in all three runs. It is 0.75 for meeting-to-actions, 0.25 for investor-update and 0 for weekly-metrics-review. Without the skills it is 0 for all three. That is the next thing to work on.
+- **weekly-metrics-review:** on the task with the strongest anomaly (wmr-01) the skill won 5 verdicts and lost 6. An earlier run showed it ignored "keep it short" (about 430 words against 120 without it), so I fixed that and re-ran: "short" went from 0 of 3 to 3 of 3. Its review still ran over its own length check in 4 of 12 outputs (6 of 12 without).
+- **Strictest measure:** pass^3 means every dimension and quality check passed in all three runs. It is 0.25 for investor-update and weekly-metrics-review, and 0 for meeting-to-actions because of length. Without the skills it is 0 for all three. That is the next thing to work on.
 
 **3. Is it safe?** `skillcheck lint` checks each skill against the [Agent Skills spec](https://agentskills.io/specification) and Anthropic's authoring guidance: 35 rules, each with its source in [docs/rules.md](docs/rules.md). `skillcheck scan` has 52 rules in 10 families, mapped to the [OWASP Agentic Skills Top 10](https://owasp.github.io/www-project-agentic-skills-top-10/top10.html). The families are hidden text (zero-width, bidi, tag characters, HTML comments), instruction overrides, exfiltration (including data smuggled out in image URLs), encoded payloads (decoded and re-scanned), `curl | sh` and its variants, credential harvesting, over-broad `allowed-tools`, unsafe file writes, dynamic code execution and persistence. Output is text, JSON or SARIF for GitHub code scanning.
 
-CI requires all 14 [malicious fixtures](fixtures/) to be caught and all 4 scary-but-safe controls to stay clean. False positives were measured on 45 real skills published by Anthropic ([docs/false-positives.md](docs/false-positives.md)). The first version of the scanner raised 30 errors across 10 of them, all false. After the fixes: 0 errors, and warnings on 11 skills where a real pattern is present (for example an unpinned `npx` command), worth a human look.
+CI requires all 14 [malicious fixtures](fixtures/) to be caught and all 4 scary-but-safe controls to stay clean. False positives were measured twice ([docs/false-positives.md](docs/false-positives.md)):
+
+- **Tuning set:** 45 skills published by Anthropic. The first version raised 30 errors across 10 of them, all false; after fixes, 0 errors.
+- **Held out:** 1,044 public skills from three community repositories the rules were never tuned on, measured before touching the scanner. It raised 157 errors in 24 skills: 5 were real (unpinned `curl | bash` installers and edits to `~/.bashrc`) and 152 were false, mostly skills reading their own API key from `.env` and calling their own API, which looks like a credential stealer to a static scan. After fixes (so no longer held out), all 5 real ones are still errors and 38 false errors remain in 12 skills. On skills it had never seen, the untuned scanner raised a false error on about 1 skill in 45; treat an error on an unfamiliar skill as "look at this", not as proof of malice.
 
 Lint earned its place early too. A strict YAML parse found that two of my own five skills had invalid frontmatter (a plain description containing `: `), which some platforms would have rejected at install.
 

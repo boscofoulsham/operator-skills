@@ -31,7 +31,7 @@ Deadline note: [anchor used, for example "meeting held Thu 3 Dec 2026; 'by Frida
 1. [Question], for [name if obvious]. Linked to action [#].
 2. Who owns [unassigned action]?
 
-## Follow-up email (draft, about 120 words, do not repeat the table)
+## Follow-up email (draft)
 
 Subject: [Meeting name], [date]: decisions and next steps
 
@@ -43,9 +43,12 @@ Decided:
 - [Decision]
 - [Decision]
 
-Actions and owners are in the table below.
+Next steps:
+- [Name]: [action] by [deadline]
+- [Name]: [action] by [deadline]
 
-Still needs an owner: [unassigned action]. Can someone take it?
+Still needs an owner:
+- [Unassigned action]. Can someone take it?
 
 One question: [open question].
 
@@ -54,7 +57,7 @@ One question: [open question].
 
 ## Notes on the layout
 
-- Hard limit: 400 to 600 words in total for a typical one-hour meeting. Count and trim before replying. Longer only with more than about 10 actions, and say why. The action table is the core; each action appears once.
+- Target roughly 400 to 600 words in total for a typical one-hour meeting; the action table is the core.
 - Keep quotes short and verbatim. If the transcript is auto-generated and the quote is garbled, quote it as it is and add [sic] rather than tidying it into something nobody said.
 - The deadline note appears only when at least one deadline was relative or unresolved.
 - If the sender is unknown, end the email with [sender name] and ask the user who it is from.
