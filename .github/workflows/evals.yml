@@ -79,12 +79,12 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
-          mkdir -p .eval-out
+          mkdir -p eval-out
           node src/cli.ts evals trigger run --skills skills --cases evals/trigger/cases.yml --model claude-haiku-5-5 \
-            --out ".eval-out/trigger-$(date -u +%F)-claude-haiku-5-5.json" | tee -a "$GITHUB_STEP_SUMMARY"
+            --out "eval-out/trigger-$(date -u +%F)-claude-haiku-5-5.json" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: steps.key.outputs.present == 'true'
         with:
           name: trigger-run
-          path: .eval-out/*.json
+          path: eval-out/*.json
           if-no-files-found: error
