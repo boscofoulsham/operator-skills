@@ -52,6 +52,7 @@ export function outcomeInputsProblems(file: OutcomeRunFile, inputs: InputsContex
       problems.push(`${task.id}: stale outcome run: this ${skill} task is under the tasks folder but not in the run file, so the numbers describe a subset of the tasks: re-run needed.`);
     }
   }
+  problems.push(...outcomeCompletenessProblems(file, inputs.items));
   for (const t of file.tasks) {
     const task = inputs.items.find((x) => x.id === t.id);
     const own = file.taskSha256?.[t.id];
@@ -68,6 +69,32 @@ export function outcomeInputsProblems(file: OutcomeRunFile, inputs: InputsContex
         const checksOnly = recordedBody !== undefined;
         problems.push(`${t.id}: stale outcome run: task.yml and inputs sha256 was ${short(recorded)} when measured (${where}), is ${short(now)} now${checksOnly ? ": only the checks changed, so \"outcome recheck\" can re-score the stored outputs without a model call" : ": re-run, or \"outcome recheck\" for a checks-only change"}.`);
       }
+    }
+  }
+  return problems;
+}
+
+/**
+ * Every task the run file lists must have its full set of results: for each of meta.runs runs, a blinding key, an output
+ * for each condition, a verdict for each of the task's dimensions, and one result per current check for each condition.
+ * A task listed with some or all of its results deleted would otherwise be scored on what is left.
+ */
+export function outcomeCompletenessProblems(file: OutcomeRunFile, tasks: readonly OutcomeTask[]): string[] {
+  const problems: string[] = [];
+  const has = <T extends { taskId: string; run: number }>(xs: readonly T[], id: string, run: number): T[] => xs.filter((x) => x.taskId === id && x.run === run);
+  for (const t of file.tasks) {
+    const current = tasks.find((x) => x.id === t.id);
+    for (let run = 1; run <= file.meta.runs; run++) {
+      const missing: string[] = [];
+      if (has(file.key, t.id, run).length !== 1) missing.push("its blinding key");
+      for (const c of ["with-skill", "without-skill"] as const) {
+        if (has(file.outputs, t.id, run).filter((o) => o.condition === c).length !== 1) missing.push(`the ${c} output`);
+        if (current && has(file.checks, t.id, run).filter((x) => x.condition === c).length !== current.checks.length) missing.push(`the ${c} check results`);
+      }
+      const judged = new Set(has(file.verdicts, t.id, run).map((v) => v.dimension));
+      const unjudged = t.dimensions.filter((d) => !judged.has(d));
+      if (unjudged.length > 0) missing.push(`verdicts for ${unjudged.join(", ")}`);
+      if (missing.length > 0) problems.push(`${t.id}: incomplete outcome run: run ${run} lacks ${missing.join(", ")}, so the numbers describe part of the run: re-run needed.`);
     }
   }
   return problems;

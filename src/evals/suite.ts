@@ -168,7 +168,7 @@ export function judgeCoverage(measured: readonly string[], status: ReadonlyMap<s
 
 /** Verdict lines for a run file that no longer matches the current skills. Never a pass. */
 export function judgeStale(file: string, problems: readonly string[]): string[] {
-  return [`run file: ${file}`, ...problems, result(false, "run file does not match the current skills")];
+  return [`run file: ${file}`, ...problems, result(false, "run file does not match the current skills, tasks or inputs, or is incomplete")];
 }
 
 /**

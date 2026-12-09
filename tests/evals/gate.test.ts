@@ -58,6 +58,9 @@ describe("markscheme.yml", () => {
     const ids = suite.cases.map((c) => c.id);
     expect(ids).toContain("outcome-coverage-all-measured-skills");
     for (const t of loadTasks(join(repo, "evals", "outcome", "tasks"))) expect(ids).toContain(`outcome-winrate-${t.skill}`);
+    for (const skill of readdirSync(join(repo, "skills"))) {
+      for (const model of ["claude-haiku-5-5", "claude-sonnet-5-5"]) expect(ids, `${model} ${skill}`).toContain(`trigger-${model}-f1-${skill}`);
+    }
   });
   it("has an outcome-heldout case for every skill measured on every held-out set, so dropping one fails", () => {
     const ids = suite.cases.map((c) => c.id);
@@ -550,6 +553,32 @@ describe("an edited outcome check fails the gate", () => {
     const outC = agent(c, "outcome-heldout investor-update heldout");
     expect(outC).toMatch(/ho-iu-99: stale outcome run/);
     expect(holds(casesById(["outcome-heldout-investor-update"])[0] as Case, outC)).toBe(false);
+  });
+
+  it("a listed task with some or all of its results deleted fails (original and held-out runs)", { timeout: 240000 }, () => {
+    const runOf = (dir: string, sub: string, prefix: string) => {
+      const d = join(dir, "evals", "runs", sub);
+      return join(d, readdirSync(d).filter((x) => x.startsWith(prefix) && x.includes("weekly-metrics-review")).sort().at(-1) as string);
+    };
+    type Run = { key: Array<{ taskId: string; run: number }>; outputs: Array<{ taskId: string; run: number }>; verdicts: Array<{ taskId: string; run: number }>; checks: Array<{ taskId: string; run: number }> };
+    const strip = (p: string, keep: (x: { taskId: string; run: number }) => boolean) => {
+      const f = JSON.parse(readFileSync(p, "utf8")) as Run;
+      for (const k of ["key", "outputs", "verdicts", "checks"] as const) f[k] = f[k].filter(keep) as never;
+      writeFileSync(p, JSON.stringify(f));
+    };
+    // All three pairs of the one held-out task the skill lost, kept in `tasks` (review round 7, M10).
+    const a = copyRepo();
+    strip(runOf(a, "heldout", "heldout2-"), (x) => x.taskId !== "ho2-wmr-01");
+    const outA = agent(a, "outcome-heldout weekly-metrics-review heldout2");
+    expect(outA).toMatch(/ho2-wmr-01: incomplete outcome run: run 1 lacks its blinding key/);
+    expect(holds(casesById(["outcome-heldout2-weekly-metrics-review"])[0] as Case, outA)).toBe(false);
+    // One run of one original task (M11).
+    const b = copyRepo();
+    strip(runOf(b, "", "outcome-"), (x) => !(x.taskId === "wmr-02" && x.run === 3));
+    const outB = agent(b, "outcome-report weekly-metrics-review");
+    expect(outB).toMatch(/wmr-02: incomplete outcome run: run 3 lacks/);
+    expect(holds(casesById(["outcome-winrate-weekly-metrics-review"])[0] as Case, outB)).toBe(false);
+    expect(failing(b, (id) => id === "outcome-coverage-all-measured-skills")).toEqual(["outcome-coverage-all-measured-skills"]);
   });
 
   it("editing a task input file fails too, and a run file with neither hash is unverified", { timeout: 240000 }, () => {
