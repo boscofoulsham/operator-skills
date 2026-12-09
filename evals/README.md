@@ -96,7 +96,7 @@ Current results (with skill against without; wins, losses and ties are per-dimen
 | research-brief 2.0.0, dev tasks | 40 / 4 / 28 | 0.81 to 1.00 | 91% / 85% (it overshoots the 700-word cap on open-ended briefs) |
 | founder-outreach 2.0.0, blind set | 22 / 2 / 27 | 0.83 to 1.00 | 100% / 94% |
 | founder-outreach 2.0.0, dev tasks | 28 / 2 / 36 | 0.81 to 1.00 | 96% / 84% |
-| weekly-metrics-review 2.1.0, blind set | 16 / 3 / 26 | 0.50 to 1.00 | 78% / 78% |
+| weekly-metrics-review 2.1.0, blind set | 16 / 3 / 26 | 0.50 to 1.00 | 78% / 78% (over the 600-word cap in 9 of 9 runs, 8 of 9 without) |
 | weekly-metrics-review 2.1.0, original tasks | 23 / 10 / 27 | 0.28 to 0.89 | 88% / 50% |
 | weekly-metrics-review 2.1.0, held-out set 1 (dev) | 12 / 2 / 31 | 0.67 to 1.00 | 79% / 67% |
 | weekly-metrics-review 2.1.0, held-out set 2 (dev) | 11 / 3 / 31 | 0.63 to 1.00 | 100% / 100% |
@@ -107,9 +107,16 @@ Current results (with skill against without; wins, losses and ties are per-dimen
 | investor-update 2.0.0, original tasks | 25 / 1 / 34 | 0.88 to 1.00 | 92% / 83% |
 | investor-update 2.0.0, held-out set 1 (dev) | 20 / 1 / 24 | 0.50 to 1.00 | 98% / 88% |
 
-Rejected and replaced versions, archived: meeting-to-actions v2 (original 17 / 4 / 39, held-out set 1 10 / 1 / 34, blind 7 / 10 / 37; rejected, v1 kept); investor-update v1 on the blind set (11 / 3 / 31, level with v2 within noise; v2 kept for its dev-set results); founder-outreach v1 and research-brief v1 on their dev tasks (18 / 15 / 33 and 31 / 15 / 26); research-brief v2.1.0, a shorter-by-default attempt (dev 32 / 12 / 28, blind 23 / 11 / 20; rejected, v2.0.0 kept); weekly-metrics-review v1 on held-out set 1 (7 / 16 / 22, worse than no skill) and v2.0 (missed the Easter holiday in 0 of 3 runs of ho2-wmr-01; v2.1 gets it in 3 of 3).
+Rejected and replaced versions, archived: meeting-to-actions v2 (original 17 / 4 / 39, held-out set 1 10 / 1 / 34, blind 7 / 10 / 37; rejected, v1 kept); investor-update v1 on the blind set (11 / 3 / 31, level with v2 within noise; v2 kept for its dev-set results); founder-outreach v1 and research-brief v1 on their dev tasks (18 / 15 / 33 and 31 / 15 / 26); research-brief v2.1.0, a shorter-by-default attempt (dev 32 / 12 / 28, blind 23 / 11 / 20; rejected, v2.0.0 kept); weekly-metrics-review v1 on held-out set 1 (7 / 16 / 22, worse than no skill) and v2.0 (caught the Easter holiday in 0 of 3 runs of ho2-wmr-01; v2.1 in 3 of 3; no skill in 3 of 3, so v2.1 removes a v2.0 regression and is not a gain over no skill).
 
-Disclosures, in full in `evals/runs/PROVENANCE.md`: three blind-set checks were narrowed after the blind run and re-scored without a model (before-fix file archived; it moved investor-update's blind-set quality checks from 89% / 95% to 100% / 98%); without-skill answers were reused where a prompt was byte-identical; the first weekly-metrics-review v2.0 runs had copied outputs and were re-run with one generator per run; a few judges read the rules file with a shell `cat`.
+Disclosures (PROVENANCE.md has the details):
+
+- Three blind-set checks were narrowed after the blind run and re-scored without a model. The before-fix file is archived. The fix moved investor-update's blind-set quality checks from 89% / 95% to 100% / 98%.
+- Where a prompt was byte-identical, without-skill answers from earlier runs, some from the previous round, were reused. `evals/runs/PROVENANCE.md` lists each file and its source.
+- 9 of research-brief's 28 blind-set wins are on `claims-cited`, which asks for confidence levels, the skill's own convention (9 of 9 with, 0 of 9 without). With that dimension's verdicts removed it is 19 / 4 / 22, 0.83 (0.63 to 1.00).
+- weekly-metrics-review missed its own main-text target of about 350 words in all 9 blind-set runs.
+- The first weekly-metrics-review v2.0 runs had copied outputs and were re-run with one generator per run.
+- A few judges read the rules file with a shell `cat`.
 
 Compare any of these with `node src/cli.ts evals outcome report --run <run file> --skills skills [--tasks evals/outcome/tasks-heldout3]`.
 
