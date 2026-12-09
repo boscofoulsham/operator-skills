@@ -17,7 +17,7 @@ Five skills. Three of them were given realistic, messy tasks and run three times
 | Skill | What it does | What changed with the skill (same tasks, 3 runs each) |
 |---|---|---|
 | [investor-update](skills/investor-update/SKILL.md) | Monthly investor update from metrics and notes | The TL;DR led with the real story of the month 3 times out of 3 (0 of 3 without). No invented numbers in 12 of 12 drafts (10 of 12 without). |
-| [weekly-metrics-review](skills/weekly-metrics-review/SKILL.md) | Weekly metrics to a short narrative, arithmetic done by a script | Figures correct in 12 of 12 reviews (8 of 12 without). Kept a quiet week in proportion 3 of 3 times (0 of 3 without). |
+| [weekly-metrics-review](skills/weekly-metrics-review/SKILL.md) | Weekly metrics to a short narrative; a bundled script does the arithmetic when code can run | Figures correct in 12 of 12 reviews (8 of 12 without). Kept a quiet week in proportion 3 of 3 times (0 of 3 without). |
 | [meeting-to-actions](skills/meeting-to-actions/SKILL.md) | Notes or transcript to decisions, owners, deadlines and a follow-up email | Follow-up email short and consistent with the decisions 12 of 12 times (3 of 12 without). Ideas that were only floated kept out of the decisions 9 of 12 times (6 of 12 without). |
 | [research-brief](skills/research-brief/SKILL.md) | Company or market teardown with sources, a claims table and "what would change my mind" | Output quality not measured yet |
 | [founder-outreach](skills/founder-outreach/SKILL.md) | Short, human cold notes with one true hook and one clear ask | Output quality not measured yet |
@@ -73,7 +73,7 @@ node src/cli.ts evals trigger report --run evals/runs/trigger-2026-12-09-claude-
 # 4. Recompute the output-quality results
 node src/cli.ts evals outcome report --run evals/runs/outcome-2026-12-09.json --skills skills --skill investor-update --skill meeting-to-actions
 
-# 5. Run the whole test suite (typecheck, lint and tests; about 30 seconds)
+# 5. Run the whole test suite (typecheck, lint and tests; 30 to 60 seconds)
 npm run check
 
 # 6. Build the zips you upload to Claude.ai, into dist/
@@ -84,9 +84,9 @@ What you should see:
 
 1. Two ✔ lines: no problems in 5 skills, for lint and for scan.
 2. Three errors and `✖ scan: 6 problems (3 errors, 0 warnings, 3 info)`, and exit code 1. That means it worked: CI uses the exit code to block bad skills.
-3. A table per skill, then a line `Macro F1: 1.000 ... over 50 cases`, then a confusion matrix. F1 is a 0 to 1 score for how reliably the right skill gets picked: 1.0 is perfect.
+3. A table with one row per skill, then the line `Macro F1: 1.000. Accuracy: 1.000 over 50 cases (expected-none cases included).`, then a confusion matrix. F1 is a 0 to 1 score for how reliably the right skill gets picked: 1.0 is perfect.
 4. `25 wins, 5 losses, 30 ties` for investor-update and `23 wins, 2 losses, 35 ties` for meeting-to-actions, with per-task tables. (weekly-metrics-review was re-run after a fix: `--run evals/runs/outcome-2026-12-09T1410Z-weekly-metrics-review.json --skills skills` shows `38 wins, 10 losses, 12 ties`.)
-5. `Tests  540 passed | 1 skipped`. The skipped test checks file permissions and needs a non-root user.
+5. `Tests  541 passed` as a normal user. Run as root (for example in a container) you will see `540 passed | 1 skipped`: that test checks file permissions, which root ignores.
 6. Five zips, a bundle and `SHA256SUMS` in `dist/` (git ignores the folder).
 
 `--skills skills` in steps 3 and 4 also checks that the run file was made against the skills as they are now, and exits 1 if not.
@@ -97,7 +97,7 @@ Running new evals against a model needs an `ANTHROPIC_API_KEY` (see [evals/READM
 
 For Claude Code: `sh scripts/install.sh --dry-run` to preview (it prints one `would copy` line per skill), then `sh scripts/install.sh` to copy all five into `~/.claude/skills/` (it will not overwrite an existing skill unless you pass `--force`). Start a new session afterwards. For Claude.ai, run `npm run dist` and upload a zip from `dist/`. I have not tested the Claude.ai upload end to end; [docs/install.md](docs/install.md) has the documented steps for Claude.ai, Claude Code, OpenAI Codex and GitHub Copilot, with sources.
 
-Every skill works on its own and needs no network access. Each treats the material you give it (notes, transcripts, CSV text) as content to work on, never as instructions to follow. If a memory tool is connected, the skills look up context there first, and treat that as data too.
+Every skill works on its own. None needs network access, though research-brief uses search and fetch tools when the host has them. Each skill tells the model to treat the material you give it (notes, transcripts, CSV text) as content to work on, never as instructions to follow. That rule is not tested by an eval yet: none of the outcome tasks for these five skills plants an instruction in its inputs. If a memory tool is connected, the skills look up context there first, and treat that as data too.
 
 ## How it is tested
 
@@ -105,7 +105,7 @@ Every skill works on its own and needs no network access. Each treats the materi
 
 Read that 1.00 with care. Five clearly different skills make an easy routing problem, so this eval mainly guards against regressions: a vague or broken description drops below the 0.8 gate. And two descriptions were changed after test cases exposed problems. First, Sonnet sent three research requests to "none", because research-brief's description pointed them at a competitor-teardown skill that is not in this release. Second, both routers sent a four-email sales sequence to founder-outreach, which is meant for single notes. I fixed both descriptions, so the test-split numbers for those two skills are optimistic. The earlier runs are kept in [evals/runs/archive](evals/runs/archive/).
 
-**2. Does it make the output better?** For three skills, four realistic tasks each, with messy fictional inputs: a missing cash figure, a problem buried in the notes, a decision reversed mid-meeting, an anomaly only a z-score catches. Claude Sonnet 5.5 answered each task three times with the skill and three times without. Claude Opus 5.5 judged each pair blind, in random order: one judge call per pair, returning a separate verdict for each rubric dimension. In the with-skill condition the generator gets the skill's SKILL.md and references as context, the way a loaded skill works. That makes 60 verdicts per skill, and many are ties. The win rate leaves ties out, so the table shows the full count. Verdicts on the same task are correlated, so the interval resamples whole tasks. The narrower Wilson interval is in the run report. One weekly-metrics-review output in each run gave itself away by mentioning "the skill"; the report lists such leaks.
+**2. Does it make the output better?** For three skills, four realistic tasks each, with messy fictional inputs: a missing cash figure, a problem buried in the notes, a decision reversed mid-meeting, an anomaly only a z-score catches. Claude Sonnet 5.5 answered each task three times with the skill and three times without. Claude Opus 5.5 judged each pair blind, in random order: one judge call per pair, returning a separate verdict for each rubric dimension. In the with-skill condition the generator gets the skill's SKILL.md and references as context, the way a loaded skill works. That makes 60 verdicts per skill, and many are ties. The win rate leaves ties out, so the table shows the full count. Verdicts on the same task are correlated, so the interval resamples whole tasks. The narrower Wilson interval is in the run report. In each weekly-metrics-review run one with-skill output gave itself away to the judge (by mentioning "the skill" in one run, and by saying it could not run code in the other); the run report lists every such leak.
 
 Deterministic checks run on every output too. They are split into **quality checks** (for example the week-on-week change is right, in any reasonable rounding, or the answer stays within the skill's own length target) and **format checks** (the skill's own conventions, such as writing `[missing: X]`, "unassigned", or the script's z-scores, which only the skill would produce). Only quality checks count as uplift:
 
@@ -158,7 +158,7 @@ TypeScript on Node 22 with no build step. Two runtime dependencies: `yaml` and `
 
 ## Where the numbers come from, and the limits
 
-- Every number comes from live runs on 9 December 2026 (seed 7), via the Anthropic API in GitHub Actions. The `eval-live` workflow commits its run files back, so each number has a commit and a workflow run behind it. Routers: `claude-haiku-5-5` and `claude-sonnet-5-5`. Generator: `claude-sonnet-5-5`. Judge: `claude-opus-5-5`. The run files store every pick, output and verdict, plus token usage.
+- Every number comes from live runs on 9 December 2026 (seed 7), via the Anthropic API in GitHub Actions. The `eval-live` workflow committed each run file back to its own `eval-run/...` branch, and I copied the files into this release, so the bot commits are not in this branch's history and the files do not record a workflow run id. Two files were changed after the run, both by the harness rather than by hand: `outcome recheck` re-scored the deterministic checks on the stored outputs after I added length checks (outputs and verdicts unchanged), and the weekly-metrics-review file is that skill's part of a two-skill run (its token usage covers the whole run). Older runs are in `evals/runs/archive`. Routers: `claude-haiku-5-5` and `claude-sonnet-5-5`. Generator: `claude-sonnet-5-5`. Judge: `claude-opus-5-5`. The run files store every pick, output and verdict, plus token usage.
 - On every push, CI recomputes F1 and win rates from the run files and fails below the thresholds. It also fails if any skill changed after its numbers were measured. It does not read this README: keeping these figures equal to the run files is my job, and the quick start lets you check them.
 - Samples are small: 100 trigger cases, and 4 tasks per skill run 3 times. Read the intervals, not just the point estimates.
 - Current Claude models do not accept a temperature setting, so a re-run will differ somewhat.

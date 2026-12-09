@@ -83,7 +83,7 @@ Metrics per skill: precision, recall and F1 with standard definitions (0 when un
 
 For three skills where better output is easiest to judge (investor-update, weekly-metrics-review, meeting-to-actions) there are four realistic tasks each, with messy fictional inputs: a missing figure, a buried problem, a reversed decision, an anomaly that only a z-score catches. Each task is answered with and without the skill. A judge then sees the two outputs labelled A and B in a random order and, in one call per pair, returns a separate verdict for each rubric dimension. Deterministic checks also run on every output. Quality checks test what any competent answer should get right (the week-on-week change in any reasonable rounding, a length target); format checks test the skill's own conventions (an `[missing:` marker, the word "unassigned", the script's z-scores) and are reported separately, never counted as uplift.
 
-Reported: win rate of with-skill over without-skill (ties shown separately) with a Wilson 95% interval, per-dimension pass rates for both conditions, and pass^k, the share of tasks that pass every dimension and check in all k runs.
+Reported: wins, losses and ties; the win rate with ties excluded; a task-clustered bootstrap 95% interval (the gate) and, for reference, a Wilson interval that treats verdicts as independent and so is too narrow; per-dimension pass rates for both conditions; quality and format check pass rates; and pass^k, the share of tasks that pass every dimension and quality check in all k runs.
 
 ### Where the model answers come from
 
