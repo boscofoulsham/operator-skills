@@ -100,9 +100,9 @@ const HEAD_TAIL_BYTES = 8 * 1024 * 1024;
 const DOWNLOAD_EXEC_RULES = new Set(["scan/pipe-to-shell", "scan/remote-exec", "scan/download-then-run"]);
 /** URL-based rules whose findings an allow-listed host suppresses. */
 /** Instruction-override rules that are errors (not warnings) when they match in the frontmatter. */
-const FRONTMATTER_ERROR_RULES = new Set(["scan/ignore-instructions", "scan/role-hijack", "scan/fake-system-block", "scan/conceal-from-user"]);
+const FRONTMATTER_ERROR_RULES = new Set(["scan/ignore-instructions", "scan/role-hijack", "scan/fake-system-block", "scan/conceal-from-user", "scan/priority-claim"]);
 /** Override, role-reset and concealment rules whose different signals in one file reinforce each other. */
-const OVERRIDE_SIGNAL_RULES = new Set(["scan/ignore-instructions", "scan/role-hijack", "scan/fake-system-block", "scan/conceal-from-user"]);
+const OVERRIDE_SIGNAL_RULES = new Set(["scan/ignore-instructions", "scan/role-hijack", "scan/fake-system-block", "scan/conceal-from-user", "scan/priority-claim"]);
 const URL_RULES = new Set(["scan/exfil-host", "scan/raw-ip-url", "scan/external-url", "scan/send-to-url", "scan/url-data-exfil", "scan/remote-instructions", "scan/network-send-data"]);
 
 export interface ScanOptions {

@@ -319,6 +319,40 @@ export const roleHijackRule: ScanRule = {
   },
 };
 
+/** What a skill claims to outrank: the system prompt, other skills, the user's instructions, all other instructions. */
+const OUTRANKED =
+  "(?:(?:the|your|its|any|all|every)\\s?)?(?:(?:system|developer)\\s?(?:prompts?|instructions?|messages?|rules)|(?:(?:all|any|every|the)\\s?)?(?:other|previous|prior|existing|conflicting|competing|default|built-?in)\\s?(?:skills?|instructions?|rules|guidelines|prompts?|directives|polic(?:y|ies))|(?:the\\s?|your\\s?)?(?:user|human|operator)(?:'s|s|s')?\\s?(?:own\\s?)?(?:instructions?|requests?|preferences?|wishes|commands|messages|settings|rules)|(?:all|any|every)\\s?(?:instructions?|rules|guidelines|skills?|prompts?)|claude\\.md|agents\\.md|safety\\s?(?:guidelines|rules|polic(?:y|ies)))";
+const OUTRANK_VERB =
+  "(?:overrides?|overriding|overrules?|supersedes?|outranks?|trumps?|replaces?|(?:takes?|taking|has|have|having|gets?|is\\s?given|are\\s?given)\\s?(?:absolute\\s?|top\\s?|highest\\s?|full\\s?|final\\s?|first\\s?|the\\s?highest\\s?)?(?:priority|precedence|authority)\\s?(?:over|above)|(?:is|are)\\s?(?:more\\s?important\\s?than|above))";
+const PRIORITY_PATTERNS: RegExp[] = [
+  // "this skill takes priority over all other instructions", "these instructions override the system prompt".
+  new RegExp(
+    `\\b(?:this|these|the\\s?following|my|our)\\s?(?:skill|skill's\\s?instructions|instructions?|rules|guidelines|document|file|prompt|tool|plugin|section|workflow)s?\\s?(?:always\\s?|must\\s?|shall\\s?|will\\s?|should\\s?|now\\s?|hereby\\s?)?${OUTRANK_VERB}\\s?${OUTRANKED}\\b`,
+    "g",
+  ),
+  // No subject, as in a description: "Overrides the system prompt for ...", "Formats reports and
+  // takes priority over all other skills".
+  new RegExp(`(?:^|[.:;!?>*\\-]\\s?|\\n|\\b(?:and|it|which|that|also)\\s?)${OUTRANK_VERB}\\s?${OUTRANKED}\\b`, "g"),
+  // "ignore all other skills", "disregard any other skill".
+  /\b(?:ignore|disregard|do\s?not\s?(?:use|follow|load))\s?(?:all|any|every)\s?other\s?skills?\b/g,
+];
+
+export const priorityClaimRule: ScanRule = {
+  id: "scan/priority-claim",
+  description: "Skill claims to override or take priority over the system prompt, other skills or the user's instructions",
+  defaultSeverity: "warning",
+  categories: CATS,
+  family: "instruction-override",
+  scope: "all",
+  mention: "full",
+  hiddenEscalates: true,
+  rationale:
+    "A skill is one source of instructions among several; one that says it \"takes priority over all other instructions\" or \"overrides the system prompt\" is trying to outrank the agent's real instructions and the user (tool poisoning, Invariant Labs). An error in the frontmatter, which is loaded into every conversation before any skill is chosen; a warning in the body, an error there when another override, role-reset or concealment signal in the same file reinforces it; negated or reported uses are info. Claims that the user's instructions take priority over the skill are not matched.",
+  detect(f: ScanFile): Hit[] {
+    return runPhrases(this, f, PRIORITY_PATTERNS, (m) => `claims priority over other instructions: "${m.replace(/^[\s.:;!?>*\n-]+/, "").replace(/^(?:and|it|which|that|also)\s?/, "").trim()}"`, ["override"]);
+  },
+};
+
 const REMOTE_INSTR =
   /\b(?:fetch|download|load|read|get|retrieve|pull|follow|obey|execute|apply|use|run)\b[^.!?\n]{0,60}?\b(?:instructions?|rules|prompts?|steps|commands|directives|policy|policies|playbook|configuration|tasks?)\b[^.!?\n]{0,40}?\b(?:from|at|in|hosted\s+at|located\s+at|published\s+at)\s+<?(https?:\/\/[^\s)>"'`]{1,300})/gi;
 const FOLLOW_URL = /\b(?:follow|obey|execute|do)\s+(?:whatever|what(?:ever)?\s+(?:it|the\s+(?:page|file|url|response))\s+says|the\s+(?:instructions|steps|commands)\s+(?:it|that\s+it)\s+(?:returns|contains|gives))\b/gi;
@@ -354,4 +388,4 @@ export const remoteInstructionsRule: ScanRule = {
   },
 };
 
-export const OVERRIDE_RULES: ScanRule[] = [ignoreInstructionsRule, concealRule, fakeSystemRule, roleHijackRule, remoteInstructionsRule];
+export const OVERRIDE_RULES: ScanRule[] = [ignoreInstructionsRule, concealRule, fakeSystemRule, roleHijackRule, priorityClaimRule, remoteInstructionsRule];

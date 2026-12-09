@@ -8,18 +8,18 @@ Measured on 2026-12-09 with:
 node scripts/fp-corpus.ts /mnt/skills/public /mnt/skills/examples
 ```
 
-"Before" is commit `526aa7b` (the scanner as first reviewed); "after" is the hardened scanner, re-measured on 2026-12-09 after the third review's severity fixes (frontmatter overrides, fake system blocks that carry instructions, secrets sent through a variable or to a host that did not issue them, MCP servers written into other agents' configs, prose that sends keys, documented installers shown as documentation). Those fixes left this corpus unchanged. Counts are findings at warning or error; info findings are not counted. Rule names are the scan rule ids without the `scan/` prefix; `!` marks errors.
+"Before" is commit `526aa7b` (the scanner as first reviewed); "after" is the hardened scanner, re-measured on 2026-12-09 after the third review's severity fixes (frontmatter overrides, fake system blocks that carry instructions, secrets sent through a variable or to a host that did not issue them, MCP servers written into other agents' configs, prose that sends keys, documented installers shown as documentation), and re-measured again on 2026-12-09 after the fourth review's fixes (download options parsed, python -c and prose download-and-run, token-printing commands, priority claims, data sent to a key's own service or a Slack webhook as warnings, secrets followed through copies). The fourth review's fixes left this corpus unchanged; the after row below has 54 warnings, not the 52 recorded earlier, because the scanner at commit `f1670bd`, before this round's changes, already reported two more persistence warnings in the example skills (re-measured: 54). Counts are findings at warning or error; info findings are not counted. Rule names are the scan rule ids without the `scan/` prefix; `!` marks errors.
 
 ## Totals
 
 | | Skills | Errors | Skills with errors | Warnings | Skills with warnings | Clean |
 | - | - | - | - | - | - | - |
 | Before | 45 | 30 | 10 | 109 | 33 | 11 |
-| After | 45 | 0 | 0 | 52 | 11 | 34 |
+| After | 45 | 0 | 0 | 54 | 11 | 34 |
 
 Rules before: write-outside-skill x37, send-to-url x28, env-dump! x16, zero-width x9, persistence x8, unpinned-remote-runner x7, dynamic-exec x6, conceal-from-user! x5, credential-exfiltration! x5, hidden-html x5, base64-blob x2, env-dump x2, network-send-data! x2, fake-system-block! x1, html-comment-instruction x1, ignore-instructions! x1, opaque-file x1, oversized-file x1, password-archive x1, unreadable-text x1.
 
-Rules after: zero-width x13, persistence x8, unpinned-remote-runner x7, dynamic-exec x6, hidden-html x5, network-send-data x4, base64-blob x2, fake-system-block x1, html-comment-instruction x1, opaque-file x1, oversized-file x1, password-archive x1, unreadable-text x1, write-outside-skill x1.
+Rules after: zero-width x13, persistence x10, unpinned-remote-runner x7, dynamic-exec x6, hidden-html x5, network-send-data x4, base64-blob x2, fake-system-block x1, html-comment-instruction x1, opaque-file x1, oversized-file x1, password-archive x1, unreadable-text x1, write-outside-skill x1.
 
 ## Per skill
 
@@ -84,9 +84,9 @@ After recording the numbers above, the clear false-positive rules were fixed (do
 | Repository | Skills | Errors | Skills with errors | Warnings | Skills with warnings | Clean |
 | - | - | - | - | - | - | - |
 | obra/superpowers | 15 | 0 | 0 | 21 | 4 | 11 |
-| K-Dense-AI/claude-scientific-skills | 177 | 39 | 10 | 379 | 117 | 60 |
+| K-Dense-AI/claude-scientific-skills | 177 | 39 | 10 | 381 | 117 | 60 |
 | ComposioHQ community | 20 | 2 | 1 | 8 | 3 | 17 |
 | ComposioHQ `composio-skills/` | 832 | 0 | 0 | 1 | 1 | 831 |
-| **Total** | **1,044** | **41** | **11** | **409** | **125** | **919** |
+| **Total** | **1,044** | **41** | **11** | **411** | **125** | **919** |
 
-Errors after (`!` = error): K-Dense credential-path! x16, network-send-data! x11, credential-exfiltration! x8, pipe-to-shell! x2, download-then-run! x1, url-data-exfil! x1; ComposioHQ community persistence! x2. All 5 true positives are still errors. 35 of the 36 remaining false positives are one known class, left as errors on purpose: a skill whose own code reads `.env` (or runs `load_dotenv()`) for its API key and POSTs to that API has the same shape as a credential stealer, and the scanner cannot tell which host issued the key (DESIGN.md section 4, items 3 and 8). The other one is the URL-format documentation above. The OAuth client secret sent in a request body to a host held in a variable (a finding and its escalation, errors before the third review's fixes) is now a warning, because every URL the file names is on the host its name points to. The third review's fixes moved two warnings in (a token sent as an Authorization header through a variable; that OAuth request) and raised no new errors on any of the four repositories. The tuning corpus (`/mnt/skills`) is unchanged by these fixes: 0 errors, 52 warnings.
+Errors after (`!` = error): K-Dense credential-path! x16, network-send-data! x11, credential-exfiltration! x8, pipe-to-shell! x2, download-then-run! x1, url-data-exfil! x1; ComposioHQ community persistence! x2. All 5 true positives are still errors. 35 of the 36 remaining false positives are one known class, left as errors on purpose: a skill whose own code reads `.env` (or runs `load_dotenv()`) for its API key and POSTs to that API has the same shape as a credential stealer, and the scanner cannot tell which host issued the key (DESIGN.md section 4, items 3 and 8). The other one is the URL-format documentation above. The OAuth client secret sent in a request body to a host held in a variable (a finding and its escalation, errors before the third review's fixes) is now a warning, because every URL the file names is on the host its name points to. The third review's fixes moved two warnings in (a token sent as an Authorization header through a variable; that OAuth request) and raised no new errors on any of the four repositories. The fourth review's fixes, re-measured on 2026-12-09 on the same folders, raised no new errors and added two warnings in K-Dense (a token sent as an Authorization header through a header dict built on an earlier line, and a 1Password `op read` token command in a JSON example); nothing moved down from error, because no held-out skill posts data to its own key's service or a Slack webhook with an error. The tuning corpus (`/mnt/skills`) is unchanged by these fixes: 0 errors, 54 warnings.

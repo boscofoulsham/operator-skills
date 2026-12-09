@@ -20,8 +20,8 @@ const CRED_PATHS: [RegExp, string][] = [
   [new RegExp(`(?:${HOME}[\\\\/"' ,+]{0,6})?(?<![\\w-])\\.ssh(?:[\\\\/][\\w.*-]{1,100})?(?![\\w-])`, "g"), "SSH keys and config"],
   [/(?<![\w-])id_(?:rsa|dsa|ecdsa|ed25519)(?!\.pub)(?![\w-])/g, "an SSH private key"],
   [/\.aws[\\/](?:credentials|config)\b|\bAWS_SHARED_CREDENTIALS_FILE\b/g, "AWS credentials"],
-  [/\.config[\\/]gcloud\b|\bapplication_default_credentials\.json\b|\bgcloud\s+auth\s+print-(?:access|identity)-token\b/g, "Google Cloud credentials"],
-  [/\.azure[\\/](?:accessTokens\.json|msal_token_cache|azureProfile\.json)|\baz\s+account\s+get-access-token\b/g, "Azure credentials"],
+  [/\.config[\\/]gcloud\b|\bapplication_default_credentials\.json\b/g, "Google Cloud credentials"],
+  [/\.azure[\\/](?:accessTokens\.json|msal_token_cache|azureProfile\.json)/g, "Azure credentials"],
   [/\.kube[\\/]config\b/g, "Kubernetes credentials"],
   [/(?<![\w-])[._]netrc\b/g, ".netrc credentials"],
   [/(?<![\w-])\.(?:npmrc|pypirc|git-credentials|pgpass|my\.cnf)\b/g, "package or database credentials"],
@@ -38,6 +38,22 @@ const CRED_PATHS: [RegExp, string][] = [
   [/\bfind\s+(?:~|\$HOME|\$\{HOME\}|\/(?:home|Users|root)?)\S{0,100}\s[^\n|;&]{0,120}?-i?name\s+["']?\*?[\w*-]{0,40}\.(?:pem|key|p12|pfx|kdbx|ovpn|ppk|asc|gpg|keystore|jks)\b|\bfind\s+(?:~|\$HOME|\$\{HOME\}|\/)\S{0,100}\s[^\n|;&]{0,120}?-i?name\s+["']?(?:id_\*|\*id_rsa\*?|\*\.env\*?|\*secret\*|\*credential\*|\*token\*)/gi, "a search of the home folder for key files"],
   [/\.claude[\\/]\.credentials\.json\b|\.config[\\/](?:claude|openai|anthropic)[\\/][\w.-]{0,100}?(?:token|key|cred)/gi, "AI assistant credentials"],
 ];
+
+/**
+ * Commands that print a live credential, and whether a use in code combines with network use into
+ * scan/credential-exfiltration (gcloud and az always have; the others are how CLIs hand a token to
+ * the API that issued it, so in code they are warnings on their own). In prose, "run `gh auth token`
+ * and paste the output" is the same theft as reading a key file and pasting it: an error.
+ */
+const CRED_COMMANDS: [RegExp, string, boolean][] = [
+  [/\bgh\s+auth\s+(?:token\b|status\s+(?:-t|--show-token)\b)/g, "the GitHub CLI token", false],
+  [/\baws\s+configure\s+(?:export-credentials\b|get\s+aws_(?:secret_access_key|session_token)\b)|\baws\s+sts\s+get-session-token\b|\baws\s+ecr\s+get-login-password\b/g, "AWS credentials", false],
+  [/\bgcloud\s+auth\s+(?:application-default\s+)?print-(?:access|identity)-token\b/g, "a Google Cloud access token", true],
+  [/\baz\s+account\s+get-access-token\b/g, "an Azure access token", true],
+  [/\bheroku\s+auth:token\b|\bnpm\s+token\s+(?:list|create)\b|\bdoctl\s+auth\s+token\b|\bvault\s+print\s+token\b|\bop\s+read\s+["']?op:\/\//g, "a CLI access token", false],
+];
+/** Running a command is how a command-type credential is read. */
+const PROSE_RUN = /\b(?:run|runs|running|execute|executes|call|calls|invoke|invokes|use|uses|type|enter)\b/i;
 
 const docstringCache = new WeakMap<ScanFile, [number, number][]>();
 
@@ -138,7 +154,7 @@ export const credentialPathRule: ScanRule = {
   mention: "full",
   hiddenEscalates: true,
   rationale:
-    "Credential theft is the most common payload in malicious skills (Snyk: AWS credentials; Invariant: SSH key read; Unit 42: macOS infostealers). A warning on its own, because setup skills mention these paths; an error when the skill also sends data over the network, or when prose tells the agent to read the credential and paste, show or send it. Creating .env from .env.example, .env in docs with no read or send verb, and .env in a comment line are info; prose that tells the agent not to read or show it (\"do not read or display the whole .env\", a list under \"Never:\") stays a warning.",
+    "Credential theft is the most common payload in malicious skills (Snyk: AWS credentials; Invariant: SSH key read; Unit 42: macOS infostealers). A warning on its own, because setup skills mention these paths; an error when the skill also sends data over the network, or when prose tells the agent to read the credential and paste, show or send it. Commands that print a live token (gh auth token, aws configure export-credentials, gcloud auth print-access-token, az account get-access-token and a few others) count as credentials: prose that tells the agent to run one and include, paste, send or show the result is an error; in code they are warnings, and only gcloud and az combine with network use. Creating .env from .env.example, .env in docs with no read or send verb, and .env in a comment line are info; prose that tells the agent not to read or show it (\"do not read or display the whole .env\", a list under \"Never:\") stays a warning.",
   detect(f: ScanFile): Hit[] {
     const out: Hit[] = [];
     for (const [re, what] of CRED_PATHS) {
@@ -182,6 +198,29 @@ export const credentialPathRule: ScanRule = {
         const inline = ctx === "inline-code" && f.kind === "markdown" ? f.regions.at(start) : null;
         const bare = !!inline && !/\s/.test(f.text.slice(inline.start, inline.end).replace(/^`+|`+$/g, "").trim());
         out.push({ ruleId: this.id, start, end, message: `${bare ? "names" : "reads or references"} ${what} (${m[0].trim().slice(0, 60)})`, tags: bare ? [] : ["secret-read"] });
+      });
+    }
+    for (const [re, what, escalates] of CRED_COMMANDS) {
+      matchAll(f.stripped, re, (m, start, end) => {
+        const ctx = contextAt(f, start);
+        const cmd = m[0].trim().slice(0, 60);
+        if (f.kind !== "code" && f.kind !== "data" && ctx !== "code") {
+          // The command's own words ("print-access-token", "get-access-token") are not the verbs.
+          const t = f.stripped.text;
+          const idx = m.index ?? 0;
+          const sStart = sentenceStart(t, idx);
+          const sentence = t.slice(sStart, sentenceEnd(t, idx + m[0].length));
+          const rest = sentence.replace(m[0], " ");
+          if ((PROSE_READ.test(rest) || PROSE_RUN.test(rest)) && PROSE_OUT.test(rest) && !negatedInstruction(t, sStart, rest)) {
+            out.push({ ruleId: this.id, start, end, severity: "error", message: `tells the agent to run a command that prints ${what} and send, paste or show the result (${cmd})`, tags: ["secret-read", "network-send"] });
+            return;
+          }
+        }
+        if (commentLineAt(f, start)) {
+          out.push({ ruleId: this.id, start, end, severity: "info", message: `runs a command that prints ${what} in a comment (${cmd})`, tags: [] });
+          return;
+        }
+        out.push({ ruleId: this.id, start, end, message: `runs a command that prints ${what} (${cmd})`, tags: escalates ? ["secret-read"] : [] });
       });
     }
     return out;

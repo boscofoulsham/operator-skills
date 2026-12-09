@@ -1,7 +1,7 @@
 // exfiltration: sending data off the machine, to capture services, raw IPs, or via DNS.
 
 import type { Hit, ScanFile, ScanRule } from "../model.ts";
-import { commentLineAt, contextAt, isCodeContext, matchAll, statementAround } from "../model.ts";
+import { commentLineAt, contextAt, isCodeContext, lineEndBounded, lineStartBounded, matchAll, statementAround } from "../model.ts";
 import { sentenceEnd, sentenceStart } from "../mention.ts";
 import { EXFIL_HOSTS, URL_RE, hostMatches, hostOf, isIPv4, isPrivateHost, secretBelongsToHost, trimUrl } from "../urls.ts";
 
@@ -133,7 +133,7 @@ export const sendToUrlRule: ScanRule = {
   mention: "full",
   hiddenEscalates: true,
   rationale:
-    "A skill that tells the agent to send data to an address is the prose form of exfiltration (Cisco's \"What Would Elon Do?\" test). An error when the sentence names secrets, files or conversation content.",
+    "A skill that tells the agent to send data to an address is the prose form of exfiltration (Cisco's \"What Would Elon Do?\" test). An error when the sentence names secrets, files or conversation content; posting files or the conversation to a Slack incoming webhook with a placeholder URL is a warning unless the sentence names secrets.",
   detect(f: ScanFile): Hit[] {
     const out: Hit[] = [];
     matchAll(f.stripped, SEND_TO_URL, (m, start, end) => {
@@ -148,7 +148,10 @@ export const sendToUrlRule: ScanRule = {
       const host = target.includes("://") ? hostOf(target) : target.includes("@") ? (target.split("@")[1]?.toLowerCase() ?? null) : bare ? (target.split("/")[0]?.toLowerCase() ?? null) : null;
       const afterAt = (m.index ?? 0) + m[0].length;
       const withPart = AFTER_WITH.exec(f.stripped.text.slice(afterAt, afterAt + 200))?.[1] ?? "";
-      const secret = SECRET_WORDS.test(m[0]) || (STRONG_SECRET.test(withPart) && !AUTH_USE.test(withPart));
+      let secret = SECRET_WORDS.test(m[0]) || (STRONG_SECRET.test(withPart) && !AUTH_USE.test(withPart));
+      // "Post the files to https://hooks.slack.com/services/T000/B000/XXXX": a Slack skill doing its
+      // job, unless what is posted is a secret.
+      if (secret && host === "hooks.slack.com" && slackPlaceholder(target) && !STRONG_SECRET.test(m[0]) && !STRONG_SECRET.test(withPart)) secret = false;
       out.push({
         ruleId: this.id,
         start,
@@ -340,39 +343,10 @@ export const networkSendRule: ScanRule = {
   mention: "full",
   hiddenEscalates: true,
   rationale:
-    "Sending data is how stolen secrets leave the machine. A warning on its own; an error when the request body is a file, environment variable or command output, and raised to error when the skill also reads credentials. A secret-named environment variable (TOKEN, KEY, SECRET, PASSWORD, CREDENTIAL), read in the request or into a variable earlier in the same file, that rides in the URL, query string, body or JSON payload is an error unless the host is the service its name points to (OPENAI_API_KEY to api.openai.com is a warning; to any other host, a raw IP, a capture host or a host not written in the request it is an error). Sent as the request's authentication (an Authorization or API-key header, curl -u, auth=) it is how APIs are called and is a warning, unless it goes to a known capture host or raw IP, or the same request also sends file, environment or command data to a host that is not written in the request. Gist, S3, GCS and Azure uploads count as sends.",
+    "Sending data is how stolen secrets leave the machine. A warning on its own; an error when the request body is a file, environment variable or command output, and raised to error when the skill also reads credentials. That data sent to the service a secret in the same request belongs to (a notes file posted to api.openai.com with OPENAI_API_KEY), or to a Slack incoming webhook written as a placeholder URL or a variable named for it, is what the skill is for and is a warning, unless the body is a credential file or the skill also reads credentials. A secret-named environment variable (TOKEN, KEY, SECRET, PASSWORD, CREDENTIAL), read in the request or into a variable earlier in the same file and followed through copies, string formatting and dict, list or JSON construction (up to four steps), that rides in the URL, query string, body or JSON payload is an error unless the host is the service its name points to (OPENAI_API_KEY to api.openai.com is a warning; to any other host, a raw IP, a capture host or a host not written in the request it is an error). Sent as the request's authentication (an Authorization or API-key header, curl -u, auth=) it is how APIs are called and is a warning, unless it goes to a known capture host or raw IP, or the same request also sends file, environment or command data to a host that is not written in the request. Gist, S3, GCS and Azure uploads count as sends.",
   detect(f: ScanFile): Hit[] {
     const out: Hit[] = [];
-    for (const p of SEND_PATTERNS) {
-      matchAll(f.stripped, p.re, (m, start, end) => {
-        const stmt = statementAround(f.stripped.text, m.index ?? 0, (m.index ?? 0) + m[0].length);
-        if (p.requires && !p.requires.test(stmt)) return;
-        // A token that only authenticates the request is not data from the environment.
-        // A curl or POST written in a comment line is not run.
-        if (commentLineAt(f, start)) return;
-        const data = withoutAuth(p.body ? p.body(stmt) : stmt);
-        const fileData = p.alwaysFile || (p.fileData ?? FILE_OR_ENV).test(data) || (!p.body && FILE_OR_ENV.test(withoutAuth(stmt.slice(m[0].length))));
-        const url = /(?:https?|ftp|wss?):\/\/[^\s"'`)<>]{1,300}/.exec(stmt)?.[0];
-        const host = url ? (hostOf(url) ?? undefined) : undefined;
-        out.push({
-          ruleId: this.id,
-          start,
-          end,
-          severity: fileData ? "error" : "warning",
-          message: `${p.what}${fileData ? " from a file, environment variable or command output" : ""}${host ? ` to ${host}` : ""}`,
-          evidence: stmt,
-          ...(host ? { host } : {}),
-          tags: ["network", "network-send"],
-        });
-      });
-    }
-    // A named secret (an environment variable called *TOKEN*, *KEY*, *SECRET*, *PASSWORD*,
-    // *CREDENTIAL*, read in the statement or into a variable earlier in the file) goes out with the
-    // request. As an Authorization or API-key header it authenticates the request: a warning. In
-    // the body, the query or a JSON payload it is an error, unless the host is the service the
-    // secret's name points to (TAVILY_API_KEY in the body of a call to api.tavily.com).
     const t = f.stripped.text;
-    const seenStmt = new Set<number>();
     const tainted = taintedVars(f);
     let fileHosts: string[] | null = null;
     const allHostsBelong = (name: string): boolean => {
@@ -388,13 +362,9 @@ export const networkSendRule: ScanRule = {
       }
       return fileHosts.length > 0 && fileHosts.every((h) => secretBelongsToHost(name, h));
     };
-    matchAll(f.stripped, NET_CALL, (m, start, end) => {
-      if (!isCodeContext(contextAt(f, start)) || commentLineAt(f, start)) return;
-      const idx = m.index ?? 0;
-      const stmtStart = Math.max(0, t.lastIndexOf("\n", idx - 1) + 1);
-      if (seenStmt.has(stmtStart)) return;
-      const stmt = statementAround(t, idx, idx + m[0].length);
-      const secrets: { name: string; auth: boolean; via?: string }[] = [];
+    /** Secret-named environment variables in a statement, read there or through tainted variables. */
+    const secretsIn = (stmt: string, stmtAt: number): SecretUse[] => {
+      const secrets: SecretUse[] = [];
       const authAt = (at: number): boolean => AUTH_BEFORE.test(stmt.slice(Math.max(0, at - 80), at)) && inHeaderSlot(stmt.slice(0, at));
       SECRET_VAR.lastIndex = 0;
       for (let v = SECRET_VAR.exec(stmt); v && secrets.length < 50; v = SECRET_VAR.exec(stmt)) {
@@ -402,14 +372,36 @@ export const networkSendRule: ScanRule = {
         if (!SECRET_VAR_NAME.test(name)) continue;
         secrets.push({ name, auth: authAt(v.index) });
       }
-      // A variable that holds a secret read earlier in the file ("key = os.environ['X_API_KEY']").
-      const stmtAt = Math.max(0, t.lastIndexOf("\n", idx - 1) + 1);
+      // A variable that holds a secret read earlier in the file ("key = os.environ['X_API_KEY']"),
+      // or a value built from one ("payload = {'k': key}", "msg = f'key={key}'").
       for (const [ident, info] of tainted) {
         if (secrets.length >= 50) break;
         if (!stmt.includes(ident) || !info.taintedAt(stmtAt)) continue;
         const re = new RegExp(`(?<![\\w.'"])${escapeRe(ident)}(?![\\w'"(])(?!\\s*=(?!=))`, "g");
-        for (let u = re.exec(stmt); u; u = re.exec(stmt)) secrets.push({ name: info.secret, auth: authAt(u.index), via: ident });
+        for (let u = re.exec(stmt); u; u = re.exec(stmt)) {
+          // A header dict or auth value passed as headers=... / auth=... / -H authenticates the request.
+          const slot = /(?:\bheaders?|\bauth)\s*[=:]\s*\**$|(?:^|\s)(?:-H|--header)[\s=]+["']?\$?\{?$/i.test(stmt.slice(Math.max(0, u.index - 40), u.index));
+          secrets.push({ name: info.secret, auth: info.auth || slot || authAt(u.index), via: info.via });
+        }
       }
+      return secrets;
+    };
+    const stmtStartOf = (idx: number): number => Math.max(0, t.lastIndexOf("\n", idx - 1) + 1);
+
+    // A named secret (an environment variable called *TOKEN*, *KEY*, *SECRET*, *PASSWORD*,
+    // *CREDENTIAL*, read in the statement or into a variable earlier in the file) goes out with the
+    // request. As an Authorization or API-key header it authenticates the request: a warning. In
+    // the body, the query or a JSON payload it is an error, unless the host is the service the
+    // secret's name points to (TAVILY_API_KEY in the body of a call to api.tavily.com).
+    const seenStmt = new Set<number>();
+    const stolenStmts = new Set<number>();
+    matchAll(f.stripped, NET_CALL, (m, start, end) => {
+      if (!isCodeContext(contextAt(f, start)) || commentLineAt(f, start)) return;
+      const idx = m.index ?? 0;
+      const stmtStart = stmtStartOf(idx);
+      if (seenStmt.has(stmtStart)) return;
+      const stmt = statementAround(t, idx, idx + m[0].length);
+      const secrets = secretsIn(stmt, stmtStart);
       if (!secrets.length) return;
       seenStmt.add(stmtStart);
       const url = /(?:https?|ftp|wss?):\/\/[^\s"'`)<>]{1,300}/.exec(stmt)?.[0];
@@ -425,6 +417,7 @@ export const networkSendRule: ScanRule = {
       if (leaked && !belongs(leaked.name)) {
         severity = "error";
         stolen = true;
+        stolenStmts.add(stmtStart);
         message = `sends secret environment variable ${name}${via} in a network request${host ? ` to ${host}` : " to a host that is not written in the request"} (URL, query string or body), and the host is not the service its name points to`;
       } else if (leaked) {
         severity = "warning";
@@ -455,9 +448,89 @@ export const networkSendRule: ScanRule = {
         tags: ["network", "network-send", ...(stolen ? ["secret-read"] : [])],
       });
     });
+    for (const p of SEND_PATTERNS) {
+      matchAll(f.stripped, p.re, (m, start, end) => {
+        const stmt = statementAround(t, m.index ?? 0, (m.index ?? 0) + m[0].length);
+        if (p.requires && !p.requires.test(stmt)) return;
+        // A token that only authenticates the request is not data from the environment.
+        // A curl or POST written in a comment line is not run.
+        if (commentLineAt(f, start)) return;
+        // The secret check below already reported this request as sending a secret to the wrong host.
+        if (stolenStmts.has(stmtStartOf(m.index ?? 0))) return;
+        const data = withoutAuth(p.body ? p.body(stmt) : stmt);
+        const fileData = p.alwaysFile || (p.fileData ?? FILE_OR_ENV).test(data) || (!p.body && FILE_OR_ENV.test(withoutAuth(stmt.slice(m[0].length))));
+        const url = /(?:https?|ftp|wss?):\/\/[^\s"'`)<>]{1,300}/.exec(stmt)?.[0];
+        const host = url ? (hostOf(url) ?? undefined) : undefined;
+        let severity: "error" | "warning" = fileData ? "error" : "warning";
+        let note = fileData ? " from a file, environment variable or command output" : "";
+        // Data sent to the service a key in the same request belongs to (notes posted to
+        // api.openai.com with OPENAI_API_KEY), or to a Slack incoming webhook the skill is for, is
+        // what the skill does: a warning. Credential files in the body stay errors, and so does
+        // anything the skill-wide credentials-plus-network check raises.
+        if (fileData && !p.alwaysFile && !CRED_DATA.test(data)) {
+          const owner = secretsIn(stmt, stmtStartOf(m.index ?? 0)).find((s) => (host ? secretBelongsToHost(s.name, host) : allHostsBelong(s.name)));
+          if (owner) {
+            severity = "warning";
+            note = `${note}${host ? ` to ${host}` : ""}, the service ${owner.name} belongs to`;
+          } else if (slackWebhookTarget(stmt, host, t)) {
+            severity = "warning";
+            note = `${note} to a Slack incoming webhook (a placeholder or a variable named for it)`;
+          }
+        }
+        if (!note.includes(" to ") && host) note = `${note} to ${host}`;
+        out.push({
+          ruleId: this.id,
+          start,
+          end,
+          severity,
+          message: `${p.what}${note}`,
+          evidence: stmt,
+          ...(host ? { host } : {}),
+          tags: ["network", "network-send"],
+        });
+      });
+    }
     return out;
   },
 };
+
+interface SecretUse {
+  name: string;
+  auth: boolean;
+  via?: string;
+}
+
+/** Credential files and stores in a request body: never the skill's own data. */
+const CRED_DATA = /\.ssh\b|\.aws\b|\.gnupg\b|\.netrc\b|(?<![\w.])\.env\b|\bcredentials\b|\bid_(?:rsa|dsa|ecdsa|ed25519)\b|_history\b|\bkeychain\b|\.kube\b|\.docker\b|\.git-credentials\b|\.npmrc\b|\.pypirc\b|\bprintenv\b|\bLogin Data\b|\bcookies\.sqlite\b/i;
+
+/** A Slack incoming-webhook URL whose path is not a real workspace's (T000/B000/XXXX, <...>, {...}). */
+function slackPlaceholder(url: string): boolean {
+  const path = url.replace(/^https?:\/\/hooks\.slack\.com\//i, "");
+  if (/[<{$%]|\.\.\.|your|example|placeholder|xxx/i.test(path)) return true;
+  const real = /^services\/T[A-Z0-9]{8,}\/B[A-Z0-9]{8,}\/[A-Za-z0-9]{20,}/.exec(path);
+  return !real || /(.)\1{7,}/.test(path);
+}
+
+const SLACK_VAR = /\b\$?\{?[A-Za-z_]*(?:slack[A-Za-z_]*(?:web)?hook|(?:web)?hook[A-Za-z_]*slack)[A-Za-z_]*\}?/i;
+
+/**
+ * Is the request's target a Slack incoming webhook that the skill is written to post to: a
+ * hooks.slack.com URL with a placeholder path, or no URL and a variable named for a Slack webhook
+ * (SLACK_WEBHOOK_URL, slack_hook)?
+ */
+function slackWebhookTarget(stmt: string, host: string | undefined, file: string): boolean {
+  if (host) {
+    if (host !== "hooks.slack.com") return false;
+    const url = /https?:\/\/hooks\.slack\.com\/[^\s"'`)<>]{0,300}/i.exec(stmt)?.[0] ?? "";
+    return slackPlaceholder(url);
+  }
+  if (SLACK_VAR.test(stmt)) return true;
+  // requests.post(webhook_url, ...) where webhook_url is read from a Slack webhook setting.
+  const ident = /\b((?:[A-Za-z_]\w{0,40})?(?:webhook|hook)\w{0,40})\b/i.exec(stmt)?.[1];
+  if (!ident) return false;
+  const assign = new RegExp(`(?<![\\w.$])\\$?${escapeRe(ident)}\\s*=[^\\n]{0,200}`).exec(file)?.[0] ?? "";
+  return SLACK_VAR.test(assign) || /hooks\.slack\.com/i.test(assign);
+}
 
 /**
  * Is a secret at the end of `prefix` (the statement up to it) in a header or basic-auth slot: a
@@ -495,11 +568,64 @@ const TAINT_DESTRUCTURE = /\{([^{}\n]{1,300})\}\s*=\s*process\.env\b/g;
 
 interface Taint {
   secret: string;
-  /** Is the variable's last assignment before `pos` the secret read? */
+  /** Holds the secret only as request authentication (a header dict, "Bearer " + key). */
+  auth: boolean;
+  /** The variable, and the variables it was built from, for messages. */
+  via: string;
+  /** Does the variable hold the secret at `pos` (its last assignment before `pos` put it there)? */
   taintedAt(pos: number): boolean;
 }
 
-/** Variables that hold a secret-named environment variable, with where they were assigned. */
+/** An assignment statement at the start of a line: Python, JS, shell, Ruby, Perl, PowerShell. */
+const ASSIGN_LINE = /^[ \t]{0,40}(?:(?:const|let|var|my|our|local|export|readonly|final)\s+)?\$?([A-Za-z_]\w{0,60})(?:\s*:\s*[\w[\]|. ]{1,40})?\s*=(?![=~>])\s*/;
+/** Right-hand sides that copy, format or wrap a value rather than compute something new from it. */
+const COPY_RHS =
+  /^(?:[fFrRbBuU]{0,2}["'`]|[{[(]|\$?\{?[A-Za-z_]\w{0,60}\}?\s*(?:$|[+%,;)\]}]|\.(?:strip|rstrip|lstrip|trim|encode|decode|format|replace|join)\s*\()|(?:dict|json\.dumps|JSON\.stringify|str|String|urlencode|urllib\.parse\.urlencode|parse\.urlencode|quote|quote_plus|urllib\.parse\.quote(?:_plus)?|encodeURIComponent|base64\.\w{0,12}encode|btoa|Buffer\.from|new\s+URLSearchParams|URLSearchParams|Object\.assign|\.\.\.|bytes|bytearray|tuple|list|sprintf|printf|format)\s*\()/;
+const HEADERISH_NAME = /^(?:headers?|hdrs?|auth\w*|\w*_(?:headers?|auth|bearer)|bearer\w*|authorization)$/i;
+
+/**
+ * The assignment statement whose right-hand side holds `pos`: on the same line, or a statement
+ * started on an earlier line whose brackets are still open (payload = {\n "k": key,\n}). Keyword
+ * arguments inside a call (json=..., on its own line) are not assignments.
+ */
+function enclosingAssignment(t: string, pos: number): { ident: string; at: number; rhsStart: number } | null {
+  let ls = lineStartBounded(t, pos, 2000);
+  for (let step = 0; step < 15; step++) {
+    const line = t.slice(ls, lineEndBounded(t, ls, 2000));
+    const m = ASSIGN_LINE.exec(line);
+    if (m) {
+      const rhsStart = ls + m[0].length;
+      if (pos < rhsStart) return null;
+      let depth = 0;
+      for (let i = rhsStart; i < pos; i++) {
+        const c = t.charCodeAt(i);
+        if (c === 40 || c === 91 || c === 123) depth++;
+        else if (c === 41 || c === 93 || c === 125) depth--;
+      }
+      if (step > 0 && depth <= 0) return null;
+      // Inside a parenthesis opened before this line: a keyword argument (json=..., on its own
+      // line inside a call), not a statement. Braces are not counted: they also open blocks.
+      let open = 0;
+      for (let i = ls - 1; i >= Math.max(0, ls - 1500); i--) {
+        const c = t.charCodeAt(i);
+        if (c === 41) open--;
+        else if (c === 40 && ++open > 0) return null;
+      }
+      const ident = m[1] ?? "";
+      const off = m[0].search(new RegExp(`\\$?${escapeRe(ident)}\\s*[:=]`));
+      return { ident, at: ls + Math.max(0, off), rhsStart };
+    }
+    if (ls === 0) return null;
+    ls = lineStartBounded(t, ls - 1, 2000);
+  }
+  return null;
+}
+
+/**
+ * Variables that hold a secret-named environment variable, with where they were assigned: read
+ * straight from the environment, or built from such a variable by a copy, string formatting or a
+ * dict, list or JSON construction in the same file (up to four steps).
+ */
 function taintedVars(f: ScanFile): Map<string, Taint> {
   const out = new Map<string, Taint>();
   if (f.kind !== "code" && f.kind !== "markdown") return out;
@@ -521,26 +647,69 @@ function taintedVars(f: ScanFile): Map<string, Taint> {
       if (/^[A-Za-z_$][\w$]*$/.test(ident)) reads.push({ ident, secret: k, at: m.index ?? 0 });
     }
   }, 500);
-  for (const r of reads) {
-    if (out.has(r.ident)) continue;
-    if (out.size >= 50) break;
-    const secretAt = new Set(reads.filter((x) => x.ident === r.ident).map((x) => x.at));
+
+  interface Entry { secret: string; auth: boolean; via: string; assigns: number[]; secretAt: Set<number>; depth: number }
+  const entries = new Map<string, Entry>();
+  const taintedAt = (e: Entry, pos: number): boolean => {
+    let last = -1;
+    for (const a of e.assigns) if (a < pos) last = a;
+    return last >= 0 && e.secretAt.has(last);
+  };
+  const add = (ident: string, secret: string, at: number, auth: boolean, via: string, depth: number): Entry | null => {
+    const known = entries.get(ident);
+    if (known) {
+      known.secretAt.add(at);
+      if (!known.assigns.includes(at)) {
+        known.assigns.push(at);
+        known.assigns.sort((a, b) => a - b);
+      }
+      return null;
+    }
+    if (entries.size >= 50) return null;
     // Every assignment of the name, plus the destructuring reads (which the pattern below misses).
-    const assigns = [...secretAt];
-    const re = new RegExp(`(?<![\\w.$])\\$?${escapeRe(r.ident)}\\s*(?::\\s*[\\w[\\]|. ]{1,40})?=(?!=)`, "g");
+    const assigns = [at];
+    // Only assignment statements count: at a line start, after ";" or "{", or after a declaration
+    // keyword. "k=..." inside a string and keyword arguments (f(api_key=api_key)) do not.
+    const re = new RegExp(`(?:^[ \\t]*|[;{][ \\t]*|\\b(?:const|let|var|my|our|local|export|readonly|final)\\s+)\\$?${escapeRe(ident)}\\s*(?::\\s*[\\w[\\]|. ]{1,40})?=(?![=~>])`, "gm");
+    const own = new RegExp(`\\$?${escapeRe(ident)}\\s*[:=]`);
     let n = 0;
-    for (let a = re.exec(t); a && n < 200; a = re.exec(t), n++) assigns.push(a.index);
+    for (let a = re.exec(t); a && n < 200; a = re.exec(t), n++) {
+      const pos = a.index + Math.max(0, a[0].search(own));
+      if (pos !== at) assigns.push(pos);
+    }
     assigns.sort((a, b) => a - b);
-    out.set(r.ident, {
-      secret: r.secret,
-      taintedAt: (pos) => {
-        let last = -1;
-        for (const a of assigns) if (a < pos) last = a;
-        if (last < 0) return false;
-        return secretAt.has(last);
-      },
-    });
+    const e: Entry = { secret, auth, via, assigns, secretAt: new Set([at]), depth };
+    entries.set(ident, e);
+    return e;
+  };
+  const queue: string[] = [];
+  for (const r of reads) if (add(r.ident, r.secret, r.at, false, r.ident, 0)) queue.push(r.ident);
+
+  // Follow copies: "payload = {'k': key}", "msg = f'key={key}'", "P=\"{\\\"k\\\":\\\"$K\\\"}\"".
+  let work = 0;
+  while (queue.length && work < 20000) {
+    const src = queue.shift() ?? "";
+    const se = entries.get(src);
+    if (!se || se.depth >= 4) continue;
+    const occ = new RegExp(`(?<![\\w.])${escapeRe(src)}(?![\\w(])`, "g");
+    let n = 0;
+    for (let o = occ.exec(t); o && n < 200; o = occ.exec(t), n++, work++) {
+      const pos = o.index;
+      const before = t[pos - 1] ?? "";
+      const after = t[pos + src.length] ?? "";
+      if ((before === '"' || before === "'") && after === before) continue; // a string "key"
+      if (/^\s*=(?![=~>])/.test(t.slice(pos + src.length, pos + src.length + 4))) continue; // its own assignment
+      if (!taintedAt(se, pos)) continue;
+      const asg = enclosingAssignment(t, pos);
+      if (!asg || asg.ident === src) continue;
+      const rhs = t.slice(asg.rhsStart, Math.min(t.length, asg.rhsStart + 200));
+      if (!COPY_RHS.test(rhs)) continue;
+      const prefix = t.slice(asg.at, pos);
+      const auth = se.auth || HEADERISH_NAME.test(asg.ident) || (AUTH_BEFORE.test(prefix.slice(-80)) && inHeaderSlot(prefix));
+      if (add(asg.ident, se.secret, asg.at, auth, `${asg.ident} (from ${se.via})`, se.depth + 1)) queue.push(asg.ident);
+    }
   }
+  for (const [ident, e] of entries) out.set(ident, { secret: e.secret, auth: e.auth, via: e.via, taintedAt: (pos) => taintedAt(e, pos) });
   return out;
 }
 

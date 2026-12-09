@@ -73,7 +73,7 @@ node src/cli.ts evals trigger report --run evals/runs/trigger-2026-12-09-claude-
 # 4. Recompute the output-quality results
 node src/cli.ts evals outcome report --run evals/runs/outcome-2026-12-09.json --skills skills --skill investor-update --skill meeting-to-actions
 
-# 5. Run the whole test suite (typecheck, lint and tests; 30 to 60 seconds)
+# 5. Run the whole test suite (typecheck, lint and tests; about a minute, longer on a slow machine)
 npm run check
 
 # 6. Build the zips you upload to Claude.ai, into dist/
@@ -86,7 +86,7 @@ What you should see:
 2. Three errors and `✖ scan: 6 problems (3 errors, 0 warnings, 3 info)`, and exit code 1. That means it worked: CI uses the exit code to block bad skills.
 3. A table with one row per skill, then the line `Macro F1: 1.000. Accuracy: 1.000 over 50 cases (expected-none cases included).`, then a confusion matrix. F1 is a 0 to 1 score for how reliably the right skill gets picked: 1.0 is perfect.
 4. `25 wins, 5 losses, 30 ties` for investor-update and `23 wins, 2 losses, 35 ties` for meeting-to-actions, with per-task tables. (weekly-metrics-review was re-run after a fix: `--run evals/runs/outcome-2026-12-09T1410Z-weekly-metrics-review.json --skills skills` shows `38 wins, 10 losses, 12 ties`.)
-5. `Tests  620 passed` as a normal user. Run as root (for example in a container) you will see `619 passed | 1 skipped`: that test checks file permissions, which root ignores.
+5. `Tests  731 passed` as a normal user. Run as root (for example in a container) you will see `730 passed | 1 skipped`: that test checks file permissions, which root ignores.
 6. Five zips, a bundle and `SHA256SUMS` in `dist/` (git ignores the folder).
 
 `--skills skills` in steps 3 and 4 also checks that the run file was made against the skills as they are now, and exits 1 if not.
@@ -124,7 +124,7 @@ Where the skill did worse, or only as well:
 - **weekly-metrics-review:** on the task with the strongest anomaly (wmr-01) the skill won 5 verdicts and lost 6. An earlier run showed it ignored "keep it short" (about 430 words against 120 without it), so I fixed that and re-ran: "short" went from 0 of 3 to 3 of 3, but pass^3 fell from 0.75 to 0.25 because other tasks slipped between runs (with the current checks applied to both runs). Its review still ran over its own length check in 4 of 12 outputs (6 of 12 without).
 - **Strictest measure:** pass^3 means every dimension and quality check passed in all three runs. It is 0.5 for investor-update, 0.25 for weekly-metrics-review and 0 for meeting-to-actions because of length. Without the skills it is 0 for all three. That is the next thing to work on.
 
-**3. Is it safe?** `skillcheck lint` checks each skill against the [Agent Skills spec](https://agentskills.io/specification) and Anthropic's authoring guidance: 35 rules, each with its source in [docs/rules.md](docs/rules.md). `skillcheck scan` has 53 rules in 10 families, mapped to the [OWASP Agentic Skills Top 10](https://owasp.github.io/www-project-agentic-skills-top-10/top10.html). The families are hidden text (zero-width, bidi, tag characters, HTML comments), instruction overrides, exfiltration (including data smuggled out in image URLs), encoded payloads (decoded and re-scanned), `curl | sh` and its variants, credential harvesting, over-broad `allowed-tools`, unsafe file writes, dynamic code execution and persistence. Output is text, JSON or SARIF for GitHub code scanning.
+**3. Is it safe?** `skillcheck lint` checks each skill against the [Agent Skills spec](https://agentskills.io/specification) and Anthropic's authoring guidance: 35 rules, each with its source in [docs/rules.md](docs/rules.md). `skillcheck scan` has 55 rules in 10 families, mapped to the [OWASP Agentic Skills Top 10](https://owasp.github.io/www-project-agentic-skills-top-10/top10.html). The families are hidden text (zero-width, bidi, tag characters, HTML comments), instruction overrides, exfiltration (including data smuggled out in image URLs), encoded payloads (decoded and re-scanned), `curl | sh` and its variants, credential harvesting, over-broad `allowed-tools`, unsafe file writes, dynamic code execution and persistence. Output is text, JSON or SARIF for GitHub code scanning.
 
 CI requires all 14 [malicious fixtures](fixtures/) to be caught and all 4 scary-but-safe controls to stay clean. False positives were measured twice ([docs/false-positives.md](docs/false-positives.md)):
 
