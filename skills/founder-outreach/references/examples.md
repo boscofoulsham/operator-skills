@@ -2,9 +2,23 @@
 
 All names and companies are fictional. Snoozly is a made-up sleep app company. Alex Example and Sam Example are made-up people.
 
+## Examples by ask
+
+Investor intro (fundraising), no recent hook:
+"Hey Alex, I am building a bedtime routine app for teams that work nights. Would you be open to a 15 minute intro call about our seed round?"
+
+Customer pilot, with a hook the user supplied:
+"Hey Sam, congrats on the Snoozly launch! Would a two week pilot of our scheduling tool be useful for your support team? Happy to send a one-pager."
+
+Candidate outreach to a specific person (the user is hiring and supplied the write-up as the reason):
+"Hey Alex, I read your write-up on cutting app crash rates and think you would enjoy what we are building. Would you be open to hearing about a mobile lead role on our team?"
+
+Partnership:
+"Hey Sam, our users often ask how to connect sleep data to their calendar. Would it make sense to compare notes on a joint integration?"
+
 ## Job seeker: LinkedIn connection note, recent raise
 
-This is one example among several. The CV ask suits a job seeker only.
+The CV ask suits a job seeker only; it is one example among the others above.
 
 Bad:
 "Hi Alex, I hope this finds you well! I have been following Snoozly for a long time and I am a huge admirer of what you are building. I am a recent graduate with experience in operations, strategy and analytics, and I would love to connect and pick your brain about opportunities."
@@ -47,7 +61,7 @@ Subject: Exciting opportunity to collaborate!
 Why it fails: hype subject, long self-introduction, manufactured urgency, no small ask.
 
 Good:
-Subject: Quick question
+Subject: Snoozly launch and a two week pilot
 "Hey Sam, congrats on the Snoozly launch! Would a two week pilot of our scheduling tool be useful for your support team? Happy to send a one-pager."
 
 ## Warm-intro request
@@ -82,18 +96,4 @@ Then stop.
 
 Recommendation: variant 2. It is true, specific and short.
 
-## Other asks
-
-Investor intro (fundraising), no recent hook:
-"Hey Alex, I am building a bedtime routine app for teams that work nights. Would you be open to a 15 minute intro call about our seed round?"
-
-Customer pilot, with a hook the user supplied:
-"Hey Sam, congrats on the Snoozly launch! Would a two week pilot of our scheduling tool be useful for your support team? Happy to send a one-pager."
-
-Candidate outreach to a specific person (the user is hiring and supplied the write-up as the reason):
-"Hey Alex, I read your write-up on cutting app crash rates and think you would enjoy what we are building. Would you be open to hearing about a mobile lead role on our team?"
-
-Partnership:
-"Hey Sam, our users often ask how to connect sleep data to their calendar. Would it make sense to compare notes on a joint integration?"
-
-Missing ask: if the user only says "write a note to Alex at Snoozly", ask once: "What do you want from Alex: an intro call, a pilot, or to send your CV?" Do not assume a CV.
+Missing ask: if the user only says "write a note to Alex at Snoozly", ask once: "What do you want from Alex: an intro call, a pilot, or something else?" Do not assume a CV.

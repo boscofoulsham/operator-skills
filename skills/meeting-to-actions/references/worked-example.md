@@ -58,8 +58,7 @@ Quick recap of today.
 Decided:
 - Free trial is ten days (we dropped fourteen after the finance point).
 
-Next steps:
-- Priya: send the new onboarding copy to Jamie by Fri 4 Dec.
+Actions and owners are in the table below.
 
 Still needs an owner:
 - Checking the sleep report emails in dark mode mail apps. Alex, do you want to assign it?

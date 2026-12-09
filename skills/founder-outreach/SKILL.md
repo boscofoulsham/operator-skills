@@ -1,6 +1,6 @@
 ---
 name: founder-outreach
-description: 'Writes short, human cold notes to founders, investors and operators for job seeking, sales, partnerships, fundraising and hiring: LinkedIn connection notes, DMs, brief cold emails, warm-intro requests and follow-ups, each built around one specific ask. Use when the user says "cold email", "LinkedIn note", "DM a founder", "reach out to", "intro request" or "follow up with". Not for researching a person or company in depth (research-brief), post-meeting action emails (meeting-to-actions) or investor updates (investor-update).'
+description: 'Writes short, human cold notes to founders, investors and operators for job seeking, sales, partnerships, fundraising and hiring: LinkedIn connection notes, DMs, brief cold emails, warm-intro requests and follow-ups, each built around one specific ask. Use when the user says "cold email", "LinkedIn note", "DM a founder", "reach out to", "intro request" or "follow up with". Single notes and one follow-up only, not multi-email sequences or bulk prospecting. Not for researching a person or company (use research-brief), post-meeting action emails (meeting-to-actions) or investor updates (investor-update).'
 license: MIT
 metadata:
   author: Bosco Foulsham
@@ -11,6 +11,12 @@ metadata:
 
 Founders, investors and operators get hundreds of messages. A note wins by being brief, specific and human. Write the shortest message that makes one small ask easy to say yes to.
 
+## Scope
+
+This skill writes single notes and one follow-up: connection notes, DMs, a brief cold email, an intro request. It does not write multi-email sales sequences, drip campaigns or bulk prospecting lists; say so and offer one good first note instead.
+
+It uses facts the user supplies, or a quick check of one recent fact the user asks for. It does not research the person or company. For anything more, point to research-brief.
+
 ## The shape of a good note
 
 1. Greeting by first name. "Hey Alex," is the default. Match the user's usual register if they state one.
@@ -20,11 +26,11 @@ Founders, investors and operators get hundreds of messages. A note wins by being
 
 The ask depends on what the user wants. A few typical asks:
 
-- Job seeker: "Can I send you my CV?"
 - Fundraising: "Would you be open to a 15 minute intro call about our seed round?"
 - Sales or pilot: "Would a two week pilot be useful? Happy to send a one-pager."
 - Partnership: "Would it make sense to compare notes on a joint integration?"
 - Hiring (a specific person): "Would you be open to hearing about a role on our team?"
+- Job seeker: "Can I send you my CV?"
 
 See [examples](references/examples.md) for one of each.
 
@@ -34,10 +40,10 @@ Ask only for what is missing, in one short question:
 
 - Recipient's first name and role.
 - Channel: LinkedIn note, DM, cold email, intro request or follow-up.
-- **The ask (required).** What the user wants from this person. If the user did not say, do not default to a CV request. Ask once, offering two or three likely asks that fit what you know (for example: "What do you want from Alex: an intro call, a pilot, or to send your CV?"), then write the draft once they answer.
+- **The ask (required).** What the user wants from this person. If the user did not say, do not default to a CV request. Ask once, offering two or three likely asks that fit what you know (for example: "What do you want from Alex: an intro call, a pilot, or something else?"), then write the draft once they answer.
 - A recent hook, if the user has one. Take it from the user, not from guesswork.
 
-If the user gives no recent news, use the no-hook version or ask whether there is something recent. Do not search for or invent a hook.
+If the user gives no recent news, use the no-hook version or ask whether there is something recent. Do not invent a hook. A quick check of one recent fact is fine only if the user asks for it; anything more goes to research-brief.
 
 ## Rules
 
@@ -56,7 +62,7 @@ LinkedIn connection note: keep it very short, two sentences at most. Connection 
 
 LinkedIn DM or message after connecting: two to three short lines. Same shape: hook, ask.
 
-Cold email: a plain subject line of a few words (for example "Quick question" or the hook itself), then three to five short lines. No signature block longer than a name. No attachments in the first email unless the ask is to review them, and then say so in one line.
+Cold email: a plain subject line of a few words built from the hook or the ask (for example "Snoozly launch and a two week pilot"). Avoid generic subjects such as "Quick question". Then three to five short lines. No signature block longer than a name. No attachments in the first email unless the ask is to review them, and then say so in one line.
 
 Warm-intro request (to a mutual contact, who must be real and named by the user): make it forwardable. Give the contact two lines they can paste to the target, and say plainly that a "no" is fine. See [examples](references/examples.md).
 

@@ -1,6 +1,6 @@
 ---
 name: research-brief
-description: Produces a cited company or market teardown with a one-paragraph answer, key facts, a claims table with source, date, confidence and how each claim was verified, competitors, risks, what would change the conclusion, and open questions. Use for "teardown", "deep dive on company X", "market map", "research this company", "due diligence brief" or "is this market worth entering". Also covers how competitors compare with our own product. Not for researching a person in order to message them (use founder-outreach).
+description: Produces a cited company or market teardown with a one-paragraph answer, key facts, a claims table with source, date, confidence and how each claim was verified, competitors, risks, what would change the conclusion, and open questions. Use for "teardown", "deep dive on company X", "market map", "research this company", "due diligence brief" or "is this market worth entering". Also covers how competitors compare with our own product, and research on a person or company before outreach. Not for drafting the outreach message itself (use founder-outreach) or meeting recaps (meeting-to-actions).
 license: MIT
 metadata:
   author: Bosco Foulsham
@@ -13,12 +13,14 @@ Produce a short, sourced brief on a company or market that a founder can read in
 
 ## When to use this skill
 
-Use it for a company teardown, a market map, a deep dive on a named company, or a "should we care about this space" question where the reader wants facts and sources, not opinion. It also covers comparing competitors with our own product, but only when the user asks for it: add the optional "How we compare" section and keep claims about our product to what the user supplied.
+Use it for research on a person or company at any depth, including before the user messages them, and for a company teardown, a market map, a deep dive on a named company, or a "should we care about this space" question where the reader wants facts and sources, not opinion. It also covers comparing competitors with our own product, but only when the user asks for it: add the optional "How we compare" section and keep claims about our product to what the user supplied.
 
 Do not use it when:
-- The goal is to research a person so you can message them. Use founder-outreach.
+- The user only wants the message drafted, from facts they supply. Use founder-outreach.
 - The user wants a recap of a meeting. Use meeting-to-actions.
 - The user wants a quick fact, not a brief. Answer directly, with the source.
+
+If the user also wants a message to the person ("research this founder before I message them"), finish the brief first, then offer a short note, or tell them founder-outreach can draft it from the brief's facts.
 
 ## Step 0: find out what tools you have
 

@@ -34,6 +34,6 @@ Snoozly weekly data, with trial starts blank in the latest week:
 
 ## Style
 
-- Keep it under about 350 words. If the user asked for a short answer, skip this template: five lines or fewer, no sections, no appendix.
+- Keep the review under about 350 words. The appendix is not counted. If the user asked for a short answer, skip this template: five lines or fewer, no sections, no appendix.
 - Use the metric names from the file.
 - Quote script figures exactly. No new arithmetic in prose.
