@@ -6,11 +6,12 @@ import { parseArgs } from "node:util";
 import { escapeUnsafe } from "../scan/text.ts";
 import { SKIPPED_MESSAGE, apiKeyFromEnv, createAnthropicClient } from "./anthropic.ts";
 import { outcomeFreshness, triggerFreshness } from "./freshness.ts";
-import { LOCK_NAME, type LockFile, casesForPicks, casesSha256, readLock, taskHashes, writeLock } from "./inputs.ts";
+import { LOCK_NAME, type LockFile, casesForPicks, describeEntryChange, casesSha256, mergeLock, readLock, taskBodyHashes, taskHashes, writeLock } from "./inputs.ts";
 import { leakLine } from "./outcome/leaks.ts";
 import { blindPackets, prepareOutcome, readOutcomeManifest, readOutcomeRunFile, readOutputs, runOutcomeApi, scoreOutcome, selectSkills, skillsByName, writeBlind } from "./outcome/ops.ts";
-import { computeOutcomeReport, formatOutcomeReport, restrictToSkills, runAllChecks } from "./outcome/score.ts";
+import { computeOutcomeReport, formatOutcomeReport, restrictToSkills, restrictToTasks, runAllChecks } from "./outcome/score.ts";
 import { loadTasks } from "./outcome/tasks.ts";
+import type { OutcomeTask } from "../types.ts";
 import { buildCatalogue, catalogueSha256, filterSplit, loadCases, loadCatalogueEntries, parseSplit } from "./trigger/cases.ts";
 import { belowMinF1, computeTriggerReport, formatTriggerReport, skillsFromCases } from "./trigger/metrics.ts";
 import { buildRunFile, prepareTrigger, readManifest, readTriggerRunFile, runTriggerApi, validatePicks, writeJson } from "./trigger/ops.ts";
@@ -24,14 +25,15 @@ trigger score   --skills DIR --cases FILE --picks FILE --model ID --method NAME 
 trigger report  --run FILE --cases FILE [--format md|json] [--min-f1 0.8] [--split S] [--skills DIR] [--lock FILE]
 
 outcome prepare --tasks DIR --skills DIR --out DIR [--runs 3] [--seed 7] [--skill NAME]...
-outcome recheck --run FILE [--tasks DIR]            re-run deterministic checks on stored outputs (no model calls)
+outcome recheck --run FILE [--tasks DIR]            re-run deterministic checks on stored outputs (no model calls); refuses unless only the checks changed
 outcome blind   --work DIR [--tasks DIR] [--seed 7]
 outcome run     --tasks DIR --skills DIR --model ID --judge-model ID --out FILE [--runs 3] [--seed 7] [--concurrency 4] [--max-calls 400] [--skill NAME]...
 outcome score   --work DIR --verdicts FILE --gen-model ID --judge-model ID --method NAME --out FILE [--tasks DIR] [--notes TEXT]
-outcome report  --run FILE [--format md|json] [--skills DIR] [--tasks DIR] [--lock FILE] [--skill NAME]...
+outcome report  --run FILE [--format md|json] [--skills DIR] [--tasks DIR] [--lock FILE] [--skill NAME]... [--only-task ID]... [--exclude-task ID]...
 
-lock [--runs-dir evals/runs] [--cases evals/trigger/cases.yml] [--tasks evals/outcome/tasks] [--out evals/runs/inputs.lock.json]
-                records the current cases and task hashes for run files that do not record their own
+lock [--runs-dir evals/runs] [--cases evals/trigger/cases.yml] [--tasks evals/outcome/tasks] [--out evals/runs/inputs.lock.json] [--force]
+                records the current cases and task hashes for run files that do not record their own. Append-only: it refuses to
+                change or drop an existing entry unless --force, which prints every added, changed and removed entry
 
 With --skills DIR, report exits 1 if the run file no longer matches the current skills, cases or tasks (missing hashes count as a mismatch).
 The cases or tasks are checked against the run file's own recorded hash, or for older files against evals/runs/inputs.lock.json (next to the run file, or --lock).
@@ -61,7 +63,7 @@ const OPTS = {
   split: { type: "string" }, model: { type: "string" }, concurrency: { type: "string" }, picks: { type: "string" }, method: { type: "string" },
   notes: { type: "string" }, run: { type: "string" }, format: { type: "string" }, "min-f1": { type: "string" }, work: { type: "string" },
   tasks: { type: "string" }, runs: { type: "string" }, verdicts: { type: "string" }, "gen-model": { type: "string" }, "judge-model": { type: "string" },
-  date: { type: "string" }, lock: { type: "string" }, "runs-dir": { type: "string" }, skill: { type: "string", multiple: true }, "max-calls": { type: "string" }, help: { type: "boolean", short: "h" },
+  date: { type: "string" }, lock: { type: "string" }, "runs-dir": { type: "string" }, skill: { type: "string", multiple: true }, "only-task": { type: "string", multiple: true }, "exclude-task": { type: "string", multiple: true }, force: { type: "boolean" }, "max-calls": { type: "string" }, help: { type: "boolean", short: "h" },
 } as const;
 
 type Values = ReturnType<typeof parseArgs<{ options: typeof OPTS; allowPositionals: true }>>["values"];
@@ -183,12 +185,28 @@ async function outcome(sub: string, v: Values): Promise<number> {
     const missing = [...ids].filter((id) => !tasks.some((t) => t.id === id));
     if (missing.length > 0) throw new EvalError(`tasks no longer exist: ${missing.join(", ")}`);
     const note = `checks recomputed ${v.date ?? today()} from stored outputs against the current task.yml checks`;
-    // The checks now come from the current task.yml, so the recorded task hashes move with them, in the file and in the lock.
-    const hashes = taskHashes(tasks);
-    const updated = { ...file, checks: runAllChecks(tasks, file.outputs), taskSha256: hashes, meta: { ...file.meta, notes: file.meta.notes ? `${file.meta.notes}; ${note}` : note } };
-    writeJson(path, updated);
     const lockPath = v.lock ?? join(dirname(path), LOCK_NAME);
     const lock = readLock(lockPath);
+    // Recheck may only re-score. Anything but the checks that differs from what the run was made with (prompt, rubric
+    // question, input file) means the stored outputs and verdicts answer a different task: refuse, and require a re-run.
+    const bodyHashes = taskBodyHashes(tasks);
+    const refusals: string[] = [];
+    for (const t of file.tasks) {
+      const task = tasks.find((x) => x.id === t.id) as OutcomeTask;
+      const recorded = file.taskBodySha256?.[t.id] ?? lock?.files[basename(path)]?.taskBodySha256?.[t.id];
+      if (recorded === undefined) refusals.push(`${t.id}: cannot prove that only the checks changed: neither the run file nor the lock file records a taskBodySha256 for it`);
+      else if (recorded !== bodyHashes[t.id]) refusals.push(`${t.id}: the task body (task.yml without its checks, or an input file) differs from what the run was made with (${recorded.slice(0, 12)} then, ${(bodyHashes[t.id] as string).slice(0, 12)} now)`);
+      const dims = task.dimensions.map((d) => d.id);
+      if (JSON.stringify(dims) !== JSON.stringify(t.dimensions)) refusals.push(`${t.id}: the rubric dimensions in the run file (${t.dimensions.join(", ")}) differ from task.yml (${dims.join(", ")})`);
+    }
+    if (refusals.length > 0) {
+      warn(`FAIL: refusing to recheck ${path}: more than the checks changed, so the stored outputs and verdicts no longer describe these tasks. Re-run the eval instead.\n${refusals.map((r) => `  - ${r}`).join("\n")}`);
+      return 1;
+    }
+    // Only the checks differ: the recorded hashes move with them, in the file and in the lock.
+    const hashes = taskHashes(tasks);
+    const updated = { ...file, checks: runAllChecks(tasks, file.outputs), taskSha256: hashes, taskBodySha256: bodyHashes, meta: { ...file.meta, notes: file.meta.notes ? (file.meta.notes.endsWith(note) ? file.meta.notes : `${file.meta.notes}; ${note}`) : note } };
+    writeJson(path, updated);
     if (lock?.files[basename(path)]) {
       lock.files[basename(path)] = { ...lock.files[basename(path)], taskSha256: hashes };
       writeLock(lockPath, lock);
@@ -199,12 +217,18 @@ async function outcome(sub: string, v: Values): Promise<number> {
   if (sub === "report") {
     const whole = readOutcomeRunFile(need(v.run, "run"));
     if (v.skill && v.skill.length > 0 && !v.skill.every((n) => whole.tasks.some((t) => t.skill === n))) throw new EvalError(`--skill ${v.skill.join(", ")}: not measured in this run file`);
-    const file = v.skill && v.skill.length > 0 ? restrictToSkills(whole, v.skill) : whole;
+    const bySkill = v.skill && v.skill.length > 0 ? restrictToSkills(whole, v.skill) : whole;
+    const file = restrictToTasks(bySkill, { only: v["only-task"], exclude: v["exclude-task"] });
     const report = computeOutcomeReport(file);
+    const filtered = file.tasks.length !== bySkill.tasks.length;
     if (format(v.format) === "json") process.stdout.write(`${safeJson(report)}\n`);
-    else say(formatOutcomeReport(report, file.meta));
+    else {
+      say(formatOutcomeReport(report, file.meta));
+      if (filtered) say(`Task filter: ${[v["only-task"]?.length ? `only ${v["only-task"].join(", ")}` : "", v["exclude-task"]?.length ? `excluding ${v["exclude-task"].join(", ")}` : ""].filter(Boolean).join("; ")}. This is a subset of the run file, for reading only.`);
+    }
     if (v.skills === undefined) return 0;
-    const stale = outcomeFreshness(file, v.skills, { items: loadTasks(v.tasks ?? "evals/outcome/tasks"), runName: basename(v.run as string), lock: readLock(v.lock ?? join(dirname(v.run as string), LOCK_NAME)) });
+    // Freshness is always judged on the whole selection of skills, never on a task subset: a filter cannot hide a stale task.
+    const stale = outcomeFreshness(bySkill, v.skills, { items: loadTasks(v.tasks ?? "evals/outcome/tasks"), runName: basename(v.run as string), lock: readLock(v.lock ?? join(dirname(v.run as string), LOCK_NAME)) });
     for (const m of stale) warn(`FAIL: ${m}`);
     return stale.length > 0 ? 1 : 0;
   }
@@ -265,7 +289,11 @@ async function outcome(sub: string, v: Values): Promise<number> {
   throw new EvalError(`unknown outcome subcommand "${sub}"`);
 }
 
-/** Reads every top-level run file in the runs folder and records the current inputs for those that do not record their own. */
+/**
+ * Reads every top-level run file in the runs folder and records the current inputs for those that do not record their own.
+ * The lock is an append-only, reviewed record: an existing entry is not changed or dropped without --force, and with
+ * --force every added, changed and removed entry is printed.
+ */
 function lockCommand(v: Values): number {
   const runsDir = v["runs-dir"] ?? "evals/runs";
   const out = v.out ?? join(runsDir, LOCK_NAME);
@@ -283,11 +311,25 @@ function lockCommand(v: Values): number {
       if (missing.length > 0) throw new EvalError(`${name}: tasks no longer exist: ${missing.join(", ")}`);
       const ids = new Set(file.tasks.map((t) => t.id));
       const missingOwn = file.taskSha256 === undefined || file.tasks.some((t) => file.taskSha256?.[t.id] === undefined);
-      if (missingOwn) files[name] = { taskSha256: taskHashes(tasks.filter((t) => ids.has(t.id))) };
+      if (missingOwn) {
+        const subset = tasks.filter((t) => ids.has(t.id));
+        files[name] = { taskSha256: taskHashes(subset), taskBodySha256: taskBodyHashes(subset) };
+      }
     }
   }
-  writeLock(out, { version: 1, files });
-  say(`Wrote ${out}: ${Object.keys(files).length} run file(s) vouched for by the current inputs. Review the diff before committing it.`);
+  const existing = readLock(out)?.files ?? {};
+  const force = v.force === true;
+  const { merged, changes, refused } = mergeLock(existing, files, force);
+  if (refused.length > 0) {
+    warn(`FAIL: refusing to change ${out}:\n${refused.map((r) => `  - ${r}`).join("\n")}`);
+    return 1;
+  }
+  writeLock(out, { version: 1, files: merged });
+  const lines = [...changes.added, ...changes.changed, ...changes.removed].sort().flatMap((n) => {
+    const kind = changes.added.includes(n) ? "added" : changes.removed.includes(n) ? "removed" : "changed";
+    return [`  ${kind} ${n}`, ...describeEntryChange(existing[n], files[n]).map((l) => `    ${l}`)];
+  });
+  say(`Wrote ${out}: ${Object.keys(merged).length} entr${Object.keys(merged).length === 1 ? "y" : "ies"}, ${changes.added.length} added, ${changes.changed.length} changed, ${changes.removed.length} removed.${lines.length > 0 ? `\n${lines.join("\n")}` : ""}\nThe lock is a reviewed record: review this diff before committing it.`);
   return 0;
 }
 

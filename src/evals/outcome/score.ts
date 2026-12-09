@@ -77,6 +77,37 @@ export function restrictToSkills(f: OutcomeRunFile, skills: readonly string[]): 
   };
 }
 
+/**
+ * Keeps only the named tasks (`only`, if given) and drops the `exclude`d ones, with everything that belongs to them.
+ * An id that is not in the run file is an error, and so is a filter that leaves nothing. No filter returns the file unchanged.
+ */
+export function restrictToTasks(f: OutcomeRunFile, o: { only?: readonly string[] | undefined; exclude?: readonly string[] | undefined }): OutcomeRunFile {
+  const only = o.only ?? [];
+  const exclude = o.exclude ?? [];
+  if (only.length === 0 && exclude.length === 0) return f;
+  const known = new Set(f.tasks.map((t) => t.id));
+  const unknown = [...only, ...exclude].filter((id) => !known.has(id));
+  if (unknown.length > 0) throw new EvalError(`--only-task/--exclude-task: not in this run file: ${[...new Set(unknown)].join(", ")} (tasks here: ${[...known].join(", ")})`);
+  const keep = new Set(f.tasks.map((t) => t.id).filter((id) => (only.length === 0 || only.includes(id)) && !exclude.includes(id)));
+  if (keep.size === 0) throw new EvalError("--only-task/--exclude-task leave no tasks");
+  const skills = new Set(f.tasks.filter((t) => keep.has(t.id)).map((t) => t.skill));
+  const pick = <T>(m: Record<string, T> | undefined): { [k: string]: T } | undefined => (m ? Object.fromEntries(Object.entries(m).filter(([k]) => keep.has(k))) : undefined);
+  const taskSha = pick(f.taskSha256);
+  const bodySha = pick(f.taskBodySha256);
+  return {
+    ...f,
+    tasks: f.tasks.filter((t) => keep.has(t.id)),
+    outputs: f.outputs.filter((o2) => keep.has(o2.taskId)),
+    key: f.key.filter((k) => keep.has(k.taskId)),
+    verdicts: f.verdicts.filter((v) => keep.has(v.taskId)),
+    checks: f.checks.filter((c) => keep.has(c.taskId)),
+    ...(f.skillSha256 ? { skillSha256: Object.fromEntries(Object.entries(f.skillSha256).filter(([k]) => skills.has(k))) } : {}),
+    ...(taskSha ? { taskSha256: taskSha } : {}),
+    ...(bodySha ? { taskBodySha256: bodySha } : {}),
+    ...(f.leaks ? { leaks: f.leaks.filter((l) => keep.has(l.taskId)) } : {}),
+  };
+}
+
 export function computeOutcomeReport(f: OutcomeRunFile): OutcomeReport {
   const bySkill = new Map<string, OutcomeRunFile["tasks"]>();
   for (const t of f.tasks) bySkill.set(t.skill, [...(bySkill.get(t.skill) ?? []), t]);
@@ -162,6 +193,9 @@ export function computeOutcomeReport(f: OutcomeRunFile): OutcomeReport {
   return { skills };
 }
 
+/** Below this many tasks the clustered bootstrap has too few distinct resamples to mean anything, and the report says so. */
+export const FEW_TASKS = 3;
+
 const pct = (r: Rate) => (r.rate === null ? "n/a" : `${r.pass}/${r.total} (${(r.rate * 100).toFixed(0)}%)`);
 const interval = (i: [number, number] | null) => (i === null ? "n/a" : `${fmt(i[0])} to ${fmt(i[1])}`);
 
@@ -170,7 +204,8 @@ export function formatOutcomeReport(r: OutcomeReport, meta?: OutcomeRunFile["met
   if (meta) out.push(`Outcome eval, ${meta.date}. Outputs by ${meta.model}, judged by ${meta.judgeModel}, ${meta.runs} run(s) per task, method ${meta.method}.`, "");
   for (const s of r.skills) {
     const p = s.pairwise;
-    out.push(`## ${s.skill} (${s.tasks} tasks, ${s.runs} runs each)`, "");
+    out.push(`## ${s.skill} (${s.tasks} task${s.tasks === 1 ? "" : "s"}, ${s.runs} run${s.runs === 1 ? "" : "s"} each)`, "");
+    if (s.tasks < FEW_TASKS) out.push(`Only ${s.tasks} task${s.tasks === 1 ? "" : "s"} here: the task-clustered bootstrap interval below is near-meaningless with fewer than ${FEW_TASKS} tasks (it can only resample ${s.tasks === 1 ? "one task" : "a few combinations"}). Read the won/lost/tied counts, not the interval.`, "");
     out.push(
       `Pairwise, with-skill over without-skill, per dimension verdict: ${p.wins} wins, ${p.losses} losses, ${p.ties} ties out of ${p.n}.`,
       `- Win rate excluding ties: ${fmt(p.winRate)}. Score with ties as half a win: ${fmt(p.tiesAsHalf)}.`,

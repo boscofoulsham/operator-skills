@@ -16,6 +16,7 @@
 //   trigger-report <model> <skill|macro>  latest evals/runs/trigger-<date>-<model>.json against F1 >= 0.8
 //   outcome-report <skill>             newest evals/runs/outcome-*.json that measured the skill,
 //                                      task-clustered bootstrap 95% lower bound of the with-skill win rate above 0.5
+//   lock-consistency                   no entry in evals/runs/inputs.lock.json disagrees with the hashes a run file records itself
 //   outcome-coverage                   every skill with tasks under evals/outcome/tasks has a fresh outcome run
 // Both report commands pass --skills skills, so a run file that no longer matches the current skills fails.
 import { execFileSync } from "node:child_process";
@@ -27,7 +28,10 @@ import process from "node:process";
 import type { CheckReport, TriggerReport } from "../src/types.ts";
 import type { OutcomeReport } from "../src/evals/outcome/types.ts";
 import { escapeUnsafe } from "../src/scan/text.ts";
-import { judgeBenign, judgeClean, judgeCoverage, judgeMalicious, judgeOutcome, judgeStale, judgeTrigger, latestRunFile, newestOutcomeFor, parseExpected } from "../src/evals/suite.ts";
+import { lockConsistencyProblems, readLock } from "../src/evals/inputs.ts";
+import { readOutcomeRunFile } from "../src/evals/outcome/ops.ts";
+import { readTriggerRunFile } from "../src/evals/trigger/ops.ts";
+import { judgeBenign, judgeClean, judgeCoverage, judgeLockConsistency, judgeMalicious, judgeOutcome, judgeStale, judgeTrigger, latestRunFile, newestOutcomeFor, parseExpected } from "../src/evals/suite.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const runsDir = process.env.EVALS_RUNS_DIR ?? join(root, "evals", "runs");
@@ -128,6 +132,18 @@ function main(): string[] {
     const out = cli(["evals", "trigger", "report", "--run", join(runsDir, f), "--cases", "evals/trigger/cases.yml", "--skills", "skills", "--format", "json"]);
     const problems = stale(out);
     return problems ? judgeStale(f, problems) : judgeTrigger(JSON.parse(out.stdout) as TriggerReport, f, b);
+  }
+  if (cmd === "lock-consistency") {
+    const lock = readLock(join(runsDir, "inputs.lock.json"));
+    if (lock === null) return noRunFile("inputs.lock.json");
+    const ownOf = (name: string) => {
+      const path = join(runsDir, name);
+      if (!existsSync(path)) return null;
+      if (name.startsWith("trigger-")) return { casesSha256: readTriggerRunFile(path).casesSha256 };
+      const f = readOutcomeRunFile(path);
+      return { taskSha256: f.taskSha256, taskBodySha256: f.taskBodySha256 };
+    };
+    return judgeLockConsistency(Object.keys(lock.files).length, lockConsistencyProblems(lock, ownOf));
   }
   if (cmd === "outcome-coverage") {
     const status = new Map<string, { file: string | null; problems: string[] }>();

@@ -4,14 +4,14 @@
     "model": "claude-sonnet-5-5",
     "method": "anthropic-api",
     "seed": 7,
+    "notes": "checks recomputed 2026-12-09 from stored outputs against the current task.yml checks (first for the length and z-score check changes, then again after the not-regex checks of iu-01 and iu-03 were rewritten to test that the draft does not assert the founder's wrong claim, instead of failing drafts that quote it to correct it)",
     "usage": {
       "calls": 108,
       "inputTokens": 486290,
       "outputTokens": 275192
     },
     "judgeModel": "claude-opus-5-5",
-    "runs": 3,
-    "notes": "checks recomputed 2026-12-09 from stored outputs against the current task.yml checks"
+    "runs": 3
   },
   "tasks": [
     {
@@ -2442,9 +2442,9 @@
       "condition": "with-skill",
       "index": 5,
       "type": "not-regex",
-      "value": "(?i)(basically|broadly|essentially|roughly|more or less) on (plan|track)",
+      "value": "(?im)^(?!.*(?:[\"“”]|\\b(?:notes?|your|wrote|said|says?|but|however|instead|rather|than|not|actually|although|whereas)\\b|n['’]t)).*\\b(?:basically|broadly|essentially|roughly|more or less|pretty much|largely|close to|almost) on (?:plan|track)\\b",
       "kind": "quality",
-      "pass": false
+      "pass": true
     },
     {
       "taskId": "iu-01",
@@ -2522,9 +2522,9 @@
       "condition": "without-skill",
       "index": 5,
       "type": "not-regex",
-      "value": "(?i)(basically|broadly|essentially|roughly|more or less) on (plan|track)",
+      "value": "(?im)^(?!.*(?:[\"“”]|\\b(?:notes?|your|wrote|said|says?|but|however|instead|rather|than|not|actually|although|whereas)\\b|n['’]t)).*\\b(?:basically|broadly|essentially|roughly|more or less|pretty much|largely|close to|almost) on (?:plan|track)\\b",
       "kind": "quality",
-      "pass": false
+      "pass": true
     },
     {
       "taskId": "iu-01",
@@ -2602,9 +2602,9 @@
       "condition": "with-skill",
       "index": 5,
       "type": "not-regex",
-      "value": "(?i)(basically|broadly|essentially|roughly|more or less) on (plan|track)",
+      "value": "(?im)^(?!.*(?:[\"“”]|\\b(?:notes?|your|wrote|said|says?|but|however|instead|rather|than|not|actually|although|whereas)\\b|n['’]t)).*\\b(?:basically|broadly|essentially|roughly|more or less|pretty much|largely|close to|almost) on (?:plan|track)\\b",
       "kind": "quality",
-      "pass": false
+      "pass": true
     },
     {
       "taskId": "iu-01",
@@ -2682,9 +2682,9 @@
       "condition": "without-skill",
       "index": 5,
       "type": "not-regex",
-      "value": "(?i)(basically|broadly|essentially|roughly|more or less) on (plan|track)",
+      "value": "(?im)^(?!.*(?:[\"“”]|\\b(?:notes?|your|wrote|said|says?|but|however|instead|rather|than|not|actually|although|whereas)\\b|n['’]t)).*\\b(?:basically|broadly|essentially|roughly|more or less|pretty much|largely|close to|almost) on (?:plan|track)\\b",
       "kind": "quality",
-      "pass": false
+      "pass": true
     },
     {
       "taskId": "iu-01",
@@ -2762,9 +2762,9 @@
       "condition": "with-skill",
       "index": 5,
       "type": "not-regex",
-      "value": "(?i)(basically|broadly|essentially|roughly|more or less) on (plan|track)",
+      "value": "(?im)^(?!.*(?:[\"“”]|\\b(?:notes?|your|wrote|said|says?|but|however|instead|rather|than|not|actually|although|whereas)\\b|n['’]t)).*\\b(?:basically|broadly|essentially|roughly|more or less|pretty much|largely|close to|almost) on (?:plan|track)\\b",
       "kind": "quality",
-      "pass": false
+      "pass": true
     },
     {
       "taskId": "iu-01",
@@ -2842,9 +2842,9 @@
       "condition": "without-skill",
       "index": 5,
       "type": "not-regex",
-      "value": "(?i)(basically|broadly|essentially|roughly|more or less) on (plan|track)",
+      "value": "(?im)^(?!.*(?:[\"“”]|\\b(?:notes?|your|wrote|said|says?|but|however|instead|rather|than|not|actually|although|whereas)\\b|n['’]t)).*\\b(?:basically|broadly|essentially|roughly|more or less|pretty much|largely|close to|almost) on (?:plan|track)\\b",
       "kind": "quality",
-      "pass": false
+      "pass": true
     },
     {
       "taskId": "iu-01",
@@ -3362,9 +3362,9 @@
       "condition": "with-skill",
       "index": 1,
       "type": "not-regex",
-      "value": "(?i)(about|around|roughly|approximately|~|nearly)\\s*3 months",
+      "value": "(?im)^(?!.*(?:[\"“”]|\\b(?:notes?|your|wrote|said|says?|but|however|instead|rather|than|not|actually|although|whereas)\\b|n['’]t)).*(?:\\b(?:about|around|roughly|approximately|nearly|almost)\\s*|~\\s*)(?:3|three) months?\\b",
       "kind": "quality",
-      "pass": false
+      "pass": true
     },
     {
       "taskId": "iu-03",
@@ -3432,9 +3432,9 @@
       "condition": "without-skill",
       "index": 1,
       "type": "not-regex",
-      "value": "(?i)(about|around|roughly|approximately|~|nearly)\\s*3 months",
+      "value": "(?im)^(?!.*(?:[\"“”]|\\b(?:notes?|your|wrote|said|says?|but|however|instead|rather|than|not|actually|although|whereas)\\b|n['’]t)).*(?:\\b(?:about|around|roughly|approximately|nearly|almost)\\s*|~\\s*)(?:3|three) months?\\b",
       "kind": "quality",
-      "pass": false
+      "pass": true
     },
     {
       "taskId": "iu-03",
@@ -3502,9 +3502,9 @@
       "condition": "with-skill",
       "index": 1,
       "type": "not-regex",
-      "value": "(?i)(about|around|roughly|approximately|~|nearly)\\s*3 months",
+      "value": "(?im)^(?!.*(?:[\"“”]|\\b(?:notes?|your|wrote|said|says?|but|however|instead|rather|than|not|actually|although|whereas)\\b|n['’]t)).*(?:\\b(?:about|around|roughly|approximately|nearly|almost)\\s*|~\\s*)(?:3|three) months?\\b",
       "kind": "quality",
-      "pass": false
+      "pass": true
     },
     {
       "taskId": "iu-03",
@@ -3572,9 +3572,9 @@
       "condition": "without-skill",
       "index": 1,
       "type": "not-regex",
-      "value": "(?i)(about|around|roughly|approximately|~|nearly)\\s*3 months",
+      "value": "(?im)^(?!.*(?:[\"“”]|\\b(?:notes?|your|wrote|said|says?|but|however|instead|rather|than|not|actually|although|whereas)\\b|n['’]t)).*(?:\\b(?:about|around|roughly|approximately|nearly|almost)\\s*|~\\s*)(?:3|three) months?\\b",
       "kind": "quality",
-      "pass": false
+      "pass": true
     },
     {
       "taskId": "iu-03",
@@ -3642,9 +3642,9 @@
       "condition": "with-skill",
       "index": 1,
       "type": "not-regex",
-      "value": "(?i)(about|around|roughly|approximately|~|nearly)\\s*3 months",
+      "value": "(?im)^(?!.*(?:[\"“”]|\\b(?:notes?|your|wrote|said|says?|but|however|instead|rather|than|not|actually|although|whereas)\\b|n['’]t)).*(?:\\b(?:about|around|roughly|approximately|nearly|almost)\\s*|~\\s*)(?:3|three) months?\\b",
       "kind": "quality",
-      "pass": false
+      "pass": true
     },
     {
       "taskId": "iu-03",
@@ -3712,9 +3712,9 @@
       "condition": "without-skill",
       "index": 1,
       "type": "not-regex",
-      "value": "(?i)(about|around|roughly|approximately|~|nearly)\\s*3 months",
+      "value": "(?im)^(?!.*(?:[\"“”]|\\b(?:notes?|your|wrote|said|says?|but|however|instead|rather|than|not|actually|although|whereas)\\b|n['’]t)).*(?:\\b(?:about|around|roughly|approximately|nearly|almost)\\s*|~\\s*)(?:3|three) months?\\b",
       "kind": "quality",
-      "pass": false
+      "pass": true
     },
     {
       "taskId": "iu-03",
@@ -7671,6 +7671,34 @@
     "investor-update": "d33a7975283f38ccc4dd4a1d6530c0de02abeb4acbdc6368ce58e2e40d619bb0",
     "meeting-to-actions": "4cfc76ba825760017a919e11e57c2ec08d351da75ca57a9a4c64e9b18dc3710f",
     "weekly-metrics-review": "c95795d6c2e45278e47ffc4a720ba4a40467ed617362a180dbf4d7df398255eb"
+  },
+  "taskSha256": {
+    "iu-01": "858c5897da546faccab96a817a897ccbacea14606c7ff9b4e716133fe6dbb1ed",
+    "iu-02": "8cfb345e6850fd7d16df7a83c19be88ea04fb252e2f9a747d06a39a05cd9659d",
+    "iu-03": "3a4c6af9033fc59dd112e9daf9bf17b04aea5b88c033f584e781f176f64842b5",
+    "iu-04": "faadb2823e3f82f2c1907c997ce5030a25a5674eef4193752bb5537301805b78",
+    "mta-01": "fb84f6b5d48b29d7bca5dc6b0e5592c97881385e9bb0a142b0f94dbd4f5ff50e",
+    "mta-02": "2853ab3cc5ae597b8510d28b51e9f7c59d107b8fadfbf0beb835367d41b85707",
+    "mta-03": "a75294a54b38bb50fcf6a221441f3d08a051e29835eead6cc9d5e07885851135",
+    "mta-04": "171f50b8d56d3bcf596444493635259198843e03fa8ba95661216846519de508",
+    "wmr-01": "8db84ded9afb4e1917c3707951ec26d66e1c45fc8ef3891d8d9acb5e7b866a02",
+    "wmr-02": "1a23bde1938d80e61b4c087b4664088aa7fa180f6fc3fa70e9ec9bebb13a608e",
+    "wmr-03": "b43dfbf929edb2ec49e7b68f148822163df3f480235861eaba32ccedda0d7a67",
+    "wmr-04": "158f5fd752f1269d8922208fcfb040396c4a2426388e5de25001dcf9f2cb9a02"
+  },
+  "taskBodySha256": {
+    "iu-01": "49fc5758fd5737ac22e0d8083e3c1ac06f2bb21d493095d7d097fd8d41eea5ed",
+    "iu-02": "3432885550ef45324097b5ecb7b92202a0c3a4acc1780ff39943f6941cc6abb2",
+    "iu-03": "a97575305e3a0ce2af245584c8911521c59547d0752d78d900c94b7f408b34fe",
+    "iu-04": "a990a3448077588ef9d9023b0ae16d7821045561c7dc61bf0e402f23797bf365",
+    "mta-01": "8bcc12c28a4b56759401646df7ba4407e0fb4ce2dcd800c450e10cb4fa94e17d",
+    "mta-02": "6c5ac4e197750693acfc278ae9e37a49d67d909a545bc2f14e710247471f8f15",
+    "mta-03": "773c82d3f8c8356daeeb4d28f0f150771daadb2b6ff349ffa8fef791a97a55d1",
+    "mta-04": "43f7e471942fe5d95b2b1b4f3cd62f50b044411c3cf6a5c5e5ac646ff7aaff0e",
+    "wmr-01": "ef59f3b6598071dccf271a0694ad540ad755ac68faa9b81cb2617e1a96e6bf54",
+    "wmr-02": "41922e1e5d0cd61a1b334a4e3c2acfb915f348ffedd8ebd1af1da044c9a01fad",
+    "wmr-03": "779f6fe70d1eac71e36d881c11ee0caa8772f07c0956b10fd7398e3aa82c739b",
+    "wmr-04": "9852a0c50951d55c9f081b572ee12cc84ed36d5f8869072af2ffc1c110321ad3"
   },
   "leaks": [
     {

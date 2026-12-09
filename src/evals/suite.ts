@@ -144,3 +144,11 @@ export function judgeCoverage(measured: readonly string[], status: ReadonlyMap<s
 export function judgeStale(file: string, problems: readonly string[]): string[] {
   return [`run file: ${file}`, ...problems, result(false, "run file does not match the current skills")];
 }
+
+/**
+ * The lock file is a reviewed record, and it must never contradict a run file that records its own hashes. `problems` come
+ * from lockConsistencyProblems; `entries` is how many lock entries were checked. An empty lock passes only if there are no entries to check.
+ */
+export function judgeLockConsistency(entries: number, problems: readonly string[]): string[] {
+  return [`lock entries checked against their run files' own recorded hashes: ${entries}`, ...problems, result(problems.length === 0, problems.length === 0 ? "no lock entry disagrees with a run file's own hash" : `${problems.length} lock entr${problems.length === 1 ? "y disagrees" : "ies disagree"} with the run file`)];
+}

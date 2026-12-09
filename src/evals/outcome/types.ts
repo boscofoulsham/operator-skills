@@ -63,6 +63,8 @@ export interface OutcomeRunFile {
   skillSha256?: Record<string, string>;
   /** sha256 of each task's task.yml and input files when the run was made. Absent in older run files: the lock file vouches for those. */
   taskSha256?: Record<string, string>;
+  /** sha256 of each task's task.yml with the `checks` key removed, plus its input files. `outcome recheck` refuses to run unless this still matches. Absent in older run files: the lock file holds it. */
+  taskBodySha256?: Record<string, string>;
   /** Outputs that could reveal their condition. Absent in older run files: unknown, which is different from none. */
   leaks?: LeakRecord[];
 }

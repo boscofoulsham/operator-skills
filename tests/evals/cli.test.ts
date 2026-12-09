@@ -2,6 +2,8 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { evalsCommand } from "../../src/evals/cli.ts";
+import { taskBodyHashes } from "../../src/evals/inputs.ts";
+import { loadTasks } from "../../src/evals/outcome/tasks.ts";
 import { opaqueId } from "../../src/evals/trigger/ops.ts";
 import { CASES, casesYaml, tmp, writeSkills, writeTask } from "./helpers.ts";
 
@@ -27,8 +29,11 @@ describe("evalsCommand", () => {
     const runPath = join(dir, "run.json");
     const original = JSON.parse(readFileSync(src, "utf8")) as { outputs: unknown[]; verdicts: unknown[]; checks: { kind?: string }[] };
     // Pretend the run was scored with no checks at all.
-    writeFileSync(runPath, JSON.stringify({ ...original, checks: [] }));
-    const r = await run(["outcome", "recheck", "--run", runPath, "--tasks", join(import.meta.dirname, "..", "..", "evals", "outcome", "tasks"), "--date", "2026-12-09"]);
+    const tasksDir = join(import.meta.dirname, "..", "..", "evals", "outcome", "tasks");
+    // The frozen file predates body hashes; give it the current ones, as a run made today would record.
+    const bodies = taskBodyHashes(loadTasks(tasksDir).filter((t) => t.id === "iu-01"));
+    writeFileSync(runPath, JSON.stringify({ ...original, checks: [], taskBodySha256: bodies }));
+    const r = await run(["outcome", "recheck", "--run", runPath, "--tasks", tasksDir, "--date", "2026-12-09"]);
     expect(r.code).toBe(0);
     const after = JSON.parse(readFileSync(runPath, "utf8")) as typeof original & { meta: { notes?: string } };
     expect(after.checks.length).toBeGreaterThan(0);

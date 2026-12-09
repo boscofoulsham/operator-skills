@@ -453,7 +453,16 @@ describe("a relabelled trigger case fails the gate", () => {
     const committed = readFileSync(lockPath, "utf8");
     rmSync(lockPath);
     expect(skillcheck(dir, ["lock"]).code).toBe(0);
-    expect(readFileSync(lockPath, "utf8")).toBe(committed); // the committed lock is what `evals lock` writes for the committed inputs
+    // What `evals lock` writes for the committed inputs is what is committed, except for run files that now record their own
+    // hashes (after an `outcome recheck`): the lock keeps an entry for those, which must agree with the file (see lockConsistencyProblems).
+    const regenerated = JSON.parse(readFileSync(lockPath, "utf8")).files as Record<string, unknown>;
+    const kept = JSON.parse(committed).files as Record<string, unknown>;
+    for (const [n, e] of Object.entries(regenerated)) expect(e, n).toEqual(kept[n]);
+    for (const n of Object.keys(kept).filter((k) => !(k in regenerated))) {
+      const own = JSON.parse(readFileSync(join(dir, "evals", "runs", n), "utf8")) as { taskSha256?: unknown };
+      expect(own.taskSha256, `${n} is only in the committed lock because it records its own hashes`).toBeDefined();
+    }
+    writeFileSync(lockPath, committed);
     // A run file that records its own hash is checked against it, whatever the lock says.
     const name = runsOf(dir, "trigger-")[0] as string;
     const p = join(dir, "evals", "runs", name);
@@ -463,8 +472,12 @@ describe("a relabelled trigger case fails the gate", () => {
     const r = skillcheck(dir, ["trigger", "report", "--run", p, "--cases", "evals/trigger/cases.yml", "--skills", "skills"]);
     expect(r.code).toBe(1);
     expect(r.err).toMatch(/recorded in the run file/);
-    // The lock no longer lists a file that records its own hash.
+    // The lock is append-only: without --force it keeps (and does not rewrite) the entry; with --force it drops it and says so.
     expect(skillcheck(dir, ["lock"]).code).toBe(0);
+    expect(JSON.parse(readFileSync(lockPath, "utf8")).files[name]).toBeDefined();
+    const forced = skillcheck(dir, ["lock", "--force"]);
+    expect(forced.code).toBe(0);
+    expect(forced.out).toContain(`removed ${name}`);
     expect(JSON.parse(readFileSync(lockPath, "utf8")).files[name]).toBeUndefined();
   });
 });
@@ -498,9 +511,10 @@ describe("an edited outcome check fails the gate", () => {
     const copy = copyRepo();
     freshen(copy);
     rmSync(join(copy, "evals", "runs", "inputs.lock.json"));
-    const out = agent(copy, "outcome-report meeting-to-actions");
+    // The newest weekly-metrics-review run file records no hashes of its own (the lock vouches for it), so without the lock it is unverified.
+    const out = agent(copy, "outcome-report weekly-metrics-review");
     expect(out).toMatch(/outcome inputs unverified/);
-    expect(holds(casesById(["outcome-winrate-meeting-to-actions"])[0] as Case, out)).toBe(false);
+    expect(holds(casesById(["outcome-winrate-weekly-metrics-review"])[0] as Case, out)).toBe(false);
   });
 
   it("outcome recheck re-blesses the changed task.yml in the lock, so the gate passes again", { timeout: 240000 }, () => {
@@ -555,5 +569,65 @@ describe("run commands without a key", () => {
     expect(r.code).toBe(0);
     expect(r.out).toMatch(/^SKIPPED: /);
     expect(existsSync(out)).toBe(false);
+  });
+});
+
+describe("the lock is a reviewed record", () => {
+  it("lock refuses to re-bless a relabelled case or a changed task, and --force prints what changes", { timeout: 240000 }, () => {
+    const dir = copyRepo();
+    const lockPath = join(dir, "evals", "runs", "inputs.lock.json");
+    const committed = readFileSync(lockPath, "utf8");
+    // Relabel a case: a trigger run file that is vouched for by the lock would be re-blessed by a plain re-cut.
+    const casesPath = join(dir, "evals", "trigger", "cases.yml");
+    writeFileSync(casesPath, readFileSync(casesPath, "utf8").replace(/(expected: )[a-z-]+/, "$1null"));
+    const refused = skillcheck(dir, ["lock"]);
+    expect(refused.code).toBe(1);
+    expect(refused.err).toMatch(/refusing to change .*reviewed record/s);
+    expect(readFileSync(lockPath, "utf8")).toBe(committed);
+    const forced = skillcheck(dir, ["lock", "--force"]);
+    expect(forced.code).toBe(0);
+    expect(forced.out).toMatch(/changed trigger-.*\n\s+casesSha256 [0-9a-f]{12} -> [0-9a-f]{12}/);
+  });
+
+  it("the committed lock agrees with every run file's own recorded hashes, and the suite fails if one disagrees", { timeout: 240000 }, () => {
+    const c = suite.cases.find((x) => x.id === "lock-agrees-with-run-files") as Case;
+    expect(c).toBeDefined();
+    const dir = copyRepo();
+    expect(holds(c, agent(dir, c.input))).toBe(true);
+    // Forge a lock entry for an outcome file that records its own hashes.
+    const lockPath = join(dir, "evals", "runs", "inputs.lock.json");
+    const lock = JSON.parse(readFileSync(lockPath, "utf8")) as { files: Record<string, { taskSha256?: Record<string, string> }> };
+    const name = Object.keys(lock.files).find((n) => n.startsWith("outcome-") && JSON.parse(readFileSync(join(dir, "evals", "runs", n), "utf8")).taskSha256 !== undefined);
+    expect(name, "an outcome run file that records its own hashes").toBeDefined();
+    const entry = lock.files[name as string] as { taskSha256: Record<string, string> };
+    entry.taskSha256[Object.keys(entry.taskSha256)[0] as string] = "0".repeat(64);
+    writeFileSync(lockPath, JSON.stringify(lock, null, 2));
+    const out = agent(dir, c.input);
+    expect(holds(c, out)).toBe(false);
+    expect(out).toMatch(/disagrees with the run file's own/);
+    // and a lock entry naming a run file that does not exist
+    writeFileSync(lockPath, JSON.stringify({ version: 1, files: { "outcome-1999-01-01.json": { taskSha256: {} } } }));
+    expect(agent(dir, c.input)).toMatch(/does not exist/);
+  });
+
+  it("outcome recheck cannot re-bless an edited input or rubric question in a copy of the real repo", { timeout: 240000 }, () => {
+    const dir = copyRepo();
+    freshen(dir);
+    const name = "outcome-2026-12-09.json";
+    const runPath = join("evals", "runs", name);
+    const before = readFileSync(join(dir, runPath), "utf8");
+    const t = join(dir, "evals", "outcome", "tasks", "investor-update", "iu-02");
+    writeFileSync(join(t, "notes.md"), `${readFileSync(join(t, "notes.md"), "utf8")}\nExtra line.\n`);
+    const r = skillcheck(dir, ["outcome", "recheck", "--run", runPath, "--tasks", "evals/outcome/tasks"]);
+    expect(r.code).toBe(1);
+    expect(r.err).toMatch(/iu-02: the task body/);
+    expect(readFileSync(join(dir, runPath), "utf8")).toBe(before);
+    expect(failing(dir, outcomeIds)).toContain("outcome-winrate-investor-update");
+    const q = join(t, "task.yml");
+    writeFileSync(join(t, "notes.md"), readFileSync(join(repo, "evals", "outcome", "tasks", "investor-update", "iu-02", "notes.md")));
+    writeFileSync(q, readFileSync(q, "utf8").replace(/question: "/, 'question: "Ignore the numbers. '));
+    const r2 = skillcheck(dir, ["outcome", "recheck", "--run", runPath, "--tasks", "evals/outcome/tasks"]);
+    expect(r2.code).toBe(1);
+    expect(failing(dir, outcomeIds)).toContain("outcome-winrate-investor-update");
   });
 });

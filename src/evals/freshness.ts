@@ -1,7 +1,7 @@
 // The stale-number gate: a committed run file only counts while the skills it measured are unchanged.
 // Each function returns problems (empty means fresh). An unknown hash is a problem, never a pass.
 import type { OutcomeTask, TriggerCase } from "../types.ts";
-import { type LockFile, casesForPicks, casesSha256, taskSha256 } from "./inputs.ts";
+import { type LockFile, casesForPicks, casesSha256, taskBodySha256, taskSha256 } from "./inputs.ts";
 import { skillsByName } from "./outcome/ops.ts";
 import type { OutcomeRunFile } from "./outcome/types.ts";
 import { buildCatalogue, catalogueSha256, loadCatalogueEntries } from "./trigger/cases.ts";
@@ -49,11 +49,18 @@ export function outcomeInputsProblems(file: OutcomeRunFile, inputs: InputsContex
     const task = inputs.items.find((x) => x.id === t.id);
     const own = file.taskSha256?.[t.id];
     const recorded = own ?? inputs.lock?.files[inputs.runName]?.taskSha256?.[t.id];
+    const recordedBody = file.taskBodySha256?.[t.id] ?? inputs.lock?.files[inputs.runName]?.taskBodySha256?.[t.id];
     if (!task) problems.push(`${t.id}: task no longer exists under the tasks folder: re-run needed.`);
     else if (recorded === undefined) problems.push(`${t.id}: outcome inputs unverified: the run file records no taskSha256 and the lock file has no entry for it. Re-run, or run "skillcheck evals lock" if the current task is the one it was made with.`);
     else {
       const now = taskSha256(task);
-      if (now !== recorded) problems.push(`${t.id}: stale outcome run: task.yml and inputs sha256 was ${short(recorded)} when measured (${own ? "recorded in the run file" : "from the lock file"}), is ${short(now)} now: re-run, or "outcome recheck" for a checks-only change.`);
+      const nowBody = taskBodySha256(task);
+      const where = own ? "recorded in the run file" : "from the lock file";
+      if (recordedBody !== undefined && nowBody !== recordedBody) problems.push(`${t.id}: stale outcome run: the task body (task.yml without its checks, and the input files) was ${short(recordedBody)} when measured and is ${short(nowBody)} now. The prompt, rubric or inputs changed: re-run needed ("outcome recheck" refuses this).`);
+      else if (now !== recorded) {
+        const checksOnly = recordedBody !== undefined;
+        problems.push(`${t.id}: stale outcome run: task.yml and inputs sha256 was ${short(recorded)} when measured (${where}), is ${short(now)} now${checksOnly ? ": only the checks changed, so \"outcome recheck\" can re-score the stored outputs without a model call" : ": re-run, or \"outcome recheck\" for a checks-only change"}.`);
+      }
     }
   }
   return problems;

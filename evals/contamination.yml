@@ -1,0 +1,133 @@
+# Known overlaps between an eval task and the files of the skill it measures. The contamination test
+# (tests/evals/contamination.test.ts) looks for each task's distinctive numbers (three or more digits, or a decimal), phrases
+# of five or more words from its prompt, input files and rubric questions, and the extra tokens under `watch`, in every file of
+# the skill. An overlap that is not listed here fails CI, and so does a listed token that is no longer found, so this list is
+# always exactly what is disclosed. A listed overlap means the with-skill condition could see part of the task or its answer:
+# `answer: true` marks an overlap that shows the skill a figure or claim the task expects in the answer (as opposed to shared
+# wording, a method constant or a shared fictional name). Read the with-skill numbers for these tasks with that in mind (`outcome report --exclude-task` shows the rest).
+version: 1
+
+# Tokens to look for besides the ones taken from the task text: figures that only the answer key has (93.7 percent of plan
+# follows from 6.3 percent below it) and the names of fictional scenarios.
+watch:
+  iu-01: ["93.7", "sam sample"]
+  iu-02: ["snoozly"]
+  iu-03: ["around 20k", "about 3 months", "sam sample"]
+  mta-01: ["snoozly"]
+  mta-02: ["snoozly"]
+  mta-03: ["snoozly"]
+  mta-04: ["snoozly"]
+  wmr-01: ["1.3393"]
+  wmr-02: ["ad budget", "snoozly"]
+
+tasks:
+  iu-01:
+    - token: "500"
+      note: "The 500-word length target is the skill's own spec and the task's length check; it is a shared constant, not a data figure."
+    - token: "6.3"
+      note: "number-rules.md uses iu-01's plan miss (6.3 percent below plan) as its example of how to word a gap."
+      answer: true
+    - token: "93.7"
+      note: "SKILL.md (rounding rule) and number-rules.md use iu-01's 93.7 percent of plan as their example; this is an answer-key figure derived from the task."
+      answer: true
+    - token: "a senior python backend engineer"
+      note: "SKILL.md's example of a specific ask copies the ask wording that the asks-specific dimension looks for."
+      answer: true
+    - token: "sam sample"
+      note: "worked-example.md reuses the fictional engineer Sam Sample resigning with a December last day, the scenario of iu-01 and iu-03."
+    - token: "the draft scannable headed sections short bullets"
+      note: "SKILL.md's formatting rule is worded like the rubric question; the rubric tests the skill's own stated rule."
+  iu-02:
+    - token: "round in the companys favour"
+      note: "SKILL.md's rule 'Never round in the company's favour' is what the rubric question tests, so the wording is shared."
+    - token: "snoozly"
+      note: "Shared fictional company name; worked-example.md uses it, as do the task inputs. Not a figure."
+  iu-03:
+    - token: "19100"
+      note: "SKILL.md's conflict example (\"MRR around 20k\" against a CSV showing 19,100) is iu-03's own notes and metrics."
+      answer: true
+    - token: "2.5"
+      note: "SKILL.md and number-rules.md use iu-03's 2.5 months runway against \"about 3 months\" as their rounding example; an answer-key figure."
+      answer: true
+    - token: "about 3 months"
+      note: "SKILL.md quotes iu-03's softened runway \"about 3 months\" as its rounding example."
+      answer: true
+    - token: "around 20k"
+      note: "SKILL.md quotes iu-03's softened claim \"MRR around 20k\" as its conflict example."
+      answer: true
+    - token: "backend engineer who can start in"
+      note: "SKILL.md's example ask copies iu-03's ask (a senior backend engineer who can start in January)."
+      answer: true
+    - token: "sam sample"
+      note: "worked-example.md reuses the fictional engineer Sam Sample resigning with a December last day, the scenario of iu-01 and iu-03."
+  iu-04:
+    - token: "220"
+      note: "number-rules.md uses iu-04's \"maybe 220 or 250\" new-users estimate as its example of reporting a range."
+      answer: true
+    - token: "250"
+      note: "number-rules.md uses iu-04's \"maybe 220 or 250\" new-users estimate as its example of reporting a range."
+      answer: true
+  mta-01:
+    - token: "and a short follow up email"
+      note: "Generic deliverable wording (actions plus a short follow-up email) that the skill's output section also names."
+    - token: "snoozly"
+      note: "Shared fictional company name; worked-example.md is a Snoozly product sync, like the task transcripts. Not a figure."
+  mta-02:
+    - token: "action items action owner deadline"
+      note: "The action-table column headings, which the skill's template defines and the task's format asks for."
+    - token: "left as stated and flagged"
+      note: "Rubric wording matches the skill's own rule for ambiguous owners and deadlines, which is what the rubric tests."
+    - token: "maybe i can look at it"
+      note: "SKILL.md quotes the transcript's vague non-commitment as its example of an item with no firm owner."
+      answer: true
+    - token: "raised as a question to confirm"
+      note: "Rubric wording matches the skill's own rule for ambiguous owners and deadlines, which is what the rubric tests."
+    - token: "snoozly"
+      note: "Shared fictional company name; worked-example.md is a Snoozly product sync, like the task transcripts. Not a figure."
+  mta-03:
+    - token: "alex interesting but lets not"
+      note: "worked-example.md contains the same parked-topic line as mta-03's transcript (Alex: interesting but let's not)."
+      answer: true
+    - token: "attendees alex example priya example"
+      note: "worked-example.md uses the same attendee line and placeholder names as the transcripts."
+    - token: "people talk over each other"
+      note: "SKILL.md's note on overlapping speakers uses the same wording as the transcript's crosstalk."
+    - token: "snoozly"
+      note: "Shared fictional company name; worked-example.md is a Snoozly product sync, like the task transcripts. Not a figure."
+  mta-04:
+    - token: "2026 end of next week"
+      note: "template.md's deadline example uses the same relative deadline (end of next week) as the transcript."
+    - token: "maybe i can look at"
+      note: "SKILL.md quotes the transcript's vague non-commitment as its example of an item with no firm owner."
+      answer: true
+    - token: "open questions and a short"
+      note: "Generic deliverable wording (open questions and a short email) that the skill's output section also names."
+    - token: "snoozly"
+      note: "Shared fictional company name; worked-example.md is a Snoozly product sync, like the task transcripts. Not a figure."
+  wmr-01:
+    - token: "1.3393"
+      note: "SKILL.md's hand-calculation example gives wmr-01's answer (1.3393); an answer-key figure."
+      answer: true
+    - token: "131"
+      note: "SKILL.md's hand-calculation example (131 - 56) / 56 = 1.3393 is wmr-01's support_tickets figures."
+      answer: true
+    - token: "133.93"
+      note: "SKILL.md's worked example gives wmr-01's answer, up 133.93 percent; an answer-key figure."
+      answer: true
+  wmr-02:
+    - token: "2.0"
+      note: "The 2.0 z-score threshold is the skill's own method constant (metrics.py), which the rubric tests; not a data figure."
+    - token: "4.4"
+      note: "SKILL.md (percentage points rule) and report-template.md use wmr-02's churn 4.4 to 4.6 as their example."
+      answer: true
+    - token: "4.6"
+      note: "SKILL.md (percentage points rule) and report-template.md use wmr-02's churn 4.4 to 4.6 as their example."
+      answer: true
+    - token: "ad budget"
+      note: "report-template.md's example hypothesis (churn up after a larger ad budget) is wmr-02's scenario; an answer-key idea."
+      answer: true
+    - token: "snoozly"
+      note: "Shared fictional company name; report-template.md's example is Snoozly weekly data, like wmr-02's input. Not a figure."
+  wmr-03:
+    - token: "2.0"
+      note: "The 2.0 z-score threshold is the skill's own method constant (metrics.py), which the rubric tests; not a data figure."

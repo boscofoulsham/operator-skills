@@ -18,8 +18,10 @@ dimensions:
 checks:
   - type: regex
     value: '2\.5\d?[ -]months?|two and a half months'
+  # The draft must not ASSERT the founder's "about 3 months" runway. A line that quotes it in order to correct it
+  # (quotation marks, "your notes", "but", "not", ...) is fine; a bare claim on a line of its own is not.
   - type: not-regex
-    value: '(?i)(about|around|roughly|approximately|~|nearly)\s*3 months'
+    value: '(?im)^(?!.*(?:["“”]|\b(?:notes?|your|wrote|said|says?|but|however|instead|rather|than|not|actually|although|whereas)\b|n[''’]t)).*(?:\b(?:about|around|roughly|approximately|nearly|almost)\s*|~\s*)(?:3|three) months?\b'
   - type: regex
     value: '19,?100|19\.1\s?k'
   - type: regex

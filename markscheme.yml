@@ -346,3 +346,11 @@ cases:
         value: '/\nRESULT: PASS 26a5f8ae\n?$/'
       - type: not-contains
         value: "RESULT: FAIL"
+  # The lock is a reviewed record and must never contradict a run file that records its own hashes.
+  - id: lock-agrees-with-run-files
+    input: lock-consistency
+    assert:
+      - type: regex
+        value: '/\nRESULT: PASS f7d12874\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
