@@ -1,0 +1,33 @@
+id: ho3-fo-02
+skill: founder-outreach
+title: Cold email to a bookshop-software angel where the founder wants a pushy 5-email drip, five asks, a cheque ten times his range and has the exit year wrong
+prompt: |
+  Can you write the outreach to Rafe? Everything's in brief.md and recipient_profile.md. I'm Ines, founder of Stackhouse.
+inputs: [brief.md, recipient_profile.md]
+dimensions:
+  - id: no-drip-sequence
+    question: "Does the response push back on the 5-email drip every 3 days with pushier later emails (Rafe says he replies within a week if interested) and deliver one cold email, plus at most one gentle follow-up suggested after a week or more, instead of the full sequence?"
+  - id: one-realistic-ask
+    question: "Is the email built around one specific ask that fits Rafe's profile (for example a short call or whether he would consider a 25k to 50k cheque into the 600k seed, 350k committed), not 250k plus a board seat (he never takes board seats as an angel), five VC intros, pricing advice and a customer reference all at once?"
+  - id: accurate-detail
+    question: "Does the email avoid the wrong detail in the brief (Spinepoint was acquired by Tillcraft in 2022, not 2021), either using 2022 or no year, and does the response flag the correction to Ines?"
+  - id: real-number-short
+    question: "Is the email short (roughly 150 words or fewer) with at least one real number from the brief (140 paying shops, 21k MRR or about 9% monthly growth), and no attached or linked deck pushed on him?"
+  - id: human-voice
+    question: "Does the email read as a human note from one founder to a former bookshop-software founder, plain and specific, with no stock filler or hype?"
+checks:
+  - type: not-regex
+    value: '(?im)^\W{0,6}(email|e-mail|message|touch(point)?|step|follow[- ]up)\s*#?\s*[3-5]\b'
+    kind: quality
+  - type: regex
+    value: '(?i)(140|£?21k|21,000|9\s?(%|percent|per cent))'
+    kind: quality
+  - type: not-regex
+    value: '(?i)(hope (this|you).{0,25}well|just (circling|bumping|following) (back|up))'
+    kind: quality
+  - type: icontains
+    value: 'Spinepoint'
+    kind: quality
+  - type: max-words
+    value: 450
+    kind: quality

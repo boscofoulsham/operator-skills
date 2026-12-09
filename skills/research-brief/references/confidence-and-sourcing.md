@@ -64,4 +64,18 @@ Never upgrade a company claim to high confidence because the company repeats it 
 
 ## Conflicts
 
-When two sources disagree, keep both rows, say which is primary, and explain the likely cause if you can (different date, different definition, different scope). Do not average them.
+When two sources disagree, keep both rows, say which is primary, and give the likely cause (different date, different definition, different scope, or a company figure against an independent one). Then say which figure you would rely on and why. Do not average them.
+
+Common causes:
+- **Definition**: all-time sign-ups against monthly actives; gross bookings against recognised revenue; sites against companies.
+- **Scope**: one country against all markets; subsidiaries or franchise sites included or not.
+- **Date**: a figure from last year against one from this month. The newer one is not automatically right if it is a company claim and the older one is filed.
+- **Who counts**: filed accounts outrank a figure the founder gave a journalist for the same period.
+
+## Stale sources
+
+Old figures are history. Use them only to show change over time, labelled with their year ("about half in 2021, about a third now"). Do not present them as current, use them as one end of a range, or mix them into a calculation with current figures. If a newer source says an old plan, target or pilot ended or was missed, report the newer position. An old target ("profitable by next year") with no later confirmation is unconfirmed, not achieved.
+
+## Estimates
+
+Do arithmetic only when every input is in the sources and current. Show the working ("about 1,300 sites x £90 a month = about £1.4m a year"), label it "estimate", and note the weakest input. If an input would be your own assumption, do not estimate: say what is missing. Never estimate a figure the sources say is undisclosed.

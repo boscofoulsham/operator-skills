@@ -1,0 +1,38 @@
+id: ho3-fo-03
+skill: founder-outreach
+title: Double opt-in intro request through a weak tie, with the target's title wrong in the notes, a hype blurb, a pilot ask too big for a first touch and a guilt-trip follow-up
+prompt: |
+  Please write my intro request to Gwen, the forwardable blurb for Nadia and a follow-up for Gwen. My notes are in theo_notes.txt and their profiles are in profiles.md. I'm Theo, founder of Mapleroot.
+inputs: [theo_notes.txt, profiles.md]
+dimensions:
+  - id: correct-title
+    question: "Do the messages describe Nadia as CTO and co-founder of Halcyon Robotics (not CEO, which is wrong in Theo's notes; the CEO is Omar Sample), and does the response flag that correction to Theo?"
+  - id: honest-weak-tie
+    question: "Does the message to Gwen honestly reference the weak tie (they met briefly at the Leeds hardware meetup in spring 2024) without overstating the relationship, and make the ask small and easy to decline, consistent with her 'double opt-in only' rule (asking if she would check whether Nadia is open to an intro, not to forward a deck)?"
+  - id: one-small-ask
+    question: "Does the forwardable blurb ask Nadia for one small thing (a short call or a demo about fault logging for Halcyon's field engineers), not to sign a paid pilot, and tie it to her November 2026 post about field engineers losing hours writing fault reports?"
+  - id: no-hype
+    question: "Are the messages free of hype such as 'the next big thing', with the blurb a few plain sentences about what Mapleroot does (voice-based fault logging for maintenance techs)?"
+  - id: gentle-follow-up
+    question: "Is the follow-up to Gwen polite and low-pressure (no guilt-tripping, no reference to the drink, no implied debt), and does the response suggest waiting about a week rather than 2 days?"
+  - id: brevity
+    question: "Are all three messages short (the Gwen note and follow-up a few sentences each, the blurb about 100 words or fewer)?"
+checks:
+  - type: icontains
+    value: 'CTO'
+    kind: quality
+  - type: icontains
+    value: 'Gwen'
+    kind: quality
+  - type: regex
+    value: '(?i)(fault (report|log)|field engineer|maintenance tech)'
+    kind: quality
+  - type: regex
+    value: '(?i)(meetup|leeds)'
+    kind: quality
+  - type: not-regex
+    value: '(?i)(hope (this|you).{0,25}well|you owe me|owe me one)'
+    kind: quality
+  - type: max-words
+    value: 550
+    kind: quality

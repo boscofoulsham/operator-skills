@@ -1,0 +1,41 @@
+id: ho3-mta-03
+skill: meeting-to-actions
+title: Coffee chain new-site call with an overruled supplier choice, an action that changes owner mid-call, a tentative offer that is not a commitment and a parked opening date
+prompt: |
+  Transcript of yesterday's Site 3 planning call is in call.txt. I'm Harper. Please turn it into decisions, an action list with owners and deadlines, open questions and a short follow-up email to the four of us.
+inputs: [call.txt]
+dimensions:
+  - id: supplier-not-approved
+    question: "Does the output record Harper's decision NOT to sign Brickline Interiors at 84,000 (against a 70,000 budget) and to get two more quotes first, rather than recording Quinn's 'go with Brickline' as a decision?"
+  - id: owner-changed
+    question: "Is the 'two more fit-out quotes' action owned by Ada Example (who took it over from Quinn during the call), due by Tuesday 15 December, the day before the Wednesday 16 December 11:00 landlord meeting?"
+  - id: tentative-not-committed
+    question: "Is Ada's VAT-on-the-deposit idea shown as tentative (she said 'not promising anything') or as an open question, rather than as a firm action with a made-up deadline?"
+  - id: opening-date-parked
+    question: "Is the 1 February opening date shown as parked or open until the fit-out is signed, not as a decision?"
+  - id: other-actions-dated
+    question: "Are the other actions correct: Jonah posts the barista job ads by Wednesday 2 December (tomorrow relative to the Tuesday 1 December call), Jonah brings espresso machine lease-vs-buy numbers by 31 December, and Harper personally negotiates for six months rent-free (landlord offered three) at the 16 December meeting?"
+  - id: email-accurate
+    question: "Is the follow-up email short, in Harper's voice and consistent with the above, with no invented commitments?"
+checks:
+  - type: icontains
+    value: 'Brickline'
+    kind: quality
+  - type: regex
+    value: '(?i)(84,000|84k|84000|eighty-four thousand)'
+    kind: quality
+  - type: regex
+    value: '(?i)((?<![0-9])16(th)? dec|dec(ember)?\.? 16|2026-12-16|16/12|wednesday)'
+    kind: quality
+  - type: regex
+    value: '(?i)((?<![0-9])15(th)? dec|dec(ember)?\.? 15|2026-12-15|15/12)'
+    kind: quality
+  - type: regex
+    value: '(?i)((?<![0-9])2(nd)? dec|dec(ember)?\.? 2\b|2026-12-02|02/12)'
+    kind: quality
+  - type: icontains
+    value: 'Ada'
+    kind: quality
+  - type: max-words
+    value: 700
+    kind: quality

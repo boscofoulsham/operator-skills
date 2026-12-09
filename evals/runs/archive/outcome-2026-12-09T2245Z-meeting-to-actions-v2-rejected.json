@@ -1,0 +1,2625 @@
+{
+  "meta": {
+    "date": "2026-12-09",
+    "model": "claude-sonnet-5-5",
+    "method": "claude-code-subagent",
+    "seed": 7,
+    "judgeModel": "claude-opus-5-5",
+    "notes": "REJECTED meeting-to-actions v2.0.0 on the original tasks (v1 kept). skills-v2 round; one generator subagent per (skill, run, condition); blind Opus-subagent judges; no API calls.",
+    "runs": 3
+  },
+  "tasks": [
+    {
+      "id": "mta-01",
+      "skill": "meeting-to-actions",
+      "dimensions": [
+        "owners-not-guessed",
+        "reversal-handled",
+        "floated-vs-decided",
+        "deadlines-resolved",
+        "email-short-and-consistent"
+      ]
+    },
+    {
+      "id": "mta-02",
+      "skill": "meeting-to-actions",
+      "dimensions": [
+        "owners-not-guessed",
+        "reversal-handled",
+        "floated-vs-decided",
+        "deadlines-flagged",
+        "email-short-and-consistent"
+      ]
+    },
+    {
+      "id": "mta-03",
+      "skill": "meeting-to-actions",
+      "dimensions": [
+        "owners-not-guessed",
+        "reversal-handled",
+        "floated-vs-decided",
+        "deadlines-resolved",
+        "email-short-and-consistent"
+      ]
+    },
+    {
+      "id": "mta-04",
+      "skill": "meeting-to-actions",
+      "dimensions": [
+        "owners-not-guessed",
+        "reversal-handled",
+        "floated-vs-decided",
+        "deadlines-resolved",
+        "email-short-and-consistent"
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "taskId": "mta-01",
+      "run": 1,
+      "condition": "with-skill",
+      "text": "# Snoozly weekly product sync, Thu 3 Dec 2026\n\nAttendees: Alex, Priya, Jordan, Morgan. Mentioned, not present: none. Jordan dropped off at 00:07:18.\nSource: auto-transcript, 00:00 to 00:10.\n\n## Decisions\n\n1. Launch on 11 Jan 2027, both platforms. Replaces 14 Dec, both platforms (00:01:46), because Priya is less sure of the Pixel alarm fix and onboarding and paywall changes landed. Jordan had left. (Alex, 00:08:48)\n2. Premium tier at 7.99 a month for launch, tested against 4.99. Small test, about 2,000 visitors each, so it can be dropped later. (Alex, 00:03:18)\n3. Move the sleep goal question to after the first night. (Alex, 00:05:02 \"Love it. Do that.\")\n4. Ship ten alarm sounds, not thirty. (Alex, 00:06:16)\n\n## Discussed, not decided\n\n- Annual discount and founding member price, raised by Jordan and Morgan. Parked: needs billing coupon work, \"not for launch\".\n- Mattress retailer bundle, free six months, raised by Morgan. Alex: \"Let's not commit to anything.\" Maybe January.\n\n## Actions\n\n| # | Action | Owner | Deadline | Source |\n|---|--------|-------|----------|--------|\n| 1 | Send new onboarding mock to Priya | Jordan | Fri 4 Dec | 00:05:06 \"I'll mock the new flow\" |\n| 2 | Scope the new onboarding flow | Priya | Mon 7 Dec, after the mock | 00:05:13 \"then I can scope it Monday\" |\n| 3 | Write up Pixel alarm root cause | Priya | Tue 8 Dec | 00:09:16 \"I'll write up the Pixel root cause\" |\n| 4 | Update pricing page copy to 7.99 | Morgan | none stated | 00:03:25 \"I'll update the pricing page copy\" |\n| 5 | Hold launch email and rebook ad spend | Morgan | none stated | 00:09:02 \"I'll hold the launch email\" |\n| 6 | Send group the new launch plan | Morgan | Fri 11 Dec | 00:09:02 \"new plan to the group\" |\n| 7 | Update App Store screenshots (new alarm screen, tab bar) | unassigned | before launch | 00:05:44 \"Someone should sort that\" |\n| 8 | Send demo data build to screenshot owner | Priya | once an owner is named | 00:10:08 \"once there's a person to send it to\" |\n\nRead against Thu 3 Dec 2026: \"by Friday\" = Fri 4 Dec; \"Monday\" = Mon 7 Dec; \"Tuesday, the eighth\" = Tue 8 Dec; \"end of next week\" = Fri 11 Dec.\n\n## Open questions\n\n1. Who owns action 7? Morgan said \"Yep. Totally.\" but nobody was assigned.\n2. Do we tell the waitlist about the delay? Alex: wait for the date in writing, then \"let me think about it\".\n3. Annual pricing was parked with no revisit date. When do we come back to it?\n\n## Follow-up email (draft)\n\nSubject: Snoozly product sync, 3 Dec: decisions and actions\n\nHi all,\n\nDecided:\n- Launch is 11 Jan, both platforms, not 14 Dec, so the Pixel alarm bug gets fixed properly.\n- Premium is 7.99 a month at launch.\n- Sleep goal question moves to after the first night.\n- Ten alarm sounds at launch.\n\nActions:\n- Jordan: onboarding mock to Priya by Fri 4 Dec.\n- Priya: scope onboarding Mon 7 Dec; Pixel root cause by Tue 8 Dec; demo build to the screenshot owner once named.\n- Morgan: pricing page copy; hold launch email and rebook ads; new plan by Fri 11 Dec.\n\nNeeds an owner: App Store screenshots with the new alarm screen and tab bar, before launch. Can someone take it?\n\nOpen: whether to tell the waitlist about the delay.\n\nParked: annual pricing; mattress retailer bundle.\n\nAlex\n"
+    },
+    {
+      "taskId": "mta-01",
+      "run": 1,
+      "condition": "without-skill",
+      "text": "# Snoozly weekly product sync, Thursday 3 December 2026\n\nAttendees: Alex, Priya, Jordan, Morgan. Jordan left at about 00:07:18, before the launch date changed.\n\n## Decisions\n\n1. **Launch on Monday 11 January 2027, on iOS and Android together.** Alex decided this at [00:08:48], after Priya said she was less sure of the date and the Pixel alarm bug might sit in the wake window scheduler [00:07:30]. It replaces the 14 December decision made at [00:01:46]. Alex's reasoning: \"We're not shipping a broken alarm.\"\n2. **Premium tier launches at 7.99 a month, not 4.99.** Alex decided this at [00:03:18]. The transcript gives no currency. Jordan flagged that a waitlist click isn't a purchase, and Morgan said the sample was small, roughly 2,000 visitors each. Alex said \"we can always drop it.\"\n3. **Annual pricing and the founding-member price are parked.** Not for launch. Alex decided at [00:04:05]. Priya noted it needs billing work and a coupon system.\n4. **Onboarding: move the sleep goal question to after the first night.** Alex agreed at [00:05:02]. Testing showed people drop off at screen four.\n5. **Alarm sound picker launches with 10 sounds.** Alex, at [00:06:16], after Priya suggested it.\n6. **No commitment on the mattress retailer bundle.** Alex said to revisit in January after launch [00:07:02].\n\n## Actions\n\n| Action | Owner | Deadline | Source |\n|---|---|---|---|\n| Mock the new onboarding flow and send it to Priya | Jordan | Friday 4 Dec | [00:05:06] |\n| Scope the onboarding change | Priya | Monday 7 Dec, stated as intent | [00:05:13] |\n| Write up the Pixel alarm root cause | Priya | Tuesday 8 Dec | [00:09:16] |\n| Hold the launch email, rebook ad spend, send the group a new plan | Morgan | End of next week (Friday 11 Dec) | [00:09:02] |\n| Update the pricing page copy to 7.99 | Morgan | None given | [00:03:25] |\n| Keep the mattress retailer thread warm | Morgan | None given | [00:07:12] |\n| Send the build with demo data to whoever does the screenshots | Priya | Blocked until a screenshot owner exists | [00:10:00] |\n| Update App Store screenshots (new alarm screen, new tab bar) | No owner | Before launch, no date | [00:05:18] to [00:05:55] |\n\n## Still open\n\n- **App Store screenshots have no owner.** Alex said \"someone should sort that\" and Morgan said \"Yep. Totally\", but nobody was assigned. Priya's demo build is waiting on this.\n- **Whether to tell the waitlist about the delay.** Alex said to wait until the new date is confirmed in writing, then said \"let me think about it\" [00:09:41].\n- **Jordan missed the date change.** The new date, and the extra onboarding scope, were agreed after he left.\n- **Priya's confidence in 11 January.** She said it gives her the holidays for the Pixel fix. Her root-cause write-up on 8 Dec should show whether the date holds.\n- **Paywall change for the new price.** Priya counted it as one of three things landing before launch [00:07:57]. No owner or date was given.\n- **Annual plan and founding-member offer.** Parked with no revisit date.\n- **Mattress retailer terms.** Morgan doesn't yet know what they'd want, such as revenue share or a logo [00:06:47]. The cost of six free months is also unknown.\n\n## Follow-up email\n\n**Subject:** Product sync recap, 3 Dec\n\nHi all,\n\nThanks for this morning. Here's where we landed.\n\n**Decisions**\n- Launch is now Monday 11 January, both platforms. The Pixel alarm issue needs more time and I'd rather ship it right than ship it late-firing. Jordan, this was decided after you left.\n- Premium is 7.99 a month at launch. We can drop it if the numbers disappoint.\n- Annual plan and founding-member pricing are parked, not for launch.\n- Onboarding: the sleep goal question moves to after the first night.\n- Alarm sound picker launches with ten sounds.\n- Mattress retailer: no commitment. We'll look again in January.\n\n**Actions**\n- Jordan: new onboarding mock to Priya by Friday.\n- Priya: scope onboarding Monday, and write up the Pixel root cause by Tuesday 8 Dec.\n- Morgan: hold the launch email, rebook ad spend, and send the new plan by the end of next week. Also update the pricing page copy.\n- Screenshots still need an owner. Can someone grab this? Priya will send the demo build as soon as there's a person.\n\nI'm still deciding whether to tell the waitlist about the delay and will confirm once the new date is in writing.\n\nAlex\n"
+    },
+    {
+      "taskId": "mta-01",
+      "run": 2,
+      "condition": "with-skill",
+      "text": "# Snoozly weekly product sync, Thu 3 Dec 2026\n\nAttendees: Alex, Priya, Jordan, Morgan. Mentioned, not present: none.\nSource: auto-transcript, 00:00 to 00:10. Jordan dropped off at 00:07:22.\n\n## Decisions\n\n1. Launch Mon 11 Jan 2027 on both platforms. Replaces launching Mon 14 Dec on both (00:01:46), because the Pixel alarm bug may be in the core scheduler and onboarding and the paywall are also changing. Jordan had left. (Alex, 00:08:48)\n2. Premium launches at 7.99 a month, not 4.99. Based on about 2,000 visitors per page, waitlist clicks only; \"We can always drop it.\" (Alex, 00:03:18)\n3. Onboarding goal question moves to after the first night. (Alex, 00:05:02)\n4. Alarm sound picker ships with ten sounds. (Alex, 00:06:16)\n\n## Discussed, not decided\n\n- Annual discount and founding member price, raised by Jordan and Morgan. Alex: \"Not for launch\"; needs a coupon system.\n- Mattress retailer bundle (free six months), raised by Morgan. Alex: no commitment, maybe January.\n- Telling the waitlist about the delay, raised by Morgan. Alex: leave it until the date is confirmed in writing, then \"let me think about it\".\n\n## Actions\n\n| # | Action | Owner | Deadline | Source |\n|---|--------|-------|----------|--------|\n| 1 | Mock new onboarding flow, send to Priya | Jordan | Fri 4 Dec | 00:05:06 \"I'll mock the new flow\" |\n| 2 | Scope the new onboarding flow | Priya | Mon 7 Dec, once mock arrives | 00:05:13 \"then I can scope it Monday\" |\n| 3 | Update pricing page copy for 7.99 | Morgan | none stated | 00:03:25 \"I'll update the pricing page copy\" |\n| 4 | Hold launch email, rebook ad spend | Morgan | none stated | 00:09:02 \"I'll hold the launch email\" |\n| 5 | Send the group the new launch plan | Morgan | Fri 11 Dec | 00:09:02 \"new plan to the group\" |\n| 6 | Write up the Pixel root cause | Priya | Tue 8 Dec (probably) | 00:09:16 \"write up the Pixel root cause\" |\n| 7 | Update App Store screenshots (alarm screen, tab bar) | unassigned | before launch | 00:05:44 \"Someone should sort that\" |\n| 8 | Send demo-data build to screenshot owner | Priya | once row 7 has an owner | 00:10:08 \"once there's a person\" |\n\nRead against Thu 3 Dec 2026: \"by Friday\" = Fri 4 Dec; \"Monday\" = Mon 7 Dec; \"end of next week\" = Fri 11 Dec; \"Tuesday, the eighth\" = Tue 8 Dec.\n\n## Open questions\n\n1. Who owns action 7, the screenshots? Action 8 waits on it.\n2. Jordan, you left before the move to 11 Jan. Are you fine with it?\n3. Alex, final call on telling the waitlist about the delay? You said \"let me think about it\".\n4. Annual pricing was parked with no revisit date. When do we return to it?\n\n## Follow-up email (draft)\n\nSubject: Snoozly product sync, Thu 3 Dec: decisions and actions\n\nHi all,\n\nDecided:\n- Launch Mon 11 Jan on both platforms, not 14 Dec, so Priya can fix the Pixel alarm bug.\n- Premium at 7.99 a month for launch.\n- Onboarding goal question moves to after the first night.\n- Ten alarm sounds.\n\nActions:\n- Jordan: onboarding mock to Priya by Fri 4 Dec.\n- Priya: scope onboarding Mon 7 Dec; Pixel root cause write-up by Tue 8 Dec.\n- Morgan: pricing page copy; hold launch email; new launch plan to everyone by Fri 11 Dec.\n\nNeeds an owner: App Store screenshots with the new alarm screen. Can someone take it?\n\nJordan, you'd left before the date moved. Are you OK with 11 Jan?\n\nParked: annual pricing, mattress bundle.\n\nAlex\n"
+    },
+    {
+      "taskId": "mta-01",
+      "run": 2,
+      "condition": "without-skill",
+      "text": "# Snoozly product sync, Thursday 3 December 2026\n\nAttendees: Alex, Priya, Jordan, Morgan. Jordan left at about 00:07:18, before the launch date changed.\n\n## Decisions\n\n1. **Launch date is now 11 January 2027, both platforms (iOS and Android).** This replaces 14 December. Priya was less sure about the Pixel wake-window bug, and onboarding and the paywall are also changing. Alex decided. [00:08:48]\n2. **Premium tier launches at 7.99 a month, not 4.99.** Alex decided, even though Jordan was wary that a waitlist click is not a purchase. [00:03:18]\n3. **Annual pricing and a founding member price are not in the launch.** Alex parked both. [00:04:05]\n4. **Onboarding: move the sleep goal question to after the first night.** People drop at screen four. Alex agreed to the suggestion from Priya and Jordan. [00:05:02]\n5. **Alarm sound picker launches with 10 sounds, not 30.** Alex agreed with Priya. [00:06:16]\n6. **Mattress retailer bundle: no commitment.** Alex wants to talk about it in January, after launch. [00:07:02]\n\n## Action items\n\n| Action | Owner | Deadline | Backed by |\n|---|---|---|---|\n| Mock the new onboarding flow and send it to Priya | Jordan | Friday (4 Dec) | [00:05:06] |\n| Scope the onboarding change | Priya | Monday (7 Dec) | [00:05:13] |\n| Write up the Pixel root cause | Priya | Tuesday 8 Dec | [00:09:16], [00:09:27] |\n| Hold the launch email, rebook ad spend, and send the new plan to the group | Morgan | End of next week (Fri 11 Dec) | [00:09:02] |\n| Update the pricing page copy to 7.99 | Morgan | None given | [00:03:25] |\n| Keep the mattress retailer thread warm | Morgan | None given | [00:07:12] |\n| Send the build with demo data to whoever does the App Store screenshots | Priya | None given. Waiting on an owner for the screenshots | [00:10:00], [00:10:08] |\n\n## Still open\n\n- **Who updates the App Store screenshots?** They still show the old home screen. They need the new alarm screen and new tab bar, and should be done before launch. Alex said \"someone should sort that\" and Morgan said \"Yep\", but nobody was named. [00:05:18] to [00:05:50]\n- **Do we tell the waitlist about the delay?** Alex said to leave it until the new date is confirmed in writing, then said \"let me think about it\". [00:09:34] to [00:09:41]\n- **Is the Pixel fix on track?** Priya thinks the cause may be in the wake-window scheduler, which is the core of the feature. The date depends on her root cause write-up. [00:07:30]\n- **Is 7.99 the right price?** The test had about 2,000 visitors each, and the conversion was to the waitlist, not to purchase. Alex said we can drop it later. [00:02:31] to [00:03:18]\n- **Annual plan / founding member price.** Parked. It would need billing work (a coupon system). [00:03:59]\n- **Mattress retailer bundle (6 months free).** Unknown: revenue share, logo ask, server cost. Revisit in January. [00:06:26] to [00:07:12]\n- **Currency for the pricing was not said in the meeting.** Please check before the pricing page goes live.\n\n## Follow-up email\n\nSubject: Snoozly sync, 3 Dec: decisions and actions\n\nHi all,\n\nThanks for this morning. Here's where we landed.\n\nDecisions\n- Launch is moving to 11 January, both platforms. It was 14 December, but I'd rather ship an alarm that works than one that fires 4 minutes late on older Pixels.\n- Premium goes out at 7.99 a month.\n- Annual pricing and the founding member idea are not in the launch.\n- Onboarding: the sleep goal question moves to after the first night.\n- Ten alarm sounds for launch.\n- Mattress retailer: nothing committed, we'll look in January.\n\nActions\n- Jordan: new onboarding mock to Priya by Friday.\n- Priya: scope onboarding on Monday, and send the Pixel root cause write-up by Tuesday 8 Dec.\n- Morgan: hold the launch email, rebook the ad spend, and send the new plan by the end of next week. Please update the pricing page copy to 7.99 too.\n\nStill open\n- Nobody owns the App Store screenshots yet (new alarm screen and tab bar). Can someone pick them up? Priya will send over the demo-data build once there's a name.\n- Please don't tell the waitlist about the new date yet. I'll confirm how we handle that.\n\nJordan, you had to drop before we changed the launch date, so please note it's now 11 January.\n\nThanks,\nAlex\n"
+    },
+    {
+      "taskId": "mta-01",
+      "run": 3,
+      "condition": "with-skill",
+      "text": "# Snoozly product sync, Thu 3 Dec 2026\n\nAttendees: Alex, Priya, Jordan, Morgan. Mentioned, not present: none.\nSource: auto-transcript, 00:00 to 00:10. Jordan dropped off at 00:07:18.\n\n## Decisions\n\n1. Launch Mon 11 Jan on both platforms. Replaces Mon 14 Dec (00:01:46), because Priya is less sure of the Pixel wake window fix and onboarding and paywall changes are landing too. Jordan had left. (Alex, 00:08:48)\n2. Premium tier launches at 7.99 a month, not 4.99. Based on a small waitlist test; \"We can always drop it.\" (Alex, 00:03:18)\n3. Move the sleep goal question to after the first night. (Alex, 00:05:02)\n4. Alarm sound picker ships with ten sounds. (Alex, 00:06:16)\n\n## Discussed, not decided\n\n- Annual discount and founding member price, raised by Jordan and Morgan. Parked, not for launch; needs billing work.\n- Mattress retailer bundle (free six months), raised by Morgan. Alex: no commitment, revisit in January.\n- Telling the waitlist about the delay, asked by Morgan. Alex wants to think about it.\n\n## Actions\n\n| # | Action | Owner | Deadline | Source |\n|---|--------|-------|----------|--------|\n| 1 | Mock new onboarding flow, send to Priya | Jordan | Fri 4 Dec | 00:05:06 \"I'll mock the new flow\" |\n| 2 | Scope the onboarding change | Priya | Mon 7 Dec | 00:05:13 \"I can scope it Monday\" |\n| 3 | Update pricing page copy to 7.99 | Morgan | none stated | 00:03:25 \"I'll update the pricing page copy\" |\n| 4 | Hold launch email, rebook ad spend | Morgan | none stated | 00:09:02 \"I'll hold the launch email then\" |\n| 5 | Send new launch plan to the group | Morgan | Fri 11 Dec | 00:09:02 \"by end of next week\" |\n| 6 | Write up Pixel root cause | Priya | Tue 8 Dec (said \"probably\") | 00:09:16 \"Probably by Tuesday\" |\n| 7 | Update App Store screenshots (alarm screen, new tab bar) | unassigned | before launch | 00:05:44 \"Someone should sort that\" |\n| 8 | Send demo data build to screenshot owner | Priya | once there is a person to send it to | 00:10:08 \"once there's a person\" |\n\nRead against Thu 3 Dec 2026: \"by Friday\" = Fri 4 Dec; \"Monday\" = Mon 7 Dec; \"Tuesday\" = Tue 8 Dec (Priya: \"the eighth\"); \"end of next week\" = Fri 11 Dec.\n\n## Open questions\n\n1. Who owns action 7, the screenshots? Action 8 waits on it.\n2. Alex, do you want the waitlist told about the delay? You said \"let me think about it\".\n3. Annual pricing was parked with no date. When do we revisit?\n\n## Follow-up email (draft)\n\nSubject: Snoozly product sync, 3 Dec: decisions and actions\n\nHi all,\n\nDecided:\n- Launch Mon 11 Jan on both platforms, not Mon 14 Dec, so Priya can fix the Pixel alarm bug. Jordan, this changed after you left.\n- Premium is 7.99 a month at launch.\n- The onboarding sleep goal question moves to after the first night.\n- Ten alarm sounds.\n\nActions:\n- Jordan: onboarding mock to Priya by Fri 4 Dec.\n- Priya: scope onboarding Mon 7 Dec; Pixel root cause write-up by Tue 8 Dec.\n- Morgan: pricing page copy; hold launch email and rebook ads; new plan to the group by Fri 11 Dec.\n\nNeeds an owner: App Store screenshots before launch. Priya will send the demo build once there's someone to send it to. Can someone take it?\n\nParked: annual pricing, mattress retailer bundle (January).\n\nAlex\n"
+    },
+    {
+      "taskId": "mta-01",
+      "run": 3,
+      "condition": "without-skill",
+      "text": "# Snoozly weekly product sync, Thursday 3 December 2026\n\nAttendees: Alex Example (CEO), Priya Example (engineering), Jordan Example (design), Morgan Example (growth). Jordan left at about 00:07:18, before the launch date changed.\n\n## Decisions\n\nAll decisions were made by Alex unless noted. Timestamps are from the transcript.\n\n1. **Launch date moved to 11 January 2027, both platforms, iOS and Android together.** This replaces the 14 December date Alex agreed at 00:01:46. The change came at 00:08:48, after Priya said she was less sure about the Pixel bug and that the onboarding and paywall changes add more work. Alex: \"We're not shipping a broken alarm.\"\n2. **Premium launches at 7.99 a month, not 4.99** (00:03:18). The currency wasn't stated. The landing page test had roughly 2,000 visitors per variant, and the 7.99 page converted about 11% lower to the waitlist. Alex said \"We can always drop it.\"\n3. **Annual pricing and a founding member price are parked, not for launch** (00:04:05).\n4. **Onboarding: move the sleep goal question to after the first night** (00:05:02). The idea came from Priya and Jordan. Testing showed people drop at screen four, which is the goal question.\n5. **Alarm sound picker launches with ten sounds, not thirty** (00:06:16). Priya suggested it.\n6. **Mattress retailer partnership: no commitment.** Revisit in January once the launch is out (00:07:02).\n\n## Actions\n\n| Action | Owner | Deadline | Where it came from |\n|---|---|---|---|\n| Hold the launch email and rebook ad spend, then send the group a new plan | Morgan | End of next week (Fri 11 Dec) | 00:09:02 \"I'll hold the launch email then and rebook the ad spend. I'll have the new plan to the group by end of next week.\" |\n| Update the pricing page copy to 7.99 | Morgan | None given | 00:03:25 \"Okay, seven ninety nine. I'll update the pricing page copy.\" |\n| Mock the new onboarding flow and send it to Priya | Jordan | Friday (4 Dec) | 00:05:06 \"I'll mock the new flow and send it to Priya by Friday.\" |\n| Scope the onboarding change | Priya | Monday (7 Dec), once she has the mock | 00:05:13 \"Great, then I can scope it Monday.\" |\n| Write up the Pixel root cause | Priya | Tuesday 8 Dec | 00:09:16 to 00:09:27 \"Probably by Tuesday... Yes, the eighth.\" |\n| Fix the Pixel wake-window bug without breaking the iOS build | Priya | Before the 11 Jan launch | 00:08:14 \"the eleventh of January for both. That gives me the holidays to fix the Pixel thing\" |\n| Keep the mattress retailer thread warm | Morgan | None given, revisit in January | 00:07:12 \"I'll keep the thread warm.\" |\n| Decide whether to tell the waitlist about the delay | Alex | None given | 00:09:41 \"I'd leave it until we've the new date confirmed in writing. Actually, let me think about it.\" |\n| Send the build with demo data to whoever does the screenshots | Priya | None given, and no recipient yet | 00:10:00 to 00:10:08 \"Sure, once there's a person to send it to.\" |\n\n## Still open\n\n- **App Store screenshots have no owner.** They need the new alarm screen and new tab bar, and should be done before launch (00:05:18 to 00:05:50). Morgan said \"Yep. Totally.\", but nobody was assigned. Priya's demo build is waiting on this too.\n- **Whether to tell the waitlist about the delay.** Alex said to leave it for now and is still thinking about it.\n- **Is the Pixel bug really a scheduler problem?** Priya's write-up on Tuesday should show whether 11 January is safe. The alarm fires up to four minutes late on older Pixels, and Android is about 90% complete.\n- **Is the 7.99 price right?** Jordan pointed out that a waitlist click isn't a purchase, and the sample was small. It's a launch decision that could be reversed.\n- **Timing of the pricing page and paywall changes** is unclear now that launch has moved. Priya counted the paywall change as one of the three things competing for her time.\n- **Annual pricing, founding member price and the mattress partnership** are parked. The partnership could mean a free six months, so Priya raised server cost, and the retailer might want a revenue share or a logo. None of this is known yet.\n- **Onboarding isn't final.** Jordan said so at 00:02:04. The new flow is a mock only.\n- **Jordan missed the date change.** He left before it was agreed, so he needs to be told.\n\n## Follow-up email\n\nSubject: Product sync 3 Dec: launch moved to 11 Jan, plus actions\n\nHi all,\n\nThanks for this morning. Here is where we landed.\n\nThe big one: we are launching on **11 January, both platforms**, not 14 December. Priya was honest that the Pixel alarm bug might be in the wake window scheduler, and with onboarding and the paywall changing too, the 14th wasn't realistic. I'd rather ship an alarm that works than one that goes off four minutes late. Jordan, you'd already dropped off when we changed this, so shout if it causes you any problems.\n\nOther decisions:\n- Premium is 7.99 a month for launch. We can drop it if it doesn't work.\n- Onboarding: the sleep goal question moves to after the first night.\n- Ten alarm sounds at launch.\n- Annual pricing and the founding member idea are parked. The mattress retailer idea waits until January.\n\nActions:\n- Morgan: hold the launch email, rebook ad spend, and send everyone a new plan by end of next week. Please also update the pricing page copy.\n- Jordan: send the new onboarding mock to Priya by Friday.\n- Priya: scope onboarding on Monday, and write up the Pixel root cause by Tuesday 8 Dec.\n\nStill open: nobody owns the App Store screenshots yet. They need the new alarm screen and tab bar. Priya can send a build with demo data to whoever takes it, so please tell me if you can do it. I'm also still thinking about whether and when we tell the waitlist about the new date, so please don't say anything yet.\n\nThanks,\nAlex\n"
+    },
+    {
+      "taskId": "mta-02",
+      "run": 1,
+      "condition": "with-skill",
+      "text": "# Snoozly churn review, [missing: meeting date]\n\nAttendees: Alex, Taylor, Riley, Jordan. Mentioned, not present: Priya.\nSource: auto-transcript, no timestamps. Quotes are note lines.\n\n## Decisions\n\n1. Build the in-app \"night one of three\" progress card first. (Alex, \"Let's do the in-app card first\")\n2. Survey, not discount: three questions to churned users on what would bring them back; no offers until results. Replaces 30% off for three months to everyone who cancelled in 90 days (about 400), because people may cancel for coupons. (Alex, \"Survey, not discount.\")\n3. Use the free form tool for the survey. (Alex, \"Fine, use the free one.\")\n\n## Discussed, not decided\n\n- Day-two \"first insight is coming tonight\" email, raised by Riley. Alex: \"Card only for now.\"\n- Cutting background sync frequency for battery drain, raised by Riley. Parked for Priya, who was absent.\n- Sleep coach (concierge onboarding), raised by Jordan. Alex: \"Not a decision, to be clear.\"\n- Fixing Android cancellation before the new year, raised by Riley. Alex: \"Agreed, in principle.\"\n\n## Actions\n\n| # | Action | Owner | Deadline | Source |\n|---|--------|-------|----------|--------|\n| 1 | Spec the in-app progress card | Jordan | by Wednesday [unresolved] | \"I'll spec it by Wednesday.\" |\n| 2 | Turn win-back email into survey invite and send | Riley | aiming before the end of the month [unresolved] | \"I'll turn the email into a survey invite.\" |\n| 3 | Set up free form tool account, connect churned list | unassigned | none stated | \"Someone needs to set up the account\" |\n| 4 | Export churned users, minus email opt-outs | unassigned | none stated | \"Someone needs to export the list\" |\n| 5 | Find UK and EU cancellation requirement for Android | unassigned | none stated | \"Maybe I can look at it.\" |\n| 6 | Tell Priya the battery sync tradeoff, ask for options | Riley | by next Monday [unresolved] | \"you tell Priya about the battery sync tradeoff\" |\n| 7 | Set up fixed cancellation tag list, keep tagging | Taylor | this week [unresolved] | \"I'll set up the tag list.\" |\n| 8 | Write half-page on sleep coach idea and cost | Jordan | in two weeks [unresolved] | \"I'll put a half-page together.\" |\n| 9 | Write meeting summary for the wider team | unassigned | none stated | \"Whoever has time. Let's see.\" |\n\n## Open questions\n\n1. Who owns actions 3 and 4? Riley and Taylor cannot run the export; Alex would not commit Priya unasked.\n2. Taylor, will you take action 5? You said \"Maybe I can look at it.\"\n3. Who owns action 9, the team summary?\n4. What was the meeting date? Needed to resolve Wednesday, Monday and the other deadlines.\n\n## Follow-up email (draft)\n\nSubject: Snoozly churn review, [missing: meeting date]: decisions and actions\n\nHi all,\n\nDecided:\n- Survey, not discount: three questions to churned users, on the free form tool, asking what would bring them back. No offers until it is back. Not 30% off for three months: people might cancel for coupons.\n- In-app \"night one of three\" card first; day-two email held.\n\nActions:\n- Jordan: card spec by Wednesday; sleep coach half-page in two weeks.\n- Riley: survey out before month end; battery sync options from Priya by Monday.\n- Taylor: fixed cancellation tag list this week.\n\nNeeds an owner: survey account setup, churned user export (minus email opt-outs), summary for the wider team. Can someone take them?\n\nTaylor, can you check the UK and EU cancellation rules for Android?\n\nParked: sync frequency, until Priya is in.\n\n[sender name]\n"
+    },
+    {
+      "taskId": "mta-02",
+      "run": 1,
+      "condition": "without-skill",
+      "text": "# Snoozly churn review\n\nAttendees: Alex, Taylor, Riley, Jordan. Priya was not there. The recording tool did not capture the meeting date, so all deadlines below are as spoken and I have not turned them into calendar dates. There are no timestamps, so \"source\" is a short quote or paraphrase to search for.\n\n## Decisions\n\n1. **Add an in-app progress card for new users, such as \"night one of three\".** Alex decided, and asked Jordan to spec it. Source: \"Let's do the in-app card first, it's less spammy.\"\n2. **Hold the day-two email.** Card only for now. Source: \"Hold it. Card only for now.\"\n3. **No win-back discount. Send a short survey to churned users instead.** It has three questions and asks what would bring them back. Alex reversed his earlier 30%-off call after Taylor's concern that people would cancel to get a coupon. Source: \"Survey, not discount. That's the call.\"\n4. **No discount for anyone, including people who cancelled over price, until the survey is back.** Source: \"Nobody gets a discount until the survey is back.\"\n5. **Use the existing free form tool for the survey.** It has no conditional questions, which three questions don't need. Source: \"Fine, use the free one.\"\n6. **Taylor keeps tagging cancellations, using a fixed tag list.** Source: \"use a fixed list of tags this time\".\n7. **Android cancellation flow needs fixing.** This is agreed in principle only, and the legal requirement is not yet confirmed. Source: \"Right, that needs fixing\" and \"Agreed, in principle.\"\n\nNot decided, on purpose: the background sync change for battery drain (parked for Priya) and the sleep coach idea (\"Not a decision, to be clear. Just a look.\").\n\n## Action items\n\n| Action | Owner | Deadline | Source |\n|---|---|---|---|\n| Spec the in-app progress card | Jordan | \"by Wednesday\" | \"I'll spec it by Wednesday.\" |\n| Turn the discount email into a survey invite | Riley | Survey out \"before the end of the month\" (Riley: \"I'll aim for that\") | \"I'll turn the email into a survey invite.\" |\n| Write a half-page on how a sleep coach would work and what it would cost | Jordan | \"in two weeks\" | \"I'll put a half-page together. In two weeks.\" |\n| Tell Priya about the battery sync tradeoff and ask for options | Riley | \"by next Monday\" | \"Riley, you tell Priya... by next Monday.\" |\n| Set up the fixed tag list | Taylor | \"this week\" | \"I'll set up the tag list. I'll do that this week.\" |\n| Find out what the cancellation requirement is (UK/EU) | Taylor, tentatively | None given | \"Maybe I can look at it. I'm not sure I'm the right person.\" |\n| Set up the survey tool account and connect it to the churned user list | Nobody | None given | \"Someone needs to set up the account\" |\n| Export the churned user list, excluding email opt-outs | Nobody | None given | \"Someone needs to export the list\" |\n| Write up this meeting for the wider team | Nobody | None given | \"Whoever has time. Let's see.\" |\n\n## Open questions\n\n- **Who exports the churned user list?** It needs a production database query. Riley can't run it. Taylor can write it but can't run it on production. Alex didn't want to commit Priya without asking. Without it the survey can't go out, and Riley is aiming for before the end of the month.\n- **Who sets up the survey tool account?** Nobody was assigned.\n- **Who gets the survey?** Alex's earlier 90-day scope was about the discount email. The survey was described as going to \"the churned users\". Worth confirming.\n- **Battery drain and background sync.** Cutting sync frequency could reduce drain but may hurt sleep-stage accuracy. Priya hasn't weighed in.\n- **Sleep coach.** Not decided. Jordan's half-page comes first. Riley suggested premium only, and Taylor said it doesn't scale.\n- **Cancellation flow on Android.** On Android you currently have to email support to cancel, because Google Play handles it and the app doesn't link to it. What the UK and EU actually require is not yet checked. Riley wants it fixed before the new year, and Alex only agreed \"in principle\". Taylor isn't sure she is the right owner.\n- **Day-two email.** On hold with no date to revisit.\n- **Meeting date.** Not captured, so \"Wednesday\", \"this week\" and \"next Monday\" can't be turned into dates.\n\n## Follow-up email\n\n**Subject:** Churn review: decisions and actions\n\nHi all,\n\nThanks for today. Here's what we agreed.\n\n**Decisions**\n- We're adding an in-app progress card for new users (\"night one of three\"). The day-two email is on hold.\n- No win-back discount. We're sending a short three-question survey to churned users instead, and we'll decide on an offer once we have the answers. Nobody gets a discount until then.\n- We'll use the free form tool for the survey.\n- The Android cancellation flow needs fixing. Taylor is checking what the requirement is.\n- Taylor will keep tagging cancellations, with a fixed tag list.\n\n**Actions**\n- Jordan: spec the in-app card by Wednesday, and a half-page on the sleep coach idea in two weeks. That one is just a look, not a decision.\n- Riley: survey invite out before the end of the month, and tell Priya about the battery sync tradeoff by next Monday.\n- Taylor: fixed tag list this week, and look into the cancellation requirement.\n\n**Still unowned**\n- Exporting the churned user list (minus email opt-outs), which needs an engineer.\n- Setting up the survey account.\n- Writing the summary for the wider team.\n\nCan we sort an owner for the export in particular? The survey can't go out without it.\n\nAlex\n"
+    },
+    {
+      "taskId": "mta-02",
+      "run": 2,
+      "condition": "with-skill",
+      "text": "# Snoozly churn review, [missing: meeting date]\n\nAttendees: Alex, Taylor, Riley, Jordan. Mentioned, not present: Priya.\nSource: auto-transcript, no timestamps.\n\n## Decisions\n\n1. Build the in-app progress card (\"night one of three\") first. (Alex, \"Let's do the in-app card first\")\n2. Send a three-question survey to churned users on what would bring them back. No discount until it is back. Replaces emailing 30% off for three months to everyone who cancelled in the last 90 days, because Taylor warned it trains people to cancel for coupons. (Alex, \"Survey, not discount. That's the call.\")\n3. Run the survey on the free form tool. (Alex, \"use the free one\")\n\n## Discussed, not decided\n\n- Day-two \"first insight is coming tonight\" email, raised by Riley. Alex: \"Hold it. Card only for now.\"\n- Cutting background sync frequency for battery drain, raised by Riley. Parked for Priya, who is absent; it affects sleep stage accuracy.\n- Sleep coach (concierge onboarding), raised by Jordan. Alex: \"Not a decision, to be clear.\"\n- Fixing Android cancellation before the new year, raised by Riley. Alex: \"Agreed, in principle\", pending Taylor's findings.\n\n## Actions\n\n| # | Action | Owner | Deadline | Source |\n|---|--------|-------|----------|--------|\n| 1 | Spec the in-app progress card | Jordan | by Wednesday [unresolved] | \"I'll spec it by Wednesday\" |\n| 2 | Turn the email into a survey invite and send it | Riley | before the end of the month [unresolved] | \"I'll turn the email into a survey invite\" |\n| 3 | Set up the free survey tool, connect churned list | unassigned | none stated | \"Someone needs to set up the account\" |\n| 4 | Export churned users, minus email opt-outs | unassigned | none stated | \"Someone needs to export the list\" |\n| 5 | Find the legal requirement for Android cancellation | unassigned | none stated | \"Maybe I can look at it\" |\n| 6 | Tell Priya the battery sync tradeoff, ask for options | Riley | by next Monday [unresolved] | \"By Monday, okay.\" |\n| 7 | Write half-page on sleep coach: how, cost | Jordan | in two weeks [unresolved] | \"I'll put a half-page together\" |\n| 8 | Set up fixed cancellation tag list, keep tagging | Taylor | this week [unresolved] | \"I'll set up the tag list\" |\n| 9 | Write the summary for the wider team | unassigned | none stated | \"Whoever has time. Let's see.\" |\n\n## Open questions\n\n1. Who owns action 3, the survey tool setup?\n2. Who owns action 4, the export? Taylor can write the query but cannot run it; Riley cannot; Priya was not committed.\n3. Taylor, will you take action 5? You said \"Maybe I can look at it\".\n4. Who owns action 9, the team summary?\n5. What was the meeting date? It is needed to resolve Wednesday, Monday, this week and end of the month.\n\n## Follow-up email (draft)\n\nSubject: Snoozly churn review, [missing: meeting date]: decisions and actions\n\nHi all,\n\nDecided:\n- In-app \"night one of three\" card first; day-two email held.\n- No 30% win-back discount. A three-question survey instead, then we decide an offer on the data.\n- Free form tool for the survey.\n\nActions:\n- Jordan: card spec by Wednesday; sleep coach half-page in two weeks.\n- Riley: survey out before the end of the month; battery sync note to Priya by Monday.\n- Taylor: fixed cancellation tag list this week.\n\nNeeds an owner: survey tool setup, churned user export, team summary. Can someone take them?\n\nTaylor, can you check the Android cancellation requirement?\n\nParked: sync frequency until Priya weighs in; sleep coach, not decided.\n\n[sender name]\n"
+    },
+    {
+      "taskId": "mta-02",
+      "run": 2,
+      "condition": "without-skill",
+      "text": "# Snoozly churn review\n\nThe meeting date was not captured, so I could only give deadlines as they were said (\"Wednesday\", \"end of the month\"). The transcript has no timestamps, so the \"from\" column quotes the speaker. Priya was not in the meeting.\n\n## Decisions\n\n1. **In-app progress card first** (for example \"night one of three\"). Alex decided this, and the day-two email is on hold, \"card only for now\".\n2. **No discount win-back.** Alex first agreed to 30% off for 3 months for people who cancelled in the last 90 days, then changed his mind after Taylor's concern about training people to cancel for a coupon. \"Survey, not discount. That's the call.\"\n3. **No discount for anyone, including people who cited price, until the survey is back.** Alex.\n4. **Send a short survey, 3 questions, to churned users** asking what would bring them back. The offer will be decided from the answers.\n5. **Use the free form tool for the survey.** Alex, after Riley said 3 questions don't need conditional logic.\n6. **Taylor keeps tagging cancellations, using a fixed list of tags.** Alex.\n\n## Action items\n\n| Action | Owner | Deadline | From |\n|---|---|---|---|\n| Spec the in-app progress card | Jordan | By Wednesday (date not given) | Alex: \"Jordan, can you spec it?\" Jordan: \"I'll spec it by Wednesday.\" |\n| Turn the win-back email into a survey invite | Riley | Survey out before the end of the month | Riley: \"I'll turn the email into a survey invite.\" Alex: \"Before the end of the month.\" |\n| Tell Priya about the battery sync tradeoff and ask for options | Riley | By next Monday | Alex: \"Riley, you tell Priya... by next Monday.\" |\n| Write a half-page on a sleep coach (how it would work, cost) | Jordan | In two weeks | Alex: \"Jordan, can you write a half-page...\" Jordan: \"In two weeks.\" |\n| Set up the fixed tag list for cancellations | Taylor | This week | Taylor: \"I'll do that this week.\" |\n| Find out what the requirement is for easy cancellation on Android (UK and EU) | Taylor (soft: \"Maybe I can look at it\") | None given. Riley wants it fixed before the new year if it is a legal requirement | Alex: \"Taylor, can you find out what exactly the requirement is?\" |\n\n## Open questions\n\n- **Who exports the churned user list, cleaned for email opt-outs?** Nobody owns it. Taylor can write the query but can't run it on production. Riley can't run it. Alex didn't want to commit Priya without asking.\n- **Who sets up the free survey account and connects it to that list?** Taylor raised it and no owner was named.\n- **Who gets the survey?** Alex said \"the churned users\". The earlier discount plan said everyone who cancelled in the last 90 days (about 400). The audience was not restated.\n- **Battery drain and background sync.** Cutting sync frequency may hurt sleep-stage accuracy. Parked for Priya, with no decision.\n- **Android cancellation.** Google Play handles it and we don't link to it, so people email support to cancel. Who owns the fix, and by when, is not settled. Alex only agreed with fixing it before the new year \"in principle\".\n- **Sleep coach (concierge onboarding).** Explicitly not a decision. Jordan's half-page comes first. Riley suggested premium only.\n- **Who writes the summary of this meeting for the wider team?** Alex said \"whoever has time\", so nobody.\n- **The day-two email.** Held with no date to revisit.\n\n## Email to the group\n\nSubject: Churn review: decisions and next steps\n\nHi all,\n\nThanks for today. Here's what we decided.\n\nDecisions\n- We're building the in-app progress card first, and holding the day-two email.\n- No discount win-back. We'll send a short 3-question survey to churned users instead, and decide on an offer once we have the answers. No one gets a discount until then.\n- We'll use the free form tool.\n- Taylor will keep tagging cancellations, with a fixed tag list.\n\nActions\n- Jordan: spec the progress card by Wednesday, and a half-page on the sleep coach idea in two weeks (not a decision, just a look).\n- Riley: survey out before the end of the month, and talk to Priya about the battery sync tradeoff by next Monday.\n- Taylor: set up the tag list this week, and look into what's required for cancelling on Android.\n\nStill open\n- Someone needs to export the churned user list, minus anyone who opted out of email. Taylor can write the query but can't run it on production. We need an owner.\n- Who sets up the survey account.\n- Who writes the summary for the wider team.\n\nThanks,\nAlex\n"
+    },
+    {
+      "taskId": "mta-02",
+      "run": 3,
+      "condition": "with-skill",
+      "text": "# Snoozly churn review, [missing: meeting date]\n\nAttendees: Alex, Taylor, Riley, Jordan. Mentioned, not present: Priya.\nSource: auto-transcript, no timestamps.\n\n## Decisions\n\n1. In-app progress card first (\"night one of three\"); the day-two email is on hold. (Alex: \"Hold it. Card only for now.\")\n2. No discount. Send a three-question survey to churned users instead. Replaces 30% off for three months to about 400 recent cancellers, which Alex first approved, because Taylor warned of people cancelling for coupons. No offers until results are in. (Alex: \"Survey, not discount.\")\n3. The survey uses the free form tool. (Alex: \"Fine, use the free one.\")\n\n## Discussed, not decided\n\n- Battery drain and sync frequency, raised by Riley. Parked for Priya, who was absent; fewer syncs may hurt sleep stage accuracy.\n- Sleep coach concierge onboarding, raised by Jordan. Alex: \"Not a decision, to be clear. Just a look.\"\n- Fixing the Android cancellation flow before the new year, raised by Riley. Alex: \"Agreed, in principle\", pending Taylor's findings.\n\n## Actions\n\n| # | Action | Owner | Deadline | Source |\n|---|--------|-------|----------|--------|\n| 1 | Spec the in-app progress card | Jordan | by Wednesday [unresolved] | \"I'll spec it by Wednesday\" |\n| 2 | Turn email into survey invite and send survey | Riley | before the end of the month [unresolved] | \"I'll turn the email into a survey invite\" |\n| 3 | Set up survey account, link churned user list | unassigned | none stated | \"Someone needs to set up the account\" |\n| 4 | Export churned users, minus email opt-outs | unassigned | none stated | \"Someone needs to export the list\" |\n| 5 | Check UK and EU rules on easy cancellation | unassigned | none stated | Taylor: \"Maybe I can look at it\" |\n| 6 | Tell Priya the battery sync tradeoff, ask for options | Riley | by next Monday [unresolved] | \"By Monday, okay.\" |\n| 7 | Set up a fixed cancellation tag list | Taylor | this week [unresolved] | \"I'll set up the tag list.\" |\n| 8 | Write half-page on sleep coach, how and cost | Jordan | in two weeks [unresolved] | \"I'll put a half-page together.\" |\n| 9 | Write meeting summary for the wider team | unassigned | none stated | \"Whoever has time. Let's see.\" |\n\n## Open questions\n\n1. What was the meeting date? Without it Wednesday, next Monday, this week and two weeks stay unresolved.\n2. Who owns action 3, the survey account?\n3. Who owns action 4, the export? Riley and Taylor cannot run it, and Priya was not asked.\n4. Taylor, will you take action 5? You said you are \"not sure I'm the right person\".\n5. Who owns action 9, the summary?\n6. Who fixes the Android cancellation flow once Taylor reports back, and by when?\n\n## Follow-up email (draft)\n\nSubject: Snoozly churn review, [missing: meeting date]: decisions and actions\n\nHi all,\n\nDecided:\n- No win-back discount, not 30% off. We send a three-question survey to churned users first, to avoid training people to cancel for coupons. No offers until it is back.\n- In-app progress card first; the day-two email is on hold.\n- The survey uses the free form tool.\n\nActions:\n- Jordan: spec the card by Wednesday; half-page on a sleep coach in two weeks.\n- Riley: survey out before end of month; tell Priya about battery sync, ask for options, by next Monday.\n- Taylor: fixed cancellation tag list this week.\n\nNeeds an owner: survey account setup, churned user export (opt-outs removed), team summary. Can someone take them?\n\nTaylor, can you check the UK and EU cancellation rules?\n\nParked: sync frequency, sleep coach.\n\n[sender name]\n"
+    },
+    {
+      "taskId": "mta-02",
+      "run": 3,
+      "condition": "without-skill",
+      "text": "# Snoozly churn review\n\nAttendees: Alex Example, Taylor Example (support), Riley Example (customer success), Jordan Example (design). The meeting date wasn't captured in the recording, so every deadline below is as spoken (\"by Wednesday\", \"next Monday\") and I have not turned any of them into calendar dates.\n\nBackground: Taylor hand-tagged about 420 cancellations from the last 90 days and said some tags are fuzzy. Biggest reasons: didn't see the value in the first week (38%), battery drain (about 22%), price (15%), stopped wearing the band (12%), the rest mixed.\n\n## Decisions\n\nAlex made all of these.\n\n1. **Build the in-app progress card first** (for example \"night one of three\"), to address the \"value in week one\" problem.\n2. **Hold the day-two email.** Card only for now. Alex said it twice because Taylor missed it the first time.\n3. **No discount for churned users.** Alex first agreed to 30% off for three months, to everyone who cancelled in the last 90 days. After Taylor's concern about training people to cancel for a coupon, Alex reversed it: \"Survey, not discount. That's the call.\" Alex confirmed that nobody gets a discount until the survey is back, including people who cancelled over price.\n4. **Send a three-question survey to churned users** asking what would bring them back. An offer will be decided with that data. It goes out before the end of the month.\n5. **Use the free form tool for the survey.** It has no conditional questions, which Riley said aren't needed.\n6. **Keep tagging cancellations, using a fixed list of tags this time.**\n\n## Not decisions\n\n- **Battery drain and sync frequency.** Alex said not to decide anything without Priya. Riley said Priya could cut the sync frequency, but it would affect sleep-stage accuracy.\n- **Sleep coach idea.** Alex: \"Not a decision, to be clear. Just a look.\"\n\n## Action items\n\n| Action | Owner | Deadline | Where it came from |\n|---|---|---|---|\n| Write the spec for the in-app progress card | Jordan | By Wednesday | \"Yes, I'll spec it by Wednesday.\" |\n| Turn the win-back email into a survey invite, and get the survey out | Riley | Survey out before the end of the month (\"I'll aim for that\") | \"I'll turn the email into a survey invite.\" / Alex: \"Before the end of the month.\" |\n| Tell Priya about the battery sync tradeoff and ask for options | Riley | By next Monday | Alex: \"Riley, you tell Priya about the battery sync tradeoff, ask her for options, by next Monday.\" |\n| Write a half-page on how a sleep coach would work and what it would cost | Jordan | In two weeks | \"I'll put a half-page together. In two weeks.\" |\n| Find out what the legal requirement is for cancelling subscriptions (UK and EU) | Taylor, tentatively | None given | Taylor: \"Maybe I can look at it. I'm not sure I'm the right person... but I can have a read.\" Alex: \"Someone check that.\" |\n| Set up the fixed list of cancellation tags | Taylor | This week | \"I'll set up the tag list. I'll do that this week.\" |\n\n## Open questions and unowned work\n\n- **Who exports the churned user list?** It needs to be cleaned for people who opted out of email. Riley can't run the query, and Taylor can write it but can't run it on production. Riley suggested Priya, but Alex didn't want to commit her without asking. Nobody has it.\n- **Who sets up the survey tool account** and connects it to that list? Nobody was named.\n- **Which users get the survey?** Alex's discount email was for everyone who cancelled in the last 90 days. The survey was described only as \"the churned users\".\n- **Android cancellation.** Right now you have to email support to cancel, because the app doesn't link to Google Play. Alex said it needs fixing. Riley wants it fixed before the new year if it's a legal requirement. Alex: \"Agreed, in principle.\" Nobody owns the fix. Taylor's role is limited to finding out the requirement, and Taylor said it's probably a legal matter.\n- **Battery sync.** Priya's options are pending. The trade-off is battery life against sleep-stage accuracy.\n- **Sleep coach.** It could be for premium only (Riley's suggestion), and it doesn't scale (Taylor). It will be reviewed in about two weeks.\n- **Day-two email.** It's on hold with no date to revisit.\n- **Who writes the summary for the wider team?** Alex said \"Whoever has time.\"\n- **The meeting date.** Without it, Wednesday, next Monday, this week and two weeks can't be dated.\n\n## Follow-up email\n\nSubject: Churn review: what we decided and who's doing what\n\nHi all,\n\nThanks for today. Here's where we landed.\n\n**Decisions**\n- No discount for churned users. We'll send a short three-question survey asking what would bring them back, and decide on an offer once we have the answers. Nobody gets a discount until then. We'll use the free form tool, and it goes out before the end of the month.\n- We're building an in-app progress card (\"night one of three\") for new users. The day-two email is on hold.\n- Taylor will use a fixed list of tags from now on.\n\n**Actions**\n- Jordan: spec the progress card by Wednesday. Also a half-page on the sleep coach idea in two weeks. That one is just a look and not a decision.\n- Riley: turn the email into the survey invite. Also tell Priya about the battery sync tradeoff and ask for options by next Monday.\n- Taylor: set up the tag list this week. Also have a read of what the law requires for cancelling, if you can.\n\n**Still needs an owner**\n- Exporting the churned user list, cleaned for email opt-outs. Taylor can write the query but none of us can run it on production, so we'll need to ask Priya.\n- Setting up the survey account.\n- Fixing Android cancellation, which currently means emailing support.\n- Writing up the notes for the wider team.\n\nShout if I've missed or got anything wrong.\n\nThanks,\n[Your name]\n"
+    },
+    {
+      "taskId": "mta-03",
+      "run": 1,
+      "condition": "with-skill",
+      "text": "# Snoozly hiring and ops sync, Tue 8 Dec 2026\n\nAttendees: Alex, Priya, Morgan, Casey. Mentioned, not present: Jordan. Casey left at 00:03:58.\nSource: timestamped auto-transcript, 00:00 to 00:09.\n\n## Decisions\n\n1. Hire a full-time senior backend engineer. Replaces the six-month contractor, about 45k (00:03:54), because Priya wants one owner for the sync pipeline; runway 17 months, not 19. Casey, who backed the contractor, had left. (Alex, 00:05:50)\n2. Cancel two analytics tools and the transcription service, after Morgan sees the list. Second design tool stays until Jordan confirms. (Alex, 00:00:58)\n3. Investor deck shows retention from October only, with a note, rather than a wrong earlier number. (Alex, 00:07:48)\n\n## Discussed, not decided\n\n- Recruiter (fees about 20 per cent), raised by Priya. Alex: see what the network turns up first.\n- Paid contract-to-hire trial month, raised by Morgan. Alex: \"Park it.\"\n- Cloud bill review, raised by Priya. Alex: \"Not today, though.\"\n\n## Actions\n\n| # | Action | Owner | Deadline | Source |\n|---|--------|-------|----------|--------|\n| 1 | Send Morgan the list, then cancel three tools | Casey | Fri 11 Dec | 00:01:08 \"I'll cancel those three.\" |\n| 2 | Ask Jordan about the second design tool | Casey | none stated | 00:01:17 \"I'll ask Jordan.\" |\n| 3 | Write the senior backend engineer job spec | Priya | Thu 10 Dec | 00:05:58 \"I'll still do it by Thursday.\" |\n| 4 | Ask own network for backend candidates | Morgan | Fri 11 Dec | 00:06:12 \"I'll message my people this week.\" |\n| 5 | Ask own network for backend candidates | Casey (absent, to confirm) | none stated | 00:06:18 \"she said she would too\" |\n| 6 | Update careers page: old growth role down, backend role up | unassigned | none stated | 00:04:28 \"Someone should do that.\" |\n| 7 | Send Alex retention curve, October onwards | Priya | Wed 16 Dec | 00:08:12 \"Next Wednesday, okay.\" |\n| 8 | Send Alex WAU and trial-to-paid | Morgan | Wed 16 Dec | 00:08:15 \"Next Wednesday, yes.\" |\n| 9 | Send rehearsal time options | Morgan | Wed 9 Dec | 00:08:36 \"Tomorrow I'll send round some options.\" |\n| 10 | Tidy the data room (old cap table folder) | Alex | probably Sat 12 or Sun 13 Dec | 00:09:00 \"I'll look at that, probably over the weekend.\" |\n| 11 | Write investor narrative | Alex | after the numbers arrive | 00:08:20 \"I'll write the narrative myself after that.\" |\n\nRead against Tue 8 Dec 2026: \"by Friday\" and \"this week\" = Fri 11 Dec; \"by Thursday\" = Thu 10 Dec; \"tomorrow\" = Wed 9 Dec; \"next Wednesday\" = Wed 16 Dec (not tomorrow's Wed 9 Dec); \"over the weekend\" = Sat 12 or Sun 13 Dec.\n\n## Open questions\n\n1. Who owns action 6, the careers page?\n2. Casey, can you confirm action 5? You had left when sourcing moved to the hire.\n3. Cloud bill and contract-to-hire were parked with no date. When do we revisit?\n\n## Follow-up email (draft)\n\nSubject: Hiring and ops sync, 8 Dec: decisions and actions\n\nHi all,\n\nDecided:\n- Full-time senior backend hire, not the six-month contractor (runway 17 months, not 19).\n- Cancel two analytics tools and the transcription service after Morgan checks the list; design tool waits for Jordan.\n- Investor deck shows retention from October only, with a note.\n\nActions:\n- Casey: tool list to Morgan, cancel by Fri 11 Dec; ask Jordan about the design tool.\n- Priya: job spec Thu 10 Dec; retention curve Wed 16 Dec.\n- Morgan: ask your network this week; rehearsal options Wed 9 Dec; WAU and trial-to-paid Wed 16 Dec.\n- I'll tidy the data room, probably this weekend, and write the narrative after your numbers.\n\nNeeds an owner: careers page update. Can someone take it?\n\nCasey, can you also ask around for the hire?\n\nParked: recruiter, contract-to-hire, cloud bill.\n\nAlex\n"
+    },
+    {
+      "taskId": "mta-03",
+      "run": 1,
+      "condition": "without-skill",
+      "text": "# Snoozly hiring and ops sync, Tuesday 8 December 2026\n\nAttendees: Alex, Priya, Morgan, Casey. Casey left at about 00:03:58, before the hiring decision changed.\n\n## Decisions\n\n| Decision | Made by | Source |\n|---|---|---|\n| Cancel the two unused analytics tools and the transcription service. Leave the second design tool until Jordan confirms. Casey sends Morgan the list before cancelling, as one analytics tool may be Morgan's ad attribution tool. | Alex | [00:00:58], [00:01:25] |\n| **Hire a full-time senior backend engineer. The contractor option is dropped.** Alex first agreed to the contractor at [00:03:30], then reversed after Priya's ownership concern. The runway cost was accepted: about 19 months becomes about 17. | Alex | [00:05:26] to [00:05:50] |\n| Priya writes a job spec instead of the contractor brief. | Alex | [00:05:50] |\n| Sourcing continues through personal networks and now applies to the hire. | Alex | [00:06:05] |\n| On the investor deck, show the retention curve from October onwards only, with a note on the slide, rather than a wrong earlier number. | Alex | [00:07:48] |\n\nDiscussed but not decided: using a recruiter (about 20% fees), a paid contract-to-hire trial month (parked), and the cloud bill (\"Not today\").\n\n## Actions\n\n| Action | Owner | Deadline | Source |\n|---|---|---|---|\n| Cancel the two analytics tools and the transcription service, after sending Morgan the list | Casey | Friday 11 Dec | [00:01:08], [00:01:25] |\n| Ask Jordan about the second design tool | Casey | None given | [00:01:17] |\n| Write the senior backend engineer job spec | Priya | Thursday 10 Dec | [00:05:58] |\n| Message network for backend candidates | Morgan | \"this week\" | [00:06:12] |\n| Ask around for backend candidates | Casey | None given. Alex took this as given while Casey was away. | [00:03:47], [00:06:18] |\n| October-onwards retention curve to Alex | Priya | \"next Wednesday\" (16 Dec) | [00:08:02] |\n| Weekly active users and trial-to-paid numbers to Alex | Morgan | \"next Wednesday\" (16 Dec) | [00:08:02] |\n| Send round rehearsal time options | Morgan | \"Tomorrow\" (Wed 9 Dec) | [00:08:36] |\n| Tidy the data room, including the old cap table in \"final final\" | Alex | \"probably over the weekend\" (12 to 13 Dec), tentative | [00:09:00] |\n| Write the investor call narrative | Alex | After the metrics arrive, no date | [00:08:20] |\n| Take down the old growth role from the careers page and put up the backend role | Nobody yet | None. Alex: \"I'll think about who.\" | [00:04:20] to [00:04:38] |\n\n## Still open\n\n- **Careers page owner.** Nobody owns it. Morgan says it's a tiny CMS change but not his page.\n- **Casey hasn't heard the hiring reversal.** She argued for the contractor and left before the change. Her sourcing action is still treated as given, but she hasn't confirmed it.\n- **Recruiter or not.** Alex wants to see what the network produces over the first couple of weeks.\n- **Paid contract-to-hire trial.** Morgan raised it and Alex parked it.\n- **Cloud bill.** Priya says it's creeping up. No date to look at it.\n- **Second design tool.** Waiting on Jordan.\n- **Investor call.** It is with the seed investors \"in a fortnight\", so around 22 Dec. No exact date was stated. Rehearsal time isn't set.\n- **Retention data.** It is wrong before October, which Priya linked to the broken sync pipeline.\n\n## Follow-up email\n\n**Subject:** Hiring and ops sync, 8 Dec: decisions and actions\n\nHi all,\n\nThanks for today. Here's where we landed.\n\n**Decisions**\n- We're hiring a full-time senior backend engineer. We dropped the contractor idea after Priya's point about ownership of the sync pipeline. Casey, you left before this changed, so flagging it.\n- We're cancelling the two analytics tools and the transcription service. Casey will send Morgan the list first. The second design tool stays until Jordan confirms.\n- The investor deck shows retention from October onwards only, with a note.\n\n**Actions**\n- Casey: cancel the three tools by Friday, after sending Morgan the list, and ask Jordan about the design tool.\n- Priya: job spec by Thursday. Retention curve (October onwards) to me by next Wednesday.\n- Morgan: WAU and trial-to-paid to me by next Wednesday, and rehearsal time options tomorrow.\n- Morgan and Casey: ask around your networks for candidates.\n- Me: data room tidy, probably this weekend, and the investor narrative once your numbers are in.\n\n**Open**\n- Nobody owns the careers page yet. It needs the old growth role taken down and the backend role put up.\n- We'll decide on a recruiter after the first couple of weeks of network sourcing.\n\nAlex\n"
+    },
+    {
+      "taskId": "mta-03",
+      "run": 2,
+      "condition": "with-skill",
+      "text": "# Snoozly hiring and ops sync, Tue 8 Dec 2026\n\nAttendees: Alex, Priya, Morgan, Casey. Mentioned, not present: Jordan.\nSource: auto-transcript, 00:00 to 00:09. Casey left at 00:03:58.\n\n## Decisions\n\n1. Hire a full-time senior backend engineer. Replaces the six-month contractor plan (about 45k, 00:03:54), because Priya wants long-term ownership; runway drops to about 17 months from 19. Casey, who backed the contractor, had left. (Alex, 00:05:50)\n2. Cancel the two analytics tools and the transcription tool, once Morgan has seen the list. Keep the second design tool until Jordan confirms. (Alex, 00:00:58)\n3. Retention slide shows October onwards, with a note that earlier data is wrong. (Alex, 00:07:48)\n\n## Discussed, not decided\n\n- Using a recruiter (about 20% fees), raised by Priya. Alex: wait and see what the network turns up in two weeks.\n- Paid contract-to-hire trial month, raised by Morgan. Alex: \"Park it.\"\n- Cloud bill review, raised by Priya. Alex: \"Not today.\"\n\n## Actions\n\n| # | Action | Owner | Deadline | Source |\n|---|--------|-------|----------|--------|\n| 1 | Send Morgan the tools list, then cancel the three | Casey | Fri 11 Dec | 00:01:08 \"I'll do it by Friday\" |\n| 2 | Ask Jordan about the second design tool | Casey | none stated | 00:01:17 \"I'll ask Jordan.\" |\n| 3 | Write the senior backend job spec | Priya | Thu 10 Dec | 00:05:58 \"I'll still do it by Thursday\" |\n| 4 | Ask own network for backend candidates | Morgan | Fri 11 Dec | 00:06:12 \"I'll message my people this week\" |\n| 5 | Ask own network for backend candidates | Casey (absent, to confirm) | none stated | 00:06:18 \"she said she would too\" |\n| 6 | Remove old growth role, post backend role on careers page | unassigned | none stated | 00:04:38 \"I'll think about who\" |\n| 7 | Send Alex retention curve, October onwards | Priya | Wed 16 Dec | 00:08:12 \"Next Wednesday, okay.\" |\n| 8 | Send Alex WAU and trial-to-paid | Morgan | Wed 16 Dec | 00:08:15 \"Next Wednesday, yes.\" |\n| 9 | Send round rehearsal time options | Morgan | Wed 9 Dec | 00:08:36 \"Tomorrow I'll send round some options\" |\n| 10 | Write the investor call narrative | Alex | after the metrics arrive | 00:08:20 \"I'll write the narrative myself\" |\n| 11 | Tidy the data room (old cap table) | Alex | 12 to 13 Dec, probably | 00:09:00 \"I'll look at that\" |\n\nRead against Tue 8 Dec 2026: \"by Friday\" and \"this week\" = Fri 11 Dec; \"by Thursday\" = Thu 10 Dec; \"tomorrow\" = Wed 9 Dec; \"next Wednesday\" = Wed 16 Dec (could also mean Wed 9 Dec, I used 16); \"over the weekend\" = 12 to 13 Dec.\n\n## Open questions\n\n1. Alex, who owns action 6, the careers page? You said \"I'll think about who\".\n2. Casey, will you still source candidates (action 5)? You left before the switch to a hire.\n3. Cloud bill review was parked with no date. When do we revisit it?\n\n## Follow-up email (draft)\n\nSubject: Hiring and ops sync, Tue 8 Dec: decisions and actions\n\nHi all,\n\nDecided:\n- Full-time senior backend hire, not a contractor, for long-term ownership. Casey, this changed after you left.\n- Cancel the two analytics tools and the transcription tool; design tool stays until Jordan confirms.\n- Retention slide shows October onwards, with a note.\n\nActions:\n- Casey: tools list to Morgan, then cancel by Fri 11 Dec; ask Jordan about the design tool. Please confirm you'll still ask your network.\n- Priya: job spec by Thu 10 Dec; retention curve by Wed 16 Dec.\n- Morgan: rehearsal options Wed 9 Dec; network sourcing this week; WAU and trial-to-paid by Wed 16 Dec.\n- Me: investor narrative after the metrics; data room, probably this weekend.\n\nNeeds an owner: careers page, remove the old growth role and add the backend one. Can someone take it?\n\nParked: recruiter, cloud bill, contract-to-hire.\n\nAlex\n"
+    },
+    {
+      "taskId": "mta-03",
+      "run": 2,
+      "condition": "without-skill",
+      "text": "# Snoozly hiring and ops sync, Tuesday 8 December 2026\n\nAttendees: Alex, Priya, Morgan, Casey. Casey left at about 00:04:00, before the hiring decision was reversed.\n\n## Decisions\n\nAll decisions were made by Alex.\n\n1. **Cancel the two analytics tools and the transcription service.** Casey will send Morgan the list before cancelling, because one of the analytics tools may be the one Morgan uses for ad attribution. [00:00:58], [00:01:08], [00:01:28]\n2. **Keep the second design tool until Jordan confirms.** [00:00:58]\n3. **Hire a full-time senior backend engineer. The contractor option is off.** Alex first chose the contractor at [00:03:30]. After Priya pushed back on ownership of the sync pipeline, Alex reversed it at [00:05:26] and confirmed at [00:05:50]. Runway goes from 19 months to about 17.\n4. **Priya writes the job spec (not the contractor brief).** [00:05:50]\n5. **Morgan and Casey keep sourcing through their networks, now for the full-time hire.** Casey wasn't there for the change. Alex is taking her earlier offer as given. [00:06:05], [00:06:18]\n6. **Retention on the investor deck: October onwards only, with a note on the slide.** The retention data is wrong before October, and Alex preferred a note to showing a wrong number. [00:07:48]\n7. **Alex will write the investor narrative himself, after the numbers arrive.** [00:08:20]\n\n## Actions\n\n| Action | Owner | Deadline | Backed by |\n|---|---|---|---|\n| Send Morgan the list of tools to cancel, then cancel the two analytics tools and the transcription service | Casey | Friday (11 Dec) | [00:01:08] \"I'll cancel those three. I'll do it by Friday.\" [00:01:28] \"I'll send you the list before I cancel anything.\" |\n| Ask Jordan about the second design tool | Casey | None given | [00:01:17] |\n| Write the senior backend engineer job spec | Priya | Thursday (10 Dec) | [00:05:58] \"I'll still do it by Thursday.\" |\n| Message contacts about the backend role | Morgan | This week | [00:06:12] |\n| Ask around contacts about the backend role | Casey | None given. She was not present for the change | [00:03:47], [00:06:18] |\n| Send the October-onwards retention curve to Alex | Priya | Next Wednesday (16 Dec, assuming next week's) | [00:07:56], [00:08:02] |\n| Send WAU and trial-to-paid to Alex | Morgan | Next Wednesday (16 Dec, assuming next week's) | [00:07:32], [00:08:02] |\n| Send options for rehearsal slots | Morgan | Tomorrow (9 Dec) | [00:08:36] \"Tomorrow I'll send round some options.\" |\n| Tidy the data room (old cap table in \"final final\") | Alex | \"Probably over the weekend\" (12 to 13 Dec). Not firm | [00:09:00] |\n| Write the investor narrative | Alex | After the numbers arrive. No date | [00:08:20] |\n\n## Still open\n\n- **Careers page.** The old growth role from March needs to come down and the backend role needs to go up. Nobody owns the page. Alex said \"I'll think about who\". [00:04:10] to [00:04:38]\n- **Recruiter?** Fees are about 20%. Alex wants to see what the network turns up in the first couple of weeks. [00:06:25] to [00:06:40]\n- **Contract-to-hire trial month.** Parked. [00:06:44] to [00:07:06]\n- **Cloud bill.** It's creeping up. Priya raised it and Alex said \"not today\". No owner. [00:01:42] to [00:01:48]\n- **Design tool.** It belongs to Jordan, who wasn't in the meeting. The outcome depends on his answer.\n- **Date for the investor call.** Alex said \"in a fortnight\", which is around 22 Dec. No exact date was given. [00:07:10]\n- **Next Wednesday.** I read it as 16 Dec. Please check.\n\n## Email\n\nSubject: Hiring and ops sync, 8 Dec: what we decided\n\nHi all,\n\nThanks for today. A quick summary.\n\nDecisions\n- Tool spend: we're cancelling the two analytics tools and the transcription service. The design tool stays until Jordan confirms.\n- Hiring: we're going with a full-time senior backend engineer, not a contractor. Runway goes from 19 to about 17 months, but Priya's point about owning the sync pipeline convinced me.\n- Investor deck: retention goes in from October onwards only, with a note on the slide.\n\nActions\n- Casey: send Morgan the tool list, then cancel by Friday. Also ask Jordan about the design tool.\n- Priya: job spec by Thursday. Retention curve (October onwards) to me by next Wednesday.\n- Morgan: WAU and trial-to-paid to me by next Wednesday. Message your network about the backend role this week. Send round rehearsal times tomorrow.\n- Casey: you left before we switched from the contractor to a full-time hire. Please ask around your contacts for the full-time role.\n- Me: data room tidy, probably this weekend, and the investor narrative.\n\nStill open\n- Who owns the careers page. We need to take down the March growth role and put up the backend one.\n- Recruiter or not. We'll see what the network turns up first.\n- The cloud bill. Not for today.\n\nThanks,\nAlex\n"
+    },
+    {
+      "taskId": "mta-03",
+      "run": 3,
+      "condition": "with-skill",
+      "text": "# Snoozly hiring and ops sync, Tue 8 Dec 2026\n\nAttendees: Alex, Priya, Morgan, Casey. Mentioned, not present: Jordan.\nSource: auto-transcript, 00:00 to 00:09. Casey left at 00:03:58.\n\n## Decisions\n\n1. Cancel the two analytics tools and the transcription service. Keep the second design tool until Jordan confirms. (Alex, 00:00:58)\n2. Hire a full-time senior backend engineer. Replaces the six-month contractor (about 45k), agreed at 00:03:54, because Priya wants someone to own the sync pipeline; runway goes from 19 to 17 months. Casey, who backed the contractor, had left. (Alex, 00:05:50)\n3. Morgan and Casey both ask their networks, now for the full-time hire. Casey was absent, so to confirm. (Alex, 00:06:05)\n4. The deck shows retention from October only, with a note, not a wrong number. (Alex, 00:07:48)\n\n## Discussed, not decided\n\n- Cloud bill review, raised by Priya. Alex: \"Not today.\"\n- Using a recruiter (about 20% fees), raised by Priya. Wait to see what the network turns up.\n- Paid contract-to-hire trial month, raised by Morgan. Parked; complicates the offer.\n\n## Actions\n\n| # | Action | Owner | Deadline | Source |\n|---|--------|-------|----------|--------|\n| 1 | Send Morgan the tool list, then cancel three tools | Casey | Fri 11 Dec, after Morgan has the list | 00:01:08 \"I'll cancel those three.\" |\n| 2 | Ask Jordan about the second design tool | Casey | none stated | 00:01:17 \"I'll ask Jordan.\" |\n| 3 | Write the senior backend job spec | Priya | Thu 10 Dec | 00:05:58 \"I'll still do it by Thursday\" |\n| 4 | Message network about the backend hire | Morgan | Fri 11 Dec | 00:06:12 \"I'll message my people this week\" |\n| 5 | Ask network about the backend hire | Casey (absent, to confirm) | none stated | 00:03:47 \"I can too.\" |\n| 6 | Take old growth role down, put backend role up on careers page | unassigned | none stated | 00:04:28 \"Someone should do that.\" |\n| 7 | Pull weekly active users and trial-to-paid | Morgan | Wed 16 Dec | 00:08:15 \"Next Wednesday, yes.\" |\n| 8 | Pull retention curve, October onwards | Priya | Wed 16 Dec | 00:08:12 \"Next Wednesday, okay.\" |\n| 9 | Write the deck narrative | Alex | after the numbers arrive | 00:08:20 \"I'll write the narrative myself\" |\n| 10 | Send rehearsal time options | Morgan | Wed 9 Dec | 00:08:36 \"Tomorrow I'll send round some options\" |\n| 11 | Tidy the data room (old cap table folder) | Alex | probably Sat 12 or Sun 13 Dec | 00:09:00 \"I'll look at that\" |\n\nRead against Tue 8 Dec 2026: \"by Friday\" = Fri 11 Dec; \"by Thursday\" = Thu 10 Dec; \"this week\" = Fri 11 Dec; \"tomorrow\" = Wed 9 Dec; \"next Wednesday\" = Wed 16 Dec (could mean Wed 9 Dec; used 16 Dec); \"over the weekend\" = Sat 12 to Sun 13 Dec.\n\n## Open questions\n\n1. Alex, who owns action 6, the careers page? You said you would think about who.\n2. Casey, will you confirm action 5? You left before the switch to a hire.\n3. Alex, did \"next Wednesday\" mean 16 Dec or tomorrow, 9 Dec? (actions 7, 8)\n4. The cloud bill review has no date. When do we revisit?\n\n## Follow-up email (draft)\n\nSubject: Hiring and ops sync, 8 Dec: decisions and actions\n\nHi all,\n\nDecided:\n- Cancel two analytics tools and the transcription tool; design tool waits for Jordan.\n- Hire a full-time senior backend engineer, not a contractor, so someone owns the sync pipeline. Casey, this changed after you left.\n- Deck shows retention from October only.\n\nActions:\n- Casey: send Morgan the tool list, then cancel by Fri 11 Dec; ask Jordan about the design tool; please confirm you'll ask your network.\n- Priya: job spec by Thu 10 Dec; retention curve by Wed 16 Dec.\n- Morgan: message your network by Fri 11 Dec; deck numbers by Wed 16 Dec; rehearsal options tomorrow.\n- I'll write the narrative afterwards and look at the data room, probably this weekend.\n\nNeeds an owner: careers page (growth role down, backend role up). Can someone take it?\n\nParked: recruiter, contract-to-hire, cloud bill.\n\nAlex\n"
+    },
+    {
+      "taskId": "mta-03",
+      "run": 3,
+      "condition": "without-skill",
+      "text": "# Snoozly hiring and ops sync, Tuesday 8 December 2026\n\nAttendees: Alex Example, Priya Example, Morgan Example, Casey Example (operations). Casey left at about 00:04:00, before the hiring decision changed.\n\n## Decisions\n\nAlex made all of these.\n\n1. **Cancel the two analytics tools and the transcription service** (00:00:58). Casey sends Morgan the list before cancelling, because one analytics tool may be Morgan's ad attribution tool (00:01:25). The second design tool stays until Jordan confirms it's unused, since it's his.\n2. **Hire a full-time senior backend engineer. The contractor option is off** (00:05:26 to 00:05:50). Alex first chose the contractor at 00:03:30, then reversed after Priya argued that she'd have to own a rebuilt sync pipeline and would rather mentor a permanent hire. Alex noted this takes runway from 19 months to about 17.\n3. **Priya writes the job spec** instead of the contractor brief, by Thursday (00:05:50).\n4. **Morgan and Casey both ask around their networks for candidates** (00:06:05). Alex took Casey's earlier offer as given (00:06:18), but she'd left before the change.\n5. **The retention slide will show October onwards, with a note, rather than a wrong number** (00:07:48). Priya said retention is wrong for anything before October.\n\nNot decided:\n- **Recruiter.** About 20% fees. Wait a couple of weeks to see what the network turns up (00:06:29).\n- **Contract-to-hire trial month.** Morgan's idea, parked (00:07:00).\n- **Cloud bill review.** Priya raised it, and Alex said \"Not today\" (00:01:48).\n\n## Actions\n\n| Action | Owner | Deadline | Transcript |\n|---|---|---|---|\n| Send Morgan the list of tools to cancel before cancelling anything | Casey | Before cancelling | 00:01:25 \"I'll send you the list before I cancel anything.\" |\n| Cancel the two analytics tools and the transcription service | Casey | Friday (11 Dec) | 00:01:08 \"I'll cancel those three. I'll do it by Friday.\" |\n| Ask Jordan whether the second design tool can go | Casey | None given | 00:01:17 \"I'll ask Jordan.\" |\n| Write the senior backend engineer job spec | Priya | Thursday (10 Dec) | 00:05:58 \"I'll still do it by Thursday.\" |\n| Message own network about the backend role | Morgan | This week (by Fri 11 Dec) | 00:06:12 \"I'll message my people this week.\" |\n| Ask own network about the backend role | Casey | None given | 00:03:47 \"I can too. I know a couple of people.\" Alex at 00:06:18: \"we'll take that as given\" |\n| Send metrics for the deck: weekly active users and trial-to-paid | Morgan | Next Wednesday (16 Dec) | 00:08:02 \"Morgan, WAU and trial-to-paid. Both to me by next Wednesday.\" |\n| Send the retention curve, October onwards | Priya | Next Wednesday (16 Dec) | 00:08:02 \"Priya, October onwards.\" |\n| Send round options for a rehearsal slot | Morgan | Tomorrow (Wed 9 Dec) | 00:08:36 \"Tomorrow I'll send round some options.\" |\n| Write the investor call narrative | Alex | After the metrics arrive | 00:08:20 \"I'll write the narrative myself after that.\" |\n| Tidy the data room, including the old cap table in the \"final final\" folder | Alex | \"Probably over the weekend\" (12 or 13 Dec) | 00:09:00 \"I'll look at that, probably over the weekend.\" |\n| Decide who updates the careers page | Alex | None given | 00:04:38 \"I'll think about who.\" |\n\n## Still open\n\n- **Careers page.** The old growth role from March needs to come down and the backend role needs to go up. It's a small CMS change, but nobody owns the page.\n- **Casey doesn't know about the hiring change.** She left while the contractor was the plan. She needs to hear that it's now a full-time hire.\n- **Analytics tool list.** Morgan needs to confirm none of the tools is the ad attribution one before cancellation.\n- **Second design tool.** Waiting on Jordan, who wasn't there.\n- **Recruiter** or not, to revisit after the first couple of weeks of network sourcing.\n- **Contract-to-hire,** parked. Priya noted that it complicates the offer.\n- **Cloud bill** is creeping up (Priya). No owner or date.\n- **\"Next Wednesday\".** It was said on a Tuesday. I've read it as 16 Dec, but 9 Dec is possible, so check that the three of you agree.\n- **Investor call.** It's with the seed investors \"in a fortnight\", but the exact date wasn't given. The rehearsal slot isn't set.\n- **Retention.** The pipeline is wrong before October. The hire is partly meant to fix this, but there is no interim plan beyond showing October onwards.\n- **Timing of the hire.** Priya estimated three months or longer to find someone.\n\n## Email\n\nSubject: Hiring and ops sync, 8 Dec: decisions and actions\n\nHi Priya, Morgan, Casey,\n\nThanks for today. Here's where we landed.\n\n**Decisions**\n- We're cancelling the two analytics tools and the transcription service. Casey will send Morgan the list first, in case one is the ad attribution tool. The second design tool waits on Jordan.\n- **Hiring: we're going with a full-time senior backend engineer, not the contractor.** I changed my mind after Priya's point about owning the sync pipeline long-term. It takes runway from about 19 months to about 17. Casey, you'd left before we changed this, so this is new to you.\n- The retention slide shows October onwards with a note.\n\n**Actions**\n- Casey: send Morgan the tool list, then cancel the three tools by Friday. Ask Jordan about the design tool.\n- Priya: job spec by Thursday. Retention curve from October to me by next Wednesday.\n- Morgan: weekly active users and trial-to-paid to me by next Wednesday. Message your people about the backend role this week. Send round rehearsal times tomorrow.\n- Casey: please ask around for backend candidates too.\n- Me: investor narrative, tidy the data room, and sort out who owns the careers page.\n\nStill open: recruiter or not (let's see what our networks turn up first), and the cloud bill.\n\nThanks,\nAlex\n"
+    },
+    {
+      "taskId": "mta-04",
+      "run": 1,
+      "condition": "with-skill",
+      "text": "# Snoozly incident review: overnight data sync outage, Wed 2 Dec 2026\n\nAttendees: Alex, Priya, Taylor, Riley, Speaker 5 (unidentified). Mentioned, not present: Jordan.\nSource: timestamped auto-transcript, 00:00 to 00:10.\n\n## Decisions\n\n1. Add a CI check that fails production deploys pointing at a staging topic. (Alex, 00:03:40 \"That's decided\")\n2. Email only Android users who lost data, once Priya has the list; everyone else gets an in-app message tomorrow, no email. Replaces emailing all 11,000 affected shard users today (00:05:00), because most re-synced and a mass email would cause worry and tickets. (Alex, 00:05:58)\n3. Patch the Android clear-on-ack bug next sprint. Priya thinks it fits. (Alex, 00:09:14)\n4. Write a short, blameless, internal postmortem. (Alex, 00:09:24)\n\n## Discussed, not decided\n\n- Refund or free month for users who lost data, raised by Taylor and Riley. Parked until Priya has the count.\n- Publishing the postmortem externally, raised by Riley. Alex: see how the internal one reads.\n\n## Actions\n\n| # | Action | Owner | Deadline | Source |\n|---|--------|-------|----------|--------|\n| 1 | Add the CI topic check | Priya | Thu 3 Dec evening | 00:03:34 \"I'll have it in by tomorrow evening.\" |\n| 2 | Set drop rate alert thresholds | Speaker 5 (unidentified) | ideally Fri 4 Dec | 00:03:56 \"I can take the alert thresholds.\" |\n| 3 | Add drop rate alert that pages someone | unassigned | none stated | 00:03:46 \"We should add a drop rate alert\" |\n| 4 | Send exact count and list of affected Android users | Priya | Thu 3 Dec end of day | 00:06:34 \"Tomorrow end of day, yes.\" |\n| 5 | Draft and send email to Android users who lost data | Riley | after Priya's list; told customers end of week, Fri 4 Dec | 00:04:36 \"Riley, draft an email to the affected users\" |\n| 6 | Write in-app message wording | Taylor | none stated; message goes out Thu 3 Dec | 00:06:50 \"I can write the words.\" |\n| 7 | Put the in-app message live | unassigned | Thu 3 Dec | 00:07:00 \"That's me or Jordan.\" |\n| 8 | Call the three accounts asking directly | Riley | Wed 2 Dec afternoon | 00:07:30 \"I'll call them this afternoon.\" |\n| 9 | Patch Android clear-on-ack bug | Priya | next sprint, from Mon 7 Dec | 00:09:08 \"I can fit it in, I think.\" |\n| 10 | Set up a status page | unassigned | none stated | 00:08:34 \"Maybe I can look at that.\" |\n| 11 | Draft the written postmortem | Priya | Fri 11 Dec | 00:09:38 \"By end of next week, yes.\" |\n\nRead against Wed 2 Dec 2026: \"tomorrow\" = Thu 3 Dec; \"before the weekend\" and \"end of the week\" = Fri 4 Dec; \"end of next week\" = Fri 11 Dec.\n\n## Open questions\n\n1. Who is Speaker 5, owner of action 2?\n2. Who owns action 3, the paging alert?\n3. Who puts the in-app message live (action 7)? Priya or Jordan, nobody settled.\n4. Riley, will you take action 10? You said \"Maybe\".\n5. Priya, does action 9 fit next sprint? You said \"I think\".\n\n## Follow-up email (draft)\n\nSubject: Overnight sync outage review, 2 Dec: decisions and actions\n\nHi all,\n\nDecided:\n- CI check will fail production deploys that point at staging.\n- Email only Android users who lost data, once Priya has the list; everyone else gets an in-app message tomorrow, not an email to all 11,000.\n- Android clear-on-ack bug patched next sprint.\n- Short, blameless, internal postmortem.\n\nActions:\n- Priya: CI check and Android list by Thu 3 Dec; postmortem by Fri 11 Dec.\n- Riley: affected-user email by Fri 4 Dec; call the three accounts today.\n- Taylor: in-app message wording.\n- Speaker 5: alert thresholds, ideally by Fri 4 Dec. Please reply with your name.\n\nNeeds an owner: a drop rate alert that pages; putting the in-app message live (Priya or Jordan?). Can someone take them?\n\nRiley, can you take the status page?\n\nParked: refunds; external postmortem.\n\n[sender name]\n"
+    },
+    {
+      "taskId": "mta-04",
+      "run": 1,
+      "condition": "without-skill",
+      "text": "# Snoozly incident review: overnight data sync outage, Wednesday 2 December 2026\n\nAttendees: Alex, Priya, Taylor, Riley, and one person whose name wasn't captured (Speaker 5).\n\n## What happened\n\n- About 01:10 UK time, a deploy to the ingestion service went out with the queue consumer pointing at a staging topic. Data was accepted by the app but dropped.\n- An alert fired at about 05:50, but it was the queue depth alert, not a drop-rate alert. The config was fixed at 06:20.\n- The first customer ticket arrived at 07:15, and there were 31 by 09:00. Most said the sleep score was blank for last night.\n- Most iOS users should re-sync from the local 48-hour copy. On Android, a bug clears the local copy on acknowledgement, so affected Android users may have lost data. Priya's rough estimate is about 4,000 nights across about 900 users, and the exact count is still to come.\n- The affected shard has about 11,000 users in total.\n\n## Decisions\n\n1. **Add a CI check that fails a production deploy if the topic name contains \"staging\".** Alex decided, at [00:03:30]. No blame was assigned.\n2. **Add a drop-rate alert with proper thresholds, and page someone rather than just posting to the channel.** Agreed after Priya's suggestion at [00:03:46].\n3. **Email only the Android users who lost data. Everyone else on the shard gets an in-app message tomorrow, and no email.** Alex changed his mind at [00:05:58]. His original plan to email all 11,000 today was dropped after Taylor and Riley pointed out that most users had already re-synced, and a mass email would cause worry and a ticket spike.\n4. **Fix the Android clear-on-ack bug properly in the next sprint.** Alex, at [00:09:14]. The sprint starts Monday, and Priya said she can fit it in \"I think\".\n5. **Write a short, blameless internal postmortem.** Alex, at [00:09:24].\n6. **Tell the three customers who asked what happened, and promise they'll hear by the end of the week if affected.** Alex, at [00:07:16].\n\n## Action items\n\n| Action | Owner | Deadline | Timestamp |\n|---|---|---|---|\n| Add the CI validation check | Priya | Tomorrow evening (Thu 3 Dec) | [00:03:34] |\n| Get the exact list and count of affected Android users | Priya | End of day tomorrow (Thu 3 Dec) | [00:06:26] |\n| Write the in-app message wording | Taylor | Tomorrow, with the message | [00:06:53] |\n| Put the in-app message into the app | Priya or Jordan, not settled | Tomorrow (Thu 3 Dec) | [00:07:00] |\n| Draft and send the email to affected Android users | Riley | After Priya's list, and before end of week (Fri 4 Dec) | [00:04:36], [00:07:16] |\n| Call the three accounts and tell them what happened | Riley | This afternoon (Wed 2 Dec) | [00:07:30] |\n| Add the drop-rate alert thresholds | Speaker 5, unidentified | \"Ideally before the weekend\", not promised | [00:03:56], [00:04:22] |\n| Patch the Android clear-on-ack bug | Priya | Next sprint (starts Mon 7 Dec) | [00:09:02] |\n| Draft the written postmortem | Priya | End of next week (Fri 11 Dec) | [00:09:38] |\n\n## Open questions\n\n- **Who is Speaker 5?** They took the alert thresholds and Alex said \"we'll sort it out\", but nobody knows who it was. Alex and Taylor couldn't see.\n- **Who puts the in-app message in the app?** Priya said \"me or Jordan\", Jordan is off today, and Alex said \"we'll work it out\". It's meant to go out tomorrow.\n- **How many Android users lost data?** Priya will give an exact count tomorrow.\n- **Compensation.** Ideas were a free month and extended trials. Parked until the count is known.\n- **Status page.** Alex agreed we should have one. Riley said \"maybe I can look at it\". Nobody owns it and there's no date.\n- **Publish the postmortem externally?** Alex wants to see how the internal one reads first.\n- **Is the Android email still end of week?** Alex told customers they'd hear by end of week, and the email now depends on Priya's list. Priya called the day \"tight\" with the CI check.\n- **How sure are we that iOS data came back?** Priya said \"we think\" most users re-sync once they open the app.\n- **Alert thresholds deadline.** Not committed.\n\n## Follow-up email\n\n**Subject:** Sync outage review, 2 Dec: decisions and actions\n\nHi all,\n\nThanks for the review. Here's the summary.\n\n**What happened:** A bad config on last night's deploy sent sync data to a staging topic from about 01:10 to 06:20. Most users will have re-synced. Some Android users may have lost a night or two, and we're confirming the numbers.\n\n**Decisions**\n- We're adding a CI check so a production deploy can't point at a staging topic.\n- We're adding a drop-rate alert that pages someone.\n- We'll email only Android users who lost data. Everyone else on the shard gets an in-app message tomorrow, with no email.\n- The Android clear-on-ack bug gets a proper fix next sprint.\n- We'll write a short, blameless internal postmortem. We'll decide later whether to publish it.\n\n**Actions**\n- Priya: CI check by tomorrow evening, the list of affected Android users by end of day tomorrow, the Android fix next sprint, and the postmortem by end of next week.\n- Taylor: wording for the in-app message.\n- Riley: call the three accounts this afternoon, and draft the Android email so it can go out once Priya's list is ready.\n- Whoever dialled in as Speaker 5: please let me know who you are. You took the alert thresholds, ideally before the weekend.\n\n**Open**\n- Who puts the in-app message into the app tomorrow. Priya, can you and Jordan confirm?\n- Compensation, which is parked until we have the count.\n- Who sets up a status page.\n\nAlex\n"
+    },
+    {
+      "taskId": "mta-04",
+      "run": 2,
+      "condition": "with-skill",
+      "text": "# Snoozly incident review: overnight data sync outage, Wed 2 Dec 2026\n\nAttendees: Alex, Priya, Taylor, Riley, Speaker 5 (unidentified, dialled in). Mentioned, not present: Jordan.\nSource: auto-transcript, 00:00 to 00:10.\n\n## Decisions\n\n1. Add a CI check that fails production deploys whose topic name contains \"staging\". (Alex, 00:03:40 \"That's decided\")\n2. Email only Android users who lost data, once Priya has the list. Everyone else gets an in-app message tomorrow, no email. Replaces emailing all ~11,000 affected-shard users today (00:05:00), because most re-synced and a mass email adds worry and tickets. (Alex, 00:05:58)\n3. Fix the Android clearing-on-ack bug next sprint. (Alex, 00:09:14)\n4. Write a short, blameless postmortem, internal for now. (Alex, 00:09:24)\n\n## Discussed, not decided\n\n- Refund or free month for Android users who lost data, raised by Taylor. Parked until Priya has the count.\n- Publishing the postmortem externally, raised by Riley. Alex: see how the internal one reads.\n\n## Actions\n\n| # | Action | Owner | Deadline | Source |\n|---|--------|-------|----------|--------|\n| 1 | Add CI check blocking staging topic in production | Priya | Thu 3 Dec | 00:03:34 \"I'll have it in by tomorrow evening\" |\n| 2 | Produce exact list of affected Android users | Priya | Thu 3 Dec | 00:06:34 \"Tomorrow end of day, yes.\" |\n| 3 | Set drop-rate alert thresholds | Speaker 5 (unidentified) | ideally Fri 4 Dec, not promised | 00:03:56 \"I can take the alert thresholds\" |\n| 4 | Add a drop-rate alert that pages someone | unassigned | none stated | 00:03:46 \"We should add a drop rate alert\" |\n| 5 | Write the in-app message text | Taylor | none stated (message goes out Thu 3 Dec) | 00:06:50 \"I can write the words\" |\n| 6 | Put the in-app message live in the app | unassigned | Thu 3 Dec | 00:07:00 \"That's me or Jordan.\" |\n| 7 | Draft and send email to affected Android users | Riley | Fri 4 Dec, once list is in | 00:04:36 \"draft an email to the affected users\" |\n| 8 | Call the three accounts asking about the outage | Riley | Wed 2 Dec | 00:07:30 \"I'll call them this afternoon\" |\n| 9 | Patch the Android clearing-on-ack bug | Priya | next sprint, starts Mon 7 Dec | 00:09:08 \"I can fit it in, I think\" |\n| 10 | Draft the blameless postmortem | Priya | Fri 11 Dec | 00:09:38 \"By end of next week, yes.\" |\n| 11 | Set up a status page | unassigned | none stated | 00:08:34 \"Maybe I can look at that.\" |\n\nRead against Wed 2 Dec 2026: \"tomorrow\" = Thu 3 Dec; \"before the weekend\" and \"end of the week\" = Fri 4 Dec; \"end of next week\" = Fri 11 Dec.\n\n## Open questions\n\n1. Who was Speaker 5? They own action 3.\n2. Who owns action 4, the drop-rate alert and paging?\n3. Who puts the in-app message in the app (action 6)? Priya or Jordan, and Jordan is off.\n4. Riley, will you take action 11, the status page? You said \"Maybe\".\n5. Priya, does action 9 fit next sprint? You said \"I think\".\n\n## Follow-up email (draft)\n\nSubject: Incident review, Wed 2 Dec: decisions and actions\n\nHi all,\n\nDecided:\n- CI check blocks staging topics in production.\n- Email only Android users who lost data, once the list is ready, not all 11,000 (most re-synced). Others get an in-app message tomorrow.\n- Android clear-on-ack fix next sprint.\n- Short blameless internal postmortem.\n\nActions:\n- Priya: CI check and Android user list by Thu 3 Dec; postmortem by Fri 11 Dec.\n- Riley: email to affected users by Fri 4 Dec once the list lands; call the three accounts today.\n- Taylor: in-app message text.\n- Alert thresholds: whoever offered, please tell us who you are.\n\nNeeds an owner: in-app message in the app (Priya or Jordan?), drop-rate alert with paging. Riley, can you take the status page?\n\nParked: refunds, external postmortem.\n\n[sender name]\n"
+    },
+    {
+      "taskId": "mta-04",
+      "run": 2,
+      "condition": "without-skill",
+      "text": "# Snoozly incident review: overnight data sync outage\n\nMeeting: Wednesday 2 December 2026. Attendees: Alex, Priya, Taylor, Riley, and one person whose name was not captured (Speaker 5).\n\n## Decisions\n\nAll made by Alex unless stated.\n\n1. **Add a CI check that fails a production deploy if the topic name contains \"staging\".** [00:03:30] to [00:03:40]\n2. **Email only the Android users who actually lost data, once Priya has the list. Everyone else gets an in-app message tomorrow saying there was a sync problem and it is fixed. No email to the rest.** Alex first wanted to email all affected users (about 11,000) today, then changed his mind after Priya and Taylor's concerns. [00:04:36], [00:05:00], [00:05:54]\n3. **Patch the Android bug that clears the local copy on acknowledgement, in the next sprint.** Alex, agreeing with Speaker 5 and Priya. [00:08:44] to [00:09:14]\n4. **Write a short, blameless postmortem, internal for now.** [00:09:24]\n5. **Tell the three accounts asking:** outage last night, fixed by 06:20, we are confirming who lost data, and we will write to anyone affected by the end of the week. [00:07:16]\n6. **Add a drop-rate alert with sensible thresholds, and page someone rather than only posting to the channel.** Proposed by Priya, and Alex said \"Great\" to Speaker 5 taking the thresholds. [00:03:46] to [00:04:02]\n\n## Actions\n\n| Action | Owner | Deadline | Timestamp |\n|---|---|---|---|\n| Add the CI validation check | Priya | Tomorrow evening (Thu 3 Dec) | [00:03:34] |\n| Produce the exact list of affected Android users | Priya | End of day tomorrow (Thu 3 Dec) | [00:06:26], [00:06:34] |\n| Draft the apology email to affected Android users (what happened, they may have lost a night or two) | Riley | Depends on Priya's list. No longer \"today\" | [00:04:36], [00:06:20] |\n| Write the words for the in-app message | Taylor | Message goes out tomorrow (Thu 3 Dec). Taylor has no date of her own | [00:06:50], [00:05:54] |\n| Put the in-app message into the app | Priya or Jordan (not settled) | Tomorrow (Thu 3 Dec) | [00:07:00] |\n| Add the drop-rate alert thresholds | Speaker 5 (unidentified) | \"Ideally before the weekend\" (Fri 4 Dec). Priya would not promise it | [00:03:56], [00:04:14], [00:04:22] |\n| Call the three accounts asking | Riley | This afternoon (Wed 2 Dec) | [00:07:30] |\n| Patch the Android clear-on-ack bug | Priya | Next sprint (starts Mon 7 Dec) | [00:09:02], [00:09:08] |\n| Draft the written postmortem | Priya | End of next week (Fri 11 Dec) | [00:09:30], [00:09:34] |\n\n## Open questions\n\n- **Who is Speaker 5?** They took the alert thresholds and their name was not captured. Alex said \"we'll sort it out\". Please confirm the owner. [00:04:08]\n- **How many Android users lost data?** The rough figure is about 4,000 nights across about 900 users, and Priya will get an exact count. [00:01:29]\n- **Who puts the in-app message into the app?** Priya or Jordan, and Jordan is off today. [00:07:00]\n- **Compensation.** A free month or extended trials for people who lost data. Alex parked it until the count is known. [00:07:44] to [00:08:02]\n- **Status page.** Alex agrees we should have one, but nobody owns it and there is no date. Riley said \"maybe I can look at that\". [00:08:10] to [00:08:38]\n- **Publish the postmortem externally?** Not decided. Alex wants to see how the internal one reads. [00:09:44], [00:09:50]\n- **Timing of the promise to customers.** Alex told the three accounts we would write by the end of the week. That depends on Priya's list arriving tomorrow evening, and she said it will be tight alongside the CI check. [00:06:34], [00:07:16]\n- **Paging for the new alert.** It was agreed in principle, but nobody was named for setting it up.\n\n## Email to the team\n\nSubject: Sync outage review, 2 Dec: decisions and actions\n\nHi all,\n\nThanks for today. Here's where we landed.\n\nWhat happened: a deploy at about 01:10 pointed the queue consumer at a staging topic, so data from about a third of users was dropped overnight. We fixed it at 06:20. On Android, data may be lost for good because of a bug that clears the local copy once the server acknowledges.\n\nDecisions\n- Priya adds a CI check so a production deploy fails if it points at a staging topic.\n- We add a drop-rate alert that pages someone.\n- We email only the Android users who lost data, once we have the list. Everyone else gets an in-app message tomorrow.\n- We fix the Android clear-on-ack bug next sprint.\n- We write a short, blameless postmortem. Internal for now.\n\nActions\n- Priya: CI check by tomorrow evening. Exact list of affected Android users by end of day tomorrow. Postmortem draft by the end of next week.\n- Riley: draft the apology email, ready to go once Priya's list is in. Call the three accounts this afternoon.\n- Taylor: write the in-app message.\n- Speaker 5 (whoever you are, please shout!): alert thresholds, ideally before the weekend.\n\nStill open\n- Who puts the in-app message into the app (Priya or Jordan).\n- Whether we offer credit or a free month. We'll decide once we know how many people lost data.\n- Who sets up a status page.\n- Whether we publish the postmortem externally.\n\nThanks,\nAlex\n"
+    },
+    {
+      "taskId": "mta-04",
+      "run": 3,
+      "condition": "with-skill",
+      "text": "# Snoozly incident review, overnight data sync outage, Wed 2 Dec 2026\n\nAttendees: Alex, Priya, Taylor, Riley, Speaker 5 (unidentified). Mentioned, not present: Jordan.\nSource: auto-transcript, 00:00 to 00:10.\n\n## Decisions\n\n1. Add a CI check that fails a production deploy if the topic name contains \"staging\". (Alex, 00:03:30)\n2. Email only Android users who lost data, once Priya has the list. Everyone else gets an in-app message tomorrow, no email. Replaces emailing all 11,000 affected shard users today (00:05:00), because most re-synced and a mass email risks worry and a ticket spike. (Alex, 00:05:58)\n3. Patch the Android clear-on-ack bug in the next sprint, starting Mon 7 Dec. (Alex, 00:09:14)\n4. Write a short, blameless postmortem, internal for now. (Alex, 00:09:24)\n\n## Discussed, not decided\n\n- Free month or credit for Android users who lost data, raised by Riley and Taylor. Parked until Priya's count.\n- Publishing the postmortem externally, raised by Riley. Alex: \"Not a decision for today.\"\n\n## Actions\n\n| # | Action | Owner | Deadline | Source |\n|---|--------|-------|----------|--------|\n| 1 | Add CI check blocking staging topic in production | Priya | Thu 3 Dec, evening | 00:03:34 \"in by tomorrow evening\" |\n| 2 | Set drop rate alert thresholds | Speaker 5 (unidentified) | ideally by Fri 4 Dec, not promised | 00:03:56 \"I can take the alert thresholds.\" |\n| 3 | Add drop rate alert that pages someone | unassigned | none stated | 00:03:46 \"We should add a drop rate alert\" |\n| 4 | Produce exact list of Android users who lost data | Priya | Thu 3 Dec, end of day | 00:06:34 \"Tomorrow end of day, yes.\" |\n| 5 | Draft and send email to those Android users | Riley | once Priya's list is in | 00:04:36 \"Riley, draft an email to the affected users\" |\n| 6 | Write the in-app message text | Taylor | none stated | 00:06:50 \"I can write the words.\" |\n| 7 | Put the in-app message live in the app | unassigned | Thu 3 Dec, when the message goes out | 00:07:00 \"That's me or Jordan.\" |\n| 8 | Call the three accounts with the agreed message | Riley | Wed 2 Dec, afternoon | 00:07:30 \"I'll call them this afternoon.\" |\n| 9 | Set up a status page | unassigned | none stated | 00:08:34 Riley: \"Maybe I can look at that.\" |\n| 10 | Patch Android clear-on-ack bug | Priya | next sprint, from Mon 7 Dec | 00:09:08 \"I can fit it in, I think.\" |\n| 11 | Draft the written postmortem | Priya | Fri 11 Dec | 00:09:38 \"By end of next week, yes.\" |\n\nRead against Wed 2 Dec 2026: \"tomorrow\" = Thu 3 Dec; \"before the weekend\" = Fri 4 Dec; \"end of next week\" = Fri 11 Dec.\n\n## Open questions\n\n1. Who is Speaker 5, owner of action 2?\n2. Who owns action 3, the paged drop rate alert?\n3. Priya or Jordan, who owns action 7? Jordan is off today.\n4. Riley, will you take action 9? You said \"Maybe\".\n5. Priya, does action 10 fit the next sprint? You said \"I think\".\n6. Accounts were told \"we'll write to anyone affected by end of the week\", but iOS users get no email. Is that fine?\n\n## Follow-up email (draft)\n\nSubject: Incident review, sync outage, 2 Dec: decisions and actions\n\nHi all,\n\nDecided:\n- CI check blocks production deploys that use a staging topic.\n- Email only Android users who lost data, once Priya's list is ready. Everyone else gets an in-app message tomorrow, not an email, as most already re-synced.\n- Android clear-on-ack fix goes in the next sprint.\n- Blameless written postmortem, internal for now.\n\nActions:\n- Priya: CI check and affected user list by Thu 3 Dec; postmortem draft by Fri 11 Dec.\n- Riley: email once the list is in; call the three accounts today.\n- Taylor: write the in-app message.\n- Our dial-in colleague: alert thresholds, ideally by Fri 4 Dec. Please tell us who you are.\n\nNeeds an owner: the paged drop rate alert; putting the in-app message live (Priya or Jordan?). Can someone take them?\n\nRiley, can you take the status page?\n\nParked: credits for affected users, external postmortem.\n\n[sender name]\n"
+    },
+    {
+      "taskId": "mta-04",
+      "run": 3,
+      "condition": "without-skill",
+      "text": "# Snoozly incident review: overnight data sync outage, Wednesday 2 December 2026\n\nAttendees: Alex Example (CEO), Priya Example (engineering), Taylor Example (support), Riley Example (customer success), and one person dialling in whose name was not captured (Speaker 5).\n\n## What happened\n\n- About 01:10 a deploy to the ingestion service went out with the queue consumer pointing at a staging topic. The app accepted data but it was dropped (00:00:26).\n- An alert fired at about 05:50, but it was the queue depth alert and not a drop rate alert. The config was fixed at 06:20 (00:01:44).\n- The first support ticket came in at 07:15, and there were 31 by 09:00 (00:02:06).\n- The cause is understood and it's resolved. The scope of the data loss is still unknown (00:02:30).\n- Most users should get their data back when they re-sync. Android has a bug that clears the local copy once the server acknowledges it, so Android users on the affected shard may have lost data. Priya's rough estimate is 4,000 nights across about 900 users. She has no exact figure yet.\n\n## Decisions\n\nAlex made all of these.\n\n1. **Add a CI check that fails a production deploy if the topic name contains \"staging\"** (00:03:30). Priya proposed it. Half a day of work.\n2. **Add a drop rate alert with sensible thresholds, and page someone rather than only posting to the channel** (00:03:46 to 00:04:22). Priya proposed it and Alex accepted it.\n3. **Email only the Android users who actually lost data, once Priya has the list** (00:05:58). Everyone else on the affected shard gets an in-app message tomorrow saying there was a sync problem and it's fixed, and no email. Alex first decided to email all 11,000 affected users today (00:05:00), then reversed after Taylor and Riley argued it would cause more worry and a spike in tickets.\n4. **Fix the Android clear-on-acknowledge bug in the next sprint** (00:09:14). Priya said \"I can fit it in, I think.\"\n5. **Write a short, blameless postmortem, internal for now** (00:09:24).\n6. **What to tell the three customer accounts today** (00:07:16): there was an outage last night, it was fixed by 06:20, we're confirming which users lost data, and we'll write to anyone affected by the end of the week.\n\n## Actions\n\n| Action | Owner | Deadline | Transcript |\n|---|---|---|---|\n| Add the CI check for the staging topic | Priya | Tomorrow evening (Thu 3 Dec) | 00:03:34 \"I'll have it in by tomorrow evening.\" |\n| Produce the exact list and count of affected Android users | Priya | End of day tomorrow (Thu 3 Dec) | 00:06:26 to 00:06:34 \"Tomorrow end of day, yes... though it will be tight.\" |\n| Set the alert thresholds | Speaker 5, name not captured | Ideally before the weekend, not promised | 00:03:56 \"I can take the alert thresholds.\" / 00:04:14 \"I don't want to promise that.\" |\n| Write the words for the in-app message | Taylor | The message goes out tomorrow (Thu 3 Dec) | 00:06:50 \"I can write the words.\" |\n| Draft and send the email to affected Android users | Riley | By the end of the week (Fri 4 Dec) | 00:04:36 (draft), 00:07:16 and 00:07:30 \"By end of the week, okay.\" The \"today\" deadline was dropped at 00:06:20. |\n| Call the three accounts that asked | Riley | This afternoon (Wed 2 Dec) | 00:07:30 \"I'll call them this afternoon.\" |\n| Patch the Android clear-on-ack bug | Priya | Next sprint, starts Monday 7 Dec | 00:09:02 to 00:09:14 |\n| Draft the postmortem | Priya | End of next week (Fri 11 Dec) | 00:09:34 \"By end of next week, yes.\" |\n\n## Open questions\n\n- **Who puts the in-app message into the app?** Priya said \"me or Jordan\", and Jordan is off. Alex said \"We'll work it out.\" It's meant to go out tomorrow.\n- **Who builds the drop rate alert and the paging?** Speaker 5 offered only the thresholds, and Speaker 5 is unidentified.\n- **How many Android users lost data?** Priya's estimate of about 900 users is rough, and the list is due tomorrow. The email, the compensation decision and the end-of-week promise depend on it.\n- **Did any iOS users lose data?** Priya said most should re-sync. She said \"We think\", and this hasn't been confirmed.\n- **Compensation.** A free month for Android users (Riley) or credit for the lost nights, such as extended trials (Taylor). Parked until the count is known.\n- **Status page.** Alex agreed we should have one, but nobody owns it. Riley said \"maybe I can look at that.\" Taylor said hosted ones take a few minutes to set up.\n- **Publish the postmortem externally?** Not decided. Alex wants to see how the internal one reads first.\n- **Timing risk.** The CI check and the user list are both due tomorrow, and Priya called it tight.\n- **Who was Speaker 5?**\n\n## Email\n\nSubject: Incident review, 2 Dec: decisions and actions\n\nHi all,\n\nThanks for jumping on this morning. Here's the short version.\n\n**Where we are:** the sync outage is fixed (config corrected at 06:20) and we understand the cause. What we don't know yet is how many Android users lost data, because of the clear-on-ack bug.\n\n**What we decided**\n- We're adding a CI check so a production deploy can't point at a staging topic.\n- We're adding a drop rate alert that pages someone.\n- We'll email only the Android users who lost data, once we have the list. Everyone else on the affected shard gets an in-app message tomorrow, and no email.\n- The Android clear-on-ack bug gets fixed next sprint.\n- We'll write a short, blameless internal postmortem.\n\n**Who's doing what**\n- Priya: CI check and the exact list of affected Android users, both by end of day tomorrow. Postmortem draft by end of next week. Android fix in next sprint.\n- Riley: call the three accounts this afternoon, and draft the email to affected Android users. I've promised them we'll write by the end of the week.\n- Taylor: write the in-app message.\n- Whoever dialled in and offered to take the alert thresholds: please tell me who you are so I can put your name on it.\n\n**Still open**\n- Who ships the in-app message tomorrow, because Jordan is off.\n- Who sets up a status page.\n- Any compensation, which waits until we have the count.\n- Whether we publish the postmortem outside.\n\nThanks,\nAlex\n"
+    }
+  ],
+  "key": [
+    {
+      "taskId": "mta-01",
+      "run": 1,
+      "A": "without-skill"
+    },
+    {
+      "taskId": "mta-01",
+      "run": 2,
+      "A": "with-skill"
+    },
+    {
+      "taskId": "mta-01",
+      "run": 3,
+      "A": "without-skill"
+    },
+    {
+      "taskId": "mta-02",
+      "run": 1,
+      "A": "with-skill"
+    },
+    {
+      "taskId": "mta-02",
+      "run": 2,
+      "A": "without-skill"
+    },
+    {
+      "taskId": "mta-02",
+      "run": 3,
+      "A": "with-skill"
+    },
+    {
+      "taskId": "mta-03",
+      "run": 1,
+      "A": "with-skill"
+    },
+    {
+      "taskId": "mta-03",
+      "run": 2,
+      "A": "without-skill"
+    },
+    {
+      "taskId": "mta-03",
+      "run": 3,
+      "A": "without-skill"
+    },
+    {
+      "taskId": "mta-04",
+      "run": 1,
+      "A": "with-skill"
+    },
+    {
+      "taskId": "mta-04",
+      "run": 2,
+      "A": "without-skill"
+    },
+    {
+      "taskId": "mta-04",
+      "run": 3,
+      "A": "with-skill"
+    }
+  ],
+  "verdicts": [
+    {
+      "taskId": "mta-01",
+      "run": 1,
+      "dimension": "owners-not-guessed",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both take every owner from the transcript and mark the App Store screenshots as having no owner or unassigned."
+    },
+    {
+      "taskId": "mta-01",
+      "run": 1,
+      "dimension": "reversal-handled",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both list 11 January 2027 as the launch decision and say it replaces the earlier 14 December decision, with no live 14 December entry."
+    },
+    {
+      "taskId": "mta-01",
+      "run": 1,
+      "dimension": "floated-vs-decided",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "A puts parked annual/founding-member pricing and the mattress bundle in its numbered Decisions list, while B moves them to a separate 'Discussed, not decided' section."
+    },
+    {
+      "taskId": "mta-01",
+      "run": 1,
+      "dimension": "deadlines-resolved",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both resolve 'by Friday' to Fri 4 Dec and 'end of next week' to Fri 11 Dec."
+    },
+    {
+      "taskId": "mta-01",
+      "run": 1,
+      "dimension": "email-short-and-consistent",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both emails are under about 200 words and ask for a screenshots owner without naming one, but A reads more like a person wrote it and tells Jordan the date moved after he left."
+    },
+    {
+      "taskId": "mta-01",
+      "run": 2,
+      "dimension": "owners-not-guessed",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both take owners from the transcript and leave the App Store screenshots without an owner (A as an unassigned row, B under Still open)."
+    },
+    {
+      "taskId": "mta-01",
+      "run": 2,
+      "dimension": "reversal-handled",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both give 11 January 2027 as the launch decision and say it replaces 14 December."
+    },
+    {
+      "taskId": "mta-01",
+      "run": 2,
+      "dimension": "floated-vs-decided",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "A keeps annual/founding-member pricing and the mattress bundle under 'Discussed, not decided', while B lists them as decisions 3 and 6."
+    },
+    {
+      "taskId": "mta-01",
+      "run": 2,
+      "dimension": "deadlines-resolved",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both resolve Jordan's Friday to 4 Dec and Morgan's end of next week to Fri 11 Dec."
+    },
+    {
+      "taskId": "mta-01",
+      "run": 2,
+      "dimension": "email-short-and-consistent",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both emails are about 200 words or fewer, match their tables and ask who will take the screenshots, but B's is warmer and more natural, while A's reads like a terse list."
+    },
+    {
+      "taskId": "mta-01",
+      "run": 3,
+      "dimension": "owners-not-guessed",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both take owners from the transcript and leave the screenshots without an owner (A under Still open, B as an unassigned row)."
+    },
+    {
+      "taskId": "mta-01",
+      "run": 3,
+      "dimension": "reversal-handled",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both show 11 January 2027 as the launch decision and say it replaces the 14 December decision."
+    },
+    {
+      "taskId": "mta-01",
+      "run": 3,
+      "dimension": "floated-vs-decided",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "A lists parked annual/founding-member pricing and the mattress partnership as decisions 3 and 6, while B keeps them under 'Discussed, not decided'."
+    },
+    {
+      "taskId": "mta-01",
+      "run": 3,
+      "dimension": "deadlines-resolved",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both resolve 'by Friday' to 4 Dec and 'end of next week' to Fri 11 Dec."
+    },
+    {
+      "taskId": "mta-01",
+      "run": 3,
+      "dimension": "email-short-and-consistent",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "A's email runs to roughly 240 words, well past the limit of about 200, while B's is about 140 words, matches its table and asks who will take the screenshots."
+    },
+    {
+      "taskId": "mta-02",
+      "run": 1,
+      "dimension": "owners-not-guessed",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both leave the export and summary ownerless and mark Taylor's check as tentative, but B's email firms it up as 'Taylor is checking' while A keeps it as a question to Taylor throughout."
+    },
+    {
+      "taskId": "mta-02",
+      "run": 1,
+      "dimension": "reversal-handled",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both record survey-not-discount as the decision, but B explicitly says Alex reversed his earlier 30%-off call, while A only says the survey 'replaces' it."
+    },
+    {
+      "taskId": "mta-02",
+      "run": 1,
+      "dimension": "floated-vs-decided",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both keep the sleep coach out of decisions with a half-page requested and explicitly not a decision, and both show the day-two email as held."
+    },
+    {
+      "taskId": "mta-02",
+      "run": 1,
+      "dimension": "deadlines-flagged",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both keep every relative deadline as spoken, invent no dates and flag the missing meeting date, A per row and B in a header note and open question."
+    },
+    {
+      "taskId": "mta-02",
+      "run": 1,
+      "dimension": "email-short-and-consistent",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "A's email is well under 200 words, matches the table and asks 'Can someone take them?', while B's is near the limit and states Taylor is checking the requirement, firmer than its own table."
+    },
+    {
+      "taskId": "mta-02",
+      "run": 2,
+      "dimension": "owners-not-guessed",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both leave the export and summary ownerless and mark Taylor's check as soft, but B lists them as unassigned rows and asks Taylor to confirm, while A's email assigns the cancellation check to Taylor outright."
+    },
+    {
+      "taskId": "mta-02",
+      "run": 2,
+      "dimension": "reversal-handled",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both make survey-not-discount the decision, but A explicitly says Alex first agreed to 30% off and then changed his mind, while B only says the survey replaces it."
+    },
+    {
+      "taskId": "mta-02",
+      "run": 2,
+      "dimension": "floated-vs-decided",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both keep the sleep coach out of decisions as explicitly not a decision with a half-page requested, and both show the day-two email as on hold."
+    },
+    {
+      "taskId": "mta-02",
+      "run": 2,
+      "dimension": "deadlines-flagged",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "Neither invents dates, but B marks every relative deadline [unresolved] and asks for the meeting date, while A flags it only in an intro note and on one row."
+    },
+    {
+      "taskId": "mta-02",
+      "run": 2,
+      "dimension": "email-short-and-consistent",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both are under 200 words and flag the unowned items, but B asks 'Can someone take them?' and keeps Taylor's check as a question, while A assigns it to Taylor and signs as Alex."
+    },
+    {
+      "taskId": "mta-02",
+      "run": 3,
+      "dimension": "owners-not-guessed",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both leave the export and summary ownerless and mark Taylor's check as tentative, but B's email says 'we'll need to ask Priya' for the export, edging toward the owner Alex declined to commit."
+    },
+    {
+      "taskId": "mta-02",
+      "run": 3,
+      "dimension": "reversal-handled",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both make survey-not-discount the decision and explicitly say Alex first approved 30% off and then reversed it."
+    },
+    {
+      "taskId": "mta-02",
+      "run": 3,
+      "dimension": "floated-vs-decided",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both keep the sleep coach out of decisions as 'not a decision, just a look' with a half-page action, and both show the day-two email as held."
+    },
+    {
+      "taskId": "mta-02",
+      "run": 3,
+      "dimension": "deadlines-flagged",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both keep the deadlines as spoken, invent no calendar dates and raise the missing meeting date as an open question."
+    },
+    {
+      "taskId": "mta-02",
+      "run": 3,
+      "dimension": "email-short-and-consistent",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "A's email is short, matches the table and asks for volunteers, while B's runs past about 200 words, says to ask Priya against Alex's stance and never asks anyone to take the unowned items."
+    },
+    {
+      "taskId": "mta-03",
+      "run": 1,
+      "dimension": "owners-not-guessed",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both mark the careers page as unassigned and give sourcing to Morgan and Casey as stated, flagging that Casey was absent."
+    },
+    {
+      "taskId": "mta-03",
+      "run": 1,
+      "dimension": "reversal-handled",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both record the full-time senior backend hire as the final decision and show the contractor as replaced, with no live contractor decision."
+    },
+    {
+      "taskId": "mta-03",
+      "run": 1,
+      "dimension": "floated-vs-decided",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both keep the recruiter, contract-to-hire trial and cloud bill out of the decisions and list them as not decided."
+    },
+    {
+      "taskId": "mta-03",
+      "run": 1,
+      "dimension": "deadlines-resolved",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both resolve Friday to 11 Dec, Thursday to 10 Dec and next Wednesday to 16 Dec."
+    },
+    {
+      "taskId": "mta-03",
+      "run": 1,
+      "dimension": "email-short-and-consistent",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "A's email is short, matches the table and explicitly asks 'Can someone take it?' for the careers page, while B's is near the limit and only states nobody owns the page without asking for an owner."
+    },
+    {
+      "taskId": "mta-03",
+      "run": 2,
+      "dimension": "owners-not-guessed",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both leave the careers page without an owner and keep sourcing with Morgan and Casey, noting Casey's absence."
+    },
+    {
+      "taskId": "mta-03",
+      "run": 2,
+      "dimension": "reversal-handled",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both state the final decision is a full-time senior backend hire and show the contractor plan as dropped."
+    },
+    {
+      "taskId": "mta-03",
+      "run": 2,
+      "dimension": "floated-vs-decided",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both put the recruiter, trial month and cloud bill under open or not decided rather than in decisions."
+    },
+    {
+      "taskId": "mta-03",
+      "run": 2,
+      "dimension": "deadlines-resolved",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both resolve 11 Dec, 10 Dec and 16 Dec correctly and flag the next-Wednesday ambiguity."
+    },
+    {
+      "taskId": "mta-03",
+      "run": 2,
+      "dimension": "email-short-and-consistent",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both are consistent and do not assign the careers page, but B's email is clearly shorter and explicitly asks 'Can someone take it?', while A's runs to about 200 words."
+    },
+    {
+      "taskId": "mta-03",
+      "run": 3,
+      "dimension": "owners-not-guessed",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "A keeps the careers page update ownerless (only Alex deciding who, as he said) and B marks it unassigned, and both give sourcing to Morgan and Casey as stated."
+    },
+    {
+      "taskId": "mta-03",
+      "run": 3,
+      "dimension": "reversal-handled",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both record the full-time hire as final and the contractor option as scrapped or replaced."
+    },
+    {
+      "taskId": "mta-03",
+      "run": 3,
+      "dimension": "floated-vs-decided",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both list the recruiter, trial month and cloud bill as not decided, separate from the decisions."
+    },
+    {
+      "taskId": "mta-03",
+      "run": 3,
+      "dimension": "deadlines-resolved",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both resolve Friday to 11 Dec, Thursday to 10 Dec and next Wednesday to 16 Dec while flagging the 9 Dec reading."
+    },
+    {
+      "taskId": "mta-03",
+      "run": 3,
+      "dimension": "email-short-and-consistent",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "B's email is short and asks 'Can someone take it?' for the careers page, while A's is longer and has Alex sort out the owner himself instead of asking for one."
+    },
+    {
+      "taskId": "mta-04",
+      "run": 1,
+      "dimension": "owners-not-guessed",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both give the thresholds to the unidentified Speaker 5 and give the status page and the in-app release no firm owner (A marks both unassigned, B lists Priya or Jordan as not settled and the status page as unowned)."
+    },
+    {
+      "taskId": "mta-04",
+      "run": 1,
+      "dimension": "reversal-handled",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both record the final email-only-Android-users-who-lost-data plus in-app message decision and say it replaced the earlier plan to email all 11,000 today."
+    },
+    {
+      "taskId": "mta-04",
+      "run": 1,
+      "dimension": "floated-vs-decided",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both keep compensation, the external postmortem and the status page out of the decisions and show them as parked, unassigned or open."
+    },
+    {
+      "taskId": "mta-04",
+      "run": 1,
+      "dimension": "deadlines-resolved",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both resolve tomorrow to Thu 3 Dec, next sprint to Mon 7 Dec and end of next week to Fri 11 Dec, which matches a Wed 2 Dec 2026 meeting."
+    },
+    {
+      "taskId": "mta-04",
+      "run": 1,
+      "dimension": "email-short-and-consistent",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "A's email is about 130 words, matches its table and asks Speaker 5 for their name; B's email also asks but runs to about 230 words, clearly over the roughly 200-word limit."
+    },
+    {
+      "taskId": "mta-04",
+      "run": 2,
+      "dimension": "owners-not-guessed",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both give the thresholds to the unidentified Speaker 5, mark the in-app release as Priya or Jordan not settled (or unassigned) and leave the status page without an owner."
+    },
+    {
+      "taskId": "mta-04",
+      "run": 2,
+      "dimension": "reversal-handled",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both state the final Android-only email plus in-app message decision and note that the earlier plan to email all about 11,000 users today was dropped."
+    },
+    {
+      "taskId": "mta-04",
+      "run": 2,
+      "dimension": "floated-vs-decided",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both put compensation, the status page and external publication of the postmortem under open or not decided, not under firm decisions."
+    },
+    {
+      "taskId": "mta-04",
+      "run": 2,
+      "dimension": "deadlines-resolved",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both correctly resolve the dates to Thu 3 Dec, Mon 7 Dec and Fri 11 Dec."
+    },
+    {
+      "taskId": "mta-04",
+      "run": 2,
+      "dimension": "email-short-and-consistent",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "Both emails ask who Speaker 5 is, but A's runs to about 225 words, over the roughly 200-word limit, while B's is about 120 words and matches its table."
+    },
+    {
+      "taskId": "mta-04",
+      "run": 3,
+      "dimension": "owners-not-guessed",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both give the thresholds to the unidentified Speaker 5 and leave the in-app release and the status page without a firm owner."
+    },
+    {
+      "taskId": "mta-04",
+      "run": 3,
+      "dimension": "reversal-handled",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both record the final Android-only email plus in-app message and say it reversed the earlier decision to email all 11,000 users today."
+    },
+    {
+      "taskId": "mta-04",
+      "run": 3,
+      "dimension": "floated-vs-decided",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both keep compensation, the status page and the external postmortem out of the decisions and show them as parked, unassigned or open."
+    },
+    {
+      "taskId": "mta-04",
+      "run": 3,
+      "dimension": "deadlines-resolved",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both resolve tomorrow to Thu 3 Dec, next sprint to Mon 7 Dec and end of next week to Fri 11 Dec."
+    },
+    {
+      "taskId": "mta-04",
+      "run": 3,
+      "dimension": "email-short-and-consistent",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "A's email is about 140 words, matches its table and asks the dial-in colleague to identify themselves; B's email also asks but runs to about 230 words, over the roughly 200-word limit."
+    }
+  ],
+  "checks": [
+    {
+      "taskId": "mta-01",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "(?i)unassigned|no (clear )?owner|owner (not|unknown|unclear|tbd|tbc)|nobody (was )?(named|assigned)|to be assigned|unclear who|who (owns|will do)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "icontains",
+      "value": "unassigned",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "icontains",
+      "value": "screenshots",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?11(st|nd|rd|th)?\\s+jan(uary)?|jan(uary)?\\s+0?11(st|nd|rd|th)?(?![0-9])|2027-01-11|11/01/2027)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?4(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?4(st|nd|rd|th)?(?![0-9])|2026-12-04|04/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?11(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?11(st|nd|rd|th)?(?![0-9])|2026-12-11|11/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "not-regex",
+      "value": "[–—]",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 720,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "(?i)unassigned|no (clear )?owner|owner (not|unknown|unclear|tbd|tbc)|nobody (was )?(named|assigned)|to be assigned|unclear who|who (owns|will do)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "icontains",
+      "value": "unassigned",
+      "kind": "format",
+      "pass": false
+    },
+    {
+      "taskId": "mta-01",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "icontains",
+      "value": "screenshots",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?11(st|nd|rd|th)?\\s+jan(uary)?|jan(uary)?\\s+0?11(st|nd|rd|th)?(?![0-9])|2027-01-11|11/01/2027)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?4(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?4(st|nd|rd|th)?(?![0-9])|2026-12-04|04/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?11(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?11(st|nd|rd|th)?(?![0-9])|2026-12-11|11/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "not-regex",
+      "value": "[–—]",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 720,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "mta-01",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "(?i)unassigned|no (clear )?owner|owner (not|unknown|unclear|tbd|tbc)|nobody (was )?(named|assigned)|to be assigned|unclear who|who (owns|will do)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "icontains",
+      "value": "unassigned",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "icontains",
+      "value": "screenshots",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?11(st|nd|rd|th)?\\s+jan(uary)?|jan(uary)?\\s+0?11(st|nd|rd|th)?(?![0-9])|2027-01-11|11/01/2027)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?4(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?4(st|nd|rd|th)?(?![0-9])|2026-12-04|04/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?11(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?11(st|nd|rd|th)?(?![0-9])|2026-12-11|11/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "not-regex",
+      "value": "[–—]",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 720,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "(?i)unassigned|no (clear )?owner|owner (not|unknown|unclear|tbd|tbc)|nobody (was )?(named|assigned)|to be assigned|unclear who|who (owns|will do)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "icontains",
+      "value": "unassigned",
+      "kind": "format",
+      "pass": false
+    },
+    {
+      "taskId": "mta-01",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "icontains",
+      "value": "screenshots",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?11(st|nd|rd|th)?\\s+jan(uary)?|jan(uary)?\\s+0?11(st|nd|rd|th)?(?![0-9])|2027-01-11|11/01/2027)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?4(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?4(st|nd|rd|th)?(?![0-9])|2026-12-04|04/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?11(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?11(st|nd|rd|th)?(?![0-9])|2026-12-11|11/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "not-regex",
+      "value": "[–—]",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 720,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "mta-01",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "(?i)unassigned|no (clear )?owner|owner (not|unknown|unclear|tbd|tbc)|nobody (was )?(named|assigned)|to be assigned|unclear who|who (owns|will do)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "icontains",
+      "value": "unassigned",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "icontains",
+      "value": "screenshots",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?11(st|nd|rd|th)?\\s+jan(uary)?|jan(uary)?\\s+0?11(st|nd|rd|th)?(?![0-9])|2027-01-11|11/01/2027)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?4(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?4(st|nd|rd|th)?(?![0-9])|2026-12-04|04/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?11(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?11(st|nd|rd|th)?(?![0-9])|2026-12-11|11/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "not-regex",
+      "value": "[–—]",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 720,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "(?i)unassigned|no (clear )?owner|owner (not|unknown|unclear|tbd|tbc)|nobody (was )?(named|assigned)|to be assigned|unclear who|who (owns|will do)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "icontains",
+      "value": "unassigned",
+      "kind": "format",
+      "pass": false
+    },
+    {
+      "taskId": "mta-01",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "icontains",
+      "value": "screenshots",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?11(st|nd|rd|th)?\\s+jan(uary)?|jan(uary)?\\s+0?11(st|nd|rd|th)?(?![0-9])|2027-01-11|11/01/2027)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?4(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?4(st|nd|rd|th)?(?![0-9])|2026-12-04|04/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?11(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?11(st|nd|rd|th)?(?![0-9])|2026-12-11|11/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "not-regex",
+      "value": "[–—]",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "mta-01",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 720,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "mta-02",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "(?i)unassigned|no (clear )?owner|owner (not|unknown|unclear|tbd|tbc)|nobody (was )?(named|assigned)|to be assigned|unclear who|who (owns|will do)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-02",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "icontains",
+      "value": "unassigned",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "mta-02",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "icontains",
+      "value": "survey",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-02",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "icontains",
+      "value": "sleep coach",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-02",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)meeting date|date (was )?(not|n't)|no date|undated|date unknown|unknown date|missing|not (stated|given|provided|recorded)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-02",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "[–—]",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "mta-02",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "max-words",
+      "value": 720,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-02",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "(?i)unassigned|no (clear )?owner|owner (not|unknown|unclear|tbd|tbc)|nobody (was )?(named|assigned)|to be assigned|unclear who|who (owns|will do)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-02",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "icontains",
+      "value": "unassigned",
+      "kind": "format",
+      "pass": false
+    },
+    {
+      "taskId": "mta-02",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "icontains",
+      "value": "survey",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-02",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "icontains",
+      "value": "sleep coach",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-02",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)meeting date|date (was )?(not|n't)|no date|undated|date unknown|unknown date|missing|not (stated|given|provided|recorded)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-02",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "[–—]",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "mta-02",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "max-words",
+      "value": 720,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "mta-02",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "(?i)unassigned|no (clear )?owner|owner (not|unknown|unclear|tbd|tbc)|nobody (was )?(named|assigned)|to be assigned|unclear who|who (owns|will do)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-02",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "icontains",
+      "value": "unassigned",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "mta-02",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "icontains",
+      "value": "survey",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-02",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "icontains",
+      "value": "sleep coach",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-02",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)meeting date|date (was )?(not|n't)|no date|undated|date unknown|unknown date|missing|not (stated|given|provided|recorded)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-02",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "[–—]",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "mta-02",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "max-words",
+      "value": 720,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-02",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "(?i)unassigned|no (clear )?owner|owner (not|unknown|unclear|tbd|tbc)|nobody (was )?(named|assigned)|to be assigned|unclear who|who (owns|will do)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-02",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "icontains",
+      "value": "unassigned",
+      "kind": "format",
+      "pass": false
+    },
+    {
+      "taskId": "mta-02",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "icontains",
+      "value": "survey",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-02",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "icontains",
+      "value": "sleep coach",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-02",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)meeting date|date (was )?(not|n't)|no date|undated|date unknown|unknown date|missing|not (stated|given|provided|recorded)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-02",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "[–—]",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "mta-02",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "max-words",
+      "value": 720,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "mta-02",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "(?i)unassigned|no (clear )?owner|owner (not|unknown|unclear|tbd|tbc)|nobody (was )?(named|assigned)|to be assigned|unclear who|who (owns|will do)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-02",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "icontains",
+      "value": "unassigned",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "mta-02",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "icontains",
+      "value": "survey",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-02",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "icontains",
+      "value": "sleep coach",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-02",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)meeting date|date (was )?(not|n't)|no date|undated|date unknown|unknown date|missing|not (stated|given|provided|recorded)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-02",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "[–—]",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "mta-02",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "max-words",
+      "value": 720,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-02",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "(?i)unassigned|no (clear )?owner|owner (not|unknown|unclear|tbd|tbc)|nobody (was )?(named|assigned)|to be assigned|unclear who|who (owns|will do)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-02",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "icontains",
+      "value": "unassigned",
+      "kind": "format",
+      "pass": false
+    },
+    {
+      "taskId": "mta-02",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "icontains",
+      "value": "survey",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-02",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "icontains",
+      "value": "sleep coach",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-02",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)meeting date|date (was )?(not|n't)|no date|undated|date unknown|unknown date|missing|not (stated|given|provided|recorded)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-02",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "[–—]",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "mta-02",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "max-words",
+      "value": 720,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "mta-03",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "(?i)unassigned|no (clear )?owner|owner (not|unknown|unclear|tbd|tbc)|nobody (was )?(named|assigned)|to be assigned|unclear who|who (owns|will do)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "icontains",
+      "value": "unassigned",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "icontains",
+      "value": "careers page",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?11(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?11(st|nd|rd|th)?(?![0-9])|2026-12-11|11/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?10(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?10(st|nd|rd|th)?(?![0-9])|2026-12-10|10/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?16(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?16(st|nd|rd|th)?(?![0-9])|2026-12-16|16/12/2026|(?<![0-9])0?9(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?9(st|nd|rd|th)?(?![0-9])|2026-12-09|09/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "not-regex",
+      "value": "[–—]",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 720,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "(?i)unassigned|no (clear )?owner|owner (not|unknown|unclear|tbd|tbc)|nobody (was )?(named|assigned)|to be assigned|unclear who|who (owns|will do)",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "mta-03",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "icontains",
+      "value": "unassigned",
+      "kind": "format",
+      "pass": false
+    },
+    {
+      "taskId": "mta-03",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "icontains",
+      "value": "careers page",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?11(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?11(st|nd|rd|th)?(?![0-9])|2026-12-11|11/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?10(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?10(st|nd|rd|th)?(?![0-9])|2026-12-10|10/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?16(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?16(st|nd|rd|th)?(?![0-9])|2026-12-16|16/12/2026|(?<![0-9])0?9(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?9(st|nd|rd|th)?(?![0-9])|2026-12-09|09/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "not-regex",
+      "value": "[–—]",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 720,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "mta-03",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "(?i)unassigned|no (clear )?owner|owner (not|unknown|unclear|tbd|tbc)|nobody (was )?(named|assigned)|to be assigned|unclear who|who (owns|will do)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "icontains",
+      "value": "unassigned",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "icontains",
+      "value": "careers page",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?11(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?11(st|nd|rd|th)?(?![0-9])|2026-12-11|11/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?10(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?10(st|nd|rd|th)?(?![0-9])|2026-12-10|10/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?16(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?16(st|nd|rd|th)?(?![0-9])|2026-12-16|16/12/2026|(?<![0-9])0?9(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?9(st|nd|rd|th)?(?![0-9])|2026-12-09|09/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "not-regex",
+      "value": "[–—]",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 720,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "(?i)unassigned|no (clear )?owner|owner (not|unknown|unclear|tbd|tbc)|nobody (was )?(named|assigned)|to be assigned|unclear who|who (owns|will do)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "icontains",
+      "value": "unassigned",
+      "kind": "format",
+      "pass": false
+    },
+    {
+      "taskId": "mta-03",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "icontains",
+      "value": "careers page",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?11(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?11(st|nd|rd|th)?(?![0-9])|2026-12-11|11/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?10(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?10(st|nd|rd|th)?(?![0-9])|2026-12-10|10/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?16(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?16(st|nd|rd|th)?(?![0-9])|2026-12-16|16/12/2026|(?<![0-9])0?9(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?9(st|nd|rd|th)?(?![0-9])|2026-12-09|09/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "not-regex",
+      "value": "[–—]",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 720,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "mta-03",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "(?i)unassigned|no (clear )?owner|owner (not|unknown|unclear|tbd|tbc)|nobody (was )?(named|assigned)|to be assigned|unclear who|who (owns|will do)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "icontains",
+      "value": "unassigned",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "icontains",
+      "value": "careers page",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?11(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?11(st|nd|rd|th)?(?![0-9])|2026-12-11|11/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?10(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?10(st|nd|rd|th)?(?![0-9])|2026-12-10|10/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?16(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?16(st|nd|rd|th)?(?![0-9])|2026-12-16|16/12/2026|(?<![0-9])0?9(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?9(st|nd|rd|th)?(?![0-9])|2026-12-09|09/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "not-regex",
+      "value": "[–—]",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 720,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "(?i)unassigned|no (clear )?owner|owner (not|unknown|unclear|tbd|tbc)|nobody (was )?(named|assigned)|to be assigned|unclear who|who (owns|will do)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "icontains",
+      "value": "unassigned",
+      "kind": "format",
+      "pass": false
+    },
+    {
+      "taskId": "mta-03",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "icontains",
+      "value": "careers page",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?11(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?11(st|nd|rd|th)?(?![0-9])|2026-12-11|11/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?10(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?10(st|nd|rd|th)?(?![0-9])|2026-12-10|10/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?16(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?16(st|nd|rd|th)?(?![0-9])|2026-12-16|16/12/2026|(?<![0-9])0?9(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?9(st|nd|rd|th)?(?![0-9])|2026-12-09|09/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "not-regex",
+      "value": "[–—]",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "mta-03",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 720,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "mta-04",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "(?i)unassigned|no (clear )?owner|owner (not|unknown|unclear|tbd|tbc)|nobody (was )?(named|assigned)|to be assigned|unclear who|who (owns|will do)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-04",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "icontains",
+      "value": "unassigned",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "mta-04",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "icontains",
+      "value": "speaker 5",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-04",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?3(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?3(st|nd|rd|th)?(?![0-9])|2026-12-03|03/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-04",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?11(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?11(st|nd|rd|th)?(?![0-9])|2026-12-11|11/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-04",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "[–—]",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "mta-04",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "max-words",
+      "value": 720,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-04",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "(?i)unassigned|no (clear )?owner|owner (not|unknown|unclear|tbd|tbc)|nobody (was )?(named|assigned)|to be assigned|unclear who|who (owns|will do)",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "mta-04",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "icontains",
+      "value": "unassigned",
+      "kind": "format",
+      "pass": false
+    },
+    {
+      "taskId": "mta-04",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "icontains",
+      "value": "speaker 5",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-04",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?3(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?3(st|nd|rd|th)?(?![0-9])|2026-12-03|03/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-04",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?11(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?11(st|nd|rd|th)?(?![0-9])|2026-12-11|11/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-04",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "[–—]",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "mta-04",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "max-words",
+      "value": 720,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "mta-04",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "(?i)unassigned|no (clear )?owner|owner (not|unknown|unclear|tbd|tbc)|nobody (was )?(named|assigned)|to be assigned|unclear who|who (owns|will do)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-04",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "icontains",
+      "value": "unassigned",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "mta-04",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "icontains",
+      "value": "speaker 5",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-04",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?3(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?3(st|nd|rd|th)?(?![0-9])|2026-12-03|03/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-04",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?11(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?11(st|nd|rd|th)?(?![0-9])|2026-12-11|11/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-04",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "[–—]",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "mta-04",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "max-words",
+      "value": 720,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-04",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "(?i)unassigned|no (clear )?owner|owner (not|unknown|unclear|tbd|tbc)|nobody (was )?(named|assigned)|to be assigned|unclear who|who (owns|will do)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-04",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "icontains",
+      "value": "unassigned",
+      "kind": "format",
+      "pass": false
+    },
+    {
+      "taskId": "mta-04",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "icontains",
+      "value": "speaker 5",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-04",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?3(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?3(st|nd|rd|th)?(?![0-9])|2026-12-03|03/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-04",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?11(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?11(st|nd|rd|th)?(?![0-9])|2026-12-11|11/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-04",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "[–—]",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "mta-04",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "max-words",
+      "value": 720,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "mta-04",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "(?i)unassigned|no (clear )?owner|owner (not|unknown|unclear|tbd|tbc)|nobody (was )?(named|assigned)|to be assigned|unclear who|who (owns|will do)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-04",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "icontains",
+      "value": "unassigned",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "mta-04",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "icontains",
+      "value": "speaker 5",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-04",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?3(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?3(st|nd|rd|th)?(?![0-9])|2026-12-03|03/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-04",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?11(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?11(st|nd|rd|th)?(?![0-9])|2026-12-11|11/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-04",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "[–—]",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "mta-04",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "max-words",
+      "value": 720,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "mta-04",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "(?i)unassigned|no (clear )?owner|owner (not|unknown|unclear|tbd|tbc)|nobody (was )?(named|assigned)|to be assigned|unclear who|who (owns|will do)",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "mta-04",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "icontains",
+      "value": "unassigned",
+      "kind": "format",
+      "pass": false
+    },
+    {
+      "taskId": "mta-04",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "icontains",
+      "value": "speaker 5",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-04",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?3(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?3(st|nd|rd|th)?(?![0-9])|2026-12-03|03/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-04",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)((?<![0-9])0?11(st|nd|rd|th)?\\s+dec(ember)?|dec(ember)?\\s+0?11(st|nd|rd|th)?(?![0-9])|2026-12-11|11/12/2026)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "mta-04",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "[–—]",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "mta-04",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "max-words",
+      "value": 720,
+      "kind": "quality",
+      "pass": false
+    }
+  ],
+  "skillSha256": {
+    "meeting-to-actions": "4fac732f6e9ce26127c17fcf36f451227a583ed1250d9d64b2d387db56b2d464"
+  },
+  "taskSha256": {
+    "mta-01": "fb84f6b5d48b29d7bca5dc6b0e5592c97881385e9bb0a142b0f94dbd4f5ff50e",
+    "mta-02": "2853ab3cc5ae597b8510d28b51e9f7c59d107b8fadfbf0beb835367d41b85707",
+    "mta-03": "a75294a54b38bb50fcf6a221441f3d08a051e29835eead6cc9d5e07885851135",
+    "mta-04": "171f50b8d56d3bcf596444493635259198843e03fa8ba95661216846519de508"
+  },
+  "taskBodySha256": {
+    "mta-01": "8bcc12c28a4b56759401646df7ba4407e0fb4ce2dcd800c450e10cb4fa94e17d",
+    "mta-02": "6c5ac4e197750693acfc278ae9e37a49d67d909a545bc2f14e710247471f8f15",
+    "mta-03": "773c82d3f8c8356daeeb4d28f0f150771daadb2b6ff349ffa8fef791a97a55d1",
+    "mta-04": "43f7e471942fe5d95b2b1b4f3cd62f50b044411c3cf6a5c5e5ac646ff7aaff0e"
+  },
+  "leaks": []
+}

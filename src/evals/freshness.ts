@@ -68,7 +68,7 @@ export function outcomeInputsProblems(file: OutcomeRunFile, inputs: InputsContex
       if (recordedBody !== undefined && nowBody !== recordedBody) problems.push(`${t.id}: stale outcome run: the task body (task.yml without its checks, and the input files) was ${short(recordedBody)} when measured and is ${short(nowBody)} now. The prompt, rubric or inputs changed: re-run needed ("outcome recheck" refuses this).`);
       else if (now !== recorded) {
         const checksOnly = recordedBody !== undefined;
-        problems.push(`${t.id}: stale outcome run: task.yml and inputs sha256 was ${short(recorded)} when measured (${where}), is ${short(now)} now${checksOnly ? ": only the checks changed, so \"outcome recheck\" can re-score the stored outputs without a model call" : ": re-run, or \"outcome recheck\" for a checks-only change"}.`);
+        problems.push(`${t.id}: stale outcome run: task.yml and inputs sha256 was ${short(recorded)} when measured (${where}), is ${short(now)} now${checksOnly ? ": the prompt, rubric and inputs are unchanged (only the checks or the file's formatting changed), so \"outcome recheck\" can re-score the stored outputs without a model call" : ": re-run, or \"outcome recheck\" for a checks-only change"}.`);
       }
     }
   }
@@ -120,8 +120,8 @@ export function outcomeCompletenessProblems(file: OutcomeRunFile, tasks: readonl
     }
     // A run copied under another run number: the same output text twice for one task and condition.
     for (const c of ["with-skill", "without-skill"] as const) {
-      const texts = file.outputs.filter((o) => o.taskId === t.id && o.condition === c).map((o) => o.text.trim());
-      if (new Set(texts).size !== texts.length) problems.push(`${t.id}: suspect outcome run: two ${c} runs have identical output text, so one looks copied: re-run needed.`);
+      const texts = file.outputs.filter((o) => o.taskId === t.id && o.condition === c).map((o) => o.text.replace(/\s+/g, " ").trim());
+      if (new Set(texts).size !== texts.length) problems.push(`${t.id}: suspect outcome run: two ${c} runs have identical output text (ignoring whitespace), so one looks copied: re-run needed.`);
     }
   }
   for (const k of ["key", "outputs", "verdicts", "checks"] as const) {

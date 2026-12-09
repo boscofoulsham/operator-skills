@@ -116,10 +116,12 @@ function failing(dir: string, only: (id: string) => boolean): string[] {
 
 const outcomeIds = (id: string) => id.startsWith("outcome-");
 const triggerIds = (id: string) => id.startsWith("trigger-");
-const measured = ["investor-update", "meeting-to-actions", "weekly-metrics-review"];
+const measured = ["founder-outreach", "investor-update", "meeting-to-actions", "research-brief", "weekly-metrics-review"];
 
 describe("the suite fails when the evidence goes missing or stale", () => {
-  it("appending a line to a measured skill's SKILL.md fails that skill's cases and the coverage case", { timeout: 120000 }, () => {
+  it("appending a line to a measured skill's SKILL.md fails that skill's cases and the coverage case", { timeout: 300000 }, () => {
+    // Every skill with outcome tasks is exercised, so a newly measured skill cannot skip this test.
+    expect([...new Set(loadTasks(join(repo, "evals", "outcome", "tasks")).map((t) => t.skill))].sort()).toEqual(measured);
     const dir = copyRepo();
     freshen(dir);
     // Baseline: with fresh hashes no case fails for staleness (a case may still fail on its numbers, so compare before and after).
@@ -225,7 +227,18 @@ describe("max-words with before", () => {
   });
   it("every task has a quality length check, and z-score value checks are format checks", () => {
     const tasks = loadTasks(join(repo, "evals", "outcome", "tasks"));
-    for (const t of tasks) expect(t.checks.filter((c) => c.type === "max-words" && (c.kind ?? "quality") === "quality").length).toBe(1);
+    // A length check is a quality max-words check. founder-outreach asks for the message in a code block, so its length check may
+    // instead be a quality regex that bounds the whole code block (characters for a LinkedIn note, words for a DM or an email):
+    // a {1,N} count right before the closing fence.
+    const boundsBlock = (c: (typeof tasks)[number]["checks"][number]) => c.type === "regex" && /\{1,\d+\}(\\s\*)?```$/.test(String(c.value));
+    const isLength = (t: (typeof tasks)[number], c: (typeof tasks)[number]["checks"][number]) => (c.kind ?? "quality") === "quality" && (c.type === "max-words" || (t.skill === "founder-outreach" && boundsBlock(c)));
+    for (const t of tasks) expect(t.checks.filter((c) => isLength(t, c)).length, `${t.id}: quality length checks`).toBe(1);
+    // The regex form really is a limit: fo-01's note is capped at 300 characters, fo-04's follow-up at 80 words.
+    const fo = (id: string) => tasks.find((t) => t.id === id)?.checks.find((c) => boundsBlock(c));
+    expect(runCheck(fo("fo-01")!, `Here you go:\n\`\`\`\n${"a".repeat(300)}\n\`\`\`\n`)).toBe(true);
+    expect(runCheck(fo("fo-01")!, `Here you go:\n\`\`\`\n${"a".repeat(301)}\n\`\`\`\n`)).toBe(false);
+    expect(runCheck(fo("fo-04")!, `Here:\n\`\`\`\n${"word ".repeat(80)}\`\`\`\n`)).toBe(true);
+    expect(runCheck(fo("fo-04")!, `Here:\n\`\`\`\n${"word ".repeat(81)}\`\`\`\n`)).toBe(false);
     const z = (id: string) => tasks.find((t) => t.id === id)?.checks.filter((c) => c.kind === "format").map((c) => String(c.value)) ?? [];
     expect(z("wmr-01")).toEqual(expect.arrayContaining([expect.stringContaining("33"), expect.stringContaining("20")]));
     expect(z("wmr-02").some((v) => v.includes("2\\.5"))).toBe(true);
@@ -671,9 +684,22 @@ describe("an edited outcome check fails the gate", () => {
     edit(file(d, "heldout", "heldout-", "meeting-to-actions"), (f) => {
       const one = f.outputs.find((o) => o.run === 1 && o.condition === "with-skill") as O;
       const two = f.outputs.find((o) => o.taskId === one.taskId && o.run === 2 && o.condition === "with-skill") as O;
-      two.text = one.text;
+      two.text = `${one.text.replace(/ /g, "  ")}\n`;
     });
-    fails(d, "outcome-heldout meeting-to-actions heldout", "outcome-heldout-meeting-to-actions", /suspect outcome run: two with-skill runs have identical output text/);
+    fails(d, "outcome-heldout meeting-to-actions heldout", "outcome-heldout-meeting-to-actions", /suspect outcome run: two with-skill runs have identical output text \(ignoring whitespace\)/);
+  });
+
+  it("a run file that keeps fewer runs than evals/claims.yml requires fails (review round 10)", { timeout: 240000 }, () => {
+    const a = copyRepo();
+    const d = join(a, "evals", "runs", "heldout");
+    const p = join(d, readdirSync(d).filter((x) => x.startsWith("heldout2-") && x.includes("weekly-metrics-review")).sort().at(-1) as string);
+    const f = JSON.parse(readFileSync(p, "utf8")) as { meta: { runs: number } } & Record<"key" | "outputs" | "verdicts" | "checks", Array<{ run: number }>>;
+    for (const k of ["key", "outputs", "verdicts", "checks"] as const) f[k] = f[k].filter((x) => x.run !== 3);
+    f.meta.runs = 2;
+    writeFileSync(p, JSON.stringify(f));
+    const out = agent(a, "outcome-heldout weekly-metrics-review heldout2");
+    expect(out).toMatch(/2 run\(s\) per task, but evals\/claims.yml requires 3/);
+    expect(holds(casesById(["outcome-heldout2-weekly-metrics-review"])[0] as Case, out)).toBe(false);
   });
 
   it("editing a task input file fails too, and a run file with neither hash is unverified", { timeout: 240000 }, () => {

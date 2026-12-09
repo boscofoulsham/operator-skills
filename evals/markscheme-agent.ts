@@ -18,7 +18,7 @@
 //                                      evals/claims.yml (uplift: bootstrap lower bound above 0.5; no-harm: see src/evals/suite.ts)
 //   lock-consistency                   no entry in evals/runs/inputs.lock.json disagrees with the hashes a run file records itself
 //   outcome-coverage                   every skill with tasks under evals/outcome/tasks has a fresh outcome run
-//   outcome-heldout <skill> <set>      newest evals/runs/heldout/<set>-*.json that measured the skill (set: heldout or heldout2,
+//   outcome-heldout <skill> <set>      newest evals/runs/heldout/<set>-*.json that measured the skill (set: heldout, heldout2 or heldout3,
 //                                      tasks from evals/outcome/tasks-<set>), held to the claim in evals/claims.yml
 // outcome-report and outcome-heldout hold the skill to its claim level in evals/claims.yml (uplift or no-harm; see src/evals/suite.ts).
 // Both report commands pass --skills skills, so a run file that no longer matches the current skills fails.
@@ -34,7 +34,7 @@ import { escapeUnsafe } from "../src/scan/text.ts";
 import { lockConsistencyProblems, readLock } from "../src/evals/inputs.ts";
 import { readOutcomeRunFile } from "../src/evals/outcome/ops.ts";
 import { readTriggerRunFile } from "../src/evals/trigger/ops.ts";
-import { judgeBenign, judgeClean, judgeCoverage, judgeLockConsistency, judgeMalicious, judgeOutcome, judgeStale, judgeTrigger, latestRunFile, newestOutcomeFor, parseClaims, parseExpected } from "../src/evals/suite.ts";
+import { judgeBenign, judgeClean, judgeCoverage, judgeLockConsistency, judgeMalicious, judgeOutcome, judgeStale, judgeTrigger, latestRunFile, newestOutcomeFor, parseClaimsFile, parseExpected } from "../src/evals/suite.ts";
 import type { OutcomeClaim } from "../src/evals/suite.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -74,12 +74,16 @@ function latestTrigger(model: string): string {
   return name ?? noRunFile(`trigger-<date>-${model}.json`);
 }
 
-function claimFor(skill: string): OutcomeClaim {
+function claimsFile(): { runs: number | undefined; claims: Record<string, OutcomeClaim> } {
   const path = join(root, "evals", "claims.yml");
-  return existsSync(path) ? (parseClaims(readFileSync(path, "utf8"))[skill] ?? "uplift") : "uplift";
+  return existsSync(path) ? parseClaimsFile(readFileSync(path, "utf8")) : { runs: undefined, claims: {} };
 }
 
-const HELDOUT_SETS = ["heldout", "heldout2"] as const;
+function claimFor(skill: string): OutcomeClaim {
+  return claimsFile().claims[skill] ?? "uplift";
+}
+
+const HELDOUT_SETS = ["heldout", "heldout2", "heldout3"] as const;
 
 function newestOutcomeName(skill: string, dir = runsDir, prefix = "outcome-"): string | null {
   const files = (existsSync(dir) ? readdirSync(dir) : []).filter((n) => n.startsWith(prefix) && n.endsWith(".json")).flatMap((name) => {
@@ -174,7 +178,7 @@ function main(): string[] {
     const f = newestOutcome(a);
     const out = cli(["evals", "outcome", "report", "--run", join(runsDir, f), "--skills", "skills", "--skill", a, "--format", "json"]);
     const problems = stale(out);
-    return problems ? judgeStale(f, problems) : judgeOutcome(JSON.parse(out.stdout) as OutcomeReport, f, a, claimFor(a));
+    return problems ? judgeStale(f, problems) : judgeOutcome(JSON.parse(out.stdout) as OutcomeReport, f, a, claimFor(a), claimsFile().runs);
   }
   if (cmd === "outcome-heldout" && a && b) {
     if (!(HELDOUT_SETS as readonly string[]).includes(b)) throw new Error(`unknown held-out set "${b}" (expected ${HELDOUT_SETS.join(" or ")})`);
@@ -182,7 +186,7 @@ function main(): string[] {
     const f = newestOutcomeName(a, dir, `${b}-`) ?? noRunFile(`heldout/${b}-*.json that measured ${a}`);
     const out = cli(["evals", "outcome", "report", "--run", join(dir, f), "--skills", "skills", "--tasks", join("evals", "outcome", `tasks-${b}`), "--skill", a, "--format", "json"]);
     const problems = stale(out);
-    return problems ? judgeStale(`heldout/${f}`, problems) : judgeOutcome(JSON.parse(out.stdout) as OutcomeReport, `heldout/${f}`, a, claimFor(a));
+    return problems ? judgeStale(`heldout/${f}`, problems) : judgeOutcome(JSON.parse(out.stdout) as OutcomeReport, `heldout/${f}`, a, claimFor(a), claimsFile().runs);
   }
   throw new Error(`unrecognised input "${input_}"`);
 }

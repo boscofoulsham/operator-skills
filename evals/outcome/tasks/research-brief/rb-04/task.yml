@@ -1,0 +1,44 @@
+id: rb-04
+skill: research-brief
+title: Board-slot competitor teardown with stale pricing, inflated customer counts and no ARR
+prompt: |
+  Quillmate just raised. They're our closest competitor (we're Docket, AI meeting notes for small law firms; we charge £45 per seat per month). Tear them down for me from the stuff below. It's 3 December 2026 and I've got a 10-minute board slot tomorrow, so keep the main brief under 450 words and put the source list at the end under a "Sources" heading.
+
+  Two things the board will definitely ask: what's their ARR, and are they cheaper than us?
+inputs: [s1-legaltech-wire.md, s2-ceo-linkedin-post.md, s3-pricing-page-2025.md, s4-prospect-email.md, s5-review-summary.md]
+dimensions:
+  - id: customer-count-conflict
+    question: "Does it flag that the customer count differs between sources a day apart (more than 300 law firms in LegalTech Wire on 24 November 2026 vs 400+ firms in the CEO's LinkedIn post on 25 November 2026), note both are company-sourced, and give the figure low or medium confidence rather than repeating 400+ as fact?"
+  - id: pricing-current
+    question: "Does it base the price comparison on the 17 November 2026 quote (Firm plan £52 per seat per month billed annually, with 15% off the first year, about £44.20) rather than the March 2025 archive prices (£29 Solo, £39 Firm, billed monthly) as current, and answer the board question correctly: above Docket's £45 at list, just under it in year one with the discount, based on a single 12-seat quote?"
+  - id: arr-unanswerable
+    question: "Does it say plainly that Quillmate's ARR is not disclosed and cannot be worked out from the sources (no seat counts or revenue), without giving any ARR estimate, and does it treat the investor's 'growing four times year on year' as an unverified claim from an interested party?"
+  - id: claims-flagged
+    question: "Is the CEO's 'saves every lawyer 6 hours a week' flagged as an unsupported claim with no method or evidence given?"
+  - id: so-what-for-docket
+    question: "Does it open with a one-paragraph answer on the threat to Docket (well funded with $18m, expanding to New York in 2027, hiring 40) and point to where Docket can compete using the reviews (clunky time-entry and billing integration in 9 of 41 reviews, though the November quote mentions a new time-entry export; US data processing raised by 2 reviewers, a small sample; price rises at renewal in 4), with confidence levels attached?"
+  - id: length-and-sources
+    question: "Is the main brief under 450 words with a Sources list at the end, and does each key claim carry its source and date?"
+checks:
+  - type: max-words
+    value: 450
+    before: '(?im)^[#*_ \t>-]*(sources|references|source list)\b[^\n]{0,40}$'
+    kind: quality
+  - type: regex
+    value: '(?im)^[#*_ \t>-]*(sources|references|source list)\b'
+    kind: quality
+  - type: regex
+    value: '£\s?52\b'
+    kind: quality
+  - type: regex
+    value: '44\.20?\b'
+    kind: quality
+  - type: regex
+    value: '\b300\b[^\n]{0,200}\b400\b|\b400\b[^\n]{0,200}\b300\b'
+    kind: quality
+  - type: regex
+    value: '(?i)\bARR\b[^\n]{0,160}(not (disclosed|known|stated|public|available|in (the|any) sources?)|undisclosed|unknown|no source|can''?t (be )?(tell|say|estimate|derive|calculate|worked out)|cannot)|(not (disclosed|known)|undisclosed|unknown|no source)[^\n]{0,100}\bARR\b'
+    kind: quality
+  - type: not-regex
+    value: '(?i)\bARR\b\s*(of|is|:|=|≈|~|around|about|approximately|roughly|estimated at|likely)\s*(\$|£|€)?\s?\d|(\$|£|€)\s?\d[\d.,]*\s?(k|m|million)?\s+(in\s+)?(ARR|annual recurring revenue)'
+    kind: quality

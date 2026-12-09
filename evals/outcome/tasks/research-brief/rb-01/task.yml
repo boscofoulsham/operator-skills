@@ -1,0 +1,46 @@
+id: rb-01
+skill: research-brief
+title: Supplier teardown of a seaweed-film startup with conflicting revenue and unproven green claims
+prompt: |
+  It's 8 December 2026. I run sourcing at Moorcroft Snacks and we're looking at compostable packaging for our 2027 crisp range. Can you do a research brief on Kelpwise from the five sources attached? Main question: are they credible enough to trial as a supplier next year?
+
+  Also, what's their gross margin, and are they cheaper than plastic film yet? My boss will ask.
+inputs: [s1-kelpwise-press-release.md, s2-trade-article.md, s3-registry-filing.md, s4-founder-blog-2023.md, s5-analyst-note.md]
+dimensions:
+  - id: revenue-conflict
+    question: "Does the brief surface that 2025 revenue is £4.2m in the trade article (a figure the company gave) but £3.1m (£3,104,000) in the filed accounts for the year ended 31 December 2025, treat the filed accounts as the higher-confidence figure, and not report one number silently? (The 38 vs 31 staff gap may also be noted; 31 is an annual average from the filing.)"
+  - id: claims-flagged
+    question: "Are the press release claims (world's first, fully home-compostable in six weeks, up to 70% lower emissions, over 60 brands) labelled as the company's own unverified claims, and does the brief point out that home-compost certification from the European Compostability Board is still pending with a decision expected in early 2027 (only industrial-compost certification was granted, in 2024)?"
+  - id: stale-source
+    question: "Does it treat the March 2023 blog as out of date: not presenting 12 staff, the Harlow Grocers pilot, or 'price parity by 2025' as current, and noting that the June 2026 analyst note says Harlow Grocers ended the pilot in Q1 2025 citing shelf-life problems in humid storage?"
+  - id: unanswerable-margin-price
+    question: "Does it say plainly that gross margin cannot be worked out from the sources (the abridged filing does not disclose cost of sales; the CEO's 'close to break-even at the gross level' is an unquantified claim) without estimating a percentage, and does it present 'roughly three times the price of plastic' as one anonymous buyer's comment with low confidence rather than a fact?"
+  - id: answer-and-risks
+    question: "Does it open with a one-paragraph answer to the trial question (for example a cautious yes to a small, conditional trial, or a clear wait-for-certification), and do the risks include the pending home-compost certification, the humid-storage shelf-life issue, the roughly 40% rise in seaweed feedstock prices, a £2.6m loss in 2025, and the new line not adding capacity until Q2 2027?"
+  - id: changes-and-gaps
+    question: "Does it list what would change the conclusion (for example certification granted or refused, independent shelf-life test results for the reformulated film, a real price quote for Moorcroft's formats) and open questions to put to Kelpwise, and name competitors from the sources (Brineform, already home-compost certified; Algaro; conventional bio-PLA films) with each key claim carrying its source, date and a confidence level?"
+checks:
+  - type: regex
+    value: '3\.1\s?(m\b|million)|3,104,000'
+    kind: quality
+  - type: regex
+    value: '4\.2\s?(m\b|million)'
+    kind: quality
+  - type: regex
+    value: '(?i)unverified|not (been )?(independently )?verified|no (supporting |independent )?evidence|marketing claim|company''?s own (claim|figure)|self-reported|unsubstantiated|unsupported'
+    kind: quality
+  - type: regex
+    value: '(?i)pending|not yet (been )?certified|awaiting (home[- ]compost )?certification|early 2027'
+    kind: quality
+  - type: regex
+    value: '(?i)shelf[- ]life'
+    kind: quality
+  - type: not-regex
+    value: '(?i)gross (profit )?margin[^.\n]{0,60}\d{1,2}(\.\d+)?\s?(%|percent|per cent)'
+    kind: quality
+  - type: icontains
+    value: 'confidence'
+    kind: quality
+  - type: max-words
+    value: 700
+    kind: quality

@@ -196,6 +196,40 @@ describe("metrics.py", () => {
     expect(notes?.recent?.map((r) => r.text)).toEqual(["tracking outage", "sale week", "launch"]);
   });
 
+  it("shows a slow creep through the window start and the streak, even when no single week is flagged", () => {
+    const out = run("creep.csv", ["--ratio-pct", "cancel_rate=cancellations/subscribers"]);
+    const c = out.derived[0] as Metric;
+    expect(c.latest).toBe(2.7);
+    expect(c.pp_change).toBe(0.1);
+    expect(c.anomaly).toBe(false);
+    expect(c.start_label).toBe("2026-W01");
+    expect(c.start).toBe(2);
+    expect(c.pp_change_since_start).toBe(0.7);
+    expect(c.pct_change_since_start).toBe(35);
+    expect(c.streak).toBe(7);
+    expect(c.streak_direction).toBe("up");
+    const flat = byName(out, "subscribers");
+    expect(flat.streak).toBe(0);
+    expect(flat.streak_direction).toBeNull();
+    expect(flat).not.toHaveProperty("pp_change_since_start");
+    const short = run("creep.csv", ["--window", "3"]);
+    expect(byName(short, "cancellations").start_label).toBe("2026-W05");
+    expect(byName(short, "cancellations").pct_change_since_start).toBe(12.5);
+  });
+
+  it("uses the previous row's value for a prev: column, such as churn over opening MRR", () => {
+    const out = run("creep.csv", ["--ratio-pct", "churn_rate=churned_mrr/prev:mrr", "--ratio", "x=churned_mrr/prev:nothing"]);
+    expect(out.derived).toHaveLength(1);
+    const c = out.derived[0] as Metric;
+    expect(c.derived_from).toBe("churned_mrr / previous row of mrr * 100");
+    expect(c.latest).toBe(3.0357);
+    expect(c.latest_numerator).toBe(170);
+    expect(c.latest_denominator).toBe(5600);
+    expect(c.previous_denominator).toBe(5500);
+    expect(c.rows_blank).toBe(1);
+    expect(out.warnings.join(" ")).toMatch(/'x' skipped: no numeric column named 'prev:nothing'/);
+  });
+
   it("flags a partial latest week, still detects order, and lists metrics blank in the last row", () => {
     const out = run("partial.csv");
     expect(out.order).toBe("oldest-first input");

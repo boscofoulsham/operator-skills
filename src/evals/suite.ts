@@ -102,13 +102,18 @@ export function judgeTrigger(report: TriggerReport, file: string, skill: string 
 
 export type OutcomeClaim = "uplift" | "no-harm";
 
-const claimsSchema = z.object({ version: z.literal(1), claims: z.record(z.string(), z.enum(["uplift", "no-harm"])) }).strict();
+const claimsSchema = z.object({ version: z.literal(1), runs: z.number().int().min(1), claims: z.record(z.string(), z.enum(["uplift", "no-harm"])) }).strict();
 
-/** Reads evals/claims.yml: the claim level CI holds each skill to. Skills not listed default to "uplift". */
-export function parseClaims(text: string): Record<string, OutcomeClaim> {
+/** Reads evals/claims.yml: the claim level CI holds each skill to (skills not listed default to "uplift") and the required run count. */
+export function parseClaimsFile(text: string): { runs: number; claims: Record<string, OutcomeClaim> } {
   const r = claimsSchema.safeParse(parseYaml(text));
   if (!r.success) throw new EvalError(`claims file is invalid: ${r.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}`);
-  return r.data.claims;
+  return { runs: r.data.runs, claims: r.data.claims };
+}
+
+/** The claim levels alone. */
+export function parseClaims(text: string): Record<string, OutcomeClaim> {
+  return parseClaimsFile(text).claims;
 }
 
 /**
@@ -123,10 +128,11 @@ export function parseClaims(text: string): Record<string, OutcomeClaim> {
  */
 export const NO_HARM_MIN_WIN_RATE = 0.4;
 
-export function judgeOutcome(report: OutcomeReport, file: string, skill: string, claim: OutcomeClaim = "uplift"): string[] {
+export function judgeOutcome(report: OutcomeReport, file: string, skill: string, claim: OutcomeClaim = "uplift", requiredRuns?: number): string[] {
   const head = `run file: ${file}`;
   const s = report.skills.find((x) => x.skill === skill);
   if (!s) return [head, result(false, `${skill} was not measured in this run`)];
+  if (requiredRuns !== undefined && s.runs !== requiredRuns) return [head, `${skill}: ${s.runs} run(s) per task, but evals/claims.yml requires ${requiredRuns}`, result(false, `${skill} run count`)];
   const p = s.pairwise;
   const [lower, upper] = p.bootstrap95 ?? [null, null];
   const wilson = p.wilson95?.[0] ?? null;

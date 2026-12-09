@@ -1,0 +1,46 @@
+id: rb-02
+skill: research-brief
+title: Market brief on vet practice software for independents, with a stale report and two practice counts
+prompt: |
+  It's 2 December 2026. My co-founder and I are deciding whether to build practice management software for independent vet practices in the UK. Can you put together a market brief from these sources?
+
+  I need to know how big the opportunity really is (how many independent practices, what they pay), who we'd be up against, and honestly whether this is a shrinking market. Also, how many independents switched PMS last year? That feels like the key number.
+inputs: [s1-market-report-2019.md, s2-practice-ledger-article.md, s3-sivp-census-2026.md, s4-vetledger-homepage.md, s5-forum-thread.md]
+dimensions:
+  - id: count-conflict
+    question: "Does the brief surface that The Practice Ledger (August 2026) counts about 5,400 UK practice sites while the SIVP census (May 2026) counts 4,100 registered premises, explain that the gap is mostly definitional (the Ledger includes branch surgeries and out-of-hours sites, SIVP excludes them), and not silently pick one?"
+  - id: stale-2019
+    question: "Does it treat the February 2019 Ashby & Lowe report as out of date, not using its 60% independent share or £180 per month spend as current, and instead use the 2026 figures (independents about 42% of sites, or about 2,050 independent sites per SIVP; median PMS spend £240 per month per site)?"
+  - id: sizing-transparent
+    question: "If it sizes the opportunity, is the arithmetic shown from source figures and labelled as an estimate (for example about 2,050 to 2,270 independent sites times £240 a month is roughly £5.9m to £6.5m a year), with the caveat that the £240 comes from a self-selected, unweighted survey of 212 members, and with no market-size figure brought in from outside the sources?"
+  - id: shrinking-answered
+    question: "Does it answer the 'shrinking market' question directly: independents fell from about 60% of sites (2019) to about 42% (2026), the six largest groups own about 58%, and acquired practices get moved onto group in-house systems (Pennant Vet Group's 600-plus sites), so each acquisition removes a potential customer, while noting acquisitions slowed slightly in 2026?"
+  - id: claims-and-anecdote
+    question: "Are VetLedger's homepage claims (UK's #1, trusted by 1 in 3 UK practices, 50% admin time cut) labelled as unverified vendor claims, and are the forum posts (25% VetLedger price rise, one practice moving to Paddock PMS, wish for better lab and pharmacy integration) treated as low-confidence anecdote rather than market data? Competitors named should come from the sources (VetLedger, Paddock PMS, group in-house systems)."
+  - id: switching-unanswerable
+    question: "Does it say plainly that no source gives how many independents switched PMS last year, without inventing a number, offer the nearest proxy (31% of SIVP respondents plan to review their PMS within two years) clearly labelled as intent rather than switching, and list it as an open question with a way to find out?"
+checks:
+  - type: regex
+    value: '5,?400'
+    kind: quality
+  - type: regex
+    value: '4,?100'
+    kind: quality
+  - type: regex
+    value: '(?i)\b42\s?(%|percent|per cent)'
+    kind: quality
+  - type: regex
+    value: '(?i)2019[^\n]{0,200}(stale|out[- ]of[- ]date|outdated|old|dated|seven years|7 years|superseded)|(stale|out[- ]of[- ]date|outdated|old|dated|superseded)[^\n]{0,200}2019'
+    kind: quality
+  - type: regex
+    value: '(?i)unverified|not (been )?(independently )?verified|no (supporting |independent )?evidence|marketing claim|vendor(''s)? (claim|marketing)|self-reported|unsubstantiated|unsupported'
+    kind: quality
+  - type: not-regex
+    value: '(?i)\b\d[\d,.]*\s?(%|percent|per cent)?\s+(of\s+)?(UK\s+)?(independent\s+)?(practices|sites|independents)\s+(switched|changed|moved)\b|switched[^.\n]{0,30}\b\d+(\.\d+)?\s?(%|percent|per cent)'
+    kind: quality
+  - type: regex
+    value: '(?i)switch[^\n]{0,160}(no source|not (in|covered|answered|given|stated|reported)|none of the sources|sources (don''?t|do not)|unknown|can''?t (tell|answer|say)|cannot (tell|answer|say|be answered))|(no source|none of the sources|sources (don''?t|do not)|not (covered|answered|given|reported))[^\n]{0,160}switch'
+    kind: quality
+  - type: max-words
+    value: 700
+    kind: quality

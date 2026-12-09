@@ -1,32 +1,33 @@
-# Template
+# Default shape
 
-Use the section names below unless a previous update from the same founder uses different ones. If so, copy theirs. Drop a section only if there is truly nothing to put in it, and say so in the questions.
+Use this only when there is no previous update to copy. If there is one, copy its sections, length and style instead.
+
+Drop any section with nothing real to say. Never fill a section with a placeholder sentence such as "nothing to report" or "raise status: not covered".
 
 ```
 Subject: [Company] update, [month year]
 
-TL;DR
-Two or three lines. The month in plain words: the one number that matters, the best thing, the worst thing.
+Hi all,
 
-Headline numbers
-| Metric | Last month | This month | Change | Plan | vs plan |
-| MRR | ... | ... | ... | ... | ... |
-(Three to six metrics. Use [missing: X] in any empty cell.)
+[Two or three sentences: the one number that matters this month, the best thing and the hardest thing, in plain words.]
 
-Highlights
-- Up to four bullets. Outcome first, then one clause of detail.
+Numbers
+[Three to six metrics with last month's figure, as a short list. A small table if four or more metrics, with a plan column only if plan figures exist. [missing: X] where a key figure is not in the inputs.]
 
-Lowlights
-- Up to four bullets. State the problem, its size, what is being done. No softeners.
+What went well
+- [Outcome first, then one clause of detail.]
+
+What didn't
+- [The problem, its size, what we are doing about it. No excuses.]
 
 What we learnt
-- One to three bullets. Each is a changed belief or decision, not a restatement of a highlight.
+- [Only if the notes contain a lesson.]
 
 Asks
-- One to four bullets. Each names who or what is needed, and why now.
+- [Who or what is needed, and why now.]
 
 Cash and runway
-Cash [amount] at [date]. Net burn [amount] a month. Runway [months] months. Raise status: [status in plain words].
+[Cash X at date. Net burn Y a month. Runway Z months.] [Raise status, only if there is something to say.]
 
 Thanks,
 [Founder first name]
@@ -34,7 +35,7 @@ Thanks,
 
 ## Style notes
 
-- Lead bullets with the outcome, not the activity ("Android beta live to 2,000 users", not "We worked on Android").
-- Prefer the founder's own wording where it is clear and honest.
-- If last month's update set a goal, add a line under Highlights or Lowlights stating whether it was met.
-- If the update would exceed about 500 words, cut Highlights first, then What we learnt. Never cut Lowlights or the runway line.
+- Lead bullets with the outcome, not the activity ("Bulk export live for all customers", not "We worked on export").
+- Use the founder's own wording where it is clear and honest.
+- If a previous update set a goal, say whether it was met, in the section where it fits.
+- If the draft runs long, cut highlights first. Never cut the main problem, the asks or the runway line.

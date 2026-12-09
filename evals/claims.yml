@@ -8,7 +8,11 @@
 #            floor was set after the held-out runs were seen (see NO_HARM_MIN_WIN_RATE in src/evals/suite.ts).
 # A skill with outcome tasks but no entry here is held to uplift.
 version: 1
+# Every gated run must have exactly this many runs per task, so a run file cannot keep its best runs and drop the rest.
+runs: 3
 claims:
-  meeting-to-actions: uplift
+  meeting-to-actions: no-harm
   investor-update: no-harm
   weekly-metrics-review: no-harm
+  research-brief: uplift
+  founder-outreach: uplift

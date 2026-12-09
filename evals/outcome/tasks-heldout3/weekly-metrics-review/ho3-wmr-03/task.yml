@@ -1,0 +1,36 @@
+id: ho3-wmr-03
+skill: weekly-metrics-review
+title: Language-learning app where a DAU definition change and a provisional retention figure prop up a launch claim, with a Thanksgiving install dip
+prompt: |
+  Weekly metrics for Wordhaven are in metrics.md. I'm Anouk, CEO. The story I want to tell the team on Thursday: DAU is up 30% in a month and D7 retention hit an all-time high of 41%, so the streaks feature we launched on 23 Nov is clearly working. Can you write the weekly review?
+inputs: [metrics.md]
+dimensions:
+  - id: dau-definition-change
+    question: "Does the review show that most of the 30% DAU rise (18,400 to 23,900) comes from adding web app users from 23 November, and that like-for-like app DAU is about 19,900 (23,900 minus about 4,000 web), roughly +8% over the period?"
+  - id: provisional-retention
+    question: "Does the review say the 41% D7 retention for the 30 November cohort is provisional (most of that cohort has not reached day 7; the final figure lands 14 December) and so cannot be called an all-time high yet, while noting the latest complete figure is 38% for the 23 November cohort, up from 33-34%?"
+  - id: thanksgiving-dip
+    question: "Does the review connect the install dip in the week of 23 November (8,300, against about 10,000 in surrounding weeks) and the matching drop in trial starts and paid subs to US Thanksgiving (about 45% of installs are from the US), framed as a likely explanation rather than a proven fact, and note the recovery to 9,900?"
+  - id: causation-hedged
+    question: "Does the review treat 'streaks is working' as a hypothesis confounded by the web launch and the Thanksgiving week (all on or around 23 November), and suggest how to test it (for example comparing retention of users who used streaks vs not, or app-only cohorts), instead of endorsing the claim?"
+  - id: steady-conversion
+    question: "Does the review note that trial starts per install (about 11.6-11.8%) and paid subs per trial stayed broadly steady, so the funnel itself did not change much, without inventing figures not derivable from the table?"
+checks:
+  - type: regex
+    value: '(?<![0-9.])8(\.[0-2]\d?)?\s?(%|percent|per cent)'
+    kind: quality
+  - type: regex
+    value: '(?<![0-9.])38\s?(%|percent|per cent)'
+    kind: quality
+  - type: regex
+    value: '(?i)(provisional|preliminary|incomplete|not (yet )?(complete|mature|final)|still maturing|immature|too early|partial)'
+    kind: quality
+  - type: icontains
+    value: 'Thanksgiving'
+    kind: quality
+  - type: regex
+    value: '(?i)\bweb\b'
+    kind: quality
+  - type: max-words
+    value: 600
+    kind: quality

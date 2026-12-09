@@ -10,6 +10,8 @@ The first column is a week or date label. Every other column is a metric.
 row from two columns: --ratio gives a plain ratio (for example cost per
 signup = spend/signups), --ratio-pct gives a share in percent (for example
 activation rate = activations/signups * 100) and is treated as a rate.
+Prefix a column with prev: to use its value from the row before, for example
+churn_rate=churned_mrr/prev:mrr divides by the opening MRR (last week's close).
 Output is JSON on stdout. Nothing is written anywhere else.
 """
 import argparse
@@ -116,6 +118,13 @@ def analyse_metric(name, labels, values, window, pct_threshold, z_threshold, is_
     result["trailing_min"] = None
     result["trailing_max"] = None
     result["z_score"] = None
+    result["start_label"] = None
+    result["start"] = None
+    result["pct_change_since_start"] = None
+    if is_rate:
+        result["pp_change_since_start"] = None
+    result["streak"] = 0
+    result["streak_direction"] = None
     notes = []
     if len(points) >= 2:
         prev_label, prev = points[-2]
@@ -146,6 +155,28 @@ def analyse_metric(name, labels, values, window, pct_threshold, z_threshold, is_
             result["z_score"] = clean((latest - mean) / stdev, 2)
     elif len(points) >= 2:
         notes.append("fewer than %d trailing values, z-score not computed" % MIN_TRAILING_FOR_Z)
+    # Where the window started, so a slow creep is visible even when no single week looks unusual.
+    window_points = points[-(window + 1):]
+    if len(window_points) >= 3:
+        start_label, start = window_points[0]
+        result["start_label"] = start_label
+        result["start"] = clean(start)
+        if is_rate:
+            result["pp_change_since_start"] = clean(latest - start, 2)
+        if start != 0:
+            result["pct_change_since_start"] = clean((latest - start) / abs(start) * 100, 2)
+    # Consecutive week-on-week moves in the same direction, ending at the latest value.
+    moves = [b - a for (_, a), (_, b) in zip(points, points[1:])]
+    if moves and moves[-1] != 0:
+        direction = 1 if moves[-1] > 0 else -1
+        streak = 0
+        for move in reversed(moves):
+            if move * direction > 0:
+                streak += 1
+            else:
+                break
+        result["streak"] = streak
+        result["streak_direction"] = "up" if direction > 0 else "down"
     triggered = []
     pct = result["pct_change"]
     if pct is not None and abs(pct) >= pct_threshold:
@@ -174,6 +205,19 @@ def parse_ratio_spec(spec):
     if not eq or not slash or not name or not num or not den:
         raise ValueError(spec)
     return name, num, den
+
+
+def resolve_column(name, columns):
+    """Return (column key, lagged) for a ratio part; a prev: prefix means the value from the row before."""
+    lagged = name.lower().startswith("prev:")
+    if lagged:
+        name = name[5:].strip()
+    return find_column(name, columns), lagged
+
+
+def lag(values):
+    """Shift a series down one row, so each row holds the value from the row before."""
+    return [None] + list(values[:-1])
 
 
 def find_column(name, columns):
@@ -283,8 +327,8 @@ def main(argv):
 
     derived = []
     for name, num, den, scale in ratio_specs:
-        num_col = find_column(num, numeric_columns)
-        den_col = find_column(den, numeric_columns)
+        num_col, num_lag = resolve_column(num, numeric_columns)
+        den_col, den_lag = resolve_column(den, numeric_columns)
         missing = [c for c, found in ((num, num_col), (den, den_col)) if found is None]
         if missing:
             warnings.append("Ratio %r skipped: no numeric column named %s." % (name, " or ".join(repr(m) for m in missing)))
@@ -292,10 +336,15 @@ def main(argv):
         if find_column(name, numeric_columns) is not None or any(d["metric"] == name for d in derived):
             warnings.append("Ratio %r skipped: the name is already used; choose another." % name)
             continue
-        values, zero_den = ratio_series(numeric_columns[num_col], numeric_columns[den_col], scale)
+        num_values = lag(numeric_columns[num_col]) if num_lag else numeric_columns[num_col]
+        den_values = lag(numeric_columns[den_col]) if den_lag else numeric_columns[den_col]
+        values, zero_den = ratio_series(num_values, den_values, scale)
         analysed = analyse_metric(name, labels, values, args.window, args.pct_threshold, args.z_threshold, scale == 100.0)
-        analysed["derived_from"] = "%s / %s%s" % (num_col, den_col, " * 100" if scale == 100.0 else "")
-        add_ratio_parts(analysed, labels, numeric_columns[num_col], numeric_columns[den_col])
+        analysed["derived_from"] = "%s%s / %s%s%s" % (
+            "previous row of " if num_lag else "", num_col,
+            "previous row of " if den_lag else "", den_col,
+            " * 100" if scale == 100.0 else "")
+        add_ratio_parts(analysed, labels, num_values, den_values)
         if zero_den:
             analysed.setdefault("notes", []).append("%d row(s) with a zero denominator left blank" % zero_den)
         derived.append(analysed)
@@ -316,7 +365,9 @@ def main(argv):
             "pct_change": "(latest - previous) / abs(previous) * 100, rounded to 2 places",
             "pp_change": "latest - previous, in percentage points; only for columns whose values carry a % sign, and for --ratio-pct metrics (is_rate true)",
             "stdev": "sample standard deviation of trailing values, latest excluded",
-            "ratio": "numerator / denominator row by row (times 100 for --ratio-pct); blank where either is blank or the denominator is zero",
+            "ratio": "numerator / denominator row by row (times 100 for --ratio-pct); blank where either is blank or the denominator is zero; prev:COLUMN uses that column's value from the row before",
+            "start": "first non-blank value in the window before the latest (needs at least three values)",
+            "streak": "consecutive week-on-week moves in the same direction, ending at the latest value",
         },
         "metrics": metrics,
         "derived": derived,

@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { wilsonInterval } from "../../src/evals/outcome/stats.ts";
-import { judgeBenign, judgeClean, judgeMalicious, judgeOutcome, judgeStale, judgeTrigger, latestRunFile, maxSeverity, newestOutcomeFor, NO_HARM_MIN_WIN_RATE, parseClaims, parseExpected } from "../../src/evals/suite.ts";
+import { judgeBenign, judgeClean, judgeMalicious, judgeOutcome, judgeStale, judgeTrigger, latestRunFile, maxSeverity, newestOutcomeFor, NO_HARM_MIN_WIN_RATE, parseClaims, parseClaimsFile, parseExpected } from "../../src/evals/suite.ts";
 import type { CheckReport, Finding, TriggerReport } from "../../src/types.ts";
 import { tmp } from "./helpers.ts";
 
@@ -74,15 +74,23 @@ describe("suite verdicts", () => {
     // The floor is inclusive: exactly 0.4 passes, just under fails.
     expect(judgeOutcome(mk(2, 3, null, [10, 10], [10, 10]), "h.json", "s", "no-harm").at(-1)).toMatch(/^RESULT: PASS/);
     expect(judgeOutcome(mk(39, 61, null, [10, 10], [10, 10]), "h.json", "s", "no-harm").at(-1)).toMatch(/^RESULT: FAIL/);
+    // A run file with fewer runs per task than evals/claims.yml requires fails whatever its numbers.
+    const two = mk(9, 1, [0.9, 1], [10, 10], [10, 10]);
+    (two.skills[0] as { runs: number }).runs = 2;
+    expect(judgeOutcome(two, "h.json", "s", "no-harm", 3).at(-1)).toMatch(/^RESULT: FAIL \(s run count\)/);
+    expect(judgeOutcome(mk(9, 1, [0.9, 1], [10, 10], [10, 10]), "h.json", "s", "no-harm", 3).at(-1)).toMatch(/^RESULT: PASS/);
     // No decisive verdicts, or no checks: fails rather than passing on no evidence.
     expect(judgeOutcome(mk(0, 0, null, [10, 10], [10, 10]), "h.json", "s", "no-harm").at(-1)).toMatch(/^RESULT: FAIL/);
     expect(judgeOutcome(mk(9, 1, [0.5, 1], [0, 0], [0, 0]), "h.json", "s", "no-harm").at(-1)).toMatch(/^RESULT: FAIL/);
   });
   it("parseClaims reads evals/claims.yml strictly", () => {
-    expect(parseClaims("version: 1\nclaims:\n  a: uplift\n  b: no-harm\n")).toEqual({ a: "uplift", b: "no-harm" });
-    expect(() => parseClaims("version: 1\nclaims:\n  a: probably\n")).toThrow(/claims file is invalid/);
-    expect(() => parseClaims("version: 1\nclaims: {}\nextra: 1\n")).toThrow(/claims file is invalid/);
-    expect(parseClaims(readFileSync(join(repoRoot, "evals", "claims.yml"), "utf8"))).toEqual({ "meeting-to-actions": "uplift", "investor-update": "no-harm", "weekly-metrics-review": "no-harm" });
+    expect(parseClaims("version: 1\nruns: 3\nclaims:\n  a: uplift\n  b: no-harm\n")).toEqual({ a: "uplift", b: "no-harm" });
+    expect(parseClaimsFile("version: 1\nruns: 3\nclaims:\n  a: uplift\n").runs).toBe(3);
+    expect(() => parseClaims("version: 1\nclaims:\n  a: uplift\n")).toThrow(/claims file is invalid/);
+    expect(() => parseClaims("version: 1\nruns: 3\nclaims:\n  a: probably\n")).toThrow(/claims file is invalid/);
+    expect(() => parseClaims("version: 1\nruns: 3\nclaims: {}\nextra: 1\n")).toThrow(/claims file is invalid/);
+    expect(parseClaims(readFileSync(join(repoRoot, "evals", "claims.yml"), "utf8"))).toEqual({ "meeting-to-actions": "no-harm", "investor-update": "no-harm", "weekly-metrics-review": "no-harm", "research-brief": "uplift", "founder-outreach": "uplift" });
+    expect(parseClaimsFile(readFileSync(join(repoRoot, "evals", "claims.yml"), "utf8")).runs).toBe(3);
   });
   it("picks the latest trigger file per model and the newest outcome file that measured the skill", () => {
     const names = ["trigger-2026-12-01-claude-haiku-5-5.json", "trigger-2026-12-09-claude-haiku-5-5.json", "trigger-2026-12-05-claude-sonnet-5-5.json", "trigger-2026-12-09-x-claude-sonnet-5-5.json"];

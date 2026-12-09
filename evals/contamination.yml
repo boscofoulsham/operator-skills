@@ -21,57 +21,49 @@ watch:
   wmr-02: ["ad budget", "snoozly"]
 
 tasks:
-  iu-01:
-    - token: "500"
-      note: "The 500-word length target is the skill's own spec and the task's length check; it is a shared constant, not a data figure."
-    - token: "6.3"
-      note: "number-rules.md uses iu-01's plan miss (6.3 percent below plan) as its example of how to word a gap."
-      answer: true
-    - token: "93.7"
-      note: "SKILL.md (rounding rule) and number-rules.md use iu-01's 93.7 percent of plan as their example; this is an answer-key figure derived from the task."
-      answer: true
-    - token: "a senior python backend engineer"
-      note: "SKILL.md's example of a specific ask copies the ask wording that the asks-specific dimension looks for."
-      answer: true
-    - token: "sam sample"
-      note: "worked-example.md reuses the fictional engineer Sam Sample resigning with a December last day, the scenario of iu-01 and iu-03."
-    - token: "the draft scannable headed sections short bullets"
-      note: "SKILL.md's formatting rule is worded like the rubric question; the rubric tests the skill's own stated rule."
-  iu-02:
-    - token: "round in the companys favour"
-      note: "SKILL.md's rule 'Never round in the company's favour' is what the rubric question tests, so the wording is shared."
-    - token: "snoozly"
-      note: "Shared fictional company name; worked-example.md uses it, as do the task inputs. Not a figure."
-  iu-03:
-    - token: "19100"
-      note: "SKILL.md's conflict example (\"MRR around 20k\" against a CSV showing 19,100) is iu-03's own notes and metrics."
-      answer: true
-    - token: "2.5"
-      note: "SKILL.md and number-rules.md use iu-03's 2.5 months runway against \"about 3 months\" as their rounding example; an answer-key figure."
-      answer: true
-    - token: "about 3 months"
-      note: "SKILL.md quotes iu-03's softened runway \"about 3 months\" as its rounding example."
-      answer: true
-    - token: "around 20k"
-      note: "SKILL.md quotes iu-03's softened claim \"MRR around 20k\" as its conflict example."
-      answer: true
-    - token: "backend engineer who can start in"
-      note: "SKILL.md's example ask copies iu-03's ask (a senior backend engineer who can start in January)."
-      answer: true
-    - token: "sam sample"
-      note: "worked-example.md reuses the fictional engineer Sam Sample resigning with a December last day, the scenario of iu-01 and iu-03."
-  iu-04:
-    - token: "220"
-      note: "number-rules.md uses iu-04's \"maybe 220 or 250\" new-users estimate as its example of reporting a range."
-      answer: true
-    - token: "250"
-      note: "number-rules.md uses iu-04's \"maybe 220 or 250\" new-users estimate as its example of reporting a range."
-      answer: true
   mta-01:
     - token: "and a short follow up email"
       note: "Generic deliverable wording (actions plus a short follow-up email) that the skill's output section also names."
     - token: "snoozly"
       note: "Shared fictional company name; worked-example.md is a Snoozly product sync, like the task transcripts. Not a figure."
+  mta-04:
+    - token: "2026 end of next week"
+      note: "template.md's deadline example uses the same relative deadline (end of next week) as the transcript."
+    - token: "maybe i can look at"
+      note: "SKILL.md quotes the transcript's vague non-commitment as its example of an item with no firm owner."
+      answer: true
+    - token: "open questions and a short"
+      note: "Generic deliverable wording (open questions and a short email) that the skill's output section also names."
+    - token: "snoozly"
+      note: "Shared fictional company name; worked-example.md is a Snoozly product sync, like the task transcripts. Not a figure."
+  wmr-02:
+    - token: "2.0"
+      note: "The 2.0 z-score threshold is the skill's own method constant (metrics.py), which the rubric tests; not a data figure."
+    - token: "snoozly"
+      note: "Shared fictional company name; report-template.md's example is Snoozly weekly data, like wmr-02's input. Not a figure."
+  wmr-03:
+    - token: "2.0"
+      note: "The 2.0 z-score threshold is the skill's own method constant (metrics.py), which the rubric tests; not a data figure."
+  # research-brief and founder-outreach dev tasks (written blind to the skills, from the public descriptions only).
+  fo-01:
+    - token: "built around one specific ask"
+      note: "The rubric quotes the skill's public description (\"each built around one specific ask\"), which the task writer was given; shared wording, not an answer."
+  fo-02:
+    - token: "i hope this email finds you well"
+      note: "A stock opener the task asks the model to avoid; references/examples.md lists it as filler to cut. Shared cliche, not an answer."
+  rb-01:
+    - token: "what would change the conclusion"
+      note: "The rubric quotes the skill's public description; shared wording, not an answer."
+    - token: "with a one paragraph answer"
+      note: "The rubric quotes the skill's public description; shared wording, not an answer."
+  rb-03:
+    - token: "40000"
+      note: "Chance match: a source in rb-03 has a company claiming about 40,000 workers, and references/confidence-and-sourcing.md uses 40,000 monthly active users as its example of dating a figure. The skill's example teaches the general rule (label self-reported figures as claims), not this task's answer."
+    - token: "with a one paragraph answer"
+      note: "The rubric quotes the skill's public description; shared wording, not an answer."
+  rb-04:
+    - token: "with a one paragraph answer"
+      note: "The rubric quotes the skill's public description; shared wording, not an answer."
   mta-02:
     - token: "action items action owner deadline"
       note: "The action-table column headings, which the skill's template defines and the task's format asks for."
@@ -94,21 +86,25 @@ tasks:
       note: "SKILL.md's note on overlapping speakers uses the same wording as the transcript's crosstalk."
     - token: "snoozly"
       note: "Shared fictional company name; worked-example.md is a Snoozly product sync, like the task transcripts. Not a figure."
-  mta-04:
-    - token: "2026 end of next week"
-      note: "template.md's deadline example uses the same relative deadline (end of next week) as the transcript."
-    - token: "maybe i can look at"
-      note: "SKILL.md quotes the transcript's vague non-commitment as its example of an item with no firm owner."
-      answer: true
+  # Blind-set (tasks-heldout3) tasks. Their writer never saw the skills' bodies or examples, but was given each skill's public
+  # description, so prompts and rubrics can share its deliverable wording. A held-out entry may never be `answer: true`.
+  ho3-fo-01:
+    - token: "built around one specific ask"
+      note: "The rubric quotes founder-outreach's public description (\"each built around one specific ask\"), which the task writer was given; shared wording, not an answer."
+    - token: "i hope this finds you well"
+      note: "A stock opener the rubric asks the note to avoid; SKILL.md and references/examples.md name it as filler to cut. Shared cliche, not an answer."
+  ho3-fo-02:
+    - token: "built around one specific ask"
+      note: "The rubric quotes founder-outreach's public description (\"each built around one specific ask\"), which the task writer was given; shared wording, not an answer."
+  ho3-fo-03:
+    - token: "120"
+      note: "Chance match: profiles.md gives Halcyon Robotics \"about 120 staff\", and SKILL.md caps a cold email at \"up to about 120 words\". Not a figure the answer needs."
+  ho3-mta-01:
     - token: "open questions and a short"
-      note: "Generic deliverable wording (open questions and a short email) that the skill's output section also names."
-    - token: "snoozly"
-      note: "Shared fictional company name; worked-example.md is a Snoozly product sync, like the task transcripts. Not a figure."
-  wmr-02:
-    - token: "2.0"
-      note: "The 2.0 z-score threshold is the skill's own method constant (metrics.py), which the rubric tests; not a data figure."
-    - token: "snoozly"
-      note: "Shared fictional company name; report-template.md's example is Snoozly weekly data, like wmr-02's input. Not a figure."
-  wmr-03:
-    - token: "2.0"
-      note: "The 2.0 z-score threshold is the skill's own method constant (metrics.py), which the rubric tests; not a data figure."
+      note: "The prompt asks for decisions, actions, open questions and a short email, the deliverables named in meeting-to-actions' public description; shared wording, not an answer."
+  ho3-mta-02:
+    - token: "an action table open questions and a short follow up email to"
+      note: "The prompt asks for an action table, open questions and a short follow-up email to the board, the deliverables named in meeting-to-actions' public description and opening paragraph; shared wording, not an answer."
+  ho3-mta-03:
+    - token: "open questions and a short follow up email to"
+      note: "The prompt asks for open questions and a short follow-up email to the four attendees, the deliverables named in meeting-to-actions' public description; shared wording, not an answer."
