@@ -31,7 +31,7 @@ const WMR = ["wmr-01", "wmr-02", "wmr-03", "wmr-04"];
 
 const ENTRIES: Entry[] = [
   { file: "evals/runs/outcome-2026-12-09.json", bot: BOT.d, botPath: "evals/runs/outcome-2026-12-09.json" },
-  { file: "evals/runs/outcome-2026-12-09T1410Z-weekly-metrics-review.json", bot: BOT.g, botPath: "evals/runs/outcome-2026-12-09T1410Z-meeting-to-actions_weekly-metrics-review.json", onlyTasks: WMR, onlySkill: "weekly-metrics-review" },
+  { file: "evals/runs/archive/outcome-2026-12-09T1410Z-weekly-metrics-review.json", bot: BOT.g, botPath: "evals/runs/outcome-2026-12-09T1410Z-meeting-to-actions_weekly-metrics-review.json", onlyTasks: WMR, onlySkill: "weekly-metrics-review" },
   { file: "evals/runs/trigger-2026-12-09-claude-haiku-5-5.json", bot: BOT.h, botPath: "evals/runs/trigger-2026-12-09-claude-haiku-5-5.json" },
   { file: "evals/runs/trigger-2026-12-09-claude-sonnet-5-5.json", bot: BOT.h, botPath: "evals/runs/trigger-2026-12-09-claude-sonnet-5-5.json" },
   { file: "evals/runs/archive/outcome-2026-12-09-round0.json", bot: BOT.a, botPath: "evals/runs/outcome-2026-12-09.json" },

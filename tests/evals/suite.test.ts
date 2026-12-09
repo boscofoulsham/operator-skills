@@ -3,9 +3,11 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { wilsonInterval } from "../../src/evals/outcome/stats.ts";
-import { judgeBenign, judgeClean, judgeMalicious, judgeOutcome, judgeStale, judgeTrigger, latestRunFile, maxSeverity, newestOutcomeFor, parseExpected } from "../../src/evals/suite.ts";
+import { judgeBenign, judgeClean, judgeMalicious, judgeOutcome, judgeStale, judgeTrigger, latestRunFile, maxSeverity, newestOutcomeFor, parseClaims, parseExpected } from "../../src/evals/suite.ts";
 import type { CheckReport, Finding, TriggerReport } from "../../src/types.ts";
 import { tmp } from "./helpers.ts";
+
+const repoRoot = join(import.meta.dirname, "..", "..");
 
 const f = (severity: Finding["severity"], family?: Finding["family"]): Finding => ({ ruleId: "scan/x", severity, message: "m", skill: "s", file: "s/SKILL.md", ...(family ? { family } : {}) });
 const report = (findings: Finding[], skills = ["s"]): CheckReport => ({
@@ -57,6 +59,26 @@ describe("suite verdicts", () => {
     expect(judgeOutcome(mk(20, 2, [0.5, 1]), "o.json", "s").at(-1)).toMatch(/FAIL/);
     expect(judgeOutcome(mk(20, 2, null), "o.json", "s").at(-1)).toMatch(/FAIL/);
     expect(judgeOutcome(mk(1, 1, null), "o.json", "other").at(-1)).toMatch(/not measured/);
+  });
+  it("outcome no-harm: quality checks with the skill at least as good AND bootstrap upper bound at least 0.5", () => {
+    const rate = (pass: number, total: number) => ({ pass, total, rate: total ? pass / total : null });
+    const mk = (b: [number, number] | null, qw: [number, number], qo: [number, number]) => ({ skills: [{ skill: "s", tasks: 3, runs: 3, pairwise: { n: 15, wins: 7, losses: 8, ties: 0, winRate: 7 / 15, tiesAsHalf: null, wilson95: null, bootstrap95: b, perTask: [] }, dimensions: [], checks: { quality: { withSkill: rate(...qw), withoutSkill: rate(...qo) }, format: { withSkill: rate(0, 0), withoutSkill: rate(0, 0) } }, passK: { withSkill: null, withoutSkill: null }, meanPass1: { withSkill: null, withoutSkill: null }, leaks: null }] });
+    // investor-update on the held-out tasks: no uplift, not shown worse, checks better. Passes no-harm, fails uplift.
+    expect(judgeOutcome(mk([0.333, 0.5], [49, 51], [45, 51]), "h.json", "s", "no-harm").at(-1)).toMatch(/^RESULT: PASS/);
+    expect(judgeOutcome(mk([0.333, 0.5], [49, 51], [45, 51]), "h.json", "s", "uplift").at(-1)).toMatch(/^RESULT: FAIL/);
+    // weekly-metrics-review v1 on the held-out tasks: checks 16/42 vs 28/42. Fails no-harm on the checks.
+    expect(judgeOutcome(mk([0, 0.5], [16, 42], [28, 42]), "h.json", "s", "no-harm").at(-1)).toMatch(/^RESULT: FAIL.*quality checks worse/);
+    // The judge shows it worse (upper bound below 0.5): fails even with equal checks.
+    expect(judgeOutcome(mk([0, 0.45], [10, 10], [10, 10]), "h.json", "s", "no-harm").at(-1)).toMatch(/^RESULT: FAIL.*judge shows the skill worse/);
+    // No decisive verdicts, or no checks: fails rather than passing on no evidence.
+    expect(judgeOutcome(mk(null, [10, 10], [10, 10]), "h.json", "s", "no-harm").at(-1)).toMatch(/^RESULT: FAIL/);
+    expect(judgeOutcome(mk([0.5, 1], [0, 0], [0, 0]), "h.json", "s", "no-harm").at(-1)).toMatch(/^RESULT: FAIL/);
+  });
+  it("parseClaims reads evals/claims.yml strictly", () => {
+    expect(parseClaims("version: 1\nclaims:\n  a: uplift\n  b: no-harm\n")).toEqual({ a: "uplift", b: "no-harm" });
+    expect(() => parseClaims("version: 1\nclaims:\n  a: probably\n")).toThrow(/claims file is invalid/);
+    expect(() => parseClaims("version: 1\nclaims: {}\nextra: 1\n")).toThrow(/claims file is invalid/);
+    expect(parseClaims(readFileSync(join(repoRoot, "evals", "claims.yml"), "utf8"))).toEqual({ "meeting-to-actions": "uplift", "investor-update": "no-harm", "weekly-metrics-review": "no-harm" });
   });
   it("picks the latest trigger file per model and the newest outcome file that measured the skill", () => {
     const names = ["trigger-2026-12-01-claude-haiku-5-5.json", "trigger-2026-12-09-claude-haiku-5-5.json", "trigger-2026-12-05-claude-sonnet-5-5.json", "trigger-2026-12-09-x-claude-sonnet-5-5.json"];

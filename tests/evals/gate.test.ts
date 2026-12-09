@@ -127,6 +127,8 @@ describe("the suite fails when the evidence goes missing or stale", () => {
   it("deleting the outcome run files fails every outcome case", { timeout: 120000 }, () => {
     const dir = copyRepo();
     for (const n of readdirSync(join(dir, "evals", "runs")).filter((x) => x.startsWith("outcome-"))) rmSync(join(dir, "evals", "runs", n));
+    // The held-out runs are outcome runs too (outcome-heldout-* cases).
+    for (const n of readdirSync(join(dir, "evals", "runs", "heldout")).filter((x) => x.endsWith(".json"))) rmSync(join(dir, "evals", "runs", "heldout", n));
     const bad = failing(dir, outcomeIds);
     expect(bad.sort()).toEqual(suite.cases.map((c) => c.id).filter(outcomeIds).sort());
   });
@@ -459,6 +461,8 @@ describe("a relabelled trigger case fails the gate", () => {
     const kept = JSON.parse(committed).files as Record<string, unknown>;
     for (const [n, e] of Object.entries(regenerated)) expect(e, n).toEqual(kept[n]);
     for (const n of Object.keys(kept).filter((k) => !(k in regenerated))) {
+      // The other reason: a superseded run file moved to archive/ keeps its lock entry as history (`evals lock` only scans evals/runs).
+      if (existsSync(join(dir, "evals", "runs", "archive", n))) continue;
       const own = JSON.parse(readFileSync(join(dir, "evals", "runs", n), "utf8")) as { taskSha256?: unknown };
       expect(own.taskSha256, `${n} is only in the committed lock because it records its own hashes`).toBeDefined();
     }
@@ -511,7 +515,12 @@ describe("an edited outcome check fails the gate", () => {
     const copy = copyRepo();
     freshen(copy);
     rmSync(join(copy, "evals", "runs", "inputs.lock.json"));
-    // The newest weekly-metrics-review run file records no hashes of its own (the lock vouches for it), so without the lock it is unverified.
+    // Every committed outcome run records its own hashes now, so make one that records none: with no lock either, it is unverified.
+    const runP = join(copy, "evals", "runs", runsOf(copy, "outcome-").filter((n) => n.includes("weekly-metrics-review")).sort().at(-1) as string);
+    const run = JSON.parse(readFileSync(runP, "utf8")) as Record<string, unknown>;
+    delete run.taskSha256;
+    delete run.taskBodySha256;
+    writeFileSync(runP, JSON.stringify(run));
     const out = agent(copy, "outcome-report weekly-metrics-review");
     expect(out).toMatch(/outcome inputs unverified/);
     expect(holds(casesById(["outcome-winrate-weekly-metrics-review"])[0] as Case, out)).toBe(false);

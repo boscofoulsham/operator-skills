@@ -25,7 +25,9 @@ src/dist/                     reproducible zips for Claude.ai upload, no depende
 src/cli.ts                    the `skillcheck` command
 src/types.ts                  shared contracts
 evals/trigger/cases.yml       100 trigger cases, written blind to the descriptions
-evals/outcome/tasks/          12 outcome tasks with fictional inputs, rubric dimensions and deterministic checks
+evals/outcome/tasks/          12 original outcome tasks with fictional inputs, rubric dimensions and deterministic checks
+evals/outcome/tasks-heldout*/ held-out outcome tasks written blind to the skills (9 tasks, then 3 more)
+evals/claims.yml              the claim level (uplift or no-harm) the CI gate checks for each skill
 evals/runs/                   committed run files: every published number is recomputed from these
 fixtures/malicious, benign    inert attack fixtures and scary-looking but safe controls
 markscheme.yml                the deterministic CI suite behind the score badge
@@ -93,11 +95,26 @@ For three skills where better output is easiest to judge (investor-update, weekl
 
 Reported: wins, losses and ties; the win rate with ties excluded; a task-clustered bootstrap 95% interval (the gate) and, for reference, a Wilson interval that treats verdicts as independent and so is too narrow; per-dimension pass rates for both conditions; quality and format check pass rates; and pass^k, the share of tasks that pass every dimension and quality check in all k runs.
 
+### Held-out tasks, and what they changed
+
+The original tasks were written alongside the skills. A late review found that worked examples in two skills reused figures from their own eval tasks, so those results are partly contaminated (disclosed in the README and listed in `evals/contamination.yml`). The fix is held-out tasks: `evals/outcome/tasks-heldout` has 3 tasks per measured skill, written blind to the skills, and `evals/outcome/tasks-heldout2` has 3 more weekly-metrics-review tasks, written after that skill's rewrite was briefed by an agent that never saw it. A CI test enforces zero distinctive overlap between each held-out task and its skill.
+
+The held-out runs told a different story from the original ones. meeting-to-actions held up (11 wins, 2 losses, 32 ties). investor-update showed no judged uplift (7 wins, 8 losses, 30 ties). weekly-metrics-review version 1 was worse than no skill (7 wins, 16 losses, 22 ties; quality checks 38% against 67%): the judges said it led with z-scores and rule flags, missed the story in the derived rates, and over-applied its small-numbers rule. So I rewrote it as version 2.0.0, with the description unchanged so the trigger runs stay valid. Version 2 scored 13 wins, 3 losses, 29 ties on the unseen second set (interval 0.50 to 1.00), but missed the Easter context on one task in all 3 runs. Probably helpful, not proven. The full numbers are in the README and `evals/README.md`.
+
+One disclosure: the rewrite agent saw the contamination test's list of overlapping tokens from the first held-out set, and used it only to change its own example figures. It never opened held-out tasks or runs.
+
+These runs were made inside Claude Code (Sonnet 5.5 subagents generating, Opus 5.5 subagents judging blind, no API calls), so they have no GitHub Actions record. `evals/runs/PROVENANCE.md` lists them.
+
 ### Where the model answers come from
 
-The harness has two modes. **API mode** calls the Anthropic Messages API, one request per trigger case and per generation or judgement. **Packet mode** writes self-contained prompt packets that any agent can answer, then scores the answers, for people who want to run evals without an API key. The committed numbers all come from API mode, run by the `eval-live` workflow in GitHub Actions with the repository's `ANTHROPIC_API_KEY` secret: pushing a branch named `eval-run/...` runs the evals and commits the run files back. Each run file records the models, method, date, seed and token usage.
+The harness has two modes. **API mode** calls the Anthropic Messages API, one request per trigger case and per generation or judgement. **Packet mode** writes self-contained prompt packets that any agent can answer, then scores the answers, for people who want to run evals without an API key. The trigger numbers and the first outcome runs come from API mode, run by the `eval-live` workflow in GitHub Actions with the repository's `ANTHROPIC_API_KEY` secret: pushing a branch named `eval-run/...` runs the evals and commits the run files back. Later outcome runs (the held-out sets and the weekly-metrics-review rewrite) were made in packet mode by Claude Code subagents, with no API calls. Each run file records the models, method, date, seed and token usage.
 
-What CI checks, and what it does not. On every push the markscheme suite recomputes each skill's trigger F1 (per router model) and outcome win rate from the committed run files and fails below the thresholds (every skill's F1 at least 0.8; every measured skill's task-clustered win-rate lower bound above 0.5). It also hashes the current skills and fails if a run file was made against different descriptions or skill contents, or if a skill with outcome tasks has no fresh run. The suite's threshold is 100%, so any one of these failing fails CI. CI does not read the README: keeping the README's figures equal to the run files is a manual step, and the quick-start commands let anyone recompute them.
+What CI checks, and what it does not. On every push the markscheme suite recomputes each skill's trigger F1 (per router model) and outcome results from the committed run files and fails below the thresholds (every skill's F1 at least 0.8). Each skill has a claim level in `evals/claims.yml`:
+
+- `uplift`: the lower end of the task-clustered bootstrap 95% interval of the with-skill win rate must be above 0.5.
+- `no-harm`: the deterministic quality checks must pass at least as often with the skill as without, and the upper end of the bootstrap interval must be at least 0.5, so the judge does not show the skill to be worse.
+
+The gate applies each claim to the newest original-task run and to the newest run on each held-out set for that skill. Today meeting-to-actions has `uplift`, and investor-update and weekly-metrics-review have `no-harm`. No-harm is a weaker bar and I say so plainly: it says the evidence shows no harm, not that the skill helps. I use it where the held-out evidence does not support an uplift claim, so the repo never claims more than the runs show. The suite also hashes the current skills and fails if a run file was made against different descriptions or skill contents, or if a skill with outcome tasks has no fresh run. The suite's threshold is 100%, so any one of these failing fails CI. CI does not read the README: keeping the README's figures equal to the run files is a manual step, and the quick-start commands let anyone recompute them.
 
 ## 6. CI
 
@@ -115,5 +132,6 @@ What CI checks, and what it does not. On every push the markscheme suite recompu
 | Pairwise blind judging, a separate verdict per dimension | Pairwise is more reliable than absolute scores, and per-dimension verdicts stop one strong point hiding a weak one; one call per pair keeps the cost down |
 | Packet mode alongside API mode | Lets people without an API key run the evals with any agent, and kept the harness testable before a key existed |
 | Live evals in GitHub Actions, results committed back | The key stays in the repository's secrets; each run file was committed by the workflow's bot to an `eval-run/...` branch, and evals/runs/PROVENANCE.md maps every file to that commit and run |
-| Outcome gate on the task-clustered lower bound | Ties are excluded from the win rate and shown separately; verdicts within a task are correlated, so the gate resamples whole tasks rather than treating 60 verdicts as independent |
+| Outcome gate on the task-clustered bound, with a claim level per skill | Ties are excluded from the win rate and shown separately; verdicts within a task are correlated, so the gate resamples whole tasks rather than treating 60 verdicts as independent. `uplift` needs the lower bound above 0.5; `no-harm` is a weaker claim for skills where uplift is not shown |
+| Held-out tasks written blind, with a zero-overlap test | The original tasks overlapped the skills' examples, so results on them are partly contaminated; held-out tasks give an honest test and showed one skill was worse than none |
 | Private npm package, run from a clone | Node's type stripping does not run TypeScript inside node_modules, so an installed `skillcheck` binary would fail; a clone works with no build step |

@@ -8,7 +8,18 @@ const script = join(here, "..", "..", "skills", "weekly-metrics-review", "script
 const fixture = (name: string) => join(here, "fixtures", "weekly-metrics-review", name);
 
 type Metric = Record<string, unknown>;
-type Output = { order: string; warnings: string[]; first_label: string; last_label: string; metrics: Metric[]; skipped_columns: { column: string; reason: string }[]; rules: Record<string, unknown>; error?: string };
+type Output = {
+  order: string;
+  warnings: string[];
+  first_label: string;
+  last_label: string;
+  latest_row_blank: string[];
+  metrics: Metric[];
+  derived: Metric[];
+  skipped_columns: { column: string; reason: string; recent?: { label: string; text: string }[] }[];
+  rules: Record<string, unknown>;
+  error?: string;
+};
 
 function run(file: string, extra: string[] = []): Output {
   const out = execFileSync("python3", ["-I", script, fixture(file), ...extra], { encoding: "utf8" });
@@ -129,5 +140,67 @@ describe("metrics.py", () => {
     const signups = byName(out, "signups");
     expect(signups.is_rate).toBe(false);
     expect(signups).not.toHaveProperty("pp_change");
+  });
+
+  it("reports trailing min and max for context", () => {
+    const s = byName(run("normal.csv"), "signups");
+    expect(s.trailing_min).toBe(90);
+    expect(s.trailing_max).toBe(110);
+  });
+
+  it("computes --ratio-pct as a rate with levels, pp_change and the parts behind it", () => {
+    const out = run("funnel.csv", ["--ratio-pct", "activation_rate=activations/signups"]);
+    expect(out.derived).toHaveLength(1);
+    const a = out.derived[0] as Metric;
+    expect(a.metric).toBe("activation_rate");
+    expect(a.derived_from).toBe("activations / Signups * 100");
+    expect(a.is_rate).toBe(true);
+    expect(a.latest).toBe(42.0161);
+    expect(a.previous).toBe(47.0476);
+    expect(a.pp_change).toBe(-5.03);
+    expect(a.latest_numerator).toBe(521);
+    expect(a.latest_denominator).toBe(1240);
+    expect(a.previous_numerator).toBe(494);
+    expect(a.previous_denominator).toBe(1050);
+    expect(a.trailing_n).toBe(4);
+    expect((a.notes as string[]).join(" ")).toMatch(/1 row\(s\) with a zero denominator/);
+    // the headline count rose while the rate fell
+    expect(byName(out, "Signups").pct_change).toBe(18.1);
+  });
+
+  it("computes a plain --ratio and accepts several ratios", () => {
+    const out = run("funnel.csv", ["--ratio", "cost_per_signup=spend/Signups", "--ratio-pct", "activation_rate=activations/Signups"]);
+    expect(out.derived.map((d) => d.metric)).toEqual(["cost_per_signup", "activation_rate"]);
+    const c = out.derived[0] as Metric;
+    expect(c.is_rate).toBe(false);
+    expect(c).not.toHaveProperty("pp_change");
+    expect(c.latest).toBe(4.8387);
+    expect(c.previous).toBe(4.9524);
+    expect(c.pct_change).toBe(-2.3);
+  });
+
+  it("warns and skips a ratio that names an unknown or duplicate column", () => {
+    const out = run("funnel.csv", ["--ratio", "x=refunds/Signups", "--ratio", "spend=spend/Signups"]);
+    expect(out.derived).toHaveLength(0);
+    expect(out.warnings.join(" ")).toMatch(/'x' skipped: no numeric column named 'refunds'/);
+    expect(out.warnings.join(" ")).toMatch(/'spend' skipped: the name is already used/);
+  });
+
+  it("rejects a malformed ratio spec", () => {
+    expect(() => execFileSync("python3", ["-I", script, fixture("funnel.csv"), "--ratio", "nonsense"], { encoding: "utf8", stdio: "pipe" })).toThrow();
+  });
+
+  it("keeps text columns as context with their recent values", () => {
+    const out = run("funnel.csv");
+    const notes = out.skipped_columns.find((c) => c.column === "notes");
+    expect(notes?.recent?.map((r) => r.text)).toEqual(["tracking outage", "sale week", "launch"]);
+  });
+
+  it("flags a partial latest week, still detects order, and lists metrics blank in the last row", () => {
+    const out = run("partial.csv");
+    expect(out.order).toBe("oldest-first input");
+    expect(out.warnings.join(" ")).toMatch(/partial week/);
+    expect(out.latest_row_blank).toEqual(["refunds"]);
+    expect(run("normal.csv").warnings).toHaveLength(0);
   });
 });

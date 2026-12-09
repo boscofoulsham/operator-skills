@@ -2,8 +2,14 @@
 """Compute week-on-week statistics for a CSV of weekly metrics.
 
 Usage: python3 metrics.py PATH [--pct-threshold 20] [--z-threshold 2] [--window 8]
+                          [--ratio NAME=NUMERATOR/DENOMINATOR ...]
+                          [--ratio-pct NAME=NUMERATOR/DENOMINATOR ...]
 
 The first column is a week or date label. Every other column is a metric.
+--ratio and --ratio-pct (both repeatable) add derived metrics computed row by
+row from two columns: --ratio gives a plain ratio (for example cost per
+signup = spend/signups), --ratio-pct gives a share in percent (for example
+activation rate = activations/signups * 100) and is treated as a rate.
 Output is JSON on stdout. Nothing is written anywhere else.
 """
 import argparse
@@ -16,6 +22,10 @@ import sys
 
 BLANKS = {"", "-", "n/a", "na", "nan", "null", "none", "tbc", "tbd"}
 MIN_TRAILING_FOR_Z = 4
+# Words in a row label that suggest the week is not complete.
+PARTIAL_RE = re.compile(r"partial|incomplete|in progress|\bwtd\b|\bmtd\b|to date|so far|\(to\b|\(mon|\(tue|\(wed|\(thu|\(fri|\(sat", re.I)
+# Annotations stripped from a label before working out the row order.
+ANNOTATION_RE = re.compile(r"\s*(\(.*\)|\[.*\]|\*+|partial|wtd|so far|to date|incomplete)\s*$", re.I)
 
 
 def parse_number(raw):
@@ -41,6 +51,11 @@ def label_key(label):
     (2026-W51, 2026W51) and bare week numbers (W51, Week 3, wk3).
     """
     text = label.strip()
+    for _ in range(3):
+        stripped = ANNOTATION_RE.sub("", text).strip()
+        if stripped == text:
+            break
+        text = stripped
     m = re.fullmatch(r"(\d{4})[-/](\d{1,2})[-/](\d{1,2})", text)
     if m:
         return ("date", int(m.group(1)), int(m.group(2)), int(m.group(3)))
@@ -98,6 +113,8 @@ def analyse_metric(name, labels, values, window, pct_threshold, z_threshold, is_
     result["trailing_n"] = 0
     result["trailing_mean"] = None
     result["trailing_stdev"] = None
+    result["trailing_min"] = None
+    result["trailing_max"] = None
     result["z_score"] = None
     notes = []
     if len(points) >= 2:
@@ -116,6 +133,8 @@ def analyse_metric(name, labels, values, window, pct_threshold, z_threshold, is_
     if trailing:
         mean = statistics.fmean(trailing)
         result["trailing_mean"] = clean(mean)
+        result["trailing_min"] = clean(min(trailing))
+        result["trailing_max"] = clean(max(trailing))
     if len(trailing) >= 2:
         stdev = statistics.stdev(trailing)
         result["trailing_stdev"] = clean(stdev)
@@ -143,15 +162,74 @@ def analyse_metric(name, labels, values, window, pct_threshold, z_threshold, is_
     return result
 
 
+def parse_ratio_spec(spec):
+    """Split NAME=NUMERATOR/DENOMINATOR into its three parts, or raise ValueError.
+
+    The split is on the first '=' and the last '/', so a numerator column name may
+    contain '/' but a denominator column name may not.
+    """
+    name, eq, rest = spec.partition("=")
+    num, slash, den = rest.rpartition("/")
+    name, num, den = name.strip(), num.strip(), den.strip()
+    if not eq or not slash or not name or not num or not den:
+        raise ValueError(spec)
+    return name, num, den
+
+
+def find_column(name, columns):
+    """Return the column key matching name exactly, else a unique case-insensitive match, else None."""
+    if name in columns:
+        return name
+    matches = [c for c in columns if c.lower() == name.lower()]
+    return matches[0] if len(matches) == 1 else None
+
+
+def ratio_series(num_values, den_values, scale):
+    """Row-by-row numerator / denominator * scale; blank where either is blank or the denominator is zero."""
+    out, zero_den = [], 0
+    for n, d in zip(num_values, den_values):
+        if n is None or d is None:
+            out.append(None)
+        elif d == 0:
+            out.append(None)
+            zero_den += 1
+        else:
+            out.append(n / d * scale)
+    return out, zero_den
+
+
+def add_ratio_parts(result, labels, num_values, den_values):
+    """Attach the numerator and denominator behind the latest and previous ratio values."""
+    index = {l: i for i, l in enumerate(labels)}
+    for key in ("latest", "previous"):
+        label = result.get(key + "_label")
+        if label is None or label not in index:
+            continue
+        i = index[label]
+        result[key + "_numerator"] = clean(num_values[i])
+        result[key + "_denominator"] = clean(den_values[i])
+
+
 def main(argv):
     parser = argparse.ArgumentParser(description="Weekly metrics statistics as JSON.")
     parser.add_argument("path", help="CSV file: first column a label, others numeric metrics")
     parser.add_argument("--pct-threshold", type=float, default=20.0)
     parser.add_argument("--z-threshold", type=float, default=2.0)
     parser.add_argument("--window", type=int, default=8, help="trailing weeks for mean and stdev")
+    parser.add_argument("--ratio", action="append", default=[], metavar="NAME=NUM/DEN",
+                        help="derived plain ratio NUM / DEN, for example cost_per_signup=spend/signups (repeatable)")
+    parser.add_argument("--ratio-pct", action="append", default=[], metavar="NAME=NUM/DEN",
+                        help="derived share NUM / DEN * 100, treated as a rate, for example activation_rate=activations/signups (repeatable)")
     args = parser.parse_args(argv)
     if args.window < 1:
         parser.error("--window must be at least 1")
+    ratio_specs = []
+    for flag, specs, scale in (("--ratio", args.ratio, 1.0), ("--ratio-pct", args.ratio_pct, 100.0)):
+        for spec in specs:
+            try:
+                ratio_specs.append(parse_ratio_spec(spec) + (scale,))
+            except ValueError:
+                parser.error("%s expects NAME=NUMERATOR/DENOMINATOR, got %r" % (flag, spec))
 
     try:
         with open(args.path, newline="", encoding="utf-8-sig") as handle:
@@ -178,7 +256,10 @@ def main(argv):
         order_text = "unknown, file order kept"
         warnings.append("Could not tell from the row labels whether the file is oldest-first or newest-first, so file order was used and the last row was treated as the latest. Confirm the order before relying on the figures.")
     labels = [(r[0].strip() if r else "") for r in data]
+    if PARTIAL_RE.search(labels[-1]):
+        warnings.append("The latest row label %r suggests a partial week. Say so, and do not compare its counts with full weeks as if like for like." % labels[-1])
     metrics, skipped = [], []
+    numeric_columns = {}
     for idx in range(1, len(header)):
         raw_cells = [(r[idx] if idx < len(r) else "") for r in data]
         values, bad = [], 0
@@ -190,13 +271,34 @@ def main(argv):
                 bad += 1
         numeric = sum(1 for v in values if v is not None)
         if bad > 0 and bad >= numeric:
-            skipped.append({"column": header[idx], "reason": "non-numeric text in %d of %d rows" % (bad, len(raw_cells))})
+            recent = [{"label": l, "text": c.strip()} for l, c in zip(labels, raw_cells) if c.strip()][-3:]
+            skipped.append({"column": header[idx], "reason": "non-numeric text in %d of %d rows" % (bad, len(raw_cells)), "recent": recent})
             continue
         is_rate = any("%" in c for c in raw_cells)
         analysed = analyse_metric(header[idx], labels, values, args.window, args.pct_threshold, args.z_threshold, is_rate)
         if bad:
             analysed.setdefault("notes", []).append("%d non-numeric cell(s) treated as blank" % bad)
         metrics.append(analysed)
+        numeric_columns[header[idx]] = values
+
+    derived = []
+    for name, num, den, scale in ratio_specs:
+        num_col = find_column(num, numeric_columns)
+        den_col = find_column(den, numeric_columns)
+        missing = [c for c, found in ((num, num_col), (den, den_col)) if found is None]
+        if missing:
+            warnings.append("Ratio %r skipped: no numeric column named %s." % (name, " or ".join(repr(m) for m in missing)))
+            continue
+        if find_column(name, numeric_columns) is not None or any(d["metric"] == name for d in derived):
+            warnings.append("Ratio %r skipped: the name is already used; choose another." % name)
+            continue
+        values, zero_den = ratio_series(numeric_columns[num_col], numeric_columns[den_col], scale)
+        analysed = analyse_metric(name, labels, values, args.window, args.pct_threshold, args.z_threshold, scale == 100.0)
+        analysed["derived_from"] = "%s / %s%s" % (num_col, den_col, " * 100" if scale == 100.0 else "")
+        add_ratio_parts(analysed, labels, numeric_columns[num_col], numeric_columns[den_col])
+        if zero_den:
+            analysed.setdefault("notes", []).append("%d row(s) with a zero denominator left blank" % zero_den)
+        derived.append(analysed)
 
     output = {
         "source_rows": len(data),
@@ -204,6 +306,7 @@ def main(argv):
         "warnings": warnings,
         "first_label": labels[0],
         "last_label": labels[-1],
+        "latest_row_blank": [m["metric"] for m in metrics if not m["latest_is_last_row"]],
         "rules": {
             "pct_threshold": args.pct_threshold,
             "z_threshold": args.z_threshold,
@@ -211,10 +314,12 @@ def main(argv):
             "z_needs_trailing_n": MIN_TRAILING_FOR_Z,
             "anomaly": "abs(pct_change) >= pct_threshold OR abs(z_score) >= z_threshold",
             "pct_change": "(latest - previous) / abs(previous) * 100, rounded to 2 places",
-            "pp_change": "latest - previous, in percentage points; only for columns whose values carry a % sign (is_rate true)",
+            "pp_change": "latest - previous, in percentage points; only for columns whose values carry a % sign, and for --ratio-pct metrics (is_rate true)",
             "stdev": "sample standard deviation of trailing values, latest excluded",
+            "ratio": "numerator / denominator row by row (times 100 for --ratio-pct); blank where either is blank or the denominator is zero",
         },
         "metrics": metrics,
+        "derived": derived,
         "skipped_columns": skipped,
     }
     print(json.dumps(output, indent=2))

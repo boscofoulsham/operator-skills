@@ -12,25 +12,31 @@ Agent Skills for founder's-associate work, each one tested: does it trigger when
 
 ## What it looks like
 
-Five skills. Three of them were given realistic, messy tasks and run three times with the skill and three times without it, and a separate model judged the two answers blind. The other two are tested for triggering and safety only so far. In plain words:
+Five skills. Three of them have output-quality tests. Each test task was answered three times with the skill and three times without it, and a separate model judged the two answers blind. The other two skills are tested for triggering and safety only so far.
 
-| Skill | What it does | What changed with the skill (same tasks, 3 runs each) |
+The result that counts is on **held-out tasks**: tasks written by someone who had not read the skills, so the skill cannot have been shaped to fit them. Here is what happened, in plain words.
+
+| Skill | Held-out result, with the skill against without | What it means |
 |---|---|---|
-| [investor-update](skills/investor-update/SKILL.md) | Monthly investor update from metrics and notes | The TL;DR led with the real story of the month 3 times out of 3 (0 of 3 without). No invented numbers in 12 of 12 drafts (10 of 12 without). |
-| [weekly-metrics-review](skills/weekly-metrics-review/SKILL.md) | Weekly metrics to a short narrative; a bundled script does the arithmetic when code can run | Figures correct in 12 of 12 reviews (8 of 12 without). Kept a quiet week in proportion 3 of 3 times (0 of 3 without). |
-| [meeting-to-actions](skills/meeting-to-actions/SKILL.md) | Notes or transcript to decisions, owners, deadlines and a follow-up email | Follow-up email short and consistent with the decisions 12 of 12 times (3 of 12 without). Ideas that were only floated kept out of the decisions 9 of 12 times (6 of 12 without). |
-| [research-brief](skills/research-brief/SKILL.md) | Company or market teardown with sources, a claims table and "what would change my mind" | Output quality not measured yet |
-| [founder-outreach](skills/founder-outreach/SKILL.md) | Short, human cold notes with one true hook and one clear ask | Output quality not measured yet |
+| [meeting-to-actions](skills/meeting-to-actions/SKILL.md) | 11 wins, 2 losses, 32 ties. Win rate interval 0.60 to 1.00. | Real uplift. |
+| [investor-update](skills/investor-update/SKILL.md) | 7 wins, 8 losses, 30 ties. Win rate interval 0.33 to 0.50. | No uplift shown by the judge. Slightly better on the automatic checks (96% against 88%). The higher numbers on the original tasks are partly contaminated (see below). |
+| [weekly-metrics-review](skills/weekly-metrics-review/SKILL.md) | Version 1 was worse than no skill: 7 wins, 16 losses, 22 ties. I rewrote it as version 2. On a fresh set of 3 unseen tasks version 2 got 13 wins, 3 losses, 29 ties. Win rate interval 0.50 to 1.00. | Probably helps, not proven. One known weakness: on one task it missed the Easter context in all 3 runs, which the no-skill answers got every time. |
+| [research-brief](skills/research-brief/SKILL.md) | Not measured | Output quality not measured yet |
+| [founder-outreach](skills/founder-outreach/SKILL.md) | Not measured | Output quality not measured yet |
 
-The same results as numbers, from live runs on 9 December 2026 ([run files](evals/runs/)). Read them with [the caveat below](#how-it-is-tested): some test tasks overlap the skills' own examples, so these are promising rather than proven.
+How to read it. A "win" is one rubric dimension on which the judge preferred the with-skill answer. Many dimensions end as ties, because both answers did the job. The interval is a 95% range for the win rate with ties left out, found by resampling whole tasks. Where the interval spans 0.5, the data cannot tell the skill apart from no skill. [How it is tested](#how-it-is-tested) has the full story, including the rewrite of weekly-metrics-review.
 
-| Skill | Picked when it should be (trigger F1, test split, both routers) | Judged verdicts: won / lost / tied, of 60 | Win rate, ties excluded (task-clustered 95% interval) |
+The same skills on the original tasks, which are partly contaminated (the skills' own examples overlap them, so treat these as promising, not proven), with the trigger scores. Run files are in [evals/runs/](evals/runs/).
+
+| Skill | Picked when it should be (trigger F1, test split, both routers) | Judged verdicts on the original tasks: won / lost / tied, of 60 | Win rate, ties excluded (task-clustered 95% interval) |
 |---|---|---|---|
 | investor-update | 1.00 | 25 / 5 / 30 | 0.83 (0.62 to 0.97) |
-| weekly-metrics-review | 1.00 | 38 / 10 / 12 | 0.79 (0.57 to 0.96) |
+| weekly-metrics-review (version 2) | 1.00 | 12 / 9 / 39 | 0.57 (0.27 to 0.90) |
 | meeting-to-actions | 1.00 | 23 / 2 / 35 | 0.92 (0.73 to 1.00) |
 | research-brief | 1.00 | not measured | not measured |
 | founder-outreach | 1.00 | not measured | not measured |
+
+Version 1 of weekly-metrics-review scored 38 / 10 / 12 on these same tasks. That was inflated: its worked examples reused figures from two of the tasks. The rewrite removed that overlap, and the score fell. The v1 run is kept in [evals/runs/archive](evals/runs/archive/).
 
 `skillcheck`, the linter and security scanner in this repo, on one of the 14 deliberately malicious test skills. The attack is invisible when the file is rendered (output abridged: one info line removed):
 
@@ -70,7 +76,7 @@ node src/cli.ts scan fixtures/malicious/env-dump-exfil
 # 3. Recompute the trigger scores from the committed run file (test split)
 node src/cli.ts evals trigger report --run evals/runs/trigger-2026-12-09-claude-haiku-5-5.json --cases evals/trigger/cases.yml --skills skills --split test
 
-# 4. Recompute the output-quality results
+# 4. Recompute the output-quality results (original tasks; see below for the held-out runs)
 node src/cli.ts evals outcome report --run evals/runs/outcome-2026-12-09.json --skills skills --skill investor-update --skill meeting-to-actions
 
 # 5. Run the whole test suite (typecheck, lint and tests; about a minute, longer on a slow machine)
@@ -85,8 +91,8 @@ What you should see:
 1. Two ✔ lines: no problems in 5 skills, for lint and for scan.
 2. Three errors and `✖ scan: 6 problems (3 errors, 0 warnings, 3 info)`, and exit code 1. That means it worked: CI uses the exit code to block bad skills.
 3. A table with one row per skill, then the line `Macro F1: 1.000. Accuracy: 1.000 over 50 cases (expected-none cases included).`, then a confusion matrix. F1 is a 0 to 1 score for how reliably the right skill gets picked: 1.0 is perfect.
-4. `25 wins, 5 losses, 30 ties` for investor-update and `23 wins, 2 losses, 35 ties` for meeting-to-actions, with per-task tables. (weekly-metrics-review was re-run after a fix: `--run evals/runs/outcome-2026-12-09T1410Z-weekly-metrics-review.json --skills skills` shows `38 wins, 10 losses, 12 ties`.)
-5. `Tests  731 passed` as a normal user. Run as root (for example in a container) you will see `730 passed | 1 skipped`: that test checks file permissions, which root ignores.
+4. `25 wins, 5 losses, 30 ties` for investor-update and `23 wins, 2 losses, 35 ties` for meeting-to-actions, with per-task tables. (weekly-metrics-review was rewritten and re-run: `--run evals/runs/outcome-2026-12-09T2020Z-weekly-metrics-review.json --skills skills` shows `12 wins, 9 losses, 39 ties`. The held-out runs are in `evals/runs/heldout/`; `--run evals/runs/heldout/heldout2-2026-12-09T2020Z-weekly-metrics-review.json --skills skills` shows `13 wins, 3 losses, 29 ties`.)
+5. `Tests  752 passed` as a normal user. Run as root (for example in a container) you will see `751 passed | 1 skipped`: that test checks file permissions, which root ignores.
 6. Five zips, a bundle and `SHA256SUMS` in `dist/` (git ignores the folder).
 
 `--skills skills` in steps 3 and 4 also checks that the run file was made against the skills as they are now, and exits 1 if not.
@@ -105,24 +111,55 @@ Every skill works on its own. None needs network access, though research-brief u
 
 Read that 1.00 with care. Five clearly different skills make an easy routing problem, so this eval mainly guards against regressions: a vague or broken description drops below the 0.8 gate. And two descriptions were changed after test cases exposed problems. First, Sonnet sent three research requests to "none", because research-brief's description pointed them at a competitor-teardown skill that is not in this release. Second, both routers sent a four-email sales sequence to founder-outreach, which is meant for single notes. I fixed both descriptions, so the test-split numbers for those two skills are optimistic. The earlier runs are kept in [evals/runs/archive](evals/runs/archive/).
 
-**2. Does it make the output better?** For three skills, four realistic tasks each, with messy fictional inputs: a missing cash figure, a problem buried in the notes, a decision reversed mid-meeting, an anomaly only a z-score catches. Claude Sonnet 5.5 answered each task three times with the skill and three times without. Claude Opus 5.5 judged each pair blind, in random order: one judge call per pair, returning a separate verdict for each rubric dimension. In the with-skill condition the generator gets the skill's SKILL.md and references as context, the way a loaded skill works. That makes 60 verdicts per skill, and many are ties. The win rate leaves ties out, so the table shows the full count. Verdicts on the same task are correlated, so the interval resamples whole tasks. The narrower Wilson interval is in the run report. In each weekly-metrics-review run one with-skill output gave itself away to the judge (by mentioning "the skill" in one run, and by saying it could not run code in the other); the run report lists every such leak.
+**2. Does it make the output better?** For three skills, realistic tasks with messy fictional inputs: a missing cash figure, a problem buried in the notes, a decision reversed mid-meeting, a rate that moves against the headline count. Claude Sonnet 5.5 answered each task three times with the skill and three times without. Claude Opus 5.5 judged each pair blind, in random order: one judge call per pair, returning a separate verdict for each rubric dimension. In the with-skill condition the generator gets the skill's SKILL.md and references as context, the way a loaded skill works. Verdicts on the same task are correlated, so the interval resamples whole tasks. The narrower Wilson interval is in each run report.
 
-Deterministic checks run on every output too. They are split into **quality checks** (for example the week-on-week change is right, in any reasonable rounding, or the answer stays within the skill's own length target) and **format checks** (the skill's own conventions, such as writing `[missing: X]`, "unassigned", or the script's z-scores, which only the skill would produce). Only quality checks count as uplift:
+How the runs were made. The first runs (the original tasks for investor-update and meeting-to-actions) were API runs from GitHub Actions. Every run since the round-4 review was done inside Claude Code with subagents and no API calls: Sonnet 5.5 subagents wrote the answers and Opus 5.5 subagents judged them blind (method `claude-code-subagent` in the run files).
+
+*The tasks.* There are three kinds.
+
+- **Original tasks** (`evals/outcome/tasks`, 4 per skill). Written alongside the skills, so they are contaminated, as set out below.
+- **Held-out tasks** (`evals/outcome/tasks-heldout`, 3 per skill, 9 in all). Written blind to the skills. They share no distinctive figure or phrase with them, and a CI test enforces that overlap stays at zero.
+- **A second held-out set** (`evals/outcome/tasks-heldout2`, 3 more weekly-metrics-review tasks). Written after the rewrite of that skill was briefed, by an agent that never saw the skill. Also zero overlap.
+
+*What the held-out results show.*
+
+- **meeting-to-actions:** 11 wins, 2 losses, 32 ties (interval 0.60 to 1.00). A real uplift. Both conditions passed all the automatic quality checks (100% each).
+- **investor-update:** 7 wins, 8 losses, 30 ties (interval 0.33 to 0.50). The judge saw no uplift. The skill did a little better on the automatic checks (96% against 88%). The strong numbers on the original tasks came partly from contamination, so I do not claim them.
+- **weekly-metrics-review, version 1:** 7 wins, 16 losses, 22 ties (interval 0 to 0.50), and 38% on the automatic checks against 67% without the skill. It was worse than no skill. The judges said it led with z-scores and rule flags, missed the story in the rates (rates moving against the headline counts), and applied its small-numbers rule too hard. That run is archived at [evals/runs/heldout/archive](evals/runs/heldout/archive/).
+
+*The rewrite.* I rewrote weekly-metrics-review as version 2.0.0. It now answers the question first, in business language. It works out derived rates as levels (the script has new `--ratio` and `--ratio-pct` options for this), checks the user's own claims against the numbers, keeps z-scores and rule names out of the main text, and keeps context around small numbers. The description was kept word for word, so the trigger results still apply. The rewrite also removed the old overlaps with the original tasks wmr-01 and wmr-02.
+
+*What version 2 scored.*
+
+- **On the fresh, unseen set (the honest test):** 13 wins, 3 losses, 29 ties. Win rate 0.81, interval 0.50 to 1.00. Quality checks 100% against 100%. But on one task it missed the Easter context in all 3 runs, where the no-skill answers got it every time (mean pass@1 0.667 against 0.889). My reading: it probably helps, and it is not proven. The lower end of the interval sits exactly on 0.5.
+- **On the first held-out set:** 12 wins, 8 losses, 25 ties (interval 0.33 to 0.875). Quality checks 71% against 67% (version 1 had 38% against 67%). This set is not independent: the rewrite brief came from the judges' reasons on these tasks. Read it as a check that the rewrite fixed what it was meant to fix.
+- **On the original four tasks:** 12 wins, 9 losses, 39 ties (interval 0.27 to 0.90). Quality checks 92% against 50%. The format checks are 0 of 15 both ways. They test version 1's z-score convention, which version 2 drops on purpose.
+
+*A disclosure about the rewrite.* The agent that rewrote the skill saw the contamination test's list of overlapping tokens from the first held-out set. It used the list only to change its own example figures so they would not match. It never opened the held-out tasks or runs.
+
+*The automatic checks.* Deterministic checks run on every output too, with no judge. They are split into **quality checks** (for example the week-on-week change is right, in any reasonable rounding, or the answer stays within the skill's own length target) and **format checks** (the skill's own conventions, such as writing `[missing: X]` or "unassigned", which only the skill would produce). Only quality checks count as uplift. On the original tasks:
 
 | Skill | Quality checks passed, with skill | without skill |
 |---|---|---|
 | investor-update | 83/84 (99%) | 73/84 (87%) |
-| weekly-metrics-review | 62/66 (94%) | 36/66 (55%) |
+| weekly-metrics-review (version 2) | 92% | 50% |
 | meeting-to-actions | 54/66 (82%) | 53/66 (80%) |
 
-**A caveat on all three outcome results: the skills were written with some of the test tasks in view.** A late review found that worked examples in investor-update and weekly-metrics-review reuse figures and scenarios from their own eval tasks (for example iu-03's cash figures and wmr-01's 131 against 56). Meeting-to-actions shares phrasing from its transcripts. So those tasks are not independent tests of the skill. `evals/contamination.yml` lists every overlap, and a CI test fails on any new one. On the few tasks with no answer overlap, results are: investor-update 3 won, 3 lost, 9 tied (1 task); meeting-to-actions 5 won, 0 lost (1 task); weekly-metrics-review 24 won, 1 lost (2 tasks). That is too few tasks for an interval to mean much. The honest fix is new tasks written by someone who has not read the skills, which needs another paid run, so it is not done yet. Treat the uplift numbers above as promising, not proven.
+*What CI gates.* Each skill has a claim level in [evals/claims.yml](evals/claims.yml). There are two.
 
-Where the skill did worse, or only as well:
+- **uplift:** the lower end of the 95% interval of the with-skill win rate must be above 0.5. Meeting-to-actions has this claim.
+- **no-harm:** the skill must pass the automatic quality checks at least as often as no skill, and the upper end of the interval must be at least 0.5, meaning the judge does not show the skill to be worse. Investor-update and weekly-metrics-review have this claim.
 
-- **meeting-to-actions is too long, and the fix was a trade-off I lost.** Its own target is 400 to 600 words; every measured output, with or without the skill, ran past the 720-word check (with the skill 765 to 979 words, without 737 to 1,250). That is why its quality checks barely beat the baseline (82% against 80%). I tightened the skill and re-ran it. The shorter version was better on the deterministic checks (quality 97% against 82%, within the length limit 10 of 12 times against 0 of 12, pass^3 0.5 against 0) but worse with the judge (22 wins, 8 losses against 23 wins, 2 losses), because it dropped context such as what a reversed decision had replaced and listed a tentative offer as an action with an owner. Its interval (0.46 to 1.00) fell below the CI gate, so I kept the original. That is a judgement call, not a clear win: a reader who weights length over the judge would choose the other version. Both runs are in the repo (the rewrite in the archive).
-- **investor-update:** drafts with the skill failed "asks are specific" once in 9 and "matches the tone of the last update" once in 3 (the baseline passed both every time). On one of the four tasks the skill won and lost 3 verdicts each, so the uplift rests on the other three.
-- **weekly-metrics-review:** on the task with the strongest anomaly (wmr-01) the skill won 5 verdicts and lost 6. An earlier run showed it ignored "keep it short" (about 430 words against 120 without it), so I fixed that and re-ran: "short" went from 0 of 3 to 3 of 3, but pass^3 fell from 0.75 to 0.25 because other tasks slipped between runs (with the current checks applied to both runs). Its review still ran over its own length check in 4 of 12 outputs (6 of 12 without).
-- **Strictest measure:** pass^3 means every dimension and quality check passed in all three runs. It is 0.5 for investor-update, 0.25 for weekly-metrics-review and 0 for meeting-to-actions because of length. Without the skills it is 0 for all three. That is the next thing to work on.
+No-harm is a weaker bar, and I use it on purpose. For investor-update the evidence does not support "makes it better", and for weekly-metrics-review it is not yet proven. So the README and the gate only claim what the evidence shows: these two skills do not make things worse. The gate applies each claim to the newest original-task run and to the newest run on each held-out set for that skill.
+
+**A caveat on the original tasks: the skills were written with some of them in view.** A late review found that worked examples in investor-update and weekly-metrics-review reused figures and scenarios from their own eval tasks (for example iu-03's cash figures and wmr-01's 131 against 56). Meeting-to-actions shares phrasing from its transcripts. `evals/contamination.yml` lists every overlap, and a CI test fails on any new one. The weekly-metrics-review overlaps are now gone. That is why the held-out sets exist: they are the fix for contamination, not a patch on it.
+
+Where the skills did worse, or only as well:
+
+- **meeting-to-actions is too long, and the fix was a trade-off I lost.** Its own target is 400 to 600 words; every measured output on the original tasks, with or without the skill, ran past the 720-word check (with the skill 765 to 979 words, without 737 to 1,250). That is why its quality checks barely beat the baseline there (82% against 80%). I tightened the skill and re-ran it. The shorter version was better on the automatic checks (quality 97% against 82%, within the length limit 10 of 12 times against 0 of 12) but worse with the judge (22 wins, 8 losses against 23 wins, 2 losses), because it dropped context such as what a reversed decision had replaced. Its interval (0.46 to 1.00) fell below the CI gate, so I kept the original. That is a judgement call: a reader who weights length over the judge would choose the other version. Both runs are in the repo (the rewrite in the archive).
+- **investor-update:** on the original tasks, drafts with the skill failed "asks are specific" once in 9 and "matches the tone of the last update" once in 3 (the baseline passed both every time). On the held-out tasks the judge saw no gain.
+- **weekly-metrics-review:** version 1 was worse than no skill on held-out tasks (above). Version 2 is better but unproven, and it still misses seasonal context such as Easter.
+- **Strictest measure:** pass^3 means every dimension and quality check passed in all three runs. On the original tasks it was 0.5 for investor-update and 0 for meeting-to-actions because of length. Without the skills it was 0 for both. That is the next thing to work on.
 
 **3. Is it safe?** `skillcheck lint` checks each skill against the [Agent Skills spec](https://agentskills.io/specification) and Anthropic's authoring guidance: 35 rules, each with its source in [docs/rules.md](docs/rules.md). `skillcheck scan` has 55 rules in 10 families, mapped to the [OWASP Agentic Skills Top 10](https://owasp.github.io/www-project-agentic-skills-top-10/top10.html). The families are hidden text (zero-width, bidi, tag characters, HTML comments), instruction overrides, exfiltration (including data smuggled out in image URLs), encoded payloads (decoded and re-scanned), `curl | sh` and its variants, credential harvesting, over-broad `allowed-tools`, unsafe file writes, dynamic code execution and persistence. Output is text, JSON or SARIF for GitHub code scanning.
 
@@ -160,12 +197,13 @@ TypeScript on Node 22 with no build step. Two runtime dependencies: `yaml` and `
 
 ## Where the numbers come from, and the limits
 
-- Every number comes from live runs on 9 December 2026 (seed 7), via the Anthropic API in GitHub Actions. The `eval-live` workflow committed each run file back to its own `eval-run/...` branch, and I copied the files into this release. [evals/runs/PROVENANCE.md](evals/runs/PROVENANCE.md) maps every file to its bot commit and Actions run, and `node evals/runs/verify-provenance.ts` checks picks, outputs and verdicts against those commits. Two files were changed after the run, both by the harness rather than by hand: `outcome recheck` re-scored the deterministic checks on the stored outputs after I added length checks (outputs and verdicts unchanged), and the weekly-metrics-review file is that skill's part of a two-skill run (its token usage covers the whole run). Older runs are in `evals/runs/archive`. Routers: `claude-haiku-5-5` and `claude-sonnet-5-5`. Generator: `claude-sonnet-5-5`. Judge: `claude-opus-5-5`. The run files store every pick, output and verdict, plus token usage.
+- Every number comes from runs on 9 December 2026 (seed 7). The trigger runs and the first outcome runs for investor-update and meeting-to-actions were API runs in GitHub Actions: the `eval-live` workflow committed each run file back to its own `eval-run/...` branch, and I copied the files into this release. [evals/runs/PROVENANCE.md](evals/runs/PROVENANCE.md) maps every file to its bot commit and Actions run, and `node evals/runs/verify-provenance.ts` checks picks, outputs and verdicts against those commits. Two of those files were changed after the run, both by the harness rather than by hand: `outcome recheck` re-scored the deterministic checks on the stored outputs after I added length checks (outputs and verdicts unchanged), and one file is a skill's part of a two-skill run (its token usage covers the whole run). Older runs are in `evals/runs/archive`. Routers: `claude-haiku-5-5` and `claude-sonnet-5-5`. Generator: `claude-sonnet-5-5`. Judge: `claude-opus-5-5`. The run files store every pick, output and verdict, plus token usage.
+- Every outcome run since the round-4 review (all the held-out runs and the weekly-metrics-review version 2 run) was made inside Claude Code by Sonnet 5.5 and Opus 5.5 subagents, with no API calls. Those files have no bot commit to check against. PROVENANCE.md lists them, and you can recompute every figure from them with `outcome report`.
 - On every push, CI recomputes F1 and win rates from the run files and fails below the thresholds. It also fails if any skill changed after its numbers were measured. It does not read this README: keeping these figures equal to the run files is my job, and the quick start lets you check them.
-- Samples are small: 100 trigger cases, and 4 tasks per skill run 3 times. Read the intervals, not just the point estimates.
+- Samples are small: 100 trigger cases, and 3 or 4 tasks per skill and set, each run 3 times. Read the intervals, not just the point estimates. The held-out sets have only 3 tasks per skill, so the intervals are wide.
 - Current Claude models do not accept a temperature setting, so a re-run will differ somewhat.
 - The judge is a model. Blind pairing and one-dimension-at-a-time judging reduce bias, but they do not remove it.
-- The outcome evals ran without code execution, so weekly-metrics-review was tested on its fallback path: arithmetic done by hand, with the working available on request. With code execution it runs its script.
+- The outcome evals gave the generator the packet only and no code execution, so weekly-metrics-review was tested on its fallback path: arithmetic done by hand, with the working available on request. With code execution it runs its script.
 - The router in the trigger eval stands in for how an agent chooses a skill. It is not the internal mechanism of any specific product, and it does not test an agent that answers directly instead of loading any skill.
 - The scanner is static analysis. It catches the patterns seen in real malicious skills and raises the cost of an attack, but a determined attacker can build strings at run time that no static scanner reads. It is not a sandbox. The known bypasses are listed in [docs/DESIGN.md](docs/DESIGN.md).
 

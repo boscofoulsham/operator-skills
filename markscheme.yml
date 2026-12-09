@@ -338,6 +338,35 @@ cases:
         value: '/\nRESULT: PASS 6545fd6f\n?$/'
       - type: not-contains
         value: "RESULT: FAIL"
+  # The same claim (evals/claims.yml) on the newest run over each held-out set, whose tasks share nothing with the skills.
+  - id: outcome-heldout-meeting-to-actions
+    input: outcome-heldout meeting-to-actions heldout
+    assert:
+      - type: regex
+        value: '/\nRESULT: PASS 0e505195\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
+  - id: outcome-heldout-investor-update
+    input: outcome-heldout investor-update heldout
+    assert:
+      - type: regex
+        value: '/\nRESULT: PASS 7c072b42\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
+  - id: outcome-heldout-weekly-metrics-review
+    input: outcome-heldout weekly-metrics-review heldout
+    assert:
+      - type: regex
+        value: '/\nRESULT: PASS c82e3ecd\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
+  - id: outcome-heldout2-weekly-metrics-review
+    input: outcome-heldout weekly-metrics-review heldout2
+    assert:
+      - type: regex
+        value: '/\nRESULT: PASS adc0a087\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   # Every skill with outcome tasks has a fresh outcome run, even if no case above names it.
   - id: outcome-coverage-all-measured-skills
     input: outcome-coverage
