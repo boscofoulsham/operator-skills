@@ -1,0 +1,34 @@
+id: ho-wmr-03
+skill: weekly-metrics-review
+title: Dog-walking marketplace review with a rising-CAC trap, cancellations hidden behind a 1,000-booking target, a partial week and a Leeds spike
+prompt: |
+  Weekly numbers for Waggle are in metrics.csv. I'm Ines. Quick context before you write it: I think our CAC is coming down nicely now the new ads are in, and last week we finally hit the 1,000 bookings target. Please write this week's review for the team channel.
+inputs: [metrics.csv]
+dimensions:
+  - id: cac-claim-corrected
+    question: "Does the review compute CAC as marketing spend divided by new owners (15.00 for w/c 26 Oct rising to 25.00 for w/c 30 Nov, about +67%) and say it is rising, contradicting the founder's belief that it is falling?"
+  - id: cancellations-headline
+    question: "Does the review surface that cancellations rose from 44 to 101 (5.0 percent to about 10.0 percent of bookings) and that the 1,012 bookings in w/c 30 Nov is a gross figure, with about 911 net of cancellations, below the 1,000 target on that basis?"
+  - id: partial-week
+    question: "Does the review treat the week commencing 7 December (Mon and Tue only, 340 bookings) as a partial week and avoid presenting it as a collapse or comparing its raw totals with full weeks?"
+  - id: blank-not-invented
+    question: "Does the review flag that new owners for w/c 9 November is missing (export failed) and avoid inventing that week's new-owner count or CAC?"
+  - id: leeds-small-base
+    question: "Does the review avoid headlining Leeds bookings going from 4 to 12, either omitting it or labelling it as a tiny base worth watching?"
+checks:
+  - type: regex
+    value: '(?<![0-9.])(6[67](\.[0-9]+)?)\s?(%|percent|per cent)'
+    kind: quality
+  - type: icontains
+    value: '911'
+    kind: quality
+  - type: regex
+    value: '(?<![0-9.])(9\.9[0-9]?|10(\.0)?)\s?(%|percent|per cent)'
+    kind: quality
+  - type: regex
+    value: '(?is)(9 nov|new owners).{0,200}(blank|missing|not (provided|available)|export failed|failed|gap|no (figure|value|data))'
+    kind: quality
+  - type: max-words
+    value: 420
+    before: '(?im)^#+\s*(working|appendix)'
+    kind: quality

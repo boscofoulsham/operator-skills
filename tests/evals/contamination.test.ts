@@ -1,7 +1,7 @@
 // A skill's worked examples must not reuse an eval task's figures or sentences. Every overlap between a task (prompt, input
 // files, rubric questions) and its skill's files has to be disclosed in evals/contamination.yml with a one-line note,
 // so a new overlap fails CI while the known ones stay visible.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { checkAgainstAllowlist, distinctiveNumbers, findOverlaps, readContamination, sharedPhrases, skillTexts, words } from "../../src/evals/contamination.ts";
@@ -105,3 +105,16 @@ describe("the contamination finder", () => {
     expect(readContamination(join(dir, "ok.yml"))).toEqual({ watch: { "t-1": ["x y"] }, allow: { "t-1": [{ token: "x", note: "why it is fine" }] } });
   });
 });
+
+// The held-out tasks were written by an agent that never saw the skills, so they must share nothing with
+// them: no distinctive figures and no five-word phrases. No allowlist applies here.
+const heldout = join(repo, "evals", "outcome", "tasks-heldout");
+describe.runIf(existsSync(heldout))("contamination of the held-out tasks", () => {
+  for (const t of existsSync(heldout) ? loadTasks(heldout) : []) {
+    it(`${t.id}: shares no distinctive figure or phrase with skills/${t.skill}`, () => {
+      const found = findOverlaps(t, join(repo, "skills", t.skill));
+      expect(found.map((o) => o.token)).toEqual([]);
+    });
+  }
+});
+

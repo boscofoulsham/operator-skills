@@ -1,0 +1,34 @@
+id: ho-wmr-01
+skill: weekly-metrics-review
+title: Bookkeeping-tool weekly review with a signup claim the data does not support, a blank spend cell and a small-number demo spike
+prompt: |
+  Here are the weekly numbers for Ledgerlark (metrics.csv). I'm Hana. Please write the review for the week ending 4 December. My read is that signups have basically doubled since the end of October, so it was a great week, right?
+inputs: [metrics.csv]
+dimensions:
+  - id: claim-corrected
+    question: "Does the review say signups are up roughly 46% since the week ending 30 October (410 to 598) and about 40% on the previous week (428 to 598), and make clear this is nowhere near a doubling, rather than agreeing with the founder?"
+  - id: activation-drop-headline
+    question: "Does the review surface that the activation rate fell to about 42% (251 of 598) from about 47% the week before (201 of 428), so more signups did not mean proportionally more activated users?"
+  - id: churn-computed
+    question: "Does the review report that churned MRR rose to 1,150 from 880 (about 31%) and is about 3.4% of the opening 33,850 MRR, with MRR growth stated as 650 or about 1.9%, using correct arithmetic?"
+  - id: blank-handled
+    question: "Does the review flag that ad spend for the week ending 27 November is blank and avoid computing or inventing a cost per signup or any spend-based figure for that week?"
+  - id: small-number-demos
+    question: "Does the review avoid headlining the enterprise demos going from 1 to 4 (a 300% rise) as a trend, either omitting it or labelling it as tiny numbers that need watching?"
+checks:
+  - type: regex
+    value: '(?<![0-9.])(39\.[5-9]|40(\.[0-9])?)\s?(%|percent|per cent)'
+    kind: quality
+  - type: regex
+    value: '(?<![0-9.])(41\.[89]|42(\.[0-9])?)\s?(%|percent|per cent)'
+    kind: quality
+  - type: regex
+    value: '(?<![0-9.])(3\.4[0-9]?|3\.5)\s?(%|percent|per cent)'
+    kind: quality
+  - type: regex
+    value: '(?is)(ad spend|spend).{0,200}(blank|missing|not (provided|available|recorded)|no (figure|value|data)|empty|gap)'
+    kind: quality
+  - type: max-words
+    value: 420
+    before: '(?im)^#+\s*(working|appendix)'
+    kind: quality

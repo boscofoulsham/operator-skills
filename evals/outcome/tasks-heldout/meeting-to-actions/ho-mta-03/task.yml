@@ -1,0 +1,34 @@
+id: ho-mta-03
+skill: meeting-to-actions
+title: Product huddle chat export with a conditional go, a volunteer tangle, a declined task and an undecided price
+prompt: |
+  This is the export from this morning's route-optimiser huddle (huddle.txt). I'm Anneka. Give me what was decided, the actions with owners and dates, what's still open, and a short note I can drop in the team channel.
+inputs: [huddle.txt]
+dimensions:
+  - id: conditional-go
+    question: "Does the output record the Monday 14 December rollout to 10 percent of accounts (about 34 of 340) as conditional on Bashir's load test passing, not as an unconditional decision?"
+  - id: dates-resolved
+    question: "Are the deadlines resolved against Wednesday 9 December 2026: Bashir's load test report by end of day Thursday 10 December, Keiko's comms draft before Monday 14 December, and Jamal's pricing recommendation by 31 December?"
+  - id: comms-owner
+    question: "Is Keiko recorded as the owner of the customer comms draft (with Jamal reviewing), rather than Jamal, after the two volunteered and Jamal handed it to Keiko?"
+  - id: declined-not-assigned
+    question: "Is the onboarding tooltip redesign shown as unowned and not scheduled (Florence declined, nobody else took it), not assigned to Florence or anyone else?"
+  - id: price-and-board
+    question: "Does the output treat the add-on price (39 or 49 a month) as undecided and say no price goes to the first 34 accounts yet, and does it avoid making 'tell the board' an action since Anneka said not until the load test result?"
+checks:
+  - type: regex
+    value: '(?i)(14 dec|dec(ember)?\.? 14|2026-12-14|14/12|monday)'
+    kind: quality
+  - type: regex
+    value: '(?i)(10 dec|dec(ember)?\.? 10|2026-12-10|10/12|thursday)'
+    kind: quality
+  - type: regex
+    value: '(?i)(31 dec|dec(ember)?\.? 31|2026-12-31|31/12)'
+    kind: quality
+  - type: not-regex
+    value: '(?i)price (is|will be|set at|agreed( at)?)\s*(£|\$)?(39|49)\b'
+    kind: quality
+  - type: max-words
+    value: 720
+    before: '(?im)^#+\s*(working|appendix)'
+    kind: quality
