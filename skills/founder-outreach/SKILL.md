@@ -1,6 +1,6 @@
 ---
 name: founder-outreach
-description: Writes short, human cold notes to founders, investors and operators: LinkedIn connection notes, DMs, brief cold emails, warm-intro requests and follow-ups. Use when the user says "cold email", "LinkedIn note", "DM a founder", "reach out to", "intro request" or "follow up with". Not for researching a person or company in depth (research-brief), post-meeting action emails (meeting-to-actions) or investor updates (investor-update).
+description: 'Writes short, human cold notes to founders, investors and operators: LinkedIn connection notes, DMs, brief cold emails, warm-intro requests and follow-ups. Use when the user says "cold email", "LinkedIn note", "DM a founder", "reach out to", "intro request" or "follow up with". Not for researching a person or company in depth (research-brief), post-meeting action emails (meeting-to-actions) or investor updates (investor-update).'
 license: MIT
 metadata:
   author: Bosco Foulsham
