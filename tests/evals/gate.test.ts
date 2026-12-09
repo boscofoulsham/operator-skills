@@ -570,15 +570,59 @@ describe("an edited outcome check fails the gate", () => {
     const a = copyRepo();
     strip(runOf(a, "heldout", "heldout2-"), (x) => x.taskId !== "ho2-wmr-01");
     const outA = agent(a, "outcome-heldout weekly-metrics-review heldout2");
-    expect(outA).toMatch(/ho2-wmr-01: incomplete outcome run: run 1 lacks its blinding key/);
+    expect(outA).toMatch(/ho2-wmr-01: incomplete outcome run: run 1 needs exactly one blinding key/);
     expect(holds(casesById(["outcome-heldout2-weekly-metrics-review"])[0] as Case, outA)).toBe(false);
     // One run of one original task (M11).
     const b = copyRepo();
     strip(runOf(b, "", "outcome-"), (x) => !(x.taskId === "wmr-02" && x.run === 3));
     const outB = agent(b, "outcome-report weekly-metrics-review");
-    expect(outB).toMatch(/wmr-02: incomplete outcome run: run 3 lacks/);
+    expect(outB).toMatch(/wmr-02: incomplete outcome run: run 3 needs/);
     expect(holds(casesById(["outcome-winrate-weekly-metrics-review"])[0] as Case, outB)).toBe(false);
     expect(failing(b, (id) => id === "outcome-coverage-all-measured-skills")).toEqual(["outcome-coverage-all-measured-skills"]);
+  });
+
+  it("results are checked against the current task.yml: dropped dimensions, emptied dimension lists, duplicates and extra runs fail", { timeout: 300000 }, () => {
+    type V = { taskId: string; run: number; dimension: string };
+    type Run = { tasks: Array<{ id: string; dimensions: string[] }>; verdicts: V[]; key: Array<{ taskId: string; run: number }> };
+    const edit = (dir: string, sub: string, prefix: string, skill: string, fn: (f: Run) => void) => {
+      const d = join(dir, "evals", "runs", sub);
+      const p = join(d, readdirSync(d).filter((x) => x.startsWith(prefix) && x.includes(skill)).sort().at(-1) as string);
+      const f = JSON.parse(readFileSync(p, "utf8")) as Run;
+      fn(f);
+      writeFileSync(p, JSON.stringify(f));
+    };
+    const fails = (dir: string, input: string, id: string, msg: RegExp) => {
+      const out = agent(dir, input);
+      expect(out).toMatch(msg);
+      expect(holds(casesById([id])[0] as Case, out)).toBe(false);
+    };
+    // Round 8: keep ho2-wmr-01 listed, empty its dimension list and delete its verdicts, then claim uplift.
+    const a = copyRepo();
+    edit(a, "heldout", "heldout2-", "weekly-metrics-review", (f) => {
+      for (const t of f.tasks) if (t.id === "ho2-wmr-01") t.dimensions = [];
+      f.verdicts = f.verdicts.filter((v) => v.taskId !== "ho2-wmr-01");
+    });
+    writeFileSync(join(a, "evals", "claims.yml"), readFileSync(join(a, "evals", "claims.yml"), "utf8").replace("weekly-metrics-review: no-harm", "weekly-metrics-review: uplift"));
+    fails(a, "outcome-heldout weekly-metrics-review heldout2", "outcome-heldout2-weekly-metrics-review", /ho2-wmr-01: incomplete outcome run: the run file lists dimensions \[\]/);
+    // Dropping one dimension and its verdicts from the investor-update held-out run, task.yml untouched.
+    const b = copyRepo();
+    edit(b, "heldout", "heldout-", "investor-update", (f) => {
+      const t = f.tasks[0] as { id: string; dimensions: string[] };
+      const gone = t.dimensions.pop() as string;
+      f.verdicts = f.verdicts.filter((v) => !(v.taskId === t.id && v.dimension === gone));
+    });
+    fails(b, "outcome-heldout investor-update heldout", "outcome-heldout-investor-update", /incomplete outcome run: the run file lists dimensions/);
+    // A duplicated verdict.
+    const c = copyRepo();
+    edit(c, "heldout", "heldout-", "meeting-to-actions", (f) => f.verdicts.push({ ...(f.verdicts[0] as V) }));
+    fails(c, "outcome-heldout meeting-to-actions heldout", "outcome-heldout-meeting-to-actions", /run 1 needs exactly one verdict for each dimension/);
+    // Rows for a run 4 that meta.runs (3) does not cover.
+    const d = copyRepo();
+    edit(d, "", "outcome-", "weekly-metrics-review", (f) => {
+      f.key.push({ ...(f.key[0] as { taskId: string; run: number }), run: 4 });
+      f.verdicts.push({ ...(f.verdicts[0] as V), run: 4 });
+    });
+    fails(d, "outcome-report weekly-metrics-review", "outcome-winrate-weekly-metrics-review", /row\(s\) belong to no listed task or to a run outside 1\.\.3/);
   });
 
   it("editing a task input file fails too, and a run file with neither hash is unverified", { timeout: 240000 }, () => {

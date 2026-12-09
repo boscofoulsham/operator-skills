@@ -92,7 +92,7 @@ What you should see:
 2. Three errors and `✖ scan: 6 problems (3 errors, 0 warnings, 3 info)`, and exit code 1. That means it worked: CI uses the exit code to block bad skills.
 3. A table with one row per skill, then the line `Macro F1: 1.000. Accuracy: 1.000 over 50 cases (expected-none cases included).`, then a confusion matrix. F1 is a 0 to 1 score for how reliably the right skill gets picked: 1.0 is perfect.
 4. `25 wins, 5 losses, 30 ties` for investor-update and `23 wins, 2 losses, 35 ties` for meeting-to-actions, with per-task tables. (weekly-metrics-review was rewritten and re-run: `--run evals/runs/outcome-2026-12-09T2020Z-weekly-metrics-review.json --skills skills` shows `12 wins, 9 losses, 39 ties`. The held-out runs are in `evals/runs/heldout/`; for the first set, add `--tasks evals/outcome/tasks-heldout` (for example `--run evals/runs/heldout/heldout-2026-12-09-meeting-to-actions.json --skills skills --tasks evals/outcome/tasks-heldout` shows `11 wins, 2 losses, 32 ties`); `--run evals/runs/heldout/heldout2-2026-12-09T2020Z-weekly-metrics-review.json --skills skills --tasks evals/outcome/tasks-heldout2` shows `13 wins, 3 losses, 29 ties`.)
-5. `Tests  760 passed` as a normal user. Run as root (for example in a container) you will see `759 passed | 1 skipped`: that test checks file permissions, which root ignores.
+5. `Tests  761 passed` as a normal user. Run as root (for example in a container) you will see `760 passed | 1 skipped`: that test checks file permissions, which root ignores.
 6. Five zips, a bundle and `SHA256SUMS` in `dist/` (git ignores the folder).
 
 `--skills skills` in steps 3 and 4 also checks that the run file was made against the skills as they are now, and exits 1 if not.

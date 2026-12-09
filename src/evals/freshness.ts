@@ -75,27 +75,40 @@ export function outcomeInputsProblems(file: OutcomeRunFile, inputs: InputsContex
 }
 
 /**
- * Every task the run file lists must have its full set of results: for each of meta.runs runs, a blinding key, an output
- * for each condition, a verdict for each of the task's dimensions, and one result per current check for each condition.
- * A task listed with some or all of its results deleted would otherwise be scored on what is left.
+ * Every task the run file lists must have exactly its full set of results, measured against the current task.yml (never
+ * the run file's own record of it): the run file's dimension list must equal the current one, and for each of meta.runs
+ * runs there must be one blinding key, one output per condition, one result per current check (indexes 0..n-1) per
+ * condition, and exactly one verdict per current dimension. Rows for unlisted tasks or runs outside 1..meta.runs fail
+ * too. A run file with results deleted, duplicated or added would otherwise be scored on whatever is left.
  */
 export function outcomeCompletenessProblems(file: OutcomeRunFile, tasks: readonly OutcomeTask[]): string[] {
   const problems: string[] = [];
-  const has = <T extends { taskId: string; run: number }>(xs: readonly T[], id: string, run: number): T[] => xs.filter((x) => x.taskId === id && x.run === run);
+  const runs = file.meta.runs;
+  const listed = new Set(file.tasks.map((t) => t.id));
+  const at = <T extends { taskId: string; run: number }>(xs: readonly T[], id: string, run: number): T[] => xs.filter((x) => x.taskId === id && x.run === run);
+  const same = (a: readonly string[], b: readonly string[]) => a.length === b.length && [...a].sort().every((x, i) => x === [...b].sort()[i]);
   for (const t of file.tasks) {
     const current = tasks.find((x) => x.id === t.id);
-    for (let run = 1; run <= file.meta.runs; run++) {
+    const dims = current ? current.dimensions.map((d) => d.id) : t.dimensions;
+    if (current && !same(t.dimensions, dims)) problems.push(`${t.id}: incomplete outcome run: the run file lists dimensions [${t.dimensions.join(", ")}] but task.yml has [${dims.join(", ")}]: re-run needed.`);
+    for (let run = 1; run <= runs; run++) {
       const missing: string[] = [];
-      if (has(file.key, t.id, run).length !== 1) missing.push("its blinding key");
+      if (at(file.key, t.id, run).length !== 1) missing.push("exactly one blinding key");
       for (const c of ["with-skill", "without-skill"] as const) {
-        if (has(file.outputs, t.id, run).filter((o) => o.condition === c).length !== 1) missing.push(`the ${c} output`);
-        if (current && has(file.checks, t.id, run).filter((x) => x.condition === c).length !== current.checks.length) missing.push(`the ${c} check results`);
+        if (at(file.outputs, t.id, run).filter((o) => o.condition === c).length !== 1) missing.push(`exactly one ${c} output`);
+        if (current) {
+          const idx = at(file.checks, t.id, run).filter((x) => x.condition === c).map((x) => x.index);
+          if (!same(idx.map(String), current.checks.map((_, i) => String(i)))) missing.push(`one ${c} result for each of the ${current.checks.length} checks`);
+        }
       }
-      const judged = new Set(has(file.verdicts, t.id, run).map((v) => v.dimension));
-      const unjudged = t.dimensions.filter((d) => !judged.has(d));
-      if (unjudged.length > 0) missing.push(`verdicts for ${unjudged.join(", ")}`);
-      if (missing.length > 0) problems.push(`${t.id}: incomplete outcome run: run ${run} lacks ${missing.join(", ")}, so the numbers describe part of the run: re-run needed.`);
+      const verdicts = at(file.verdicts, t.id, run).map((v) => v.dimension);
+      if (!same(verdicts, dims)) missing.push(`exactly one verdict for each dimension (has [${verdicts.join(", ")}])`);
+      if (missing.length > 0) problems.push(`${t.id}: incomplete outcome run: run ${run} needs ${missing.join("; ")}: re-run needed.`);
     }
+  }
+  for (const k of ["key", "outputs", "verdicts", "checks"] as const) {
+    const stray = (file[k] as ReadonlyArray<{ taskId: string; run: number }>).filter((x) => !listed.has(x.taskId) || !Number.isInteger(x.run) || x.run < 1 || x.run > runs);
+    if (stray.length > 0) problems.push(`incomplete outcome run: ${stray.length} ${k} row(s) belong to no listed task or to a run outside 1..${runs}: re-run needed.`);
   }
   return problems;
 }
