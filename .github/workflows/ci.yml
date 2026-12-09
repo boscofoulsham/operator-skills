@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Typecheck, lint and test
+        run: npm run check
+
+      - name: Lint and scan the shipped skills (warnings fail)
+        run: node src/cli.ts check skills --fail-on warning
+
+      - name: Every malicious fixture must be caught
+        run: |
+          for dir in fixtures/malicious/*/; do
+            if node src/cli.ts scan "$dir" --fail-on warning > /dev/null; then
+              echo "::error::$dir was not flagged"; exit 1
+            fi
+          done
+
+      - name: Benign fixtures must stay clean
+        run: |
+          for dir in fixtures/benign/*/; do
+            node src/cli.ts scan "$dir" --fail-on warning
+          done
+
+      - name: SARIF for the shipped skills
+        run: node src/cli.ts check skills --format sarif --fail-on none > skillcheck.sarif
+      - uses: actions/upload-artifact@v7
+        with:
+          name: skillcheck-sarif
+          path: skillcheck.sarif
+
+      - name: Build installable zips
+        run: npm run dist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: skills-dist
+          path: dist/

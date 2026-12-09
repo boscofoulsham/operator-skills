@@ -1,0 +1,140 @@
+#!/usr/bin/env node
+// skillcheck: lint, security-scan, evaluate and package Agent Skills.
+import process from "node:process";
+import { readFileSync, realpathSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+import { lintSkills, LINT_RULES } from "./lint/index.ts";
+import { scanSkills, SCAN_RULES } from "./scan/index.ts";
+import { toSarif } from "./sarif.ts";
+import { formatText, exitCodeFor } from "./report.ts";
+import { evalsCommand } from "./evals/cli.ts";
+import { buildDist } from "./dist/index.ts";
+import type { CheckReport } from "./types.ts";
+
+const VERSION = (JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string }).version;
+
+const HELP = `skillcheck ${VERSION}: lint, scan, evaluate and package Agent Skills
+
+Usage:
+  skillcheck lint  <root> [--format text|json|sarif] [--fail-on error|warning|none]
+  skillcheck scan  <root> [--format text|json|sarif] [--fail-on error|warning|none] [--allow-host <host>]...
+  skillcheck check <root> [--format text|json|sarif] [--fail-on ...]   lint and scan together
+  skillcheck evals <trigger|outcome> <subcommand> [options]          see evals/README.md
+  skillcheck dist  [--skills skills] [--out dist]                     build installable zips
+
+<root> is one skill folder (holding SKILL.md) or a folder of skill folders.
+Exit codes: 0 clean, 1 findings at or above --fail-on (default error), 2 usage or input error.`;
+
+interface Flags {
+  positional: string[];
+  values: Map<string, string[]>;
+}
+
+/** Minimal flag parser: --name value, --name=value; repeated flags accumulate. */
+export function parseFlags(argv: string[]): Flags {
+  const positional: string[] = [];
+  const values = new Map<string, string[]>();
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i] as string;
+    if (arg.startsWith("--")) {
+      const eq = arg.indexOf("=");
+      const name = eq === -1 ? arg.slice(2) : arg.slice(2, eq);
+      let value: string;
+      if (eq !== -1) value = arg.slice(eq + 1);
+      else {
+        const next = argv[i + 1];
+        if (next === undefined || next.startsWith("--")) throw new UsageError(`--${name} needs a value`);
+        value = next;
+        i++;
+      }
+      values.set(name, [...(values.get(name) ?? []), value]);
+    } else positional.push(arg);
+  }
+  return { positional, values };
+}
+
+class UsageError extends Error {}
+
+function one(flags: Flags, name: string, allowed: readonly string[], fallback: string): string {
+  const v = flags.values.get(name)?.at(-1) ?? fallback;
+  if (!allowed.includes(v)) throw new UsageError(`--${name} must be one of ${allowed.join(", ")}`);
+  return v;
+}
+
+function runChecks(cmd: "lint" | "scan" | "check", argv: string[]): number {
+  const flags = parseFlags(argv);
+  const root = flags.positional[0];
+  if (!root) throw new UsageError(`${cmd} needs a folder`);
+  const format = one(flags, "format", ["text", "json", "sarif"], "text");
+  const failOn = one(flags, "fail-on", ["error", "warning", "none"], "error") as "error" | "warning" | "none";
+  const allowHosts = flags.values.get("allow-host") ?? [];
+
+  const reports: CheckReport[] = [];
+  if (cmd !== "scan") reports.push(lintSkills(root));
+  if (cmd !== "lint") reports.push(scanSkills(root, { allowHosts }));
+  if (reports.every((r) => r.skills.length === 0)) {
+    process.stderr.write(`skillcheck: no skills found under ${root}\n`);
+    return 2;
+  }
+
+  if (format === "sarif") process.stdout.write(`${JSON.stringify(toSarif(reports, [...LINT_RULES, ...SCAN_RULES], VERSION), null, 2)}\n`);
+  else if (format === "json") process.stdout.write(`${JSON.stringify(reports.length === 1 ? reports[0] : reports, null, 2)}\n`);
+  else process.stdout.write(reports.map((r) => formatText(r, { color: Boolean(process.stdout.isTTY) })).join("\n"));
+  return exitCodeFor(reports, failOn);
+}
+
+export async function main(argv: string[]): Promise<number> {
+  const [cmd, ...rest] = argv;
+  try {
+    switch (cmd) {
+      case "lint":
+      case "scan":
+      case "check":
+        return runChecks(cmd, rest);
+      case "evals":
+        return await evalsCommand(rest);
+      case "dist": {
+        const flags = parseFlags(rest);
+        const skills = flags.values.get("skills")?.at(-1) ?? "skills";
+        const out = flags.values.get("out")?.at(-1) ?? "dist";
+        const result = buildDist(skills, out);
+        for (const z of result.zips) process.stdout.write(`${z.path}  ${z.files} files, ${z.bytes} bytes\n`);
+        process.stdout.write(`${result.bundle}\n${result.sums}\n`);
+        return 0;
+      }
+      case "--version":
+      case "-v":
+        process.stdout.write(`${VERSION}\n`);
+        return 0;
+      case undefined:
+      case "help":
+      case "--help":
+      case "-h":
+        process.stdout.write(`${HELP}\n`);
+        return cmd === undefined ? 2 : 0;
+      default:
+        throw new UsageError(`unknown command "${cmd}"`);
+    }
+  } catch (e) {
+    if (e instanceof UsageError) {
+      process.stderr.write(`skillcheck: ${e.message}\n\n${HELP}\n`);
+      return 2;
+    }
+    process.stderr.write(`skillcheck: ${(e as Error).message}\n`);
+    return 2;
+  }
+}
+
+function invokedDirectly(): boolean {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  try {
+    return pathToFileURL(realpathSync(entry)).href === import.meta.url;
+  } catch {
+    return false;
+  }
+}
+
+if (invokedDirectly()) {
+  process.exitCode = await main(process.argv.slice(2));
+}
