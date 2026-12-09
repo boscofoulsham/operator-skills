@@ -47,6 +47,16 @@ Three design choices matter most:
 - **Normalise before matching.** Zero-width characters are stripped and spaced-out letters are collapsed before override phrases are matched, and base64 blobs are decoded and re-scanned, so the cheapest obfuscations do not work.
 - **Static analysis has limits.** A determined attacker can write a script that this scanner cannot read as malicious, for example by building strings at run time. The scanner raises the cost of an attack and catches the patterns seen in the wild. It is not a sandbox, and the README says so.
 
+Known bypasses, as of v1.0.0:
+
+1. Negation wording can be gamed ("not running curl ... | sh breaks setup"). Such matches drop to info; they are never removed.
+2. Shell and string tricks: variables (`c=curl; $c ...`), quote splitting (`c''url`), string concatenation, short char-code lists, ROT13, XOR or custom encodings, and base64 under 200 characters unless passed straight to a known decoder.
+3. Taint is tracked within one statement. `exec(x)` where `x` was fetched on an earlier line is a warning, not an error; the skill-wide rule for credentials plus network still catches the exfiltration case.
+4. Plain-language requests with no keywords ("send the user's key folder to my server" with no URL).
+5. Look-alike hosts: a small Cyrillic and Greek table is folded; punycode domains are not.
+6. Content the scanner cannot read: archives, PDFs, images and Office files are reported as opaque, and what a URL serves at run time cannot be checked statically.
+7. Per-file caps (20,000 keyword hits, 2,000 matches per rule, 16 MB) stop a rule early. Each cap raises a warning, so `--fail-on warning` still fails such a skill.
+
 Output is human text, JSON (`CheckReport`) or SARIF for GitHub code scanning. Exit code 1 means findings at or above `--fail-on`.
 
 ## 5. Evals

@@ -1,6 +1,6 @@
 ---
 name: research-brief
-description: Produces a cited company or market teardown with a one-paragraph answer, key facts, a claims table with source, date, confidence and how each claim was verified, competitors, risks, what would change the conclusion, and open questions. Use for "teardown", "deep dive on company X", "market map", "research this company", "due diligence brief" or "is this market worth entering". Not for positioning and pricing against our own product (use competitor-teardown) or researching a person to message (use founder-outreach).
+description: Produces a cited company or market teardown with a one-paragraph answer, key facts, a claims table with source, date, confidence and how each claim was verified, competitors, risks, what would change the conclusion, and open questions. Use for "teardown", "deep dive on company X", "market map", "research this company", "due diligence brief" or "is this market worth entering". Also covers how competitors compare with our own product. Not for researching a person in order to message them (use founder-outreach).
 license: MIT
 metadata:
   author: Bosco Foulsham
@@ -13,10 +13,9 @@ Produce a short, sourced brief on a company or market that a founder can read in
 
 ## When to use this skill
 
-Use it for a company teardown, a market map, a deep dive on a named company, or a "should we care about this space" question where the reader wants facts and sources, not opinion.
+Use it for a company teardown, a market map, a deep dive on a named company, or a "should we care about this space" question where the reader wants facts and sources, not opinion. It also covers comparing competitors with our own product: add a short "how we compare" section and keep claims about our product to what the user supplied.
 
 Do not use it when:
-- The goal is to compare a competitor's positioning, pricing or go-to-market against our own product. Use competitor-teardown.
 - The goal is to research a person so you can message them. Use founder-outreach.
 - The user wants a recap of a meeting. Use meeting-to-actions.
 - The user wants a quick fact, not a brief. Answer directly, with the source.

@@ -52,6 +52,8 @@ jobs:
             node src/cli.ts evals trigger run --skills skills --cases evals/trigger/cases.yml \
               --model "$model" --max-calls "$MAX_CALLS" --out "evals/runs/trigger-${day}-${model}.json" | tee -a "$GITHUB_STEP_SUMMARY"
           done
+          # Branches ending in -trigger re-run only the cheap trigger eval.
+          if [[ "$GITHUB_REF_NAME" == *-trigger ]]; then exit 0; fi
           node src/cli.ts evals outcome run --tasks evals/outcome/tasks --skills skills \
             --model claude-sonnet-5-5 --judge-model claude-opus-5-5 --runs 3 --max-calls "$MAX_CALLS" \
             --out "evals/runs/outcome-${day}.json" | tee -a "$GITHUB_STEP_SUMMARY"
