@@ -51,11 +51,15 @@ jobs:
           set -euo pipefail
           day="$(date -u +%F)"
           mkdir -p evals/runs
-          # Branches ending in -skill-<name> re-run only that skill's outcome eval (no trigger runs).
-          # The file name carries the time, so it sorts after the day's full run and the gate picks it up.
-          if [[ "$GITHUB_REF_NAME" =~ -skill-([a-z0-9-]+)$ ]]; then
-            skill="${BASH_REMATCH[1]}"; out="evals/runs/outcome-$(date -u +%FT%H%MZ)-${skill}.json"
-            node src/cli.ts evals outcome run --tasks evals/outcome/tasks --skills skills --skill "$skill" \
+          # Branches ending in -skill-<name> or -skill-<a>+<b> re-run only those skills' outcome eval (no trigger
+          # runs). The file name carries the time, so it sorts after the day's full run and the gate picks it up.
+          if [[ "$GITHUB_REF_NAME" =~ -skill-([a-z0-9-]+(\+[a-z0-9-]+)*)$ ]]; then
+            skills="${BASH_REMATCH[1]}"
+            args=()
+            IFS='+' read -r -a names <<< "$skills"
+            for name in "${names[@]}"; do args+=(--skill "$name"); done
+            out="evals/runs/outcome-$(date -u +%FT%H%MZ)-${skills//+/_}.json"
+            node src/cli.ts evals outcome run --tasks evals/outcome/tasks --skills skills "${args[@]}" \
               --model claude-sonnet-5-5 --judge-model claude-opus-5-5 --runs 3 --max-calls "$MAX_CALLS" \
               --out "$out" | tee -a "$GITHUB_STEP_SUMMARY"
             test -f "$out"

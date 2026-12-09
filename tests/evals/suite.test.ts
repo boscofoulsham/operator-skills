@@ -51,13 +51,11 @@ describe("suite verdicts", () => {
     expect(judgeTrigger(tr, "t.json", "macro").at(-1)).toMatch(/FAIL/);
     expect(judgeTrigger(tr, "t.json", "zzz").at(-1)).toMatch(/not in the run/);
   });
-  it("outcome: the Wilson lower bound must be strictly above 0.5; null is a failure", () => {
-    const mk = (wins: number, losses: number, wilson95: [number, number] | null) => ({ skills: [{ skill: "s", tasks: 1, runs: 1, pairwise: { n: wins + losses, wins, losses, ties: 0, winRate: wins + losses ? wins / (wins + losses) : null, tiesAsHalf: null, wilson95, bootstrap95: null, perTask: [] }, dimensions: [], checks: { quality: { withSkill: { pass: 0, total: 0, rate: null }, withoutSkill: { pass: 0, total: 0, rate: null } }, format: { withSkill: { pass: 0, total: 0, rate: null }, withoutSkill: { pass: 0, total: 0, rate: null } } }, passK: { withSkill: null, withoutSkill: null }, meanPass1: { withSkill: null, withoutSkill: null }, leaks: null }] });
-    expect(judgeOutcome(mk(20, 2, wilsonInterval(20, 22)), "o.json", "s").at(-1)).toMatch(/PASS/);
-    // A point estimate above 0.5 is not enough: 7 of 10 has a lower bound under 0.5.
-    expect(judgeOutcome(mk(7, 3, wilsonInterval(7, 10)), "o.json", "s").at(-1)).toMatch(/FAIL/);
-    expect(judgeOutcome(mk(0, 0, null), "o.json", "s").at(-1)).toMatch(/FAIL/);
-    expect(judgeOutcome(mk(1, 0, [0.5, 1]), "o.json", "s").at(-1)).toMatch(/FAIL/);
+  it("outcome: the bootstrap lower bound must be strictly above 0.5; null is a failure (see gate.test.ts)", () => {
+    const mk = (wins: number, losses: number, bootstrap95: [number, number] | null) => ({ skills: [{ skill: "s", tasks: 1, runs: 1, pairwise: { n: wins + losses, wins, losses, ties: 0, winRate: wins + losses ? wins / (wins + losses) : null, tiesAsHalf: null, wilson95: wilsonInterval(wins, wins + losses), bootstrap95, perTask: [] }, dimensions: [], checks: { quality: { withSkill: { pass: 0, total: 0, rate: null }, withoutSkill: { pass: 0, total: 0, rate: null } }, format: { withSkill: { pass: 0, total: 0, rate: null }, withoutSkill: { pass: 0, total: 0, rate: null } } }, passK: { withSkill: null, withoutSkill: null }, meanPass1: { withSkill: null, withoutSkill: null }, leaks: null }] });
+    expect(judgeOutcome(mk(20, 2, [0.7, 1]), "o.json", "s").at(-1)).toMatch(/PASS/);
+    expect(judgeOutcome(mk(20, 2, [0.5, 1]), "o.json", "s").at(-1)).toMatch(/FAIL/);
+    expect(judgeOutcome(mk(20, 2, null), "o.json", "s").at(-1)).toMatch(/FAIL/);
     expect(judgeOutcome(mk(1, 1, null), "o.json", "other").at(-1)).toMatch(/not measured/);
   });
   it("picks the latest trigger file per model and the newest outcome file that measured the skill", () => {

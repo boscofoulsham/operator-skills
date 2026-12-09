@@ -9,7 +9,7 @@ import { EvalError } from "../util.ts";
 const kind = z.enum(["quality", "format"]).optional();
 const checkSchema = z.discriminatedUnion("type", [
   z.object({ type: z.enum(["contains", "icontains", "regex", "not-regex"]), value: z.string().min(1), kind }),
-  z.object({ type: z.literal("max-words"), value: z.number().int().positive(), kind }),
+  z.object({ type: z.literal("max-words"), value: z.number().int().positive(), before: z.string().min(1).optional(), kind }),
 ]);
 
 const taskSchema = z.object({
@@ -35,6 +35,13 @@ export function compileCheckRegex(value: string): RegExp {
   return new RegExp(value);
 }
 
+/** Index where a max-words check stops counting: the first match of `before` (multiline), else the end. */
+function wordsEnd(output: string, before: string): number {
+  const re = compileCheckRegex(before);
+  const m = new RegExp(re.source, re.flags.includes("m") ? re.flags : `${re.flags}m`).exec(output);
+  return m ? m.index : output.length;
+}
+
 export function countWords(text: string): number {
   const t = text.trim();
   return t === "" ? 0 : t.split(/\s+/).length;
@@ -52,7 +59,7 @@ export function runCheck(check: OutcomeCheck, output: string): boolean {
     case "not-regex":
       return !compileCheckRegex(check.value).test(output);
     case "max-words":
-      return countWords(output) <= check.value;
+      return countWords(check.before === undefined ? output : output.slice(0, wordsEnd(output, check.before))) <= check.value;
   }
 }
 
@@ -82,6 +89,13 @@ export function loadTasks(root: string): OutcomeTask[] {
         if (!existsSync(join(dir, input))) throw new EvalError(`${file}: input file "${input}" does not exist`);
       }
       for (const c of t.checks) {
+        if (c.type === "max-words" && c.before !== undefined) {
+          try {
+            compileCheckRegex(c.before);
+          } catch (e) {
+            throw new EvalError(`${file}: invalid regex in before ${JSON.stringify(c.before)} (${(e as Error).message})`);
+          }
+        }
         if (c.type === "regex" || c.type === "not-regex") {
           try {
             compileCheckRegex(c.value);

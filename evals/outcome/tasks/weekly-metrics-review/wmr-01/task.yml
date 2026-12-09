@@ -20,15 +20,19 @@ checks:
     value: '13[34](\.\d+)?\s*(%|percent|per cent)'
   - type: regex
     value: '20\.[56]\d*'
+    kind: format
   - type: regex
     value: '33\.[56]\d*'
+    kind: format
   - type: regex
     value: '97\.1'
   - type: regex
     value: '5\.1[56]|1\.6\s?(pp|pts?|percentage points?)'
   - type: regex
     value: '5\.7[5-9]\d*|5\.8\b'
+    kind: format
   - type: regex
     value: '(?i)hypothes|possib(le|ly)|might|could (be|have)|may (be|have)|suspect|speculat|likely'
   - type: max-words
-    value: 450
+    value: 420
+    before: '(?im)^[#*_ \t>-]*appendix\b'

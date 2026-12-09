@@ -3,11 +3,12 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { parseArgs } from "node:util";
+import { escapeUnsafe } from "../scan/text.ts";
 import { SKIPPED_MESSAGE, apiKeyFromEnv, createAnthropicClient } from "./anthropic.ts";
 import { outcomeFreshness, triggerFreshness } from "./freshness.ts";
 import { leakLine } from "./outcome/leaks.ts";
 import { blindPackets, prepareOutcome, readOutcomeManifest, readOutcomeRunFile, readOutputs, runOutcomeApi, scoreOutcome, selectSkills, skillsByName, writeBlind } from "./outcome/ops.ts";
-import { computeOutcomeReport, formatOutcomeReport, restrictToSkills } from "./outcome/score.ts";
+import { computeOutcomeReport, formatOutcomeReport, restrictToSkills, runAllChecks } from "./outcome/score.ts";
 import { loadTasks } from "./outcome/tasks.ts";
 import { buildCatalogue, catalogueSha256, filterSplit, loadCases, loadCatalogueEntries, parseSplit } from "./trigger/cases.ts";
 import { belowMinF1, computeTriggerReport, formatTriggerReport, skillsFromCases } from "./trigger/metrics.ts";
@@ -22,6 +23,7 @@ trigger score   --skills DIR --cases FILE --picks FILE --model ID --method NAME 
 trigger report  --run FILE --cases FILE [--format md|json] [--min-f1 0.8] [--split S] [--skills DIR]
 
 outcome prepare --tasks DIR --skills DIR --out DIR [--runs 3] [--seed 7] [--skill NAME]...
+outcome recheck --run FILE [--tasks DIR]            re-run deterministic checks on stored outputs (no model calls)
 outcome blind   --work DIR [--tasks DIR] [--seed 7]
 outcome run     --tasks DIR --skills DIR --model ID --judge-model ID --out FILE [--runs 3] [--seed 7] [--concurrency 4] [--max-calls 400] [--skill NAME]...
 outcome score   --work DIR --verdicts FILE --gen-model ID --judge-model ID --method NAME --out FILE [--tasks DIR] [--notes TEXT]
@@ -59,8 +61,34 @@ const OPTS = {
 
 type Values = ReturnType<typeof parseArgs<{ options: typeof OPTS; allowPositionals: true }>>["values"];
 
+// Reports print strings that came from run files (model outputs, rationales, ids, leak lists), so every
+// string written to the terminal is escaped first: ESC and other C0/C1 controls, bidi and zero-width characters.
+const safe = (s: string): string => escapeUnsafe(s, { keepNewlines: true });
+
+/** True for characters that could change what a terminal shows: controls, soft hyphen, invisible, bidi and line-separator characters, surrogates. */
+function unsafeUnit(c: number): boolean {
+  return c < 0x20 || (c >= 0x7f && c <= 0x9f) || c === 0xad || c === 0x34f || c === 0x61c || c === 0x115f || c === 0x1160 || c === 0x17b4 || c === 0x17b5 ||
+    (c >= 0x180b && c <= 0x180f) || (c >= 0x200b && c <= 0x200f) || (c >= 0x2028 && c <= 0x202e) || (c >= 0x2060 && c <= 0x206f) || c === 0x3164 ||
+    (c >= 0xfe00 && c <= 0xfe0f) || c === 0xfeff || c === 0xffa0 || (c >= 0xfff0 && c <= 0xfffb) || (c >= 0xd800 && c <= 0xdfff);
+}
+
+/** JSON text with every unsafe character written as a \uXXXX escape, which stays valid JSON. Newlines between tokens are kept. */
+export function safeJson(value: unknown): string {
+  let out = "";
+  for (const ch of JSON.stringify(value, null, 2)) {
+    const units = Array.from({ length: ch.length }, (_, i) => ch.charCodeAt(i));
+    out += ch === "\n" || !units.some(unsafeUnit) ? ch : units.map((u) => `\\u${u.toString(16).padStart(4, "0")}`).join("");
+  }
+  return out;
+}
+
 function say(s: string): void {
-  process.stdout.write(s.endsWith("\n") ? s : `${s}\n`);
+  const t = safe(s);
+  process.stdout.write(t.endsWith("\n") ? t : `${t}\n`);
+}
+
+function warn(s: string): void {
+  process.stderr.write(`${safe(s)}\n`);
 }
 
 async function trigger(sub: string, v: Values): Promise<number> {
@@ -74,11 +102,12 @@ async function trigger(sub: string, v: Values): Promise<number> {
     const ids = new Set(cases.map((c) => c.id));
     const picks = split === "all" ? run.picks : run.picks.filter((p) => ids.has(p.id));
     const report = computeTriggerReport(cases, validatePicks(picks.map((p) => JSON.stringify(p)).join("\n"), "run file", cases, skills, run.meta.seed), skills);
-    say(format(v.format) === "json" ? JSON.stringify(report, null, 2) : `Trigger eval (${run.meta.date}, ${run.meta.model}, ${run.meta.method}, seed ${run.meta.seed})\n\n${formatTriggerReport(report)}`);
+    if (format(v.format) === "json") process.stdout.write(`${safeJson(report)}\n`);
+    else say(`Trigger eval (${run.meta.date}, ${run.meta.model}, ${run.meta.method}, seed ${run.meta.seed})\n\n${formatTriggerReport(report)}`);
     let code = 0;
     if (v.skills !== undefined) {
       const stale = triggerFreshness(run, v.skills);
-      for (const m of stale) process.stderr.write(`FAIL: ${m}\n`);
+      for (const m of stale) warn(`FAIL: ${m}`);
       if (stale.length > 0) code = 1;
     }
     if (v["min-f1"] !== undefined) {
@@ -86,7 +115,7 @@ async function trigger(sub: string, v: Values): Promise<number> {
       if (!Number.isFinite(min) || min < 0 || min > 1) throw new EvalError("--min-f1 must be a number between 0 and 1");
       const bad = belowMinF1(report, min);
       if (bad.length > 0) {
-        process.stderr.write(`FAIL: F1 below ${min} for ${bad.map((b) => `${b.skill} (${b.f1.toFixed(3)})`).join(", ")}\n`);
+        warn(`FAIL: F1 below ${min} for ${bad.map((b) => `${b.skill} (${b.f1.toFixed(3)})`).join(", ")}`);
         code = 1;
       }
     }
@@ -129,7 +158,7 @@ async function trigger(sub: string, v: Values): Promise<number> {
     const current = catalogueSha256(buildCatalogue(entries, seed));
     const seen = v.work ? readManifest(v.work).catalogueSha256 : current;
     const { run, warnings } = buildRunFile({ meta: meta(need(v.model, "model"), need(v.method, "method")), seenSha256: seen, currentSha256: current, picks });
-    for (const w of warnings) process.stderr.write(`${w}\n`);
+    for (const w of warnings) warn(`${w}`);
     writeJson(need(v.out, "out"), run);
     say(`Wrote ${v.out}\n\n${formatTriggerReport(computeTriggerReport(cases, picks, names))}`);
     return 0;
@@ -139,15 +168,31 @@ async function trigger(sub: string, v: Values): Promise<number> {
 
 async function outcome(sub: string, v: Values): Promise<number> {
   const seed = intOpt(v.seed, 7, "seed");
+  if (sub === "recheck") {
+    // Re-run the deterministic checks on the outputs stored in a run file, against the current task.yml
+    // checks. No model is called: outputs and verdicts are unchanged, only the check results are replaced.
+    const path = need(v.run, "run");
+    const file = readOutcomeRunFile(path);
+    const ids = new Set(file.tasks.map((t) => t.id));
+    const tasks = loadTasks(v.tasks ?? "evals/outcome/tasks").filter((t) => ids.has(t.id));
+    const missing = [...ids].filter((id) => !tasks.some((t) => t.id === id));
+    if (missing.length > 0) throw new EvalError(`tasks no longer exist: ${missing.join(", ")}`);
+    const note = `checks recomputed ${v.date ?? today()} from stored outputs against the current task.yml checks`;
+    const updated = { ...file, checks: runAllChecks(tasks, file.outputs), meta: { ...file.meta, notes: file.meta.notes ? `${file.meta.notes}; ${note}` : note } };
+    writeJson(path, updated);
+    say(`Rechecked ${updated.checks.length} check results in ${path}. Outputs and verdicts are unchanged.`);
+    return 0;
+  }
   if (sub === "report") {
     const whole = readOutcomeRunFile(need(v.run, "run"));
     if (v.skill && v.skill.length > 0 && !v.skill.every((n) => whole.tasks.some((t) => t.skill === n))) throw new EvalError(`--skill ${v.skill.join(", ")}: not measured in this run file`);
     const file = v.skill && v.skill.length > 0 ? restrictToSkills(whole, v.skill) : whole;
     const report = computeOutcomeReport(file);
-    say(format(v.format) === "json" ? JSON.stringify(report, null, 2) : formatOutcomeReport(report, file.meta));
+    if (format(v.format) === "json") process.stdout.write(`${safeJson(report)}\n`);
+    else say(formatOutcomeReport(report, file.meta));
     if (v.skills === undefined) return 0;
     const stale = outcomeFreshness(file, v.skills);
-    for (const m of stale) process.stderr.write(`FAIL: ${m}\n`);
+    for (const m of stale) warn(`FAIL: ${m}`);
     return stale.length > 0 ? 1 : 0;
   }
   const tasks = selectSkills(loadTasks(v.tasks ?? "evals/outcome/tasks"), v.skill);
@@ -166,7 +211,7 @@ async function outcome(sub: string, v: Values): Promise<number> {
     const manifest = readOutcomeManifest(work);
     const r = blindPackets(tasks, readOutputs(work, manifest), manifest, seed);
     writeBlind(work, r);
-    for (const w of r.warnings) process.stderr.write(`WARNING: ${w}\n`);
+    for (const w of r.warnings) warn(`WARNING: ${w}`);
     say(`Wrote ${r.packets.length} judge packets to ${join(work, "judge")} and the key to ${join(work, "key.json")}. Do not show the key to the judge.`);
     return 0;
   }
@@ -180,7 +225,7 @@ async function outcome(sub: string, v: Values): Promise<number> {
       meta: metaBase(need(v["gen-model"], "gen-model"), need(v["judge-model"], "judge-model"), need(v.method, "method")),
     });
     writeJson(need(v.out, "out"), file);
-    for (const l of file.leaks ?? []) process.stderr.write(`WARNING: output ${leakLine(l)} (may reveal the condition to the judge)\n`);
+    for (const l of file.leaks ?? []) warn(`WARNING: output ${leakLine(l)} (may reveal the condition to the judge)`);
     say(`Wrote ${v.out}\n\n${formatOutcomeReport(computeOutcomeReport(file), file.meta)}`);
     return 0;
   }
@@ -199,7 +244,7 @@ async function outcome(sub: string, v: Values): Promise<number> {
     });
     mkdirSync(dirname(need(v.out, "out")), { recursive: true });
     writeJson(v.out as string, file);
-    for (const l of file.leaks ?? []) process.stderr.write(`WARNING: output ${leakLine(l)} (may reveal the condition to the judge)\n`);
+    for (const l of file.leaks ?? []) warn(`WARNING: output ${leakLine(l)} (may reveal the condition to the judge)`);
     if (file.meta.usage) say(`Usage: ${file.meta.usage.calls} calls, ${file.meta.usage.inputTokens} input tokens, ${file.meta.usage.outputTokens} output tokens.`);
     say(`Wrote ${v.out}\n\n${formatOutcomeReport(computeOutcomeReport(file), file.meta)}`);
     return 0;
@@ -222,10 +267,10 @@ export async function evalsCommand(argv: string[]): Promise<number> {
     throw new EvalError(`unknown eval type "${group}" (expected trigger or outcome)`);
   } catch (e) {
     if (e instanceof EvalError || (e as { code?: string }).code?.startsWith("ERR_PARSE_ARGS")) {
-      process.stderr.write(`error: ${(e as Error).message}\n`);
+      warn(`error: ${(e as Error).message}`);
       return 2;
     }
-    process.stderr.write(`error: ${(e as Error).message}\n`);
+    warn(`error: ${(e as Error).message}`);
     return 1;
   }
 }

@@ -9,7 +9,8 @@
 //   fixture benign <name>              scan fixtures/benign/<name>, compare with fixtures/expected.yml
 //   trigger-report <model> <skill|macro>  latest evals/runs/trigger-<date>-<model>.json against F1 >= 0.8
 //   outcome-report <skill>             newest evals/runs/outcome-*.json that measured the skill,
-//                                      Wilson 95% lower bound of the with-skill win rate above 0.5
+//                                      task-clustered bootstrap 95% lower bound of the with-skill win rate above 0.5
+//   outcome-coverage                   every skill with tasks under evals/outcome/tasks has a fresh outcome run
 // Both report commands pass --skills skills, so a run file that no longer matches the current skills fails.
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -18,7 +19,8 @@ import { join } from "node:path";
 import process from "node:process";
 import type { CheckReport, TriggerReport } from "../src/types.ts";
 import type { OutcomeReport } from "../src/evals/outcome/types.ts";
-import { judgeBenign, judgeClean, judgeMalicious, judgeOutcome, judgeStale, judgeTrigger, latestRunFile, newestOutcomeFor, parseExpected } from "../src/evals/suite.ts";
+import { escapeUnsafe } from "../src/scan/text.ts";
+import { judgeBenign, judgeClean, judgeCoverage, judgeMalicious, judgeOutcome, judgeStale, judgeTrigger, latestRunFile, newestOutcomeFor, parseExpected } from "../src/evals/suite.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const runsDir = process.env.EVALS_RUNS_DIR ?? join(root, "evals", "runs");
@@ -38,7 +40,7 @@ function checkReport(cmd: "lint" | "scan", path: string): CheckReport {
 }
 
 function noRunFile(what: string): never {
-  console.log(`NO RUN FILE: there is no ${what} in evals/runs yet, so this check cannot run. See evals/README.md ("Reproducing the committed numbers").`);
+  console.log(`NO RUN FILE: there is no ${escapeUnsafe(what)} in evals/runs yet, so this check cannot run. See evals/README.md ("Reproducing the committed numbers").`);
   process.exit(3);
 }
 
@@ -47,7 +49,7 @@ function latestTrigger(model: string): string {
   return name ?? noRunFile(`trigger-<date>-${model}.json`);
 }
 
-function newestOutcome(skill: string): string {
+function newestOutcomeName(skill: string): string | null {
   const files = (existsSync(runsDir) ? readdirSync(runsDir) : []).filter((n) => n.startsWith("outcome-") && n.endsWith(".json")).flatMap((name) => {
     try {
       const f = JSON.parse(readFileSync(join(runsDir, name), "utf8")) as { meta?: { date?: string }; tasks?: Array<{ skill?: string }> };
@@ -56,7 +58,21 @@ function newestOutcome(skill: string): string {
       return [];
     }
   });
-  return newestOutcomeFor(files, skill) ?? noRunFile(`outcome-*.json that measured ${skill}`);
+  return newestOutcomeFor(files, skill);
+}
+
+function newestOutcome(skill: string): string {
+  return newestOutcomeName(skill) ?? noRunFile(`outcome-*.json that measured ${skill}`);
+}
+
+/** Skills that have at least one task folder with a task.yml under evals/outcome/tasks. */
+function measuredSkills(): string[] {
+  const dir = join(root, "evals", "outcome", "tasks");
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && readdirSync(join(dir, d.name), { withFileTypes: true }).some((t) => t.isDirectory() && existsSync(join(dir, d.name, t.name, "task.yml"))))
+    .map((d) => d.name)
+    .sort();
 }
 
 /** The stale-run message lines from stderr (exit 1 from --skills), or null when the CLI succeeded. */
@@ -89,6 +105,19 @@ function main(): string[] {
     const problems = stale(out);
     return problems ? judgeStale(f, problems) : judgeTrigger(JSON.parse(out.stdout) as TriggerReport, f, b);
   }
+  if (cmd === "outcome-coverage") {
+    const status = new Map<string, { file: string | null; problems: string[] }>();
+    for (const skill of measuredSkills()) {
+      const file = newestOutcomeName(skill);
+      if (file === null) {
+        status.set(skill, { file, problems: [] });
+        continue;
+      }
+      const out = cli(["evals", "outcome", "report", "--run", join(runsDir, file), "--skills", "skills", "--skill", skill, "--format", "json"]);
+      status.set(skill, { file, problems: stale(out) ?? [] });
+    }
+    return judgeCoverage(measuredSkills(), status);
+  }
   if (cmd === "outcome-report" && a) {
     const f = newestOutcome(a);
     const out = cli(["evals", "outcome", "report", "--run", join(runsDir, f), "--skills", "skills", "--skill", a, "--format", "json"]);
@@ -99,8 +128,9 @@ function main(): string[] {
 }
 
 try {
-  console.log(main().join("\n"));
+  // Lines can quote strings from run files (ids, skill names, messages): escape terminal control characters.
+  console.log(escapeUnsafe(main().join("\n"), { keepNewlines: true }));
 } catch (e) {
-  console.log(`AGENT ERROR: ${(e as Error).message}`);
+  console.log(`AGENT ERROR: ${escapeUnsafe((e as Error).message, { keepNewlines: true })}`);
   process.exit(3);
 }

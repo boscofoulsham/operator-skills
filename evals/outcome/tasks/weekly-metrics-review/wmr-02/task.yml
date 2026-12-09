@@ -20,6 +20,7 @@ checks:
     value: '4\.5\d*\s?(%|percent|per cent)|0\.2\s?(pp|pts?|percentage points?)'
   - type: regex
     value: '\b2\.5[0-9]?\b'
+    kind: format
   - type: regex
     value: '3\.37|(down|fell|dropped|declined|decrease|lower|drop|fall|-|−)\s*(of |by |about |roughly |~)*3\.4\s?(%|percent|per cent)'
   - type: regex
@@ -29,4 +30,5 @@ checks:
   - type: regex
     value: '(?i)hypothes|possib(le|ly)|might|could (be|have)|may (be|have)|suspect|speculat|likely'
   - type: max-words
-    value: 450
+    value: 420
+    before: '(?im)^[#*_ \t>-]*appendix\b'

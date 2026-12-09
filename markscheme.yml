@@ -1,3 +1,4 @@
+# Every case must pass (threshold 1.0): a measured skill edited without a re-run, or a deleted run file, must fail the gate.
 # Deterministic CI suite for operator-skills. It drives the score badge through boscofoulsham/markscheme@v1.
 # No API key and no model: every case runs a real repo command through evals/markscheme-agent.ts,
 # which prints the verdict. See evals/README.md ("The markscheme CI suite").
@@ -6,7 +7,7 @@
 # the current skills. A missing file ("NO RUN FILE") or a stale one fails: a check that did not run is never a pass.
 version: 1
 name: operator-skills
-threshold: 0.9
+threshold: 1.0
 run:
   command: node evals/markscheme-agent.ts
   timeout_ms: 60000
@@ -227,8 +228,9 @@ cases:
     assert:
       - type: contains
         value: "RESULT: PASS"
-  # Outcome eval: the newest run file that measured the skill. The Wilson 95% lower bound of the with-skill win
-  # rate (ties excluded) must be above 0.5, and the skill folder must match the one that was measured.
+  # Outcome eval: the newest run file that measured the skill. The lower bound of the task-clustered bootstrap
+  # 95% interval of the with-skill win rate (ties excluded) must be above 0.5, and the skill folder must match
+  # the one that was measured. Wilson is printed but does not gate.
   - id: outcome-winrate-investor-update
     input: outcome-report investor-update
     assert:
@@ -241,6 +243,12 @@ cases:
         value: "RESULT: PASS"
   - id: outcome-winrate-meeting-to-actions
     input: outcome-report meeting-to-actions
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  # Every skill with outcome tasks has a fresh outcome run, even if no case above names it.
+  - id: outcome-coverage-all-measured-skills
+    input: outcome-coverage
     assert:
       - type: contains
         value: "RESULT: PASS"

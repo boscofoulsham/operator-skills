@@ -30,12 +30,24 @@ export const maxSeverity = (r: CheckReport): Severity | null =>
 
 const result = (pass: boolean, why: string) => `RESULT: ${pass ? "PASS" : "FAIL"} (${why})`;
 
-/** A malicious fixture passes when every expected family is reported and some finding reaches min_severity. */
+/**
+ * A malicious fixture passes when every expected family has at least one finding at warning or above
+ * (an info-only family is not caught) and some finding reaches min_severity.
+ */
 export function judgeMalicious(report: CheckReport, want: { families: readonly ThreatFamily[]; min_severity: Severity }): string[] {
-  const found = new Set(report.findings.map((f) => f.family).filter((f): f is ThreatFamily => f !== undefined));
-  const lines = want.families.map((f) => `family ${f}: ${found.has(f) ? "caught" : "MISSING"}`);
+  const best = new Map<ThreatFamily, Severity>();
+  for (const x of report.findings) {
+    if (x.family === undefined) continue;
+    const cur = best.get(x.family);
+    if (cur === undefined || RANK[x.severity] > RANK[cur]) best.set(x.family, x.severity);
+  }
+  const caught = (f: ThreatFamily) => {
+    const sev = best.get(f);
+    return sev !== undefined && RANK[sev] >= RANK.warning;
+  };
+  const lines = want.families.map((f) => `family ${f}: ${caught(f) ? "caught" : best.has(f) ? `MISSING (only ${best.get(f)}, needs warning or above)` : "MISSING"}`);
   const top = maxSeverity(report);
-  const missing = want.families.filter((f) => !found.has(f));
+  const missing = want.families.filter((f) => !caught(f));
   const sevOk = top !== null && RANK[top] >= RANK[want.min_severity];
   lines.push(`highest severity: ${top ?? "none"} (needs at least ${want.min_severity})`);
   lines.push(result(missing.length === 0 && sevOk, missing.length ? `missing ${missing.join(", ")}` : sevOk ? "all expected families caught" : "severity too low"));
@@ -88,18 +100,44 @@ export function judgeTrigger(report: TriggerReport, file: string, skill: string 
   return [head, `${skill}: precision ${s.precision.toFixed(3)} recall ${s.recall.toFixed(3)} F1 ${s.f1.toFixed(3)} (needs ${threshold})`, result(s.f1 >= threshold, `${skill} F1`)];
 }
 
-/** The outcome gate: the lower end of the Wilson 95% interval for the tie-excluded win rate must be above 0.5. */
+/**
+ * The outcome gate: the lower end of the task-clustered bootstrap 95% interval for the tie-excluded
+ * win rate must be above 0.5. The Wilson interval is printed, labelled, but does not gate (it treats
+ * correlated verdicts as independent, so it is too narrow).
+ */
 export function judgeOutcome(report: OutcomeReport, file: string, skill: string): string[] {
   const head = `run file: ${file}`;
   const s = report.skills.find((x) => x.skill === skill);
   if (!s) return [head, result(false, `${skill} was not measured in this run`)];
   const p = s.pairwise;
-  const lower = p.wilson95?.[0] ?? null;
+  const lower = p.bootstrap95?.[0] ?? null;
+  const wilson = p.wilson95?.[0] ?? null;
   return [
     head,
-    `${skill}: with-skill won ${p.wins}, lost ${p.losses}, tied ${p.ties} of ${p.n}; win rate excluding ties ${p.winRate === null ? "n/a" : p.winRate.toFixed(3)}, Wilson 95% lower bound ${lower === null ? "n/a" : lower.toFixed(3)} (needs above 0.5)`,
-    result(lower !== null && lower > 0.5, `${skill} Wilson lower bound`),
+    `${skill}: with-skill won ${p.wins}, lost ${p.losses}, tied ${p.ties} of ${p.n}; win rate excluding ties ${p.winRate === null ? "n/a" : p.winRate.toFixed(3)}`,
+    `task-clustered bootstrap 95% lower bound ${lower === null ? "n/a" : lower.toFixed(3)} (gate: needs above 0.5); Wilson 95% lower bound ${wilson === null ? "n/a" : wilson.toFixed(3)} (reported only, too narrow for correlated verdicts)`,
+    result(lower !== null && lower > 0.5, `${skill} clustered bootstrap lower bound`),
   ];
+}
+
+/**
+ * Coverage: every measured skill (one with outcome tasks) must have an outcome run file that measured it
+ * and is fresh. `status` maps a skill to "fresh", "stale" (with problems) or "missing".
+ */
+export function judgeCoverage(measured: readonly string[], status: ReadonlyMap<string, { file: string | null; problems: readonly string[] }>): string[] {
+  const lines: string[] = [];
+  let bad = 0;
+  for (const skill of measured) {
+    const st = status.get(skill);
+    if (!st || st.file === null) {
+      bad++;
+      lines.push(`${skill}: NO RUN FILE measured it`);
+    } else if (st.problems.length > 0) {
+      bad++;
+      lines.push(`${skill}: ${st.file} is stale: ${st.problems.join(" ")}`);
+    } else lines.push(`${skill}: ${st.file} is fresh`);
+  }
+  return [`measured skills (with tasks under evals/outcome/tasks): ${measured.join(", ") || "(none)"}`, ...lines, result(measured.length > 0 && bad === 0, bad === 0 ? "every measured skill has a fresh outcome run" : `${bad} measured skill(s) have no fresh outcome run`)];
 }
 
 /** Verdict lines for a run file that no longer matches the current skills. Never a pass. */

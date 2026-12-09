@@ -172,7 +172,8 @@ export interface OutcomeDimension {
  */
 export type OutcomeCheck = (
   | { type: "contains" | "icontains" | "regex" | "not-regex"; value: string }
-  | { type: "max-words"; value: number }
+  /** `before`: a regex; only the words before its first (multiline) match count, so a trailing appendix or questions list is excluded. */
+  | { type: "max-words"; value: number; before?: string }
 ) & { kind?: "quality" | "format" };
 
 export interface OutcomeTask {

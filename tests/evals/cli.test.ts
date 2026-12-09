@@ -20,6 +20,22 @@ async function run(args: string[]): Promise<{ code: number; out: string; err: st
 afterEach(() => vi.unstubAllEnvs());
 
 describe("evalsCommand", () => {
+  it("outcome recheck re-runs deterministic checks on stored outputs and leaves outputs and verdicts alone", async () => {
+    const dir = tmp();
+    // A frozen one-task copy of a real run file, so this test does not depend on which runs are committed.
+    const src = join(import.meta.dirname, "fixtures", "outcome-run.json");
+    const runPath = join(dir, "run.json");
+    const original = JSON.parse(readFileSync(src, "utf8")) as { outputs: unknown[]; verdicts: unknown[]; checks: { kind?: string }[] };
+    // Pretend the run was scored with no checks at all.
+    writeFileSync(runPath, JSON.stringify({ ...original, checks: [] }));
+    const r = await run(["outcome", "recheck", "--run", runPath, "--tasks", join(import.meta.dirname, "..", "..", "evals", "outcome", "tasks"), "--date", "2026-12-09"]);
+    expect(r.code).toBe(0);
+    const after = JSON.parse(readFileSync(runPath, "utf8")) as typeof original & { meta: { notes?: string } };
+    expect(after.checks.length).toBeGreaterThan(0);
+    expect(after.outputs).toEqual(original.outputs);
+    expect(after.verdicts).toEqual(original.verdicts);
+    expect(after.meta.notes).toContain("checks recomputed 2026-12-09");
+  });
   it("trigger report --split keeps only that split's picks from a full run file", async () => {
     const runFile = join(import.meta.dirname, "fixtures", "trigger-run.json");
     const cases = join(import.meta.dirname, "..", "..", "evals", "trigger", "cases.yml");

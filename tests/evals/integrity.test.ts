@@ -230,7 +230,11 @@ describe("committed task checks accept equivalent figures", () => {
   it("format-only checks are marked, and no check on content is", () => {
     const fmtChecks = tasks.flatMap((t) => t.checks.filter((c) => c.kind === "format").map((c) => `${t.id}:${c.value}`));
     expect(fmtChecks).toEqual(expect.arrayContaining(["iu-01:[missing", "mta-01:unassigned", "mta-01:[–—]"]));
-    for (const t of tasks) for (const c of t.checks) if (c.kind === "format") expect(["[missing", "unassigned", "[–—]"]).toContain(String(c.value));
+    for (const t of tasks) for (const c of t.checks) if (c.kind === "format") {
+      // House markers, plus z-score values in weekly-metrics-review (only the skill's own script method produces them).
+      if (t.skill === "weekly-metrics-review") expect(c.type).toBe("regex");
+      else expect(["[missing", "unassigned", "[–—]"]).toContain(String(c.value));
+    }
     // A quality alternative for "missing" and "unassigned" exists, so an honest response without the house marker still scores.
     expect(check("iu-01", 0)("The November cash balance was not provided.")).toBe(true);
     expect(check("mta-01", 0)("Owner not named for this item")).toBe(true);
