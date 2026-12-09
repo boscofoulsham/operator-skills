@@ -14,7 +14,7 @@ Exit codes: 0 fine, 1 a threshold was missed or a run file no longer matches the
 
 ## Two ways to get model answers
 
-**API mode** (`trigger run`, `outcome run`) calls the Anthropic Messages API directly with `fetch` and needs `ANTHROPIC_API_KEY`. Model output is untrusted: it is parsed strictly, and anything outside the allowed set (an unknown skill, extra keys, prose around the JSON) fails the whole run rather than being counted as "none". Requests retry on 429 and 5xx with backoff, at most four tries each. `--concurrency` defaults to 4. `--max-calls` (default 400) stops a run before it spends more, and the run files record total calls and tokens in `meta.usage`.
+**API mode** (`trigger run`, `outcome run`) calls the Anthropic Messages API directly with `fetch` and needs `ANTHROPIC_API_KEY`. Model output is untrusted: it is parsed strictly, and anything outside the allowed set (an unknown skill, extra keys, prose around the JSON) fails the whole run rather than being counted as "none". A trigger answer that cannot be parsed is asked once more, with the same message plus the line "(Reply with only the JSON object.)"; a second failure fails the run. Requests retry on 429 and 5xx with backoff, at most four tries each. `--concurrency` defaults to 4. `--max-calls` (default 400) stops a run before it spends more, and the run files record total calls and tokens in `meta.usage`.
 
 **Packet mode** (`prepare`, then `score`) writes self-contained packets to a work folder. Someone else answers them (for example Claude Code subagents) into a picks or verdicts file, and `score` computes everything. It needs no API key. Work folders live in `.eval-work/` and are not committed.
 

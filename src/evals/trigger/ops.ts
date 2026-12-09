@@ -151,12 +151,14 @@ export async function runTriggerApi(o: ApiRunOptions): Promise<{ picks: TriggerP
   const errors: string[] = [];
   const picks = await mapConcurrent(o.cases, o.concurrency, async (c): Promise<TriggerPick> => {
     try {
-      // One retry on an unparseable or out-of-set answer, with the same prompt: a format slip is
+      // One retry on an unparseable or out-of-set answer: a format slip is
       // not a routing decision. A second failure fails the run rather than counting as "none".
       let last: unknown;
       for (let attempt = 0; attempt < 2; attempt++) {
         try {
-          const text = await o.client.complete({ model: o.model, system, user: c.prompt, maxTokens: 2048 });
+          // The retry repeats the message with a one-line format reminder; the routing question is unchanged.
+          const user = attempt === 0 ? c.prompt : `${c.prompt}\n\n(Reply with only the JSON object.)`;
+          const text = await o.client.complete({ model: o.model, system, user, maxTokens: 2048 });
           const { skill } = parseModelJson(text, apiAnswer);
           if (skill !== null && !names.includes(skill)) throw new EvalError(`"${skill}" is not a known skill`);
           return { id: c.id, pick: skill };
