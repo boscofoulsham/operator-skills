@@ -23,6 +23,9 @@ export function opaqueId(caseId: string, seed: number): string {
   return `q-${sha256(`${seed}:${caseId}`).slice(0, 10)}`;
 }
 
+/** A trigger run file. casesSha256 is absent in files committed before it was recorded: the lock file vouches for those. */
+export type TriggerRunRecord = TriggerRunFile & { casesSha256?: string };
+
 export interface Manifest {
   seed: number;
   catalogueSha256: string;
@@ -113,10 +116,12 @@ export interface ScoreInput {
   seenSha256: string;
   currentSha256: string;
   picks: TriggerPick[];
+  /** casesSha256 of the cases that were scored. */
+  casesSha256?: string;
 }
 
 export interface ScoreResult {
-  run: TriggerRunFile;
+  run: TriggerRunRecord;
   /** Non-empty when the descriptions changed since the picks were made. */
   warnings: string[];
 }
@@ -129,7 +134,7 @@ export function buildRunFile(i: ScoreInput): ScoreResult {
         `The numbers describe the OLD descriptions. Re-run "trigger prepare" and get fresh picks before publishing them.`,
     );
   }
-  return { run: { meta: i.meta, catalogueSha256: i.seenSha256, picks: i.picks }, warnings };
+  return { run: { meta: i.meta, catalogueSha256: i.seenSha256, ...(i.casesSha256 ? { casesSha256: i.casesSha256 } : {}), picks: i.picks }, warnings };
 }
 
 const apiAnswer = z.strictObject({ skill: z.string().min(1).nullable() });
@@ -181,10 +186,11 @@ export async function runTriggerApi(o: ApiRunOptions): Promise<{ picks: TriggerP
 const runFileSchema = z.object({
   meta: z.object(runMetaShape),
   catalogueSha256: z.string().regex(/^[0-9a-f]{64}$/),
+  casesSha256: z.string().regex(/^[0-9a-f]{64}$/).optional(),
   picks: z.array(z.object({ id: z.string(), pick: z.string().nullable() })),
 });
 
-export function readTriggerRunFile(path: string): TriggerRunFile {
+export function readTriggerRunFile(path: string): TriggerRunRecord {
   let raw: unknown;
   try {
     raw = JSON.parse(readFileSync(path, "utf8"));

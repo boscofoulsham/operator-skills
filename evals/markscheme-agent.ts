@@ -3,6 +3,12 @@
 // It calls no model and needs no API key. Exit 0 means it produced an answer (which may say FAIL);
 // exit 3 means it could not run at all (bad input, no run file).
 //
+// The verdict is the LAST line, in a form only this script prints: `RESULT: PASS <case-hash>` or `RESULT: FAIL <case-hash>`,
+// where case-hash is the first 8 hex digits of the sha256 of the case input. Every other string it prints (skill names,
+// scan messages, decoded hidden text, run file ids) is untrusted: it is escaped (control, invisible and line characters,
+// so it cannot start a new line) and any "RESULT:" in it is made inert, so it can never look like a verdict.
+// markscheme.yml asserts that exact last line, with the case's own hash, and that "RESULT: FAIL" is absent.
+//
 // Inputs:
 //   lint <path> | scan <path>          real skills: needs no errors and no warnings
 //   fixture malicious <name>           scan fixtures/malicious/<name>, compare with fixtures/expected.yml
@@ -13,6 +19,7 @@
 //   outcome-coverage                   every skill with tasks under evals/outcome/tasks has a fresh outcome run
 // Both report commands pass --skills skills, so a run file that no longer matches the current skills fails.
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
@@ -39,8 +46,18 @@ function checkReport(cmd: "lint" | "scan", path: string): CheckReport {
   return JSON.parse(cli([cmd, path, "--format", "json", "--fail-on", "none"]).stdout) as CheckReport;
 }
 
+/** Makes an untrusted string safe to print inside one line: escapes control, invisible and line characters, then defuses any verdict marker. */
+function sanitise(text: string): string {
+  return escapeUnsafe(text).replace(/result\s*:/gi, "result(colon)");
+}
+
+/** The first 8 hex digits of the sha256 of the case input (trimmed): ties a verdict line to its own case. */
+function caseHash(input: string): string {
+  return createHash("sha256").update(input.trim()).digest("hex").slice(0, 8);
+}
+
 function noRunFile(what: string): never {
-  console.log(`NO RUN FILE: there is no ${escapeUnsafe(what)} in evals/runs yet, so this check cannot run. See evals/README.md ("Reproducing the committed numbers").`);
+  console.log(`NO RUN FILE: there is no ${sanitise(what)} in evals/runs yet, so this check cannot run. See evals/README.md ("Reproducing the committed numbers").`);
   process.exit(3);
 }
 
@@ -82,9 +99,16 @@ function stale(r: { stderr: string; code: number }): string[] | null {
   return r.stderr.split("\n").filter((l) => l.startsWith("FAIL:")).map((l) => l.slice(5).trim());
 }
 
+let cached: string | undefined;
+/** The case input: MARKSCHEME_INPUT, else stdin. Read once. */
+function input(): string {
+  cached ??= (process.env.MARKSCHEME_INPUT ?? readFileSync(0, "utf8")).trim();
+  return cached;
+}
+
 function main(): string[] {
-  const input = (process.env.MARKSCHEME_INPUT ?? readFileSync(0, "utf8")).trim();
-  const [cmd, a, b] = input.split(/\s+/);
+  const input_ = input();
+  const [cmd, a, b] = input_.split(/\s+/);
   if ((cmd === "lint" || cmd === "scan") && a) return judgeClean(checkReport(cmd, a));
   if (cmd === "fixture" && a && b) {
     const expected = parseExpected(readFileSync(join(root, "fixtures", "expected.yml"), "utf8"));
@@ -124,13 +148,20 @@ function main(): string[] {
     const problems = stale(out);
     return problems ? judgeStale(f, problems) : judgeOutcome(JSON.parse(out.stdout) as OutcomeReport, f, a);
   }
-  throw new Error(`unrecognised input "${input}"`);
+  throw new Error(`unrecognised input "${input_}"`);
+}
+
+/** Turns a judge's lines (the last one is its own "RESULT: PASS|FAIL (why)") into the printed answer. */
+function render(lines: string[], input: string): string {
+  const last = lines.at(-1) ?? "";
+  const pass = last.startsWith("RESULT: PASS");
+  const why = last.replace(/^RESULT: (PASS|FAIL)\s*/, "");
+  return [...lines.slice(0, -1).map(sanitise), `verdict: ${pass ? "pass" : "fail"} ${sanitise(why)}`, `RESULT: ${pass ? "PASS" : "FAIL"} ${caseHash(input)}`].join("\n");
 }
 
 try {
-  // Lines can quote strings from run files (ids, skill names, messages): escape terminal control characters.
-  console.log(escapeUnsafe(main().join("\n"), { keepNewlines: true }));
+  console.log(render(main(), input()));
 } catch (e) {
-  console.log(`AGENT ERROR: ${escapeUnsafe((e as Error).message, { keepNewlines: true })}`);
+  console.log(`AGENT ERROR: ${sanitise((e as Error).message)}`);
   process.exit(3);
 }

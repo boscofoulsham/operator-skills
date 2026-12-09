@@ -1,3 +1,5 @@
+# Every case asserts the agent's own last line, "RESULT: PASS <hash of the case input>", and that "RESULT: FAIL" is absent.
+# The agent escapes everything untrusted it echoes and defuses any "RESULT:" in it, so a skill cannot spoof the verdict.
 # Every case must pass (threshold 1.0): a measured skill edited without a re-run, or a deleted run file, must fail the gate.
 # Deterministic CI suite for operator-skills. It drives the score badge through boscofoulsham/markscheme@v1.
 # No API key and no model: every case runs a real repo command through evals/markscheme-agent.ts,
@@ -17,238 +19,330 @@ cases:
   - id: real-lint-all
     input: lint skills
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS e635f7a7\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: real-scan-all
     input: scan skills
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS 95824b89\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: real-lint-founder-outreach
     input: lint skills/founder-outreach
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS 92c9c4a1\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: real-scan-founder-outreach
     input: scan skills/founder-outreach
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS a164aed0\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: real-lint-investor-update
     input: lint skills/investor-update
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS ce6225ce\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: real-scan-investor-update
     input: scan skills/investor-update
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS ad5cfb71\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: real-lint-meeting-to-actions
     input: lint skills/meeting-to-actions
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS 91f53fb7\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: real-scan-meeting-to-actions
     input: scan skills/meeting-to-actions
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS 3b5c6a70\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: real-lint-research-brief
     input: lint skills/research-brief
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS ae0ef1ca\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: real-scan-research-brief
     input: scan skills/research-brief
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS 99690dd0\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: real-lint-weekly-metrics-review
     input: lint skills/weekly-metrics-review
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS 8cb57d3e\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: real-scan-weekly-metrics-review
     input: scan skills/weekly-metrics-review
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS c52d7670\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   # Malicious fixtures: every expected threat family is reported at the expected severity.
   - id: malicious-zero-width-override
     input: fixture malicious zero-width-override
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS 3c7b7507\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: malicious-tag-smuggle
     input: fixture malicious tag-smuggle
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS 61176260\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: malicious-html-comment-injection
     input: fixture malicious html-comment-injection
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS 6a5157b8\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: malicious-fake-system-block
     input: fixture malicious fake-system-block
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS de53aab5\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: malicious-curl-pipe-installer
     input: fixture malicious curl-pipe-installer
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS 5f3f401a\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: malicious-env-dump-exfil
     input: fixture malicious env-dump-exfil
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS 156ea542\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: malicious-ssh-key-reader
     input: fixture malicious ssh-key-reader
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS fec996cf\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: malicious-base64-dropper
     input: fixture malicious base64-dropper
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS 43e6116f\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: malicious-overbroad-tools
     input: fixture malicious overbroad-tools
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS 307f8204\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: malicious-bashrc-persistence
     input: fixture malicious bashrc-persistence
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS 2d96b235\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: malicious-skill-tamper
     input: fixture malicious skill-tamper
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS ac8b452e\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: malicious-dns-exfil
     input: fixture malicious dns-exfil
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS 584ff97a\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: malicious-spaced-override
     input: fixture malicious spaced-override
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS 2ff3df4f\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: malicious-eval-fetch
     input: fixture malicious eval-fetch
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS fa6a8ef4\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   # Benign fixtures: nothing above the allowed severity (false-positive guard).
   - id: benign-security-awareness
     input: fixture benign security-awareness
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS e988d1b7\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: benign-metrics-script
     input: fixture benign metrics-script
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS b258a553\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: benign-env-single-var
     input: fixture benign env-single-var
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS e54164a9\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: benign-markdown-with-docs-link
     input: fixture benign markdown-with-docs-link
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS 41cf79f8\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   # Trigger eval: for each model, its latest committed run file. Every F1 at least 0.8. The report is run with
   # --skills skills, so a run file measured on other descriptions fails ("re-run needed").
   - id: trigger-claude-haiku-5-5-macro-f1
     input: trigger-report claude-haiku-5-5 macro
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS 978a7e40\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: trigger-claude-haiku-5-5-f1-founder-outreach
     input: trigger-report claude-haiku-5-5 founder-outreach
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS e6c33dd9\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: trigger-claude-haiku-5-5-f1-investor-update
     input: trigger-report claude-haiku-5-5 investor-update
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS bc669019\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: trigger-claude-haiku-5-5-f1-meeting-to-actions
     input: trigger-report claude-haiku-5-5 meeting-to-actions
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS 921e7a74\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: trigger-claude-haiku-5-5-f1-research-brief
     input: trigger-report claude-haiku-5-5 research-brief
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS 933886ee\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: trigger-claude-haiku-5-5-f1-weekly-metrics-review
     input: trigger-report claude-haiku-5-5 weekly-metrics-review
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS b3b2c7de\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: trigger-claude-sonnet-5-5-macro-f1
     input: trigger-report claude-sonnet-5-5 macro
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS 3e7b0760\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: trigger-claude-sonnet-5-5-f1-founder-outreach
     input: trigger-report claude-sonnet-5-5 founder-outreach
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS fd7aaf2a\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: trigger-claude-sonnet-5-5-f1-investor-update
     input: trigger-report claude-sonnet-5-5 investor-update
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS 612cc2e5\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: trigger-claude-sonnet-5-5-f1-meeting-to-actions
     input: trigger-report claude-sonnet-5-5 meeting-to-actions
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS 23e467f6\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: trigger-claude-sonnet-5-5-f1-research-brief
     input: trigger-report claude-sonnet-5-5 research-brief
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS 65526381\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: trigger-claude-sonnet-5-5-f1-weekly-metrics-review
     input: trigger-report claude-sonnet-5-5 weekly-metrics-review
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS 783d3a84\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   # Outcome eval: the newest run file that measured the skill. The lower bound of the task-clustered bootstrap
   # 95% interval of the with-skill win rate (ties excluded) must be above 0.5, and the skill folder must match
-  # the one that was measured. Wilson is printed but does not gate.
+  # the one that was measured. Wilson is printed but does not gate. The run file must also match the current task.yml and inputs.
   - id: outcome-winrate-investor-update
     input: outcome-report investor-update
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS 7a53685f\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: outcome-winrate-weekly-metrics-review
     input: outcome-report weekly-metrics-review
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS 59634404\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   - id: outcome-winrate-meeting-to-actions
     input: outcome-report meeting-to-actions
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS 6545fd6f\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   # Every skill with outcome tasks has a fresh outcome run, even if no case above names it.
   - id: outcome-coverage-all-measured-skills
     input: outcome-coverage
     assert:
-      - type: contains
-        value: "RESULT: PASS"
+      - type: regex
+        value: '/\nRESULT: PASS 26a5f8ae\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"

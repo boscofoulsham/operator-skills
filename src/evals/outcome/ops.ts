@@ -6,6 +6,7 @@ import { loadSkills } from "../../skill/parse.ts";
 import type { Condition, DimensionVerdict, OutcomeTask, ParsedSkill } from "../../types.ts";
 import { type ModelClient, mapConcurrent } from "../anthropic.ts";
 import { conditionSchema, runMetaShape, verdictSchema } from "../schemas.ts";
+import { taskHashes } from "../inputs.ts";
 import { skillFolderSha256 } from "../skillhash.ts";
 import { EvalError, parseJsonLines, seededShuffle } from "../util.ts";
 import { findLeaks, leakLine, leakTermsFor } from "./leaks.ts";
@@ -174,6 +175,7 @@ export function assembleRunFile(i: AssembleInput): OutcomeRunFile {
     verdicts: i.verdicts,
     checks: runAllChecks(i.tasks, i.outputs),
     skillSha256: Object.fromEntries(Object.entries(i.skillSha256).filter(([k]) => i.tasks.some((t) => used.has(t.id) && t.skill === k))),
+    taskSha256: taskHashes(i.tasks.filter((t) => used.has(t.id))),
     leaks: i.leaks,
   };
 }
@@ -227,6 +229,7 @@ const runSchema = z.object({
   verdicts: z.array(verdictSchema),
   checks: z.array(z.object({ taskId: z.string(), run: z.number(), condition: conditionSchema, index: z.number(), type: z.string(), value: z.union([z.string(), z.number()]), kind: z.enum(["quality", "format"]).optional(), pass: z.boolean() })),
   skillSha256: z.record(z.string(), z.string()).optional(),
+  taskSha256: z.record(z.string(), z.string()).optional(),
   leaks: z.array(z.object({ taskId: z.string(), run: z.number(), condition: conditionSchema, reasons: z.array(z.string()) })).optional(),
 });
 

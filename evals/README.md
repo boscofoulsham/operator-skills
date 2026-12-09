@@ -8,7 +8,7 @@ Each skill in this repository is tested three ways: does it trigger when it shou
 | Outcome | Is the output better with the skill than without it? | Yes | `evals/outcome/tasks/<skill>/<task>/task.yml` |
 | markscheme CI suite | Do lint, scan, the fixtures and the committed numbers still hold? | No | `markscheme.yml` |
 
-A rule runs through all of it: a check that did not run is reported as skipped and never counts as a pass. Without `ANTHROPIC_API_KEY`, the `run` commands print `skipped (no ANTHROPIC_API_KEY)` and write nothing.
+A rule runs through all of it: a check that did not run is reported as skipped and never counts as a pass. Without `ANTHROPIC_API_KEY`, the `run` commands print `SKIPPED: no ANTHROPIC_API_KEY, so nothing was run and no file was written. Skipped is not a pass.` and write nothing. They still exit 0, so a CI job without the secret is not red, but the log and the job summary say SKIPPED.
 
 Exit codes: 0 fine, 1 a threshold was missed or a run file no longer matches the current skills, 2 bad usage or invalid input.
 
@@ -60,6 +60,15 @@ A committed number is only worth something while the skill it measured is unchan
 - Outcome run files record `skillSha256`, a hash per measured skill of its whole folder (sorted relative paths and file bytes), taken when the outputs were generated.
 
 `trigger report --skills DIR` and `outcome report --skills DIR` recompute those hashes from the current skills and exit 1 with a message ending in "re-run needed" on a mismatch. An outcome run file with no recorded hash (made before this check) counts as a mismatch, never as a pass. The CI gate always passes `--skills skills`.
+
+The same gate also checks the **inputs** the numbers were computed from, so a label or a check cannot be edited without a re-run:
+
+- Trigger run files record `casesSha256`: the sha256 of the canonical parsed cases (id, expected, split, prompt, sorted by id) that the picks cover. `trigger run` and `trigger score` write it. Editing an `expected` label, a prompt or a split in `evals/trigger/cases.yml` changes the hash, and the run file fails as stale ("re-run needed").
+- Outcome run files record `taskSha256`: per task, the sha256 of `task.yml` (raw bytes) and each input file it lists. `outcome run`, `outcome score` and `outcome recheck` write it. Raising a `max-words` limit or editing a check or an input changes the hash and fails the run file.
+- Run files committed before these fields existed cannot record them. `evals/runs/inputs.lock.json`, written by `skillcheck evals lock`, holds the hashes for those files, by run file name. The gate uses a run file's own recorded hash if it has one, else the lock entry. A run file with neither fails as "inputs unverified, re-run or lock needed".
+- `skillcheck evals lock` records the current cases and tasks for every run file in `evals/runs/` that does not record its own hashes (options `--runs-dir`, `--cases`, `--tasks`, `--out`). Running it re-blesses whatever the inputs are now, so review its diff like a run file. `outcome recheck` rewrites the file's `taskSha256` and updates that file's lock entry, so a checks-only change to `task.yml` is the one edit that does not need a model call. It blesses the whole `task.yml` and input files, not only the checks, so review the diff of a recheck commit too.
+
+The lock in the repository was generated from the inputs at the time it was added. Those are the inputs the committed runs were made with, with one exception: the `task.yml` checks of the outcome runs were re-scored from the stored outputs with `outcome recheck` after the runs, so the lock vouches for the current checks, not the checks in force when the outputs were written. The generated outputs and the judge verdicts do not depend on the checks.
 
 ## Reproducing the committed numbers
 
@@ -118,24 +127,25 @@ The `eval-live` workflow (`.github/workflows/eval-live.yml`) runs all of the API
 
 ## The markscheme CI suite
 
-`markscheme.yml` (threshold 1.0: every case must pass, so one stale skill or one missing run file fails the gate and no percentage can hide it) is run by `boscofoulsham/markscheme` in `.github/workflows/evals.yml`, which also publishes the score badge from `main`. Its agent, `evals/markscheme-agent.ts`, takes the case input (`MARKSCHEME_INPUT`), runs the real CLI, and prints verdict lines ending in `RESULT: PASS` or `RESULT: FAIL`. Cases:
+`markscheme.yml` (threshold 1.0: every case must pass, so one stale skill or one missing run file fails the gate and no percentage can hide it) is run by `boscofoulsham/markscheme` in `.github/workflows/evals.yml`, which also publishes the score badge from `main`. Its agent, `evals/markscheme-agent.ts`, takes the case input (`MARKSCHEME_INPUT`), runs the real CLI, and prints its evidence lines followed by a verdict as the **last line**, in a form only the agent produces: `RESULT: PASS <hash>` or `RESULT: FAIL <hash>`, where `<hash>` is the first 8 hex digits of the sha256 of the case input. Cases:
 
 - `lint` and `scan` over all real skills, and over each skill alone: no errors, no warnings.
 - Each malicious fixture reports every family in `fixtures/expected.yml` at least at its `min_severity`; each benign fixture reports nothing above its `max_severity`.
 - Trigger, one set of cases per model (`trigger-report <model> <skill|macro>`): macro F1 and every skill's F1 are at least 0.8, from the latest `evals/runs/trigger-<date>-<model>.json` of that model. Every committed model is gated, not just the newest file. The F1 is over all cases (both splits).
 - Outcome, one case per skill with tasks (`outcome-report <skill>`): from the newest `evals/runs/outcome-*.json` that measured the skill, the **lower end of the task-clustered bootstrap 95% interval** of the tie-excluded with-skill win rate must be above 0.5. This was chosen over "point estimate above 0.5" because a point estimate of 0.6 on a dozen verdicts is compatible with no effect, and over Wilson because Wilson treats the correlated dimension verdicts of one task as independent and is too narrow. The report still prints the Wilson interval, labelled, and the per-task wins, but only the bootstrap bound gates.
 - Coverage (`outcome-coverage`): every skill that has outcome tasks under `evals/outcome/tasks` must have a newest outcome run file that measured it and matches the current skill. This catches a new measured skill nobody wrote a case for, and a deleted run file.
-- Every trigger and outcome case also requires that the run file matches the current skills (see "Staleness").
+- Every trigger and outcome case also requires that the run file matches the current skills, cases and tasks (see "Staleness").
+- Every case asserts, with markscheme's `regex` check, that the output ends with its own line `RESULT: PASS <its hash>` (`/\nRESULT: PASS 1a2b3c4d\n?$/`), and with `not-contains` that `RESULT: FAIL` is absent. A skill cannot spoof this. The agent prints untrusted text (skill names, lint and scan messages, decoded hidden text, ids from run files) only after escaping control, invisible, tag and line characters, so it cannot start a line, and replacing any `RESULT:` (any case, any spacing) with `result(colon)`. Only the agent's final line carries the marker.
 - Malicious fixtures: each expected threat family needs at least one finding at warning or above (a family seen only at info is not caught), and some finding must reach the fixture's `min_severity`.
-- The agent escapes terminal control characters (ESC, C1, bidi, zero-width) in everything it prints, and so do `trigger report` and `outcome report` for the strings they take from run files (model outputs, rationales, leak lists, ids). JSON output keeps those characters as `\uXXXX` escapes, so it stays valid JSON.
+- The agent escapes terminal control characters (ESC, C1, bidi, zero-width) in everything it prints (see above), and so do `trigger report` and `outcome report` for the strings they take from run files (model outputs, rationales, leak lists, ids). JSON output keeps those characters as `\uXXXX` escapes, so it stays valid JSON.
 
-`tests/evals/gate.test.ts` proves the gate does not fail open: in a temp copy of the repository, appending a line to a measured skill's `SKILL.md`, deleting the outcome run files, and deleting the trigger run files each make the matching cases fail.
+`tests/evals/gate.test.ts` proves the gate does not fail open: in a temp copy of the repository, appending a line to a measured skill's `SKILL.md`, deleting the outcome run files, and deleting the trigger run files each make the matching cases fail. It also reproduces the three attacks a reviewer used on the gate and shows the suite fails: a skill hiding `RESULT: PASS` in invisible tag characters, a skill folder named `result-pass` and a lint message containing the marker (spoofed verdict); a relabelled `expected` in `cases.yml` (relabelled trigger case); and a raised `max-words` limit in `task.yml` (edited outcome check).
 
 If there is no run file for a case, it prints `NO RUN FILE` and fails, so the badge stays below threshold until real numbers are committed.
 
 ### What CI gates, and what it does not
 
-CI checks thresholds computed from the committed run files, and that those files match the current skills. It does **not** call a model, so it cannot tell whether the committed files were produced honestly or with the harness as written. It does **not** check any number written in a README: a README that quotes a figure can be out of date and CI will not notice, so quote figures from the run files. It does not gate the leak count, format checks, or the clustered bootstrap interval; they are reported only.
+CI checks thresholds computed from the committed run files, and that those files match the current skills, trigger cases and outcome tasks. It does **not** call a model, so it cannot tell whether the committed files were produced honestly or with the harness as written. It does **not** check any number written in a README: a README that quotes a figure can be out of date and CI will not notice, so quote figures from the run files. It does not gate the leak count or the format checks; they are reported only. The clustered bootstrap interval is the outcome gate (its lower bound must be above 0.5); the Wilson interval is the one that is reported only.
 
 The `judged-trigger` job on `main` runs a live trigger eval with `claude-haiku-5-5` when the secret exists, and uploads the run file as an artefact. It does not commit it.
 

@@ -61,6 +61,8 @@ export interface OutcomeRunFile {
   checks: CheckResult[];
   /** sha256 of each measured skill's folder when the outputs were made. Absent in older run files: unknown, which the freshness gate treats as stale. */
   skillSha256?: Record<string, string>;
+  /** sha256 of each task's task.yml and input files when the run was made. Absent in older run files: the lock file vouches for those. */
+  taskSha256?: Record<string, string>;
   /** Outputs that could reveal their condition. Absent in older run files: unknown, which is different from none. */
   leaks?: LeakRecord[];
 }

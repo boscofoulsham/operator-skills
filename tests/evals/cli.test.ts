@@ -126,10 +126,10 @@ describe("evalsCommand", () => {
     const out = join(root, "o.json");
     const t = await run(["trigger", "run", "--skills", skills, "--cases", cases, "--model", "m", "--out", out]);
     expect(t).toMatchObject({ code: 0 });
-    expect(t.out).toContain("skipped (no ANTHROPIC_API_KEY)");
+    expect(t.out).toContain("SKIPPED: no ANTHROPIC_API_KEY");
     writeTask(root, "alpha-skill", "t-1");
     const o = await run(["outcome", "run", "--tasks", join(root, "tasks"), "--skills", skills, "--model", "m", "--judge-model", "j", "--out", out]);
-    expect(o.out).toContain("skipped (no ANTHROPIC_API_KEY)");
+    expect(o.out).toContain("SKIPPED: no ANTHROPIC_API_KEY");
     expect(existsSync(out)).toBe(false);
   });
 

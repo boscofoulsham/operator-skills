@@ -5,7 +5,7 @@ import type { ZodType } from "zod";
 
 export const API_URL = "https://api.anthropic.com/v1/messages";
 const API_VERSION = "2023-06-01";
-export const SKIPPED_MESSAGE = "skipped (no ANTHROPIC_API_KEY)";
+export const SKIPPED_MESSAGE = "SKIPPED: no ANTHROPIC_API_KEY, so nothing was run and no file was written. Skipped is not a pass.";
 
 export class ApiError extends Error {
   readonly status: number | null;

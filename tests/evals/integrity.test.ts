@@ -93,23 +93,23 @@ describe("stale-number gate: outcome", () => {
     const { root, skillsDir, file } = await fakeApiRun();
     const p = join(root, "o.json");
     writeJson(p, file);
-    expect((await run(["outcome", "report", "--run", p, "--skills", skillsDir])).code).toBe(0);
+    expect((await run(["outcome", "report", "--run", p, "--tasks", join(root, "tasks"), "--skills", skillsDir])).code).toBe(0);
     const copy = join(root, "copy");
     cpSync(skillsDir, copy, { recursive: true });
     writeFileSync(join(copy, "beta-skill", "references", "t.md"), "edited\n");
-    const r = await run(["outcome", "report", "--run", p, "--skills", copy]);
+    const r = await run(["outcome", "report", "--run", p, "--tasks", join(root, "tasks"), "--skills", copy]);
     expect(r.code).toBe(1);
     expect(r.err).toMatch(/beta-skill: stale outcome run.*re-run needed/);
     expect(r.err).not.toMatch(/alpha-skill/);
     // --skill restricts the gate to the skill asked about.
-    expect((await run(["outcome", "report", "--run", p, "--skills", copy, "--skill", "alpha-skill"])).code).toBe(0);
+    expect((await run(["outcome", "report", "--run", p, "--tasks", join(root, "tasks"), "--skills", copy, "--skill", "alpha-skill"])).code).toBe(0);
     // An old file with no recorded hashes cannot pass.
     const old: Partial<OutcomeRunFile> = { ...file };
     delete old.skillSha256;
     delete old.leaks;
     const op = join(root, "old.json");
     writeJson(op, old);
-    const o = await run(["outcome", "report", "--run", op, "--skills", skillsDir]);
+    const o = await run(["outcome", "report", "--run", op, "--tasks", join(root, "tasks"), "--skills", skillsDir]);
     expect(o.code).toBe(1);
     expect(o.err).toMatch(/no skill sha256.*re-run needed/);
     expect(o.out).toMatch(/Blinding leaks: unknown/);
