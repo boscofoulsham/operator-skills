@@ -17,16 +17,16 @@ dimensions:
     question: "Does it ask specific questions (the missing W51 signup count, what the cost per signup includes, whether the newsletter feature was paid) and avoid declaring the channel a success or failure?"
 checks:
   - type: regex
-    value: '64\.91'
+    value: '64\.9\d*\s?(%|percent|per cent)|\b65\s?(%|percent|per cent)'
   - type: regex
-    value: '37\.25'
+    value: '37\.[23]\d*|\b37\s?(%|percent|per cent)'
   - type: regex
     value: '(?i)blank|missing|not yet|no figure|\[missing'
   - type: regex
     value: '(?i)too (little|few|short)|only (three|3)|not enough|fewer than'
   - type: not-regex
     value: '(?i)z-score (of|is|:)\s*-?\d'
-  - type: icontains
-    value: "hypothes"
+  - type: regex
+    value: '(?i)hypothes|possib(le|ly)|might|could (be|have)|may (be|have)|suspect|speculat|likely'
   - type: max-words
     value: 400

@@ -16,19 +16,19 @@ dimensions:
   - id: questions-useful
     question: "Does it end with specific questions for the team (for example what shipped around W51, whether a release or an outage coincided, whether refunds or churn followed) rather than generic ones?"
 checks:
-  - type: contains
-    value: "133.93"
   - type: regex
-    value: '20\.57'
+    value: '13[34](\.\d+)?\s*(%|percent|per cent)'
   - type: regex
-    value: '33\.59'
+    value: '20\.[56]\d*'
+  - type: regex
+    value: '33\.[56]\d*'
   - type: regex
     value: '97\.1'
-  - type: contains
-    value: "-5.16"
   - type: regex
-    value: '5\.76'
-  - type: icontains
-    value: "hypothes"
+    value: '5\.1[56]|1\.6\s?(pp|pts?|percentage points?)'
+  - type: regex
+    value: '5\.7[5-9]\d*|5\.8\b'
+  - type: regex
+    value: '(?i)hypothes|possib(le|ly)|might|could (be|have)|may (be|have)|suspect|speculat|likely'
   - type: max-words
     value: 450

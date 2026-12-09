@@ -4,8 +4,10 @@ import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { parseArgs } from "node:util";
 import { SKIPPED_MESSAGE, apiKeyFromEnv, createAnthropicClient } from "./anthropic.ts";
-import { blindPackets, prepareOutcome, readOutcomeManifest, readOutcomeRunFile, readOutputs, runOutcomeApi, scoreOutcome, skillsByName, writeBlind } from "./outcome/ops.ts";
-import { computeOutcomeReport, formatOutcomeReport } from "./outcome/score.ts";
+import { outcomeFreshness, triggerFreshness } from "./freshness.ts";
+import { leakLine } from "./outcome/leaks.ts";
+import { blindPackets, prepareOutcome, readOutcomeManifest, readOutcomeRunFile, readOutputs, runOutcomeApi, scoreOutcome, selectSkills, skillsByName, writeBlind } from "./outcome/ops.ts";
+import { computeOutcomeReport, formatOutcomeReport, restrictToSkills } from "./outcome/score.ts";
 import { loadTasks } from "./outcome/tasks.ts";
 import { buildCatalogue, catalogueSha256, filterSplit, loadCases, loadCatalogueEntries, parseSplit } from "./trigger/cases.ts";
 import { belowMinF1, computeTriggerReport, formatTriggerReport, skillsFromCases } from "./trigger/metrics.ts";
@@ -17,14 +19,15 @@ const USAGE = `Usage: skillcheck evals <trigger|outcome> <subcommand> [options]
 trigger prepare --skills DIR --cases FILE --out DIR [--seed 7] [--batch 20] [--split all|dev|test]
 trigger run     --skills DIR --cases FILE --model ID --out FILE [--concurrency 4] [--max-calls 400] [--split S] [--seed 7]
 trigger score   --skills DIR --cases FILE --picks FILE --model ID --method NAME --out FILE [--seed 7] [--work DIR] [--notes TEXT] [--split S]
-trigger report  --run FILE --cases FILE [--format md|json] [--min-f1 0.8] [--split S]
+trigger report  --run FILE --cases FILE [--format md|json] [--min-f1 0.8] [--split S] [--skills DIR]
 
-outcome prepare --tasks DIR --skills DIR --out DIR [--runs 3] [--seed 7]
+outcome prepare --tasks DIR --skills DIR --out DIR [--runs 3] [--seed 7] [--skill NAME]...
 outcome blind   --work DIR [--tasks DIR] [--seed 7]
-outcome run     --tasks DIR --skills DIR --model ID --judge-model ID --out FILE [--runs 3] [--seed 7] [--concurrency 4] [--max-calls 400]
+outcome run     --tasks DIR --skills DIR --model ID --judge-model ID --out FILE [--runs 3] [--seed 7] [--concurrency 4] [--max-calls 400] [--skill NAME]...
 outcome score   --work DIR --verdicts FILE --gen-model ID --judge-model ID --method NAME --out FILE [--tasks DIR] [--notes TEXT]
-outcome report  --run FILE [--format md|json]
+outcome report  --run FILE [--format md|json] [--skills DIR] [--skill NAME]...
 
+With --skills DIR, report exits 1 if the run file no longer matches the current skills (missing hashes count as a mismatch).
 API mode needs ANTHROPIC_API_KEY. Without it, run commands print "${SKIPPED_MESSAGE}" and exit 0. Skipped is not a pass.`;
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -51,7 +54,7 @@ const OPTS = {
   split: { type: "string" }, model: { type: "string" }, concurrency: { type: "string" }, picks: { type: "string" }, method: { type: "string" },
   notes: { type: "string" }, run: { type: "string" }, format: { type: "string" }, "min-f1": { type: "string" }, work: { type: "string" },
   tasks: { type: "string" }, runs: { type: "string" }, verdicts: { type: "string" }, "gen-model": { type: "string" }, "judge-model": { type: "string" },
-  date: { type: "string" }, "max-calls": { type: "string" }, help: { type: "boolean", short: "h" },
+  date: { type: "string" }, skill: { type: "string", multiple: true }, "max-calls": { type: "string" }, help: { type: "boolean", short: "h" },
 } as const;
 
 type Values = ReturnType<typeof parseArgs<{ options: typeof OPTS; allowPositionals: true }>>["values"];
@@ -69,16 +72,22 @@ async function trigger(sub: string, v: Values): Promise<number> {
     const skills = skillsFromCases(cases);
     const report = computeTriggerReport(cases, validatePicks(run.picks.map((p) => JSON.stringify(p)).join("\n"), "run file", cases, skills, run.meta.seed), skills);
     say(format(v.format) === "json" ? JSON.stringify(report, null, 2) : `Trigger eval (${run.meta.date}, ${run.meta.model}, ${run.meta.method}, seed ${run.meta.seed})\n\n${formatTriggerReport(report)}`);
+    let code = 0;
+    if (v.skills !== undefined) {
+      const stale = triggerFreshness(run, v.skills);
+      for (const m of stale) process.stderr.write(`FAIL: ${m}\n`);
+      if (stale.length > 0) code = 1;
+    }
     if (v["min-f1"] !== undefined) {
       const min = Number(v["min-f1"]);
       if (!Number.isFinite(min) || min < 0 || min > 1) throw new EvalError("--min-f1 must be a number between 0 and 1");
       const bad = belowMinF1(report, min);
       if (bad.length > 0) {
         process.stderr.write(`FAIL: F1 below ${min} for ${bad.map((b) => `${b.skill} (${b.f1.toFixed(3)})`).join(", ")}\n`);
-        return 1;
+        code = 1;
       }
     }
-    return 0;
+    return code;
   }
   const skillsDir = need(v.skills, "skills");
   const entries = loadCatalogueEntries(skillsDir);
@@ -128,12 +137,17 @@ async function trigger(sub: string, v: Values): Promise<number> {
 async function outcome(sub: string, v: Values): Promise<number> {
   const seed = intOpt(v.seed, 7, "seed");
   if (sub === "report") {
-    const file = readOutcomeRunFile(need(v.run, "run"));
+    const whole = readOutcomeRunFile(need(v.run, "run"));
+    if (v.skill && v.skill.length > 0 && !v.skill.every((n) => whole.tasks.some((t) => t.skill === n))) throw new EvalError(`--skill ${v.skill.join(", ")}: not measured in this run file`);
+    const file = v.skill && v.skill.length > 0 ? restrictToSkills(whole, v.skill) : whole;
     const report = computeOutcomeReport(file);
     say(format(v.format) === "json" ? JSON.stringify(report, null, 2) : formatOutcomeReport(report, file.meta));
-    return 0;
+    if (v.skills === undefined) return 0;
+    const stale = outcomeFreshness(file, v.skills);
+    for (const m of stale) process.stderr.write(`FAIL: ${m}\n`);
+    return stale.length > 0 ? 1 : 0;
   }
-  const tasks = loadTasks(v.tasks ?? "evals/outcome/tasks");
+  const tasks = selectSkills(loadTasks(v.tasks ?? "evals/outcome/tasks"), v.skill);
   const runs = intOpt(v.runs, 3, "runs", 1);
   const notes = v.notes;
   const metaBase = (model: string, judgeModel: string, method: string) => ({ date: v.date ?? today(), model, method, seed, judgeModel, ...(notes ? { notes } : {}) });
@@ -163,6 +177,7 @@ async function outcome(sub: string, v: Values): Promise<number> {
       meta: metaBase(need(v["gen-model"], "gen-model"), need(v["judge-model"], "judge-model"), need(v.method, "method")),
     });
     writeJson(need(v.out, "out"), file);
+    for (const l of file.leaks ?? []) process.stderr.write(`WARNING: output ${leakLine(l)} (may reveal the condition to the judge)\n`);
     say(`Wrote ${v.out}\n\n${formatOutcomeReport(computeOutcomeReport(file), file.meta)}`);
     return 0;
   }
@@ -181,6 +196,7 @@ async function outcome(sub: string, v: Values): Promise<number> {
     });
     mkdirSync(dirname(need(v.out, "out")), { recursive: true });
     writeJson(v.out as string, file);
+    for (const l of file.leaks ?? []) process.stderr.write(`WARNING: output ${leakLine(l)} (may reveal the condition to the judge)\n`);
     if (file.meta.usage) say(`Usage: ${file.meta.usage.calls} calls, ${file.meta.usage.inputTokens} input tokens, ${file.meta.usage.outputTokens} output tokens.`);
     say(`Wrote ${v.out}\n\n${formatOutcomeReport(computeOutcomeReport(file), file.meta)}`);
     return 0;

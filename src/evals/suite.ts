@@ -64,10 +64,20 @@ export function judgeClean(report: CheckReport): string[] {
   ];
 }
 
-/** Latest run file by filename (names start with an ISO date, so a string sort is date order). */
-export function latestRunFile(names: readonly string[], prefix: "trigger" | "outcome"): string | null {
-  const m = names.filter((n) => n.startsWith(`${prefix}-`) && n.endsWith(".json")).sort();
+/**
+ * Latest run file by filename (names start with an ISO date, so a string sort is date order).
+ * For trigger files named `trigger-<date>-<model>.json`, `model` selects the latest file of that model.
+ */
+export function latestRunFile(names: readonly string[], prefix: "trigger" | "outcome", model?: string): string | null {
+  const rest = (n: string) => n.slice(prefix.length + 12); // after "<prefix>-YYYY-MM-DD-"
+  const m = names.filter((n) => n.startsWith(`${prefix}-`) && n.endsWith(".json") && (model === undefined || rest(n) === `${model}.json`)).sort();
   return m.at(-1) ?? null;
+}
+
+/** Newest outcome run file (by meta.date, then name) that measured the skill. */
+export function newestOutcomeFor(files: ReadonlyArray<{ name: string; date: string; skills: readonly string[] }>, skill: string): string | null {
+  const m = files.filter((f) => f.skills.includes(skill)).sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name));
+  return m.at(-1)?.name ?? null;
 }
 
 export function judgeTrigger(report: TriggerReport, file: string, skill: string | "macro", threshold = 0.8): string[] {
@@ -78,10 +88,21 @@ export function judgeTrigger(report: TriggerReport, file: string, skill: string 
   return [head, `${skill}: precision ${s.precision.toFixed(3)} recall ${s.recall.toFixed(3)} F1 ${s.f1.toFixed(3)} (needs ${threshold})`, result(s.f1 >= threshold, `${skill} F1`)];
 }
 
+/** The outcome gate: the lower end of the Wilson 95% interval for the tie-excluded win rate must be above 0.5. */
 export function judgeOutcome(report: OutcomeReport, file: string, skill: string): string[] {
   const head = `run file: ${file}`;
   const s = report.skills.find((x) => x.skill === skill);
   if (!s) return [head, result(false, `${skill} was not measured in this run`)];
   const p = s.pairwise;
-  return [head, `${skill}: with-skill won ${p.wins}, lost ${p.losses}, tied ${p.ties}; win rate ${p.winRate === null ? "n/a" : p.winRate.toFixed(3)} (needs more than 0.5)`, result(p.winRate !== null && p.winRate > 0.5, `${skill} win rate`)];
+  const lower = p.wilson95?.[0] ?? null;
+  return [
+    head,
+    `${skill}: with-skill won ${p.wins}, lost ${p.losses}, tied ${p.ties} of ${p.n}; win rate excluding ties ${p.winRate === null ? "n/a" : p.winRate.toFixed(3)}, Wilson 95% lower bound ${lower === null ? "n/a" : lower.toFixed(3)} (needs above 0.5)`,
+    result(lower !== null && lower > 0.5, `${skill} Wilson lower bound`),
+  ];
+}
+
+/** Verdict lines for a run file that no longer matches the current skills. Never a pass. */
+export function judgeStale(file: string, problems: readonly string[]): string[] {
+  return [`run file: ${file}`, ...problems, result(false, "run file does not match the current skills")];
 }

@@ -10,13 +10,13 @@ Each skill in this repository is tested three ways: does it trigger when it shou
 
 A rule runs through all of it: a check that did not run is reported as skipped and never counts as a pass. Without `ANTHROPIC_API_KEY`, the `run` commands print `skipped (no ANTHROPIC_API_KEY)` and write nothing.
 
-Exit codes: 0 fine, 1 a threshold was missed, 2 bad usage or invalid input.
+Exit codes: 0 fine, 1 a threshold was missed or a run file no longer matches the current skills, 2 bad usage or invalid input.
 
 ## Two ways to get model answers
 
 **API mode** (`trigger run`, `outcome run`) calls the Anthropic Messages API directly with `fetch` and needs `ANTHROPIC_API_KEY`. Model output is untrusted: it is parsed strictly, and anything outside the allowed set (an unknown skill, extra keys, prose around the JSON) fails the whole run rather than being counted as "none". Requests retry on 429 and 5xx with backoff, at most four tries each. `--concurrency` defaults to 4. `--max-calls` (default 400) stops a run before it spends more, and the run files record total calls and tokens in `meta.usage`.
 
-**Packet mode** (`prepare`, then `score`) writes self-contained packets to a work folder. Someone else answers them (here, Claude Code subagents) into a picks or verdicts file, and `score` computes everything. Work folders live in `.eval-work/` and are not committed.
+**Packet mode** (`prepare`, then `score`) writes self-contained packets to a work folder. Someone else answers them (for example Claude Code subagents) into a picks or verdicts file, and `score` computes everything. It needs no API key. Work folders live in `.eval-work/` and are not committed.
 
 ## Trigger eval
 
@@ -35,21 +35,41 @@ For each task and run (default 3) the harness builds two prompts. The with-skill
 
 The judge answers each rubric dimension separately: does A meet it, does B meet it, which is better (A, B or tie), and one sentence why. Answers are JSON lines matching `DimensionVerdict`. `outcome score` unblinds them, runs the deterministic checks from `task.yml` on every output and reports, per skill:
 
-- **Pairwise win rate** of with-skill over without-skill, counted per (task, run, dimension) verdict as wins / (wins + losses). Ties are reported separately and left out. It is `n/a` if there are no decisive verdicts, never 0 or 1 by default. The Wilson 95% interval is shown next to it.
-- **Per-dimension pass rates** for both conditions, and **deterministic check pass rates** for both.
-- **pass^k**: the fraction of tasks where the condition passes every dimension and every check in all k runs. **Mean pass@1**: the fraction of all (task, run) attempts that pass everything.
+- **Pairwise results** of with-skill over without-skill, counted per (task, run, dimension) verdict: wins, losses and ties out of N. From those the report shows:
+  - the **win rate excluding ties**, wins / (wins + losses), `n/a` if there are no decisive verdicts (never 0 or 1 by default);
+  - the **score with ties as half a win**, (wins + ties / 2) / N;
+  - the **Wilson 95% interval** for the tie-excluded win rate. It treats the verdicts as independent, which they are not (the dimensions of one task and run are correlated), so it is too narrow, and the report says so;
+  - a **task-clustered bootstrap 95% interval**: tasks are resampled with replacement (as many as there are), the decisive wins and losses of the drawn tasks are added up, and wins / (wins + losses) is recorded. 10,000 resamples, seeded with the run's seed, so recomputing gives the same interval; resamples with no decisive verdict are skipped; the interval is the 2.5th and 97.5th percentile. Resampling tasks respects the correlation inside a task. With few tasks it is coarse, and with one task it collapses to a point;
+  - **per-task decisive wins**, losses and ties, so a reader can see whether the uplift rests on one task.
+- **Per-dimension pass rates** for both conditions.
+- **Deterministic check pass rates**, quality checks and format checks separately (see below).
+- **pass^k**: the fraction of tasks where the condition passes every dimension and every quality check in all k runs. **Mean pass@1**: the fraction of all (task, run) attempts that pass every dimension and every quality check. Format checks are left out of both.
+- **Blinding leaks** per skill: how many outputs could reveal their condition (see below).
 
-Checks in `task.yml`: `contains` (case sensitive), `icontains`, `regex`, `not-regex` and `max-words`. A regex may be written `/pattern/flags`, with a leading `(?i)` style group (translated to flags, since JavaScript lacks it) or as a bare pattern. An invalid regex stops loading with the file name.
+Checks in `task.yml`: `contains` (case sensitive), `icontains`, `regex`, `not-regex` and `max-words`. Each may carry `kind: quality` (the default) or `kind: format`. A quality check is about content a reader needs (a figure, a flagged gap, a hedge, a length limit). A format check only tests the skill's own house conventions (the literal word "unassigned", `[missing` markers, dash bans, tag formats), which a good answer from a model without the skill would not follow. Quality and format pass rates are reported separately, and only quality checks count towards pass^k and pass@1. Numeric checks accept equivalent figures: a regex such as `13[34](\.\d+)?\s*%` matches 133.93%, 133.9% and 134%. A regex may be written `/pattern/flags`, with a leading `(?i)` style group (translated to flags, since JavaScript lacks it) or as a bare pattern. An invalid regex stops loading with the file name.
+
+## Blinding leaks
+
+The judge sees A and B with no mention of skills, but an output can give itself away. The harness flags, stores in the run file (`leaks`) and prints, in API and packet mode, every output that mentions "the skill", `SKILL.md`, "I cannot run code" or "I can't run code", a script file name from a skill (for example `metrics.py`) or a skill name. The report shows the count per skill, split by condition, and lists each one. This is detection only: outputs are not edited and judging is unchanged. Treat a run with many with-skill leaks as one where the judge may have known which side was which. A run file without a `leaks` field was made before this check, so its leak count is unknown (not zero).
+
+## Staleness: run files must match the current skills
+
+A committed number is only worth something while the skill it measured is unchanged. Every run file records what it measured:
+
+- Trigger run files record `catalogueSha256`, the hash of the catalogue text (names and descriptions, in the run's seeded order) that the router saw.
+- Outcome run files record `skillSha256`, a hash per measured skill of its whole folder (sorted relative paths and file bytes), taken when the outputs were generated.
+
+`trigger report --skills DIR` and `outcome report --skills DIR` recompute those hashes from the current skills and exit 1 with a message ending in "re-run needed" on a mismatch. An outcome run file with no recorded hash (made before this check) counts as a mismatch, never as a pass. The CI gate always passes `--skills skills`.
 
 ## Reproducing the committed numbers
 
-Run files are committed in `evals/runs/`, named `trigger-<date>-<model>.json` and `outcome-<date>.json`. Each holds its own seed, models and method, so the report is a pure recomputation.
+Run files are committed in `evals/runs/`, named `trigger-<date>-<model>.json` and `outcome-<date>.json` (a run limited to some skills with `--skill` may be named `outcome-<date>-<skill>.json`). Each holds its own seed, models and method, so the report is a pure recomputation.
 
-Recompute any committed number (no model, no key):
+Recompute any committed number (no model, no key). Add `--skills skills` to also check that the file still matches the current skills:
 
 ```sh
-node src/cli.ts evals trigger report --run evals/runs/<trigger run file> --cases evals/trigger/cases.yml
-node src/cli.ts evals outcome report --run evals/runs/<outcome run file>
+node src/cli.ts evals trigger report --run evals/runs/<trigger run file> --cases evals/trigger/cases.yml --skills skills
+node src/cli.ts evals outcome report --run evals/runs/<outcome run file> --skills skills [--skill NAME]
 ```
 
 Produce a trigger run in API mode (needs the key):
@@ -62,7 +82,9 @@ node src/cli.ts evals outcome run --tasks evals/outcome/tasks --skills skills \
   --model claude-sonnet-5-5 --judge-model claude-opus-5-5 --runs 3 --out evals/runs/outcome-$(date -u +%F).json
 ```
 
-Produce a trigger run in packet mode (the method planned for the first committed numbers):
+`--skill NAME` (repeatable) limits `outcome run` and `outcome prepare` to the tasks of those skills, for refreshing one skill without paying for all of them. The newest run file that measured a skill is the one the gate uses for it.
+
+Produce a trigger run in packet mode:
 
 ```sh
 node src/cli.ts evals trigger prepare --skills skills --cases evals/trigger/cases.yml --out .eval-work/trigger --seed 7
@@ -82,28 +104,33 @@ node src/cli.ts evals outcome score --work .eval-work/outcome --verdicts verdict
   --gen-model <model> --judge-model <model> --method claude-code-subagent --out evals/runs/outcome-<date>.json
 ```
 
-`trigger score` records the catalogue hash that the router saw (from `--work`) and compares it with the current descriptions. If a description changed since the picks were made it warns loudly: the numbers then describe the old descriptions.
+`trigger score` records the catalogue hash that the router saw (from `--work`) and compares it with the current descriptions. If a description changed since the picks were made it warns loudly: the numbers then describe the old descriptions. `outcome prepare` records each skill's folder hash in the work folder, and `outcome score` copies it into the run file.
 
-The `eval-live` workflow (`.github/workflows/eval-live.yml`) runs all of the API commands above on a push to a branch named `eval-run/**`, using the repository secret, and commits the run files back to that branch with `[skip ci]`. It fails, and commits nothing, if the key is missing.
+The `eval-live` workflow (`.github/workflows/eval-live.yml`) runs all of the API commands above on a push to a branch named `eval-run/**`, using the repository secret, and commits the run files back to that branch with `[skip ci]`. It fails, and commits nothing, if the key is missing. It gives write access and the API key to any push to `eval-run/**`, so it is acceptable only while everyone who can push to the repository is trusted. Third-party actions in both workflows are pinned to full commit SHAs (tag in a comment) and installs use `npm ci --ignore-scripts`.
 
 ## Adding a skill and its cases
 
 1. Add the skill under `skills/<name>/` and check that `node src/cli.ts lint skills` and `scan skills` are clean. The `description` must be valid YAML: quote it if it contains `: `.
 2. Add trigger cases to `evals/trigger/cases.yml`: positives (`expected: <name>`), near-miss negatives that another skill should take, and plain negatives (`expected: null`). Write them before reading the description, and give each a `dev` or `test` split. Tune descriptions on `dev` only and keep `test` for the final number.
 3. Add outcome tasks under `evals/outcome/tasks/<name>/<task-id>/`: a `task.yml` (`id`, `skill`, `title`, `prompt`, `inputs`, `dimensions`, `checks`) and the input files. Use fictional data. Put hard-to-fake facts in the dimension questions, so the judge can check numbers itself.
-4. Add the skill to `markscheme.yml`: `real-lint-`, `real-scan-` and `trigger-f1-` cases, and an `outcome-winrate-` case once it has tasks.
-5. Re-run the evals and commit the new run files.
+4. Add the skill to `markscheme.yml`: `real-lint-`, `real-scan-` cases, a `trigger-<model>-f1-` case for each gated model, and an `outcome-winrate-` case once it has tasks.
+5. Re-run the evals and commit the new run files. Editing a skill makes its committed run files stale, and CI fails until they are regenerated.
 
 ## The markscheme CI suite
 
-`markscheme.yml` (threshold 0.9) is run by `boscofoulsham/markscheme@v1` in `.github/workflows/evals.yml`, which also publishes the score badge from `main`. Its agent, `evals/markscheme-agent.ts`, takes the case input (`MARKSCHEME_INPUT`), runs the real CLI, and prints verdict lines ending in `RESULT: PASS` or `RESULT: FAIL`. Cases:
+`markscheme.yml` (threshold 0.9) is run by `boscofoulsham/markscheme` in `.github/workflows/evals.yml`, which also publishes the score badge from `main`. Its agent, `evals/markscheme-agent.ts`, takes the case input (`MARKSCHEME_INPUT`), runs the real CLI, and prints verdict lines ending in `RESULT: PASS` or `RESULT: FAIL`. Cases:
 
 - `lint` and `scan` over all real skills, and over each skill alone: no errors, no warnings.
 - Each malicious fixture reports every family in `fixtures/expected.yml` at least at its `min_severity`; each benign fixture reports nothing above its `max_severity`.
-- Trigger: macro F1 and every skill's F1 are at least 0.8, from the **latest** `evals/runs/trigger-*.json` by file name.
-- Outcome: with-skill win rate above 0.5 for each measured skill, from the latest `evals/runs/outcome-*.json`.
+- Trigger, one set of cases per model (`trigger-report <model> <skill|macro>`): macro F1 and every skill's F1 are at least 0.8, from the latest `evals/runs/trigger-<date>-<model>.json` of that model. Every committed model is gated, not just the newest file. The F1 is over all cases (both splits).
+- Outcome, one case per skill with tasks (`outcome-report <skill>`): from the newest `evals/runs/outcome-*.json` that measured the skill, the **lower end of the Wilson 95% interval** of the tie-excluded with-skill win rate must be above 0.5. This was chosen over "point estimate above 0.5" because a point estimate of 0.6 on a dozen verdicts is compatible with no effect. The Wilson bound is the gate even though it is too narrow when verdicts are correlated; the task-clustered bootstrap interval and per-task wins are printed in the report so a reader can see whether the result rests on one task, but they do not gate.
+- Every trigger and outcome case also requires that the run file matches the current skills (see "Staleness").
 
-If there is no run file, those cases print `NO RUN FILE` and fail, so the badge stays below threshold until real numbers are committed. If two models have run files on the same date, the one later in alphabetical order is used, so commit only the run you want gated.
+If there is no run file for a case, it prints `NO RUN FILE` and fails, so the badge stays below threshold until real numbers are committed.
+
+### What CI gates, and what it does not
+
+CI checks thresholds computed from the committed run files, and that those files match the current skills. It does **not** call a model, so it cannot tell whether the committed files were produced honestly or with the harness as written. It does **not** check any number written in a README: a README that quotes a figure can be out of date and CI will not notice, so quote figures from the run files. It does not gate the leak count, format checks, or the clustered bootstrap interval; they are reported only.
 
 The `judged-trigger` job on `main` runs a live trigger eval with `claude-haiku-5-5` when the secret exists, and uploads the run file as an artefact. It does not commit it.
 
@@ -111,7 +138,7 @@ The `judged-trigger` job on `main` runs a live trigger eval with `claude-haiku-5
 
 - **Packet mode is not a router.** Subagents see a batch of 20 prompts at once and can compare them, which a router seeing one message cannot. Batch context can help or hurt. API mode asks one question at a time and is the closer test.
 - **The judge is an LLM.** It can be wrong, prefer longer answers or favour its own style. Blinding and position balancing reduce bias without removing it. Deterministic checks exist as a cross-check that does not depend on a judge.
-- **Small n means wide intervals.** The win-rate interval treats verdicts as independent, but dimensions within one task and run are correlated, so it is optimistic. With a handful of tasks, a difference between two skills or two models is rarely meaningful. The trigger cases are about 100 across five skills, so a per-skill F1 moves a lot on a single case.
-- **Descriptions were tuned against the cases.** Use the `test` split for the number you quote, and treat any figure measured on `dev` after tuning as optimistic.
+- **Small n means wide intervals.** The Wilson interval treats verdicts as independent, but dimensions within one task and run are correlated, so it is optimistic; the clustered bootstrap fixes that but is coarse with few tasks. With a handful of tasks, a difference between two skills or two models is rarely meaningful. The trigger cases are about 100 across five skills, so a per-skill F1 moves a lot on a single case.
+- **Descriptions were tuned against the cases.** Quote the `test`-split number as the headline (`--split test`), and treat any figure measured on `dev` after tuning as optimistic. The CI gate uses all cases, so it is a floor, not the headline.
 - **Fictional data, hand-written tasks.** Tasks are made up by the authors, so they measure what the authors thought to test.
 - **One run is one sample.** Current Claude models do not accept a temperature setting (the API rejects it), so every call samples at the model default and repeat runs can differ. That is why outcome runs repeat each task three times and report pass^k.

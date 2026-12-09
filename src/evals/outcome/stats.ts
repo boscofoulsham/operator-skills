@@ -1,4 +1,5 @@
 // Small statistics for outcome reports. Pure functions, no I/O.
+import { makeRng } from "../util.ts";
 
 const Z95 = 1.959963984540054;
 
@@ -28,4 +29,37 @@ export function meanPassAt1(runs: ReadonlyArray<readonly boolean[]>): number | n
   const all = runs.flat();
   if (all.length === 0) return null;
   return all.filter(Boolean).length / all.length;
+}
+
+/**
+ * Task-clustered bootstrap 95% interval for the tie-excluded win rate. Each resample draws as many
+ * tasks as there are, with replacement, adds up their decisive wins and losses, and records
+ * wins / (wins + losses). Resamples with no decisive verdict are skipped. The interval is the 2.5th
+ * and 97.5th percentile of the recorded rates. Seeded, so the same inputs always give the same interval.
+ * Resampling tasks (not verdicts) keeps the correlation between dimensions and runs of one task.
+ * With very few tasks it is coarse; with one task it collapses to a point.
+ */
+export function clusteredBootstrapWinRate(tasks: ReadonlyArray<{ wins: number; losses: number }>, seed: number, resamples = 10000): [number, number] | null {
+  if (tasks.length === 0) return null;
+  const rng = makeRng(seed);
+  const rates: number[] = [];
+  for (let r = 0; r < resamples; r++) {
+    let w = 0;
+    let l = 0;
+    for (let i = 0; i < tasks.length; i++) {
+      const t = tasks[Math.floor(rng() * tasks.length)] as { wins: number; losses: number };
+      w += t.wins;
+      l += t.losses;
+    }
+    if (w + l > 0) rates.push(w / (w + l));
+  }
+  if (rates.length === 0) return null;
+  rates.sort((a, b) => a - b);
+  const at = (q: number) => {
+    const pos = q * (rates.length - 1);
+    const lo = Math.floor(pos);
+    const hi = Math.ceil(pos);
+    return (rates[lo] as number) + ((rates[hi] as number) - (rates[lo] as number)) * (pos - lo);
+  };
+  return [at(0.025), at(0.975)];
 }

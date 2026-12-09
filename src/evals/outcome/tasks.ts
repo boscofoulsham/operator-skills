@@ -6,9 +6,10 @@ import { z } from "zod";
 import type { OutcomeCheck, OutcomeTask } from "../../types.ts";
 import { EvalError } from "../util.ts";
 
+const kind = z.enum(["quality", "format"]).optional();
 const checkSchema = z.discriminatedUnion("type", [
-  z.object({ type: z.enum(["contains", "icontains", "regex", "not-regex"]), value: z.string().min(1) }),
-  z.object({ type: z.literal("max-words"), value: z.number().int().positive() }),
+  z.object({ type: z.enum(["contains", "icontains", "regex", "not-regex"]), value: z.string().min(1), kind }),
+  z.object({ type: z.literal("max-words"), value: z.number().int().positive(), kind }),
 ]);
 
 const taskSchema = z.object({

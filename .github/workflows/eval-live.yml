@@ -2,6 +2,9 @@
 # Start it by pushing a branch named eval-run/<anything>, or with workflow_dispatch.
 # Needs the ANTHROPIC_API_KEY repository secret: without it the job fails and commits nothing.
 # The commit message carries [skip ci] and pushes made with the job token do not start workflows.
+# SECURITY: this workflow gives contents:write and the ANTHROPIC_API_KEY secret to the code on any branch
+# pushed as eval-run/**. That is acceptable only while every person who can push to this repository is
+# trusted. Do not enable it where untrusted contributors can push branches.
 name: Eval live run
 
 on:
@@ -27,8 +30,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
       - name: Require the API key
@@ -39,7 +42,7 @@ jobs:
             echo "::error::ANTHROPIC_API_KEY is not set, so nothing was run and nothing will be committed."
             exit 1
           fi
-      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm ci --ignore-scripts
       - name: Run evals (API mode)
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

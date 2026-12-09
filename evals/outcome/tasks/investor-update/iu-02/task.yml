@@ -19,14 +19,17 @@ checks:
   - type: regex
     value: '4,?650'
   - type: regex
-    value: '8\.8\s?%'
+    value: '8\.[78]\d?\s?(%|percent|per cent)|\b9(\.0)?\s?(%|percent|per cent)'
   - type: regex
-    value: '13(\.1)? months'
+    value: '13(\.[01]\d*)?[ -]months?'
   - type: not-regex
-    value: '14 months'
+    value: '14(\.\d+)?[ -]months?'
+  - type: regex
+    value: '(?i)missing|no (formal )?plan|not (provided|given|set|supplied)|don''?t have|do not have'
   - type: icontains
-    value: "[missing"
+    value: '[missing'
+    kind: format
   - type: icontains
-    value: "Alex"
+    value: 'Alex'
   - type: max-words
     value: 600

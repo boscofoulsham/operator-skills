@@ -1,5 +1,5 @@
 # Deterministic eval suite (no API key, no model) plus an optional judged trigger run on main.
-# The score badge is published by boscofoulsham/markscheme@v1 from markscheme.yml.
+# The score badge is published by boscofoulsham/markscheme@3bee0e8ff8d138273ed8c60c26d0f1e9cc7aa52b # v1 from markscheme.yml.
 name: Evals
 
 on:
@@ -18,15 +18,15 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
       # The suite runs this repo's own CLI, so the repo's dependencies (yaml, zod) are needed.
-      - run: npm ci --ignore-scripts --no-audit --no-fund
-      - uses: boscofoulsham/markscheme@v1
+      - run: npm ci --ignore-scripts
+      - uses: boscofoulsham/markscheme@3bee0e8ff8d138273ed8c60c26d0f1e9cc7aa52b # v1
         with:
           config: markscheme.yml
 
@@ -37,14 +37,14 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
-      - run: npm ci --ignore-scripts --no-audit --no-fund
-      - uses: boscofoulsham/markscheme@v1
+      - run: npm ci --ignore-scripts
+      - uses: boscofoulsham/markscheme@3bee0e8ff8d138273ed8c60c26d0f1e9cc7aa52b # v1
         with:
           config: markscheme.yml
           publish-badge: "true"
@@ -55,10 +55,10 @@ jobs:
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
       - name: Check for the API key
@@ -73,7 +73,7 @@ jobs:
             echo "Skipped (no ANTHROPIC_API_KEY). A skipped run is not a pass." >> "$GITHUB_STEP_SUMMARY"
           fi
       - if: steps.key.outputs.present == 'true'
-        run: npm ci --ignore-scripts --no-audit --no-fund
+        run: npm ci --ignore-scripts
       - name: Trigger eval
         if: steps.key.outputs.present == 'true'
         env:
@@ -82,7 +82,7 @@ jobs:
           mkdir -p .eval-out
           node src/cli.ts evals trigger run --skills skills --cases evals/trigger/cases.yml --model claude-haiku-5-5 \
             --out ".eval-out/trigger-$(date -u +%F)-claude-haiku-5-5.json" | tee -a "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: steps.key.outputs.present == 'true'
         with:
           name: trigger-run

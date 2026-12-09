@@ -5,10 +5,13 @@ import { z } from "zod";
 import { loadSkills } from "../../skill/parse.ts";
 import type { Condition, DimensionVerdict, OutcomeTask, ParsedSkill } from "../../types.ts";
 import { type ModelClient, mapConcurrent } from "../anthropic.ts";
-import { EvalError, parseJsonLines, seededShuffle, sha256 } from "../util.ts";
+import { conditionSchema, runMetaShape, verdictSchema } from "../schemas.ts";
+import { skillFolderSha256 } from "../skillhash.ts";
+import { EvalError, parseJsonLines, seededShuffle } from "../util.ts";
+import { findLeaks, leakLine, leakTermsFor } from "./leaks.ts";
 import { buildGenPrompt, buildJudgePacket, buildSkillContext } from "./prompts.ts";
 import { runAllChecks, validateVerdicts } from "./score.ts";
-import type { BlindKey, OutcomeOutput, OutcomeRunFile, OutcomeRunMeta } from "./types.ts";
+import type { BlindKey, LeakRecord, LeakTerms, OutcomeOutput, OutcomeRunFile, OutcomeRunMeta } from "./types.ts";
 
 const CONDITIONS: Condition[] = ["with-skill", "without-skill"];
 
@@ -28,18 +31,36 @@ export interface OutcomeManifest {
   seed: number;
   runs: number;
   tasks: Array<{ id: string; skill: string }>;
-  /** sha256 of each skill's context block, to detect edits between prepare and score. */
+  /** sha256 of each measured skill's folder (sorted paths and bytes) at prepare time. */
   skillSha256: Record<string, string>;
+  /** Names the blinding-leak detector looks for. Absent in work folders made by older versions. */
+  leakTerms?: LeakTerms;
+}
+
+/** Keeps the tasks of the named skills. An empty or missing filter keeps everything; an unknown name is an error. */
+export function selectSkills(tasks: readonly OutcomeTask[], names: readonly string[] | undefined): OutcomeTask[] {
+  if (!names || names.length === 0) return [...tasks];
+  const known = new Set(tasks.map((t) => t.skill));
+  const unknown = names.filter((n) => !known.has(n));
+  if (unknown.length > 0) throw new EvalError(`--skill ${unknown.join(", ")}: no tasks for that skill (skills with tasks: ${[...known].join(", ")})`);
+  return tasks.filter((t) => names.includes(t.skill));
+}
+
+/** Folder hash of every skill that has a task. */
+function measuredSkillHashes(tasks: readonly OutcomeTask[], skills: Map<string, ParsedSkill>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const t of tasks) out[t.skill] = skillFolderSha256(skillFor(t, skills).dir);
+  return out;
 }
 
 const genDir = (work: string, taskId: string, run: number) => join(work, "gen", taskId, String(run));
 
 export function prepareOutcome(o: { tasks: readonly OutcomeTask[]; skills: Map<string, ParsedSkill>; runs: number; seed: number; outDir: string }): OutcomeManifest {
   if (!Number.isInteger(o.runs) || o.runs < 1) throw new EvalError("--runs must be a whole number of 1 or more");
-  const skillSha256: Record<string, string> = {};
+  const skillSha256 = measuredSkillHashes(o.tasks, o.skills);
   for (const t of o.tasks) {
     const skill = skillFor(t, o.skills);
-    skillSha256[t.skill] = sha256(buildSkillContext(skill));
+    buildSkillContext(skill); // fails early if SKILL.md is unreadable
     for (let run = 1; run <= o.runs; run++) {
       const dir = genDir(o.outDir, t.id, run);
       mkdirSync(dir, { recursive: true });
@@ -47,7 +68,7 @@ export function prepareOutcome(o: { tasks: readonly OutcomeTask[]; skills: Map<s
       writeFileSync(join(dir, "without-skill.md"), buildGenPrompt(t, null));
     }
   }
-  const manifest: OutcomeManifest = { seed: o.seed, runs: o.runs, tasks: o.tasks.map((t) => ({ id: t.id, skill: t.skill })), skillSha256 };
+  const manifest: OutcomeManifest = { seed: o.seed, runs: o.runs, tasks: o.tasks.map((t) => ({ id: t.id, skill: t.skill })), skillSha256, leakTerms: leakTermsFor(o.skills.values()) };
   writeFileSync(join(o.outDir, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
   return manifest;
 }
@@ -87,8 +108,14 @@ export function readOutputs(work: string, manifest: OutcomeManifest): OutcomeOut
   return out;
 }
 
+/** Leak terms for a work folder: the recorded ones, or just the measured skills' names for older folders. */
+function leakTermsOf(manifest: OutcomeManifest): LeakTerms {
+  return manifest.leakTerms ?? { skillNames: [...new Set(manifest.tasks.map((t) => t.skill))], scriptNames: [] };
+}
+
 export interface BlindResult {
   key: BlindKey[];
+  leaks: LeakRecord[];
   packets: Array<{ taskId: string; run: number; text: string }>;
   warnings: string[];
 }
@@ -97,8 +124,6 @@ export function blindPackets(tasks: readonly OutcomeTask[], outputs: readonly Ou
   const taskMap = new Map(tasks.map((t) => [t.id, t]));
   const pairs = manifest.tasks.flatMap((t) => Array.from({ length: manifest.runs }, (_, i) => ({ taskId: t.id, run: i + 1 })));
   const key = assignBlinding(pairs, seed);
-  const warnings: string[] = [];
-  const names = [...new Set(manifest.tasks.map((t) => t.skill))];
   const packets = key.map((k) => {
     const task = taskMap.get(k.taskId);
     if (!task) throw new EvalError(`task ${k.taskId} from the manifest was not found in the tasks folder`);
@@ -106,11 +131,11 @@ export function blindPackets(tasks: readonly OutcomeTask[], outputs: readonly Ou
     const A = get(k.A);
     const B = get(k.A === "with-skill" ? "without-skill" : "with-skill");
     const text = buildJudgePacket(task, k.run, A, B);
-    // A response that names the skill would unblind itself. Report it rather than silently editing the output.
-    for (const n of names) if (text.includes(n)) warnings.push(`packet ${k.taskId}/${k.run} mentions "${n}", which may reveal the condition to the judge`);
     return { taskId: k.taskId, run: k.run, text };
   });
-  return { key, packets, warnings };
+  // A response that names the skill, quotes SKILL.md or a script would unblind itself. Report it; never edit the output.
+  const leaks = findLeaks(outputs.filter((o) => taskMap.has(o.taskId)), leakTermsOf(manifest));
+  return { key, leaks, packets, warnings: leaks.map((l) => `output ${leakLine(l)} (may reveal the condition to the judge)`) };
 }
 
 export function writeBlind(work: string, r: BlindResult): void {
@@ -121,9 +146,9 @@ export function writeBlind(work: string, r: BlindResult): void {
   writeFileSync(join(work, "key.json"), JSON.stringify(r.key, null, 2) + "\n");
 }
 
-export function readKey(work: string): BlindKey[] {
+function readKey(work: string): BlindKey[] {
   try {
-    return z.array(z.object({ taskId: z.string(), run: z.number().int(), A: z.enum(["with-skill", "without-skill"]) })).parse(JSON.parse(readFileSync(join(work, "key.json"), "utf8")));
+    return z.array(z.object({ taskId: z.string(), run: z.number().int(), A: conditionSchema })).parse(JSON.parse(readFileSync(join(work, "key.json"), "utf8")));
   } catch {
     throw new EvalError(`no valid key.json in ${work}; run "outcome blind" first`);
   }
@@ -135,6 +160,8 @@ export interface AssembleInput {
   outputs: OutcomeOutput[];
   key: BlindKey[];
   verdicts: DimensionVerdict[];
+  skillSha256: Record<string, string>;
+  leaks: LeakRecord[];
 }
 
 export function assembleRunFile(i: AssembleInput): OutcomeRunFile {
@@ -146,6 +173,8 @@ export function assembleRunFile(i: AssembleInput): OutcomeRunFile {
     key: i.key,
     verdicts: i.verdicts,
     checks: runAllChecks(i.tasks, i.outputs),
+    skillSha256: Object.fromEntries(Object.entries(i.skillSha256).filter(([k]) => i.tasks.some((t) => used.has(t.id) && t.skill === k))),
+    leaks: i.leaks,
   };
 }
 
@@ -155,18 +184,9 @@ export function scoreOutcome(o: { work: string; tasks: readonly OutcomeTask[]; v
   const key = readKey(o.work);
   const outputs = readOutputs(o.work, manifest);
   const verdicts = validateVerdicts(o.verdictsText, o.verdictsLabel, o.tasks.filter((t) => manifest.tasks.some((m) => m.id === t.id)), key);
-  return assembleRunFile({ meta: { ...o.meta, runs: manifest.runs }, tasks: o.tasks, outputs, key, verdicts });
+  const leaks = findLeaks(outputs, leakTermsOf(manifest));
+  return assembleRunFile({ meta: { ...o.meta, runs: manifest.runs }, tasks: o.tasks, outputs, key, verdicts, skillSha256: manifest.skillSha256, leaks });
 }
-
-const verdictsLine = z.strictObject({
-  taskId: z.string(),
-  run: z.number().int(),
-  dimension: z.string(),
-  winner: z.enum(["A", "B", "tie"]),
-  passA: z.boolean(),
-  passB: z.boolean(),
-  rationale: z.string().optional(),
-});
 
 /** End to end through the API: generate both conditions, blind, judge, assemble. Any failed call fails the run. */
 export async function runOutcomeApi(o: {
@@ -188,24 +208,26 @@ export async function runOutcomeApi(o: {
     const text = await o.client.complete({ model: o.genModel, user: prompt, maxTokens: 16000 });
     return { taskId: j.task.id, run: j.run, condition: j.condition, text };
   });
-  const manifest: OutcomeManifest = { seed: o.seed, runs: o.runs, tasks: o.tasks.map((t) => ({ id: t.id, skill: t.skill })), skillSha256: {} };
+  const manifest: OutcomeManifest = { seed: o.seed, runs: o.runs, tasks: o.tasks.map((t) => ({ id: t.id, skill: t.skill })), skillSha256: {}, leakTerms: leakTermsFor(o.skills.values()) };
   const blind = blindPackets(o.tasks, outputs, manifest, o.seed);
   const judged = await mapConcurrent(blind.packets, o.concurrency, async (p) => {
     const text = await o.client.complete({ model: o.judgeModel, user: p.text, maxTokens: 8000 });
-    return parseJsonLines(text, verdictsLine, `judge ${p.taskId}/${p.run}`) as DimensionVerdict[];
+    return parseJsonLines(text, verdictSchema, `judge ${p.taskId}/${p.run}`) as DimensionVerdict[];
   });
   const verdicts = validateVerdicts(judged.flat().map((v) => JSON.stringify(v)).join("\n"), "judge output", o.tasks, blind.key);
   const usage = o.client.usage();
-  return assembleRunFile({ meta: { ...o.meta, runs: o.runs, usage }, tasks: o.tasks, outputs, key: blind.key, verdicts });
+  return assembleRunFile({ meta: { ...o.meta, runs: o.runs, usage }, tasks: o.tasks, outputs, key: blind.key, verdicts, skillSha256: measuredSkillHashes(o.tasks, o.skills), leaks: blind.leaks });
 }
 
 const runSchema = z.object({
-  meta: z.object({ date: z.string(), model: z.string(), method: z.string(), seed: z.number(), notes: z.string().optional(), judgeModel: z.string(), runs: z.number().int().positive(), usage: z.object({ calls: z.number(), inputTokens: z.number(), outputTokens: z.number() }).optional() }),
+  meta: z.object({ ...runMetaShape, judgeModel: z.string(), runs: z.number().int().positive() }),
   tasks: z.array(z.object({ id: z.string(), skill: z.string(), dimensions: z.array(z.string()) })),
-  outputs: z.array(z.object({ taskId: z.string(), run: z.number(), condition: z.enum(["with-skill", "without-skill"]), text: z.string() })),
-  key: z.array(z.object({ taskId: z.string(), run: z.number(), A: z.enum(["with-skill", "without-skill"]) })),
-  verdicts: z.array(verdictsLine),
-  checks: z.array(z.object({ taskId: z.string(), run: z.number(), condition: z.enum(["with-skill", "without-skill"]), index: z.number(), type: z.string(), value: z.union([z.string(), z.number()]), pass: z.boolean() })),
+  outputs: z.array(z.object({ taskId: z.string(), run: z.number(), condition: conditionSchema, text: z.string() })),
+  key: z.array(z.object({ taskId: z.string(), run: z.number(), A: conditionSchema })),
+  verdicts: z.array(verdictSchema),
+  checks: z.array(z.object({ taskId: z.string(), run: z.number(), condition: conditionSchema, index: z.number(), type: z.string(), value: z.union([z.string(), z.number()]), kind: z.enum(["quality", "format"]).optional(), pass: z.boolean() })),
+  skillSha256: z.record(z.string(), z.string()).optional(),
+  leaks: z.array(z.object({ taskId: z.string(), run: z.number(), condition: conditionSchema, reasons: z.array(z.string()) })).optional(),
 });
 
 export function readOutcomeRunFile(path: string): OutcomeRunFile {

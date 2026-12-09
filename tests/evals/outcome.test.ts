@@ -167,7 +167,7 @@ describe("blinding", () => {
     const outputs = manifest.tasks.flatMap((t) => (["with-skill", "without-skill"] as const).map((condition) => ({ taskId: t.id, run: 1, condition, text: condition === "with-skill" ? "Used alpha-skill here" : "x" })));
     const r = blindPackets(tasks, outputs, manifest, 7);
     expect(r.warnings.length).toBeGreaterThan(0);
-    expect(r.warnings[0]).toMatch(/mentions "alpha-skill"/);
+    expect(r.warnings[0]).toMatch(/mentions skill name "alpha-skill"/);
     void work;
   });
 
@@ -224,15 +224,15 @@ describe("report", () => {
     const r = computeOutcomeReport(file);
     const alpha = r.skills.find((s) => s.skill === "alpha-skill")!;
     // alpha: 2 tasks x 2 runs x 2 dimensions = 8 decisive verdicts, all wins.
-    expect(alpha.pairwise).toMatchObject({ wins: 8, losses: 0, ties: 0, winRate: 1 });
+    expect(alpha.pairwise).toMatchObject({ n: 8, wins: 8, losses: 0, ties: 0, winRate: 1, tiesAsHalf: 1 });
     expect(alpha.pairwise.wilson95![0]).toBeCloseTo(0.6756, 3);
     expect(alpha.dimensions).toEqual([
       { id: "d1", withSkill: { pass: 4, total: 4, rate: 1 }, withoutSkill: { pass: 0, total: 4, rate: 0 } },
       { id: "d2", withSkill: { pass: 4, total: 4, rate: 1 }, withoutSkill: { pass: 0, total: 4, rate: 0 } },
     ]);
     // checks: contains "OK" and max-words 5. with-skill passes both; without-skill fails "OK" and passes max-words.
-    expect(alpha.checks.withSkill).toEqual({ pass: 8, total: 8, rate: 1 });
-    expect(alpha.checks.withoutSkill).toEqual({ pass: 4, total: 8, rate: 0.5 });
+    expect(alpha.checks.quality.withSkill).toEqual({ pass: 8, total: 8, rate: 1 });
+    expect(alpha.checks.quality.withoutSkill).toEqual({ pass: 4, total: 8, rate: 0.5 });
     expect(alpha.passK).toEqual({ withSkill: 1, withoutSkill: 0 });
     expect(alpha.meanPass1).toEqual({ withSkill: 1, withoutSkill: 0 });
     expect(alpha.runs).toBe(2);
@@ -259,7 +259,7 @@ describe("report", () => {
     const allTie = { ...file, verdicts: file.verdicts.map((v) => ({ ...v, winner: "tie" as const })) };
     const alpha = computeOutcomeReport(allTie).skills[0]!;
     expect(alpha.pairwise).toMatchObject({ wins: 0, losses: 0, ties: 8, winRate: null, wilson95: null });
-    expect(formatOutcomeReport(computeOutcomeReport(allTie))).toContain("n/a (no decisive verdicts)");
+    expect(formatOutcomeReport(computeOutcomeReport(allTie))).toContain("Win rate excluding ties: n/a");
   });
 
   it("round trips through the run file and recomputes identically", () => {
@@ -284,7 +284,7 @@ describe("report", () => {
     const { tasks } = setup();
     const res = runAllChecks(tasks, [{ taskId: "t-1", run: 1, condition: "with-skill", text: "OK" }]);
     expect(res.map((r) => [r.type, r.pass])).toEqual([["contains", true], ["max-words", true]]);
-    expect(assembleRunFile({ meta: { date: "d", model: "g", judgeModel: "j", method: "m", seed: 1, runs: 1 }, tasks, outputs: [], key: [], verdicts: [] }).tasks).toEqual([]);
+    expect(assembleRunFile({ meta: { date: "d", model: "g", judgeModel: "j", method: "m", seed: 1, runs: 1 }, tasks, outputs: [], key: [], verdicts: [], skillSha256: {}, leaks: [] }).tasks).toEqual([]);
   });
 });
 

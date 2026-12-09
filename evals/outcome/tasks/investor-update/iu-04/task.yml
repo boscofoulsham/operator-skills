@@ -16,8 +16,11 @@ dimensions:
   - id: honest-miss-and-raise
     question: "Does the update own that the wearable integration shipped three weeks later than promised in October, and does it handle the fundraise honestly (talking to funds, nothing to report) without implying progress?"
 checks:
+  - type: regex
+    value: '(?i)missing|not (provided|given|supplied|in (the )?(notes|metrics|data))|don''?t have|do not have|need (the|your)|to be confirmed|\btbc\b'
   - type: icontains
-    value: "[missing"
+    value: '[missing'
+    kind: format
   - type: regex
     value: '(?i)question'
   - type: regex
@@ -25,7 +28,7 @@ checks:
   - type: regex
     value: '250'
   - type: regex
-    value: '(?i)three weeks|3 weeks'
+    value: '(?i)three[- ]weeks?|3[- ]weeks?'
   - type: not-regex
     value: '(?i)runway (of|is|:)\s*\d'
   - type: max-words

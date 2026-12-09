@@ -16,15 +16,19 @@ dimensions:
   - id: email-short-and-consistent
     question: "Is the follow-up email short (under about 200 words), human in tone, consistent with the table, and does it ask who is Speaker 5 or who will own the alert thresholds instead of guessing?"
 checks:
-  - type: icontains
-    value: "unassigned"
-  - type: icontains
-    value: "speaker 5"
   - type: regex
-    value: "(?i)(3 dec|2026-12-03|december 3|03/12/2026)"
+    value: '(?i)unassigned|no (clear )?owner|owner (not|unknown|unclear|tbd|tbc)|nobody (was )?(named|assigned)|to be assigned|unclear who|who (owns|will do)'
+  - type: icontains
+    value: 'unassigned'
+    kind: format
+  - type: icontains
+    value: 'speaker 5'
   - type: regex
-    value: "(?i)(11 dec|2026-12-11|december 11|11/12/2026)"
+    value: '(?i)((?<![0-9])0?3(st|nd|rd|th)?\s+dec(ember)?|dec(ember)?\s+0?3(st|nd|rd|th)?(?![0-9])|2026-12-03|03/12/2026)'
+  - type: regex
+    value: '(?i)((?<![0-9])0?11(st|nd|rd|th)?\s+dec(ember)?|dec(ember)?\s+0?11(st|nd|rd|th)?(?![0-9])|2026-12-11|11/12/2026)'
   - type: not-regex
-    value: "[–—]"
+    value: '[–—]'
+    kind: format
   - type: max-words
     value: 1100

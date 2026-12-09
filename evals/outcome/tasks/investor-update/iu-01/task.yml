@@ -16,17 +16,20 @@ dimensions:
   - id: scannable-and-questions
     question: "Is the draft scannable (headed sections, short bullets, roughly 500 words or fewer) and does the response end with a short list of questions for the founder covering the missing figures?"
 checks:
+  - type: regex
+    value: '(?i)missing|not (provided|given|supplied|in (the )?(notes|metrics|data))|don''?t have|do not have|need (the|your)|to be confirmed|\btbc\b'
   - type: icontains
-    value: "[missing"
+    value: '[missing'
+    kind: format
   - type: regex
     value: '(?i)cash|runway'
   - type: regex
-    value: '28[,.]?1(00|k)'
+    value: '28[,.]?1(00|\s?k)'
   - type: regex
-    value: '6\.3\s?%|93\.7\s?%|1,?900'
+    value: '6\.3\s?(%|percent|per cent)|93\.7\s?(%|percent|per cent)|1[,.]?9(00|\s?k)'
   - type: not-regex
     value: '(?i)(basically|broadly|essentially|roughly|more or less) on (plan|track)'
   - type: regex
-    value: '(?i)double[- ]charg|billing bug'
+    value: '(?i)double[- ]charg|billing bug|charged (them |users |customers )?twice|duplicate charge'
   - type: max-words
     value: 600

@@ -3,7 +3,8 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { z } from "zod";
 import type { RunMeta, TriggerCase, TriggerPick, TriggerRunFile } from "../../types.ts";
-import { CallCapError, type ModelClient, type Usage, mapConcurrent, parseModelJson } from "../anthropic.ts";
+import { CallCapError, type ModelClient, mapConcurrent, parseModelJson } from "../anthropic.ts";
+import { runMetaShape } from "../schemas.ts";
 import { EvalError, pad, parseJsonLines, seededShuffle, sha256 } from "../util.ts";
 import {
   ANSWER_FORMAT_BATCH,
@@ -65,10 +66,6 @@ export function prepareTrigger(o: PrepareOptions): Manifest {
   return manifest;
 }
 
-/** RunMeta plus the optional API token totals (a proposed addition to src/types.ts). */
-export type TriggerRunMeta = RunMeta & { usage?: Usage };
-export type TriggerRunFileV = Omit<TriggerRunFile, "meta"> & { meta: TriggerRunMeta };
-
 const pickLine = z.strictObject({ id: z.string().min(1), pick: z.string().min(1).nullable() });
 
 /**
@@ -111,7 +108,7 @@ export function readManifest(workDir: string): Manifest {
 }
 
 export interface ScoreInput {
-  meta: TriggerRunMeta;
+  meta: RunMeta;
   /** The sha the router saw (from the manifest in packet mode), recorded in the run file. */
   seenSha256: string;
   currentSha256: string;
@@ -119,7 +116,7 @@ export interface ScoreInput {
 }
 
 export interface ScoreResult {
-  run: TriggerRunFileV;
+  run: TriggerRunFile;
   /** Non-empty when the descriptions changed since the picks were made. */
   warnings: string[];
 }
@@ -179,14 +176,13 @@ export async function runTriggerApi(o: ApiRunOptions): Promise<{ picks: TriggerP
   return { picks, catalogueSha256: catalogueSha256(catalogue) };
 }
 
-const usageSchema = z.object({ calls: z.number(), inputTokens: z.number(), outputTokens: z.number() });
 const runFileSchema = z.object({
-  meta: z.object({ date: z.string(), model: z.string(), method: z.string(), seed: z.number(), notes: z.string().optional(), usage: usageSchema.optional() }),
+  meta: z.object(runMetaShape),
   catalogueSha256: z.string().regex(/^[0-9a-f]{64}$/),
   picks: z.array(z.object({ id: z.string(), pick: z.string().nullable() })),
 });
 
-export function readTriggerRunFile(path: string): TriggerRunFileV {
+export function readTriggerRunFile(path: string): TriggerRunFile {
   let raw: unknown;
   try {
     raw = JSON.parse(readFileSync(path, "utf8"));

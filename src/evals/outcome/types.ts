@@ -6,8 +6,21 @@ export interface OutcomeRunMeta extends RunMeta {
   judgeModel: string;
   /** Runs per task per condition (k). */
   runs: number;
-  /** API token totals for the run (spend guard). Absent for packet-mode runs. */
-  usage?: { calls: number; inputTokens: number; outputTokens: number };
+}
+
+/** Names that must not appear in a response because they would reveal the with-skill condition. */
+export interface LeakTerms {
+  skillNames: string[];
+  /** Script file names (basenames) from the skills' scripts/ folders. */
+  scriptNames: string[];
+}
+
+/** One output that could reveal its condition to the judge. */
+export interface LeakRecord {
+  taskId: string;
+  run: number;
+  condition: Condition;
+  reasons: string[];
 }
 
 /** Which condition was shown as A for one blinded pair. B is the other. */
@@ -33,6 +46,8 @@ export interface CheckResult {
   index: number;
   type: string;
   value: string | number;
+  /** Absent in older run files, where it means quality. */
+  kind?: "quality" | "format";
   pass: boolean;
 }
 
@@ -44,6 +59,10 @@ export interface OutcomeRunFile {
   key: BlindKey[];
   verdicts: DimensionVerdict[];
   checks: CheckResult[];
+  /** sha256 of each measured skill's folder when the outputs were made. Absent in older run files: unknown, which the freshness gate treats as stale. */
+  skillSha256?: Record<string, string>;
+  /** Outputs that could reveal their condition. Absent in older run files: unknown, which is different from none. */
+  leaks?: LeakRecord[];
 }
 
 export interface Rate {
@@ -58,28 +77,45 @@ export interface ConditionPair<T> {
   withoutSkill: T;
 }
 
+export interface TaskTally {
+  taskId: string;
+  wins: number;
+  losses: number;
+  ties: number;
+}
+
 export interface OutcomeSkillReport {
   skill: string;
   tasks: number;
   runs: number;
-  /** Counted per (task, run, dimension) verdict. Ties are reported separately and excluded from the win rate. */
+  /** Counted per (task, run, dimension) verdict, with-skill against without-skill. */
   pairwise: {
+    /** wins + losses + ties. */
+    n: number;
     wins: number;
     losses: number;
     ties: number;
-    /** wins / (wins + losses), or null if there were no decisive verdicts. */
+    /** Tie-excluded win rate: wins / (wins + losses), or null if there were no decisive verdicts. */
     winRate: number | null;
-    /** Wilson 95% interval for winRate, or null. Verdicts within a task are not independent, so treat it as optimistic. */
+    /** Ties as half a win: (wins + ties / 2) / n, or null if n is 0. */
+    tiesAsHalf: number | null;
+    /** Wilson 95% interval for winRate, treating the decisive verdicts as independent (they are not, so it is optimistic). */
     wilson95: [number, number] | null;
+    /** Task-clustered bootstrap 95% interval for winRate: tasks resampled with replacement. Null if no resample had a decisive verdict. */
+    bootstrap95: [number, number] | null;
+    /** Decisive wins and losses per task, so a reader can see whether the uplift rests on one task. */
+    perTask: TaskTally[];
   };
   /** Pass rate per rubric dimension id, pooled over tasks and runs. */
   dimensions: Array<{ id: string } & ConditionPair<Rate>>;
-  /** Deterministic check pass rate pooled over tasks, runs and checks. */
-  checks: ConditionPair<Rate>;
-  /** Fraction of tasks where every dimension and every check passed in all k runs. */
+  /** Deterministic check pass rates pooled over tasks, runs and checks, split by what the check measures. */
+  checks: { quality: ConditionPair<Rate>; format: ConditionPair<Rate> };
+  /** Fraction of tasks where every dimension and every quality check passed in all k runs. Format checks are left out. */
   passK: ConditionPair<number | null>;
-  /** Mean over all (task, run) attempts of "passed every dimension and every check". */
+  /** Mean over all (task, run) attempts of "passed every dimension and every quality check". */
   meanPass1: ConditionPair<number | null>;
+  /** Outputs that could reveal their condition, per condition, or null when the run file has no leak data. */
+  leaks: { total: number; withSkill: number; withoutSkill: number; records: LeakRecord[] } | null;
 }
 
 export interface OutcomeReport {

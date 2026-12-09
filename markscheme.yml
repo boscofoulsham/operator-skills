@@ -2,8 +2,8 @@
 # No API key and no model: every case runs a real repo command through evals/markscheme-agent.ts,
 # which prints the verdict. See evals/README.md ("The markscheme CI suite").
 #
-# The trigger and outcome cases read the latest evals/runs/*.json. Until those files are committed they
-# fail with "NO RUN FILE", which is correct: a check that did not run is never a pass.
+# The trigger and outcome cases read the committed evals/runs/*.json and check that each file still matches
+# the current skills. A missing file ("NO RUN FILE") or a stale one fails: a check that did not run is never a pass.
 version: 1
 name: operator-skills
 threshold: 0.9
@@ -165,38 +165,70 @@ cases:
     assert:
       - type: contains
         value: "RESULT: PASS"
-  # Trigger eval, from the latest committed run file: every F1 at least 0.8.
-  - id: trigger-macro-f1
-    input: trigger-report macro
+  # Trigger eval: for each model, its latest committed run file. Every F1 at least 0.8. The report is run with
+  # --skills skills, so a run file measured on other descriptions fails ("re-run needed").
+  - id: trigger-claude-haiku-5-5-macro-f1
+    input: trigger-report claude-haiku-5-5 macro
     assert:
       - type: contains
         value: "RESULT: PASS"
-  - id: trigger-f1-founder-outreach
-    input: trigger-report founder-outreach
+  - id: trigger-claude-haiku-5-5-f1-founder-outreach
+    input: trigger-report claude-haiku-5-5 founder-outreach
     assert:
       - type: contains
         value: "RESULT: PASS"
-  - id: trigger-f1-investor-update
-    input: trigger-report investor-update
+  - id: trigger-claude-haiku-5-5-f1-investor-update
+    input: trigger-report claude-haiku-5-5 investor-update
     assert:
       - type: contains
         value: "RESULT: PASS"
-  - id: trigger-f1-meeting-to-actions
-    input: trigger-report meeting-to-actions
+  - id: trigger-claude-haiku-5-5-f1-meeting-to-actions
+    input: trigger-report claude-haiku-5-5 meeting-to-actions
     assert:
       - type: contains
         value: "RESULT: PASS"
-  - id: trigger-f1-research-brief
-    input: trigger-report research-brief
+  - id: trigger-claude-haiku-5-5-f1-research-brief
+    input: trigger-report claude-haiku-5-5 research-brief
     assert:
       - type: contains
         value: "RESULT: PASS"
-  - id: trigger-f1-weekly-metrics-review
-    input: trigger-report weekly-metrics-review
+  - id: trigger-claude-haiku-5-5-f1-weekly-metrics-review
+    input: trigger-report claude-haiku-5-5 weekly-metrics-review
     assert:
       - type: contains
         value: "RESULT: PASS"
-  # Outcome eval, from the latest committed run file: with-skill beats without-skill (win rate above 0.5).
+  - id: trigger-claude-sonnet-5-5-macro-f1
+    input: trigger-report claude-sonnet-5-5 macro
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: trigger-claude-sonnet-5-5-f1-founder-outreach
+    input: trigger-report claude-sonnet-5-5 founder-outreach
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: trigger-claude-sonnet-5-5-f1-investor-update
+    input: trigger-report claude-sonnet-5-5 investor-update
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: trigger-claude-sonnet-5-5-f1-meeting-to-actions
+    input: trigger-report claude-sonnet-5-5 meeting-to-actions
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: trigger-claude-sonnet-5-5-f1-research-brief
+    input: trigger-report claude-sonnet-5-5 research-brief
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: trigger-claude-sonnet-5-5-f1-weekly-metrics-review
+    input: trigger-report claude-sonnet-5-5 weekly-metrics-review
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  # Outcome eval: the newest run file that measured the skill. The Wilson 95% lower bound of the with-skill win
+  # rate (ties excluded) must be above 0.5, and the skill folder must match the one that was measured.
   - id: outcome-winrate-investor-update
     input: outcome-report investor-update
     assert:

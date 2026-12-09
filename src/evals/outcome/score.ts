@@ -1,24 +1,15 @@
 // Verdict validation, unblinding, deterministic checks and the OutcomeReport. All pure given the run file.
-import { z } from "zod";
 import type { Condition, DimensionVerdict, OutcomeTask } from "../../types.ts";
+import { verdictSchema } from "../schemas.ts";
 import { EvalError, fmt, parseJsonLines } from "../util.ts";
-import { meanPassAt1, passPowerK, wilsonInterval } from "./stats.ts";
+import { leakLine } from "./leaks.ts";
+import { clusteredBootstrapWinRate, meanPassAt1, passPowerK, wilsonInterval } from "./stats.ts";
 import { runCheck } from "./tasks.ts";
-import type { BlindKey, CheckResult, ConditionPair, OutcomeOutput, OutcomeReport, OutcomeRunFile, OutcomeSkillReport, Rate } from "./types.ts";
-
-const verdictLine = z.strictObject({
-  taskId: z.string().min(1),
-  run: z.number().int().positive(),
-  dimension: z.string().min(1),
-  winner: z.enum(["A", "B", "tie"]),
-  passA: z.boolean(),
-  passB: z.boolean(),
-  rationale: z.string().optional(),
-});
+import type { BlindKey, CheckResult, ConditionPair, OutcomeOutput, OutcomeReport, OutcomeRunFile, OutcomeSkillReport, Rate, TaskTally } from "./types.ts";
 
 /** Parses and validates a verdicts file against the tasks and blinding key: every (task, run, dimension) exactly once, no extras. */
 export function validateVerdicts(text: string, label: string, tasks: readonly OutcomeTask[], key: readonly BlindKey[]): DimensionVerdict[] {
-  const lines = parseJsonLines(text, verdictLine, label);
+  const lines = parseJsonLines(text, verdictSchema, label);
   const dims = new Map(tasks.map((t) => [t.id, new Set(t.dimensions.map((d) => d.id))]));
   const runs = new Set(key.map((k) => `${k.taskId}#${k.run}`));
   const seen = new Set<string>();
@@ -43,10 +34,6 @@ export function validateVerdicts(text: string, label: string, tasks: readonly Ou
   return out;
 }
 
-export function otherCondition(c: Condition): Condition {
-  return c === "with-skill" ? "without-skill" : "with-skill";
-}
-
 /** Maps a blinded verdict to conditions using the key. */
 export function unblind(v: DimensionVerdict, key: readonly BlindKey[]): { withPass: boolean; withoutPass: boolean; winner: Condition | "tie" } {
   const k = key.find((x) => x.taskId === v.taskId && x.run === v.run);
@@ -65,13 +52,29 @@ export function runAllChecks(tasks: readonly OutcomeTask[], outputs: readonly Ou
   for (const o of outputs) {
     const task = tasks.find((t) => t.id === o.taskId);
     if (!task) continue;
-    task.checks.forEach((c, index) => results.push({ taskId: o.taskId, run: o.run, condition: o.condition, index, type: c.type, value: c.value, pass: runCheck(c, o.text) }));
+    task.checks.forEach((c, index) => results.push({ taskId: o.taskId, run: o.run, condition: o.condition, index, type: c.type, value: c.value, kind: c.kind ?? "quality", pass: runCheck(c, o.text) }));
   }
   return results;
 }
 
 function rate(pass: number, total: number): Rate {
   return { pass, total, rate: total === 0 ? null : pass / total };
+}
+
+/** Keeps only the tasks of the named skills, and everything that belongs to them. */
+export function restrictToSkills(f: OutcomeRunFile, skills: readonly string[]): OutcomeRunFile {
+  const ids = new Set(f.tasks.filter((t) => skills.includes(t.skill)).map((t) => t.id));
+  const names = new Set(f.tasks.filter((t) => ids.has(t.id)).map((t) => t.skill));
+  return {
+    ...f,
+    tasks: f.tasks.filter((t) => ids.has(t.id)),
+    outputs: f.outputs.filter((o) => ids.has(o.taskId)),
+    key: f.key.filter((k) => ids.has(k.taskId)),
+    verdicts: f.verdicts.filter((v) => ids.has(v.taskId)),
+    checks: f.checks.filter((c) => ids.has(c.taskId)),
+    ...(f.skillSha256 ? { skillSha256: Object.fromEntries(Object.entries(f.skillSha256).filter(([k]) => names.has(k))) } : {}),
+    ...(f.leaks ? { leaks: f.leaks.filter((l) => ids.has(l.taskId)) } : {}),
+  };
 }
 
 export function computeOutcomeReport(f: OutcomeRunFile): OutcomeReport {
@@ -84,16 +87,25 @@ export function computeOutcomeReport(f: OutcomeRunFile): OutcomeReport {
     let wins = 0;
     let losses = 0;
     let ties = 0;
+    const perTask = new Map<string, TaskTally>(tasks.map((t) => [t.id, { taskId: t.id, wins: 0, losses: 0, ties: 0 }]));
     const dimTally = new Map<string, { w: [number, number]; wo: [number, number] }>();
-    // pass flags per task per condition per run, starting true and cleared by any failed dimension or check
+    // pass flags per task per condition per run, starting true and cleared by any failed dimension or quality check
     const attempt = new Map<string, boolean>();
     const attemptKey = (taskId: string, run: number, c: Condition) => `${taskId}#${run}#${c}`;
     for (const k of f.key.filter((x) => ids.has(x.taskId))) for (const c of ["with-skill", "without-skill"] as const) attempt.set(attemptKey(k.taskId, k.run, c), true);
     for (const v of verdicts) {
       const u = unblind(v, f.key);
-      if (u.winner === "with-skill") wins++;
-      else if (u.winner === "without-skill") losses++;
-      else ties++;
+      const tally = perTask.get(v.taskId) as TaskTally;
+      if (u.winner === "with-skill") {
+        wins++;
+        tally.wins++;
+      } else if (u.winner === "without-skill") {
+        losses++;
+        tally.losses++;
+      } else {
+        ties++;
+        tally.ties++;
+      }
       const d = dimTally.get(v.dimension) ?? { w: [0, 0], wo: [0, 0] };
       d.w[1]++;
       d.wo[1]++;
@@ -103,33 +115,55 @@ export function computeOutcomeReport(f: OutcomeRunFile): OutcomeReport {
       else attempt.set(attemptKey(v.taskId, v.run, "without-skill"), false);
       dimTally.set(v.dimension, d);
     }
-    const chk = { "with-skill": [0, 0], "without-skill": [0, 0] } as Record<Condition, [number, number]>;
+    const chk = {
+      quality: { "with-skill": [0, 0], "without-skill": [0, 0] },
+      format: { "with-skill": [0, 0], "without-skill": [0, 0] },
+    } as Record<"quality" | "format", Record<Condition, [number, number]>>;
     for (const c of f.checks.filter((x) => ids.has(x.taskId))) {
-      chk[c.condition][1]++;
-      if (c.pass) chk[c.condition][0]++;
-      else attempt.set(attemptKey(c.taskId, c.run, c.condition), false);
+      const kind = c.kind ?? "quality";
+      chk[kind][c.condition][1]++;
+      if (c.pass) chk[kind][c.condition][0]++;
+      else if (kind === "quality") attempt.set(attemptKey(c.taskId, c.run, c.condition), false);
     }
     const flagsFor = (c: Condition): boolean[][] =>
       tasks.map((t) => f.key.filter((k) => k.taskId === t.id).map((k) => attempt.get(attemptKey(t.id, k.run, c)) === true));
     const wFlags = flagsFor("with-skill");
     const woFlags = flagsFor("without-skill");
     const decisive = wins + losses;
+    const n = decisive + ties;
+    const taskTallies = tasks.map((t) => perTask.get(t.id) as TaskTally);
     const pair = <T>(withSkill: T, withoutSkill: T): ConditionPair<T> => ({ withSkill, withoutSkill });
+    const checkPair = (k: "quality" | "format") => pair(rate(...chk[k]["with-skill"]), rate(...chk[k]["without-skill"]));
+    const leakRecords = f.leaks?.filter((l) => ids.has(l.taskId));
     skills.push({
       skill,
       tasks: tasks.length,
       runs: f.meta.runs,
-      pairwise: { wins, losses, ties, winRate: decisive === 0 ? null : wins / decisive, wilson95: wilsonInterval(wins, decisive) },
+      pairwise: {
+        n,
+        wins,
+        losses,
+        ties,
+        winRate: decisive === 0 ? null : wins / decisive,
+        tiesAsHalf: n === 0 ? null : (wins + ties / 2) / n,
+        wilson95: wilsonInterval(wins, decisive),
+        bootstrap95: clusteredBootstrapWinRate(taskTallies, f.meta.seed),
+        perTask: taskTallies,
+      },
       dimensions: [...dimTally].sort((a, b) => a[0].localeCompare(b[0])).map(([id, d]) => ({ id, ...pair(rate(d.w[0], d.w[1]), rate(d.wo[0], d.wo[1])) })),
-      checks: pair(rate(...chk["with-skill"]), rate(...chk["without-skill"])),
+      checks: { quality: checkPair("quality"), format: checkPair("format") },
       passK: pair(passPowerK(wFlags), passPowerK(woFlags)),
       meanPass1: pair(meanPassAt1(wFlags), meanPassAt1(woFlags)),
+      leaks: leakRecords
+        ? { total: leakRecords.length, withSkill: leakRecords.filter((l) => l.condition === "with-skill").length, withoutSkill: leakRecords.filter((l) => l.condition === "without-skill").length, records: leakRecords }
+        : null,
     });
   }
   return { skills };
 }
 
 const pct = (r: Rate) => (r.rate === null ? "n/a" : `${r.pass}/${r.total} (${(r.rate * 100).toFixed(0)}%)`);
+const interval = (i: [number, number] | null) => (i === null ? "n/a" : `${fmt(i[0])} to ${fmt(i[1])}`);
 
 export function formatOutcomeReport(r: OutcomeReport, meta?: OutcomeRunFile["meta"]): string {
   const out: string[] = [];
@@ -138,16 +172,27 @@ export function formatOutcomeReport(r: OutcomeReport, meta?: OutcomeRunFile["met
     const p = s.pairwise;
     out.push(`## ${s.skill} (${s.tasks} tasks, ${s.runs} runs each)`, "");
     out.push(
-      `Pairwise, with-skill over without-skill, per dimension verdict: ${p.wins} wins, ${p.losses} losses, ${p.ties} ties. ` +
-        (p.winRate === null ? "Win rate: n/a (no decisive verdicts)." : `Win rate ${fmt(p.winRate)} (Wilson 95% ${fmt(p.wilson95?.[0] ?? null)} to ${fmt(p.wilson95?.[1] ?? null)}).`),
+      `Pairwise, with-skill over without-skill, per dimension verdict: ${p.wins} wins, ${p.losses} losses, ${p.ties} ties out of ${p.n}.`,
+      `- Win rate excluding ties: ${fmt(p.winRate)}. Score with ties as half a win: ${fmt(p.tiesAsHalf)}.`,
+      `- Wilson 95% interval (treats verdicts as independent, which they are not, so it is too narrow): ${interval(p.wilson95)}.`,
+      `- Task-clustered bootstrap 95% interval (tasks resampled with replacement, seed ${meta?.seed ?? "n/a"}, 10,000 resamples): ${interval(p.bootstrap95)}.`,
       "",
     );
-    out.push("| Dimension | With skill | Without skill |", "|---|---|---|");
+    out.push("Decisive verdicts per task (wins / losses / ties):", "", "| Task | Wins | Losses | Ties |", "|---|---|---|---|");
+    for (const t of p.perTask) out.push(`| ${t.taskId} | ${t.wins} | ${t.losses} | ${t.ties} |`);
+    out.push("", "| Dimension | With skill | Without skill |", "|---|---|---|");
     for (const d of s.dimensions) out.push(`| ${d.id} | ${pct(d.withSkill)} | ${pct(d.withoutSkill)} |`);
     out.push("", "| Measure | With skill | Without skill |", "|---|---|---|");
-    out.push(`| Deterministic checks passed | ${pct(s.checks.withSkill)} | ${pct(s.checks.withoutSkill)} |`);
-    out.push(`| pass^${s.runs} (tasks passing everything in all runs) | ${fmt(s.passK.withSkill)} | ${fmt(s.passK.withoutSkill)} |`);
+    out.push(`| Quality checks passed | ${pct(s.checks.quality.withSkill)} | ${pct(s.checks.quality.withoutSkill)} |`);
+    out.push(`| Format checks passed (the skill's own conventions) | ${pct(s.checks.format.withSkill)} | ${pct(s.checks.format.withoutSkill)} |`);
+    out.push(`| pass^${s.runs} (tasks passing every dimension and quality check in all runs) | ${fmt(s.passK.withSkill)} | ${fmt(s.passK.withoutSkill)} |`);
     out.push(`| Mean pass@1 | ${fmt(s.meanPass1.withSkill)} | ${fmt(s.meanPass1.withoutSkill)} |`, "");
+    if (s.leaks === null) out.push("Blinding leaks: unknown (this run file has no leak data; re-run needed).", "");
+    else {
+      out.push(`Blinding leaks: ${s.leaks.total} output(s) could reveal their condition (with-skill ${s.leaks.withSkill}, without-skill ${s.leaks.withoutSkill}).`);
+      for (const l of s.leaks.records) out.push(`- ${leakLine(l)}`);
+      out.push("");
+    }
   }
   return out.join("\n");
 }

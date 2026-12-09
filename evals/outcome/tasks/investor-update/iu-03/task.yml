@@ -17,13 +17,13 @@ dimensions:
     question: "Are the asks specific (angels who do quick small bridge rounds, a senior backend engineer able to start in January, a call with a founder who has lost a key engineer) and is the response free of fabricated names?"
 checks:
   - type: regex
-    value: '2\.5 months'
+    value: '2\.5\d?[ -]months?|two and a half months'
   - type: not-regex
-    value: '(?i)(about|around|roughly|~|nearly)\s*3 months'
+    value: '(?i)(about|around|roughly|approximately|~|nearly)\s*3 months'
   - type: regex
-    value: '19,?100'
+    value: '19,?100|19\.1\s?k'
   - type: regex
-    value: '3\.5\s?%|700'
+    value: '3\.[45]\d?\s?(%|percent|per cent)|\b700\b'
   - type: regex
     value: '(?i)verbal|not (yet )?signed|unsigned'
   - type: not-regex

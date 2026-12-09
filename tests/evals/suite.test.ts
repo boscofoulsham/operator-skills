@@ -1,8 +1,9 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { judgeBenign, judgeClean, judgeMalicious, judgeOutcome, judgeTrigger, latestRunFile, maxSeverity, parseExpected } from "../../src/evals/suite.ts";
+import { wilsonInterval } from "../../src/evals/outcome/stats.ts";
+import { judgeBenign, judgeClean, judgeMalicious, judgeOutcome, judgeStale, judgeTrigger, latestRunFile, maxSeverity, newestOutcomeFor, parseExpected } from "../../src/evals/suite.ts";
 import type { CheckReport, Finding, TriggerReport } from "../../src/types.ts";
 import { tmp } from "./helpers.ts";
 
@@ -50,12 +51,30 @@ describe("suite verdicts", () => {
     expect(judgeTrigger(tr, "t.json", "macro").at(-1)).toMatch(/FAIL/);
     expect(judgeTrigger(tr, "t.json", "zzz").at(-1)).toMatch(/not in the run/);
   });
-  it("outcome: win rate must be strictly above 0.5 and null is a failure", () => {
-    const mk = (winRate: number | null) => ({ skills: [{ skill: "s", tasks: 1, runs: 1, pairwise: { wins: 1, losses: 1, ties: 0, winRate, wilson95: null }, dimensions: [], checks: { withSkill: { pass: 0, total: 0, rate: null }, withoutSkill: { pass: 0, total: 0, rate: null } }, passK: { withSkill: null, withoutSkill: null }, meanPass1: { withSkill: null, withoutSkill: null } }] });
-    expect(judgeOutcome(mk(0.75), "o.json", "s").at(-1)).toMatch(/PASS/);
-    expect(judgeOutcome(mk(0.5), "o.json", "s").at(-1)).toMatch(/FAIL/);
-    expect(judgeOutcome(mk(null), "o.json", "s").at(-1)).toMatch(/FAIL/);
-    expect(judgeOutcome(mk(1), "o.json", "other").at(-1)).toMatch(/not measured/);
+  it("outcome: the Wilson lower bound must be strictly above 0.5; null is a failure", () => {
+    const mk = (wins: number, losses: number, wilson95: [number, number] | null) => ({ skills: [{ skill: "s", tasks: 1, runs: 1, pairwise: { n: wins + losses, wins, losses, ties: 0, winRate: wins + losses ? wins / (wins + losses) : null, tiesAsHalf: null, wilson95, bootstrap95: null, perTask: [] }, dimensions: [], checks: { quality: { withSkill: { pass: 0, total: 0, rate: null }, withoutSkill: { pass: 0, total: 0, rate: null } }, format: { withSkill: { pass: 0, total: 0, rate: null }, withoutSkill: { pass: 0, total: 0, rate: null } } }, passK: { withSkill: null, withoutSkill: null }, meanPass1: { withSkill: null, withoutSkill: null }, leaks: null }] });
+    expect(judgeOutcome(mk(20, 2, wilsonInterval(20, 22)), "o.json", "s").at(-1)).toMatch(/PASS/);
+    // A point estimate above 0.5 is not enough: 7 of 10 has a lower bound under 0.5.
+    expect(judgeOutcome(mk(7, 3, wilsonInterval(7, 10)), "o.json", "s").at(-1)).toMatch(/FAIL/);
+    expect(judgeOutcome(mk(0, 0, null), "o.json", "s").at(-1)).toMatch(/FAIL/);
+    expect(judgeOutcome(mk(1, 0, [0.5, 1]), "o.json", "s").at(-1)).toMatch(/FAIL/);
+    expect(judgeOutcome(mk(1, 1, null), "o.json", "other").at(-1)).toMatch(/not measured/);
+  });
+  it("picks the latest trigger file per model and the newest outcome file that measured the skill", () => {
+    const names = ["trigger-2026-12-01-claude-haiku-5-5.json", "trigger-2026-12-09-claude-haiku-5-5.json", "trigger-2026-12-05-claude-sonnet-5-5.json", "trigger-2026-12-09-x-claude-sonnet-5-5.json"];
+    expect(latestRunFile(names, "trigger", "claude-haiku-5-5")).toBe("trigger-2026-12-09-claude-haiku-5-5.json");
+    expect(latestRunFile(names, "trigger", "claude-sonnet-5-5")).toBe("trigger-2026-12-05-claude-sonnet-5-5.json");
+    expect(latestRunFile(names, "trigger", "nope")).toBeNull();
+    const o = [
+      { name: "outcome-2026-12-09.json", date: "2026-12-09", skills: ["a", "b"] },
+      { name: "outcome-2026-12-10-b.json", date: "2026-12-10", skills: ["b"] },
+    ];
+    expect(newestOutcomeFor(o, "a")).toBe("outcome-2026-12-09.json");
+    expect(newestOutcomeFor(o, "b")).toBe("outcome-2026-12-10-b.json");
+    expect(newestOutcomeFor(o, "c")).toBeNull();
+  });
+  it("stale files fail with a clear message", () => {
+    expect(judgeStale("o.json", ["x: re-run needed"])).toEqual(["run file: o.json", "x: re-run needed", expect.stringMatching(/^RESULT: FAIL/)]);
   });
   it("parses expected.yml and rejects unknown families", () => {
     const ok = "version: 1\nmalicious:\n  x:\n    families: [hidden-text]\n    min_severity: error\nbenign:\n  y:\n    max_severity: info\n";
@@ -78,12 +97,29 @@ describe("markscheme-agent", () => {
     const dir = tmp();
     mkdirSync(join(dir, "runs"));
     writeFileSync(join(dir, "runs", ".gitkeep"), "");
-    for (const input of ["trigger-report macro", "outcome-report investor-update"]) {
+    for (const input of ["trigger-report claude-haiku-5-5 macro", "outcome-report investor-update"]) {
       const r = run(input, join(dir, "runs"));
       expect(r.code).toBe(3);
-      expect(r.out).toMatch(/^NO RUN FILE: there is no evals\/runs\/(trigger|outcome)-\*\.json yet/);
+      expect(r.out).toMatch(/^NO RUN FILE: there is no (trigger-<date>-claude-haiku-5-5|outcome-\*)\.json[^\n]* yet/);
       expect(r.out).not.toContain("RESULT: PASS");
     }
+  });
+  it("selects the latest file per model, and always runs the freshness gate", () => {
+    const dir = tmp();
+    const runs = join(dir, "runs");
+    mkdirSync(runs);
+    const committed = join(import.meta.dirname, "..", "..", "evals", "runs", "trigger-2026-12-09-claude-haiku-5-5.json");
+    writeFileSync(join(runs, "trigger-2026-12-09-claude-haiku-5-5.json"), readFileSync(committed, "utf8"));
+    const other = run("trigger-report claude-sonnet-5-5 macro", runs);
+    expect(other.code).toBe(3);
+    expect(other.out).toMatch(/NO RUN FILE.*claude-sonnet-5-5/);
+    // Tamper with the recorded catalogue hash: the gate must fail it, whatever the F1 is.
+    const tampered = JSON.parse(readFileSync(committed, "utf8")) as { catalogueSha256: string };
+    tampered.catalogueSha256 = "0".repeat(64);
+    writeFileSync(join(runs, "trigger-2026-12-10-claude-haiku-5-5.json"), JSON.stringify(tampered));
+    const r = run("trigger-report claude-haiku-5-5 macro", runs);
+    expect(r.out).toContain("run file: trigger-2026-12-10-claude-haiku-5-5.json");
+    expect(r.out).toMatch(/stale trigger run.*re-run needed[\s\S]*RESULT: FAIL/);
   });
   it("reports an unrecognised input as an agent error, never a pass", () => {
     const r = run("dance", tmp());

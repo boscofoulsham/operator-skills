@@ -125,7 +125,7 @@ describe("evalsCommand", () => {
     const out = join(root, "outcome.json");
     const s = await run(["outcome", "score", "--work", work, "--tasks", tasks, "--verdicts", verdicts, "--gen-model", "g", "--judge-model", "j", "--method", "claude-code-subagent", "--out", out]);
     expect(s.code).toBe(0);
-    expect(s.out).toContain("Win rate 1.000");
+    expect(s.out).toContain("Win rate excluding ties: 1.000");
     const rep = await run(["outcome", "report", "--run", out, "--format", "json"]);
     expect(JSON.parse(rep.out).skills[0].pairwise.wins).toBe(4);
   });

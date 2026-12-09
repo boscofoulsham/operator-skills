@@ -1,5 +1,5 @@
-// Shared contracts for skillcheck. Written by the lead before fan-out; builders import these and
-// report needed changes instead of editing this file.
+// Shared contracts for skillcheck: the parsed-skill model, lint and scan findings, and the trigger and
+// outcome eval types.
 
 /** One file inside a skill folder, path relative to the skill folder with forward slashes. */
 export interface SkillFile {
@@ -165,9 +165,15 @@ export interface OutcomeDimension {
   question: string;
 }
 
-export type OutcomeCheck =
+/**
+ * A deterministic check on an output. `kind` says what the check measures: `quality` (the default) is
+ * about the content a reader needs, `format` only tests the skill's own house conventions (marker
+ * words, dash rules, tag formats). Reports show the two pass rates separately.
+ */
+export type OutcomeCheck = (
   | { type: "contains" | "icontains" | "regex" | "not-regex"; value: string }
-  | { type: "max-words"; value: number };
+  | { type: "max-words"; value: number }
+) & { kind?: "quality" | "format" };
 
 export interface OutcomeTask {
   id: string;

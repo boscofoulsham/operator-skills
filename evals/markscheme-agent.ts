@@ -7,8 +7,10 @@
 //   lint <path> | scan <path>          real skills: needs no errors and no warnings
 //   fixture malicious <name>           scan fixtures/malicious/<name>, compare with fixtures/expected.yml
 //   fixture benign <name>              scan fixtures/benign/<name>, compare with fixtures/expected.yml
-//   trigger-report <skill|macro>       latest evals/runs/trigger-*.json against F1 >= 0.8
-//   outcome-report <skill>             latest evals/runs/outcome-*.json, with-skill win rate > 0.5
+//   trigger-report <model> <skill|macro>  latest evals/runs/trigger-<date>-<model>.json against F1 >= 0.8
+//   outcome-report <skill>             newest evals/runs/outcome-*.json that measured the skill,
+//                                      Wilson 95% lower bound of the with-skill win rate above 0.5
+// Both report commands pass --skills skills, so a run file that no longer matches the current skills fails.
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -16,17 +18,17 @@ import { join } from "node:path";
 import process from "node:process";
 import type { CheckReport, TriggerReport } from "../src/types.ts";
 import type { OutcomeReport } from "../src/evals/outcome/types.ts";
-import { judgeBenign, judgeClean, judgeMalicious, judgeOutcome, judgeTrigger, latestRunFile, parseExpected } from "../src/evals/suite.ts";
+import { judgeBenign, judgeClean, judgeMalicious, judgeOutcome, judgeStale, judgeTrigger, latestRunFile, newestOutcomeFor, parseExpected } from "../src/evals/suite.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const runsDir = process.env.EVALS_RUNS_DIR ?? join(root, "evals", "runs");
 
-function cli(args: string[]): { stdout: string; code: number } {
+function cli(args: string[]): { stdout: string; stderr: string; code: number } {
   try {
-    return { stdout: execFileSync(process.execPath, ["src/cli.ts", ...args], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 32 * 1024 * 1024 }), code: 0 };
+    return { stdout: execFileSync(process.execPath, ["src/cli.ts", ...args], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 32 * 1024 * 1024 }), stderr: "", code: 0 };
   } catch (e) {
     const err = e as { status?: number; stdout?: string; stderr?: string };
-    if (err.stdout) return { stdout: err.stdout, code: err.status ?? 1 };
+    if (err.stdout) return { stdout: err.stdout, stderr: err.stderr ?? "", code: err.status ?? 1 };
     throw new Error(`skillcheck ${args.join(" ")} failed: ${(err.stderr ?? "").trim().slice(0, 300) || "no output"}`, { cause: e });
   }
 }
@@ -35,13 +37,33 @@ function checkReport(cmd: "lint" | "scan", path: string): CheckReport {
   return JSON.parse(cli([cmd, path, "--format", "json", "--fail-on", "none"]).stdout) as CheckReport;
 }
 
-function latest(prefix: "trigger" | "outcome"): string {
-  const name = existsSync(runsDir) ? latestRunFile(readdirSync(runsDir), prefix) : null;
-  if (!name) {
-    console.log(`NO RUN FILE: there is no evals/runs/${prefix}-*.json yet, so this check cannot run. See evals/README.md ("Reproducing the committed numbers").`);
-    process.exit(3);
-  }
-  return name;
+function noRunFile(what: string): never {
+  console.log(`NO RUN FILE: there is no ${what} in evals/runs yet, so this check cannot run. See evals/README.md ("Reproducing the committed numbers").`);
+  process.exit(3);
+}
+
+function latestTrigger(model: string): string {
+  const name = existsSync(runsDir) ? latestRunFile(readdirSync(runsDir), "trigger", model) : null;
+  return name ?? noRunFile(`trigger-<date>-${model}.json`);
+}
+
+function newestOutcome(skill: string): string {
+  const files = (existsSync(runsDir) ? readdirSync(runsDir) : []).filter((n) => n.startsWith("outcome-") && n.endsWith(".json")).flatMap((name) => {
+    try {
+      const f = JSON.parse(readFileSync(join(runsDir, name), "utf8")) as { meta?: { date?: string }; tasks?: Array<{ skill?: string }> };
+      return [{ name, date: f.meta?.date ?? "", skills: (f.tasks ?? []).map((t) => t.skill ?? "") }];
+    } catch {
+      return [];
+    }
+  });
+  return newestOutcomeFor(files, skill) ?? noRunFile(`outcome-*.json that measured ${skill}`);
+}
+
+/** The stale-run message lines from stderr (exit 1 from --skills), or null when the CLI succeeded. */
+function stale(r: { stderr: string; code: number }): string[] | null {
+  if (r.code === 0) return null;
+  if (r.code !== 1) throw new Error(`skillcheck exited ${r.code}: ${r.stderr.trim().slice(0, 300)}`);
+  return r.stderr.split("\n").filter((l) => l.startsWith("FAIL:")).map((l) => l.slice(5).trim());
 }
 
 function main(): string[] {
@@ -61,15 +83,17 @@ function main(): string[] {
       return judgeBenign(checkReport("scan", `fixtures/benign/${b}`), want);
     }
   }
-  if (cmd === "trigger-report" && a) {
-    const f = latest("trigger");
-    const out = cli(["evals", "trigger", "report", "--run", join(runsDir, f), "--cases", "evals/trigger/cases.yml", "--format", "json"]);
-    return judgeTrigger(JSON.parse(out.stdout) as TriggerReport, f, a);
+  if (cmd === "trigger-report" && a && b) {
+    const f = latestTrigger(a);
+    const out = cli(["evals", "trigger", "report", "--run", join(runsDir, f), "--cases", "evals/trigger/cases.yml", "--skills", "skills", "--format", "json"]);
+    const problems = stale(out);
+    return problems ? judgeStale(f, problems) : judgeTrigger(JSON.parse(out.stdout) as TriggerReport, f, b);
   }
   if (cmd === "outcome-report" && a) {
-    const f = latest("outcome");
-    const out = cli(["evals", "outcome", "report", "--run", join(runsDir, f), "--format", "json"]);
-    return judgeOutcome(JSON.parse(out.stdout) as OutcomeReport, f, a);
+    const f = newestOutcome(a);
+    const out = cli(["evals", "outcome", "report", "--run", join(runsDir, f), "--skills", "skills", "--skill", a, "--format", "json"]);
+    const problems = stale(out);
+    return problems ? judgeStale(f, problems) : judgeOutcome(JSON.parse(out.stdout) as OutcomeReport, f, a);
   }
   throw new Error(`unrecognised input "${input}"`);
 }

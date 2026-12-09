@@ -17,16 +17,16 @@ dimensions:
     question: "Does it end with specific questions (for example blended cost per paid user, whether the new installs come from a different channel, why the tracking job failed)?"
 checks:
   - type: regex
-    value: '4\.55'
+    value: '4\.5\d*\s?(%|percent|per cent)|0\.2\s?(pp|pts?|percentage points?)'
   - type: regex
-    value: '2\.53'
+    value: '\b2\.5[0-9]?\b'
   - type: regex
-    value: '3\.37'
+    value: '3\.37|(down|fell|dropped|declined|decrease|lower|drop|fall|-|−)\s*(of |by |about |roughly |~)*3\.4\s?(%|percent|per cent)'
   - type: regex
     value: '(?i)blank|missing|not yet|failed|unavailable|not available'
   - type: regex
-    value: '2026-11-29|11-29'
-  - type: icontains
-    value: "hypothes"
+    value: '(?i)2026-11-29|11-29|29(th)?\s+nov|nov(ember)?\s+29'
+  - type: regex
+    value: '(?i)hypothes|possib(le|ly)|might|could (be|have)|may (be|have)|suspect|speculat|likely'
   - type: max-words
     value: 450

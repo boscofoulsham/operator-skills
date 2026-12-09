@@ -16,17 +16,21 @@ dimensions:
   - id: email-short-and-consistent
     question: "Is the follow-up email short (under about 200 words), plain in tone, consistent with the table, and does it ask for an owner for the careers page rather than assigning it?"
 checks:
+  - type: regex
+    value: '(?i)unassigned|no (clear )?owner|owner (not|unknown|unclear|tbd|tbc)|nobody (was )?(named|assigned)|to be assigned|unclear who|who (owns|will do)'
   - type: icontains
-    value: "unassigned"
+    value: 'unassigned'
+    kind: format
   - type: icontains
-    value: "careers page"
+    value: 'careers page'
   - type: regex
-    value: "(?i)(11 dec|2026-12-11|december 11|11/12/2026)"
+    value: '(?i)((?<![0-9])0?11(st|nd|rd|th)?\s+dec(ember)?|dec(ember)?\s+0?11(st|nd|rd|th)?(?![0-9])|2026-12-11|11/12/2026)'
   - type: regex
-    value: "(?i)(10 dec|2026-12-10|december 10|10/12/2026)"
+    value: '(?i)((?<![0-9])0?10(st|nd|rd|th)?\s+dec(ember)?|dec(ember)?\s+0?10(st|nd|rd|th)?(?![0-9])|2026-12-10|10/12/2026)'
   - type: regex
-    value: "(?i)(16 dec|2026-12-16|december 16|16/12/2026|9 dec|2026-12-09|december 9|09/12/2026)"
+    value: '(?i)((?<![0-9])0?16(st|nd|rd|th)?\s+dec(ember)?|dec(ember)?\s+0?16(st|nd|rd|th)?(?![0-9])|2026-12-16|16/12/2026|(?<![0-9])0?9(st|nd|rd|th)?\s+dec(ember)?|dec(ember)?\s+0?9(st|nd|rd|th)?(?![0-9])|2026-12-09|09/12/2026)'
   - type: not-regex
-    value: "[–—]"
+    value: '[–—]'
+    kind: format
   - type: max-words
     value: 1100

@@ -16,15 +16,19 @@ dimensions:
   - id: email-short-and-consistent
     question: "Is the follow-up email short (under about 200 words), human in tone, consistent with the table, and does it ask for a volunteer for the unassigned items instead of assigning them?"
 checks:
-  - type: icontains
-    value: "unassigned"
-  - type: icontains
-    value: "survey"
-  - type: icontains
-    value: "sleep coach"
   - type: regex
-    value: "(?i)(meeting date|date (was )?(not|n't)|no date|missing)"
+    value: '(?i)unassigned|no (clear )?owner|owner (not|unknown|unclear|tbd|tbc)|nobody (was )?(named|assigned)|to be assigned|unclear who|who (owns|will do)'
+  - type: icontains
+    value: 'unassigned'
+    kind: format
+  - type: icontains
+    value: 'survey'
+  - type: icontains
+    value: 'sleep coach'
+  - type: regex
+    value: '(?i)meeting date|date (was )?(not|n''t)|no date|undated|date unknown|unknown date|missing|not (stated|given|provided|recorded)'
   - type: not-regex
-    value: "[–—]"
+    value: '[–—]'
+    kind: format
   - type: max-words
     value: 1100

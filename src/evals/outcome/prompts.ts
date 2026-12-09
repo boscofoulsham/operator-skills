@@ -38,7 +38,7 @@ function inputBlock(task: OutcomeTask): string {
 }
 
 /** The part of the prompt common to both conditions: the task and its input files. */
-export function buildTaskPrompt(task: OutcomeTask): string {
+function buildTaskPrompt(task: OutcomeTask): string {
   return `<task>\n${task.prompt.trim()}\n</task>${inputBlock(task)}\n`;
 }
 
@@ -47,8 +47,6 @@ export function buildGenPrompt(task: OutcomeTask, skill: ParsedSkill | null): st
   const base = buildTaskPrompt(task);
   return skill === null ? base : `${buildSkillContext(skill)}\n\n${base}`;
 }
-
-export const VERDICT_SCHEMA_HINT = `{"taskId": "...", "run": 1, "dimension": "...", "passA": true, "passB": false, "winner": "A", "rationale": "One sentence."}`;
 
 /**
  * The blind judge packet. It must not reveal which response had the skill, or any skill name.

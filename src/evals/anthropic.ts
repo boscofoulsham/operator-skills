@@ -4,7 +4,7 @@ import { z } from "zod";
 import type { ZodType } from "zod";
 
 export const API_URL = "https://api.anthropic.com/v1/messages";
-export const API_VERSION = "2023-06-01";
+const API_VERSION = "2023-06-01";
 export const SKIPPED_MESSAGE = "skipped (no ANTHROPIC_API_KEY)";
 
 export class ApiError extends Error {

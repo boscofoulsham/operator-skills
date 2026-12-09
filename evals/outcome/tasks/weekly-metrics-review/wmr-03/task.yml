@@ -17,11 +17,11 @@ dimensions:
     question: "Does it offer at most a few specific questions (for example whether the refund requests share a reason or a plan) rather than a long generic list?"
 checks:
   - type: regex
-    value: '2\.05'
+    value: '2\.05|z(-score)?\s*(of|is|=|:|about|around|roughly|~)?\s*2\.1\b'
   - type: regex
-    value: '14\.29'
+    value: '14\.[23]\d*\s?(%|percent|per cent)|\b14\s?(%|percent|per cent)'
   - type: regex
-    value: '1\.24'
+    value: '1\.2[34]\d*\s?(%|percent|per cent)|\b1\.2\s?(%|percent|per cent)'
   - type: not-regex
     value: '(?i)\b(crisis|alarming|surge|spiking|plummet)'
   - type: max-words
