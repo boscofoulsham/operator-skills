@@ -3,13 +3,10 @@
 import process from "node:process";
 import { readFileSync, realpathSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { lintSkills, LINT_RULES } from "./lint/index.ts";
-import { scanSkills, SCAN_RULES } from "./scan/index.ts";
-import { toSarif } from "./sarif.ts";
-import { formatText, exitCodeFor } from "./report.ts";
-import { evalsCommand } from "./evals/cli.ts";
-import { buildDist } from "./dist/index.ts";
 import type { CheckReport } from "./types.ts";
+
+// Modules load on demand, so `skillcheck dist` never pays for the scanner and the eval harness
+// never depends on lint.
 
 const VERSION = (JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string }).version;
 
@@ -61,13 +58,17 @@ function one(flags: Flags, name: string, allowed: readonly string[], fallback: s
   return v;
 }
 
-function runChecks(cmd: "lint" | "scan" | "check", argv: string[]): number {
+async function runChecks(cmd: "lint" | "scan" | "check", argv: string[]): Promise<number> {
   const flags = parseFlags(argv);
   const root = flags.positional[0];
   if (!root) throw new UsageError(`${cmd} needs a folder`);
   const format = one(flags, "format", ["text", "json", "sarif"], "text");
   const failOn = one(flags, "fail-on", ["error", "warning", "none"], "error") as "error" | "warning" | "none";
   const allowHosts = flags.values.get("allow-host") ?? [];
+  const { lintSkills, LINT_RULES } = await import("./lint/index.ts");
+  const { scanSkills, SCAN_RULES } = await import("./scan/index.ts");
+  const { toSarif } = await import("./sarif.ts");
+  const { formatText, exitCodeFor } = await import("./report.ts");
 
   const reports: CheckReport[] = [];
   if (cmd !== "scan") reports.push(lintSkills(root));
@@ -90,13 +91,14 @@ export async function main(argv: string[]): Promise<number> {
       case "lint":
       case "scan":
       case "check":
-        return runChecks(cmd, rest);
+        return await runChecks(cmd, rest);
       case "evals":
-        return await evalsCommand(rest);
+        return await (await import("./evals/cli.ts")).evalsCommand(rest);
       case "dist": {
         const flags = parseFlags(rest);
         const skills = flags.values.get("skills")?.at(-1) ?? "skills";
         const out = flags.values.get("out")?.at(-1) ?? "dist";
+        const { buildDist } = await import("./dist/index.ts");
         const result = buildDist(skills, out);
         for (const z of result.zips) process.stdout.write(`${z.path}  ${z.files} files, ${z.bytes} bytes\n`);
         process.stdout.write(`${result.bundle}\n${result.sums}\n`);

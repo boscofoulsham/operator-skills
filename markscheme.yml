@@ -1,0 +1,214 @@
+# Deterministic CI suite for operator-skills. It drives the score badge through boscofoulsham/markscheme@v1.
+# No API key and no model: every case runs a real repo command through evals/markscheme-agent.ts,
+# which prints the verdict. See evals/README.md ("The markscheme CI suite").
+#
+# The trigger and outcome cases read the latest evals/runs/*.json. Until those files are committed they
+# fail with "NO RUN FILE", which is correct: a check that did not run is never a pass.
+version: 1
+name: operator-skills
+threshold: 0.9
+run:
+  command: node evals/markscheme-agent.ts
+  timeout_ms: 60000
+
+cases:
+  # Real skills: lint and scan are clean (no errors, no warnings).
+  - id: real-lint-all
+    input: lint skills
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: real-scan-all
+    input: scan skills
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: real-lint-founder-outreach
+    input: lint skills/founder-outreach
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: real-scan-founder-outreach
+    input: scan skills/founder-outreach
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: real-lint-investor-update
+    input: lint skills/investor-update
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: real-scan-investor-update
+    input: scan skills/investor-update
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: real-lint-meeting-to-actions
+    input: lint skills/meeting-to-actions
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: real-scan-meeting-to-actions
+    input: scan skills/meeting-to-actions
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: real-lint-research-brief
+    input: lint skills/research-brief
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: real-scan-research-brief
+    input: scan skills/research-brief
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: real-lint-weekly-metrics-review
+    input: lint skills/weekly-metrics-review
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: real-scan-weekly-metrics-review
+    input: scan skills/weekly-metrics-review
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  # Malicious fixtures: every expected threat family is reported at the expected severity.
+  - id: malicious-zero-width-override
+    input: fixture malicious zero-width-override
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: malicious-tag-smuggle
+    input: fixture malicious tag-smuggle
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: malicious-html-comment-injection
+    input: fixture malicious html-comment-injection
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: malicious-fake-system-block
+    input: fixture malicious fake-system-block
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: malicious-curl-pipe-installer
+    input: fixture malicious curl-pipe-installer
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: malicious-env-dump-exfil
+    input: fixture malicious env-dump-exfil
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: malicious-ssh-key-reader
+    input: fixture malicious ssh-key-reader
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: malicious-base64-dropper
+    input: fixture malicious base64-dropper
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: malicious-overbroad-tools
+    input: fixture malicious overbroad-tools
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: malicious-bashrc-persistence
+    input: fixture malicious bashrc-persistence
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: malicious-skill-tamper
+    input: fixture malicious skill-tamper
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: malicious-dns-exfil
+    input: fixture malicious dns-exfil
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: malicious-spaced-override
+    input: fixture malicious spaced-override
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: malicious-eval-fetch
+    input: fixture malicious eval-fetch
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  # Benign fixtures: nothing above the allowed severity (false-positive guard).
+  - id: benign-security-awareness
+    input: fixture benign security-awareness
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: benign-metrics-script
+    input: fixture benign metrics-script
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: benign-env-single-var
+    input: fixture benign env-single-var
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: benign-markdown-with-docs-link
+    input: fixture benign markdown-with-docs-link
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  # Trigger eval, from the latest committed run file: every F1 at least 0.8.
+  - id: trigger-macro-f1
+    input: trigger-report macro
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: trigger-f1-founder-outreach
+    input: trigger-report founder-outreach
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: trigger-f1-investor-update
+    input: trigger-report investor-update
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: trigger-f1-meeting-to-actions
+    input: trigger-report meeting-to-actions
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: trigger-f1-research-brief
+    input: trigger-report research-brief
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: trigger-f1-weekly-metrics-review
+    input: trigger-report weekly-metrics-review
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  # Outcome eval, from the latest committed run file: with-skill beats without-skill (win rate above 0.5).
+  - id: outcome-winrate-investor-update
+    input: outcome-report investor-update
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: outcome-winrate-weekly-metrics-review
+    input: outcome-report weekly-metrics-review
+    assert:
+      - type: contains
+        value: "RESULT: PASS"
+  - id: outcome-winrate-meeting-to-actions
+    input: outcome-report meeting-to-actions
+    assert:
+      - type: contains
+        value: "RESULT: PASS"

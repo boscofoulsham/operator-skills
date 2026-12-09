@@ -131,6 +131,8 @@ export interface RunMeta {
   /** Seed used for shuffling and batching. */
   seed: number;
   notes?: string;
+  /** Token usage summed from API responses (API mode only). */
+  usage?: { calls: number; inputTokens: number; outputTokens: number };
 }
 
 export interface SkillTriggerScore {
