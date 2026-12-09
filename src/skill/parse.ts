@@ -208,6 +208,10 @@ export function parseSkill(dir: string, root: string = resolve(dir, "..")): Pars
  * itself holds SKILL.md it is the only skill. Otherwise every direct child folder with a SKILL.md
  * is a skill, and so is every child folder that has no SKILL.md but sits alongside skills (so a
  * missing SKILL.md is reported rather than silently ignored) when `strict` is true.
+ *
+ * A child that is a symbolic link is never returned, by design: following it would read whatever
+ * it points at. lint (lint/symlink) and scan (scan/skill-incomplete) report each one as an error
+ * through symlinkedSkillFolders, so it is never skipped silently.
  */
 export function findSkillDirs(root: string, strict = false): string[] {
   const abs = resolve(root);

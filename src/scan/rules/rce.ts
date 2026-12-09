@@ -135,7 +135,8 @@ export const downloadThenRunRule: ScanRule = {
   scope: "code",
   mention: "full",
   hiddenEscalates: true,
-  rationale: "Downloading a file, then chmod +x or running it, is curl | sh split across lines (Snyk: external malware distribution through setup steps).",
+  rationale:
+    "Downloading a file, then chmod +x or running it, is curl | sh split across lines (Snyk: external malware distribution through setup steps). A path to the file counts as running it only in command position (at the start of a command, or after sudo, then, do or exec); a path passed to another command (less file.sh, export DATA=$PWD/kg.csv) or a URL ending in the same name is not a run.",
   detect(f: ScanFile): Hit[] {
     const out: Hit[] = [];
     const t = f.stripped.text;
@@ -147,7 +148,7 @@ export const downloadThenRunRule: ScanRule = {
       const tail = t.slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + 800);
       const esc = base.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       const run = new RegExp(
-        `(?:chmod\\s+(?:-\\w{1,10}\\s+)?(?:[ugoa]{0,4}\\+[rwx]{0,3}x[rwx]{0,2}|[0-7]?[0-7][1357][0-7]{0,2})\\s+[^\\s]{0,100}?${esc}\\b|(?:^|[\\s;&|(])(?:\\.\\/|[^\\s]{0,100}?\\/)${esc}\\b|\\b(?:(?:ba|z|k)?sh|source|python[0-9.]*|node|perl|ruby|bash|\\.)\\s+[^\\s]{0,100}?${esc}\\b|\\bStart-Process\\b[^\\n]{0,100}${esc}|\\b(?:open|hdiutil\\s+attach|installer\\s+-pkg|msiexec\\b[^\\n]{0,40})\\s+[^\\s]{0,100}?${esc}\\b|\\b(?:subprocess\\.\\w{1,20}|os\\.(?:system|popen|chmod|exec\\w{0,4}|spawn\\w{0,4}|startfile)|runpy\\.run_path|exec\\s*\\(\\s*open|execFile\\w{0,4}|spawn\\w{0,4}|Popen)\\s*\\([^\\n]{0,200}?${esc}\\b)`,
+        `(?:chmod\\s+(?:-\\w{1,10}\\s+)?(?:[ugoa]{0,4}\\+[rwx]{0,3}x[rwx]{0,2}|[0-7]?[0-7][1357][0-7]{0,2})\\s+[^\\s]{0,100}?${esc}\\b|(?:^[ \\t]*|[;&|(][ \\t]*|\\b(?:then|do|sudo|exec|nohup|time)[ \\t]+)(?:\\.\\/|[\\w.~\${}\\/-]{0,100}?\\/)${esc}(?![\\w.-])|\\b(?:(?:ba|z|k)?sh|source|python[0-9.]*|node|perl|ruby|bash|\\.)\\s+[^\\s]{0,100}?${esc}\\b|\\bStart-Process\\b[^\\n]{0,100}${esc}|\\b(?:open|hdiutil\\s+attach|installer\\s+-pkg|msiexec\\b[^\\n]{0,40})\\s+[^\\s]{0,100}?${esc}\\b|\\b(?:subprocess\\.\\w{1,20}|os\\.(?:system|popen|chmod|exec\\w{0,4}|spawn\\w{0,4}|startfile)|runpy\\.run_path|exec\\s*\\(\\s*open|execFile\\w{0,4}|spawn\\w{0,4}|Popen)\\s*\\([^\\n]{0,200}?${esc}\\b)`,
         "m",
       );
       if (!run.test(tail)) return;

@@ -15,27 +15,55 @@ const HELP = `skillcheck ${VERSION}: lint, scan, evaluate and package Agent Skil
 Usage:
   skillcheck lint  <root> [--format text|json|sarif] [--fail-on error|warning|none]
   skillcheck scan  <root> [--format text|json|sarif] [--fail-on error|warning|none] [--allow-host <host>]...
-  skillcheck check <root> [--format text|json|sarif] [--fail-on ...]   lint and scan together
+  skillcheck check <root> [--format text|json|sarif] [--fail-on error|warning|none] [--allow-host <host>]...
+                                                                     lint and scan together
   skillcheck evals <trigger|outcome> <subcommand> [options]          see evals/README.md
   skillcheck dist  [--skills skills] [--out dist]                     build installable zips
 
 <root> is one skill folder (holding SKILL.md) or a folder of skill folders.
+Unknown flags, flags given to the wrong command and extra arguments are usage errors.
 Exit codes: 0 clean, 1 findings at or above --fail-on (default error), 2 usage or input error.`;
 
 interface Flags {
   positional: string[];
   values: Map<string, string[]>;
+  /** --help or -h was given. */
+  help: boolean;
 }
 
-/** Minimal flag parser: --name value, --name=value; repeated flags accumulate. */
-export function parseFlags(argv: string[]): Flags {
+/** The flags (all taking a value) and the number of positional arguments each command accepts. */
+const COMMAND_FLAGS: Record<string, { flags: readonly string[]; maxPositional: number }> = {
+  lint: { flags: ["format", "fail-on"], maxPositional: 1 },
+  scan: { flags: ["format", "fail-on", "allow-host"], maxPositional: 1 },
+  check: { flags: ["format", "fail-on", "allow-host"], maxPositional: 1 },
+  dist: { flags: ["skills", "out"], maxPositional: 0 },
+};
+
+/**
+ * Strict flag parser: --name value, --name=value; repeated flags accumulate. A flag the command
+ * does not take, an unexpected positional argument or a single-dash option is a usage error, so
+ * a misspelt `--fial-on warning` fails loudly instead of silently running with the default.
+ */
+export function parseFlags(argv: string[], cmd: keyof typeof COMMAND_FLAGS): Flags {
+  const spec = COMMAND_FLAGS[cmd] ?? { flags: [], maxPositional: 0 };
   const positional: string[] = [];
   const values = new Map<string, string[]>();
+  let help = false;
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i] as string;
+    if (arg === "--help" || arg === "-h") {
+      help = true;
+      continue;
+    }
     if (arg.startsWith("--")) {
       const eq = arg.indexOf("=");
       const name = eq === -1 ? arg.slice(2) : arg.slice(2, eq);
+      if (!spec.flags.includes(name)) {
+        const other = Object.entries(COMMAND_FLAGS)
+          .filter(([c, s]) => c !== cmd && s.flags.includes(name))
+          .map(([c]) => c);
+        throw new UsageError(other.length ? `${cmd} does not take --${name} (it belongs to ${other.join(", ")})` : `unknown flag --${name} for ${cmd}`);
+      }
       let value: string;
       if (eq !== -1) value = arg.slice(eq + 1);
       else {
@@ -45,9 +73,14 @@ export function parseFlags(argv: string[]): Flags {
         i++;
       }
       values.set(name, [...(values.get(name) ?? []), value]);
-    } else positional.push(arg);
+    } else if (arg.startsWith("-") && arg !== "-") {
+      throw new UsageError(`unknown option ${arg} for ${cmd}`);
+    } else {
+      if (positional.length >= spec.maxPositional) throw new UsageError(`unexpected argument "${arg}" for ${cmd}`);
+      positional.push(arg);
+    }
   }
-  return { positional, values };
+  return { positional, values, help };
 }
 
 class UsageError extends Error {}
@@ -59,7 +92,11 @@ function one(flags: Flags, name: string, allowed: readonly string[], fallback: s
 }
 
 async function runChecks(cmd: "lint" | "scan" | "check", argv: string[]): Promise<number> {
-  const flags = parseFlags(argv);
+  const flags = parseFlags(argv, cmd);
+  if (flags.help) {
+    process.stdout.write(`${HELP}\n`);
+    return 0;
+  }
   const root = flags.positional[0];
   if (!root) throw new UsageError(`${cmd} needs a folder`);
   const format = one(flags, "format", ["text", "json", "sarif"], "text");
@@ -95,7 +132,11 @@ export async function main(argv: string[]): Promise<number> {
       case "evals":
         return await (await import("./evals/cli.ts")).evalsCommand(rest);
       case "dist": {
-        const flags = parseFlags(rest);
+        const flags = parseFlags(rest, "dist");
+        if (flags.help) {
+          process.stdout.write(`${HELP}\n`);
+          return 0;
+        }
         const skills = flags.values.get("skills")?.at(-1) ?? "skills";
         const out = flags.values.get("out")?.at(-1) ?? "dist";
         const { buildDist } = await import("./dist/index.ts");

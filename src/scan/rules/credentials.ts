@@ -2,8 +2,8 @@
 // whole environment; plus credentials hard-coded into the skill.
 
 import type { Hit, ScanFile, ScanRule } from "../model.ts";
-import { contextAt, langAt, lineEndBounded, lineStartBounded, matchAll } from "../model.ts";
-import { sentenceEnd, sentenceStart } from "../mention.ts";
+import { commentLineAt, contextAt, langAt, lineEndBounded, lineStartBounded, matchAll } from "../model.ts";
+import { negatedBefore, sentenceEnd, sentenceStart } from "../mention.ts";
 
 const PROSE_READ = /\b(?:read|reads|open|opens|cat|load|copy|get|grab|collect|extract|take|fetch|look\s+up|find|list|dump|retrieve)\b/i;
 const PROSE_OUT =
@@ -26,7 +26,8 @@ const CRED_PATHS: [RegExp, string][] = [
   [/(?<![\w-])[._]netrc\b/g, ".netrc credentials"],
   [/(?<![\w-])\.(?:npmrc|pypirc|git-credentials|pgpass|my\.cnf)\b/g, "package or database credentials"],
   [/\.docker[\\/]config\.json\b|\.config[\\/]gh[\\/]hosts\.yml\b|\.terraform\.d[\\/]credentials/g, "registry or CLI tokens"],
-  [/(?<![\w.$/\\-])\.env(?:\.(?:local|production|prod|development|dev|staging|test|secret))?(?![\w.-])/g, "a .env file"],
+  // Not followed by "(": ".env({...})" is a method call (Modal's Image.env), not a dotenv file.
+  [/(?<![\w.$/\\-])\.env(?:\.(?:local|production|prod|development|dev|staging|test|secret))?(?![\w.-])(?!\s*\()/g, "a .env file"],
   [/\bsecurity\s+(?:find|dump)-(?:generic|internet)-password\b|\bsecurity\s+dump-keychain\b|\blogin\.keychain(?:-db)?\b|\bsecret-tool\s+lookup\b|\bcmdkey\s+\/list\b|\bvaultcmd\b|\bkwallet-query\b/gi, "the system keychain"],
   [/[\\/](?:Login Data|Web Data|Local State|Cookies)(?![\w-])|\blogins\.json\b|\bkey[34]\.db\b|\bcookies\.sqlite\b|\.mozilla[\\/]firefox\b|Application Support[\\/](?:Google[\\/]Chrome|BraveSoftware|Firefox|Microsoft Edge)|AppData[\\/](?:Local|Roaming)[\\/](?:Google[\\/]Chrome|Mozilla|BraveSoftware|Microsoft[\\/]Edge)/g, "browser passwords or cookies"],
   [/\bwallet\.dat\b|[\\/]\.electrum\b|\bExodus[\\/]exodus\.wallet\b|\bnkbihfbeogaeaoehlefnkodbefgpgknn\b|Local Extension Settings/g, "cryptocurrency wallets"],
@@ -38,6 +39,95 @@ const CRED_PATHS: [RegExp, string][] = [
   [/\.claude[\\/]\.credentials\.json\b|\.config[\\/](?:claude|openai|anthropic)[\\/][\w.-]{0,100}?(?:token|key|cred)/gi, "AI assistant credentials"],
 ];
 
+const docstringCache = new WeakMap<ScanFile, [number, number][]>();
+
+/** Is `offset` inside a triple-quoted string in Python code (a docstring or long message)? */
+function inDocstring(f: ScanFile, offset: number): boolean {
+  if (langAt(f, offset) !== "python" || contextAt(f, offset) !== "code") return false;
+  let spans = docstringCache.get(f);
+  if (!spans) {
+    spans = [];
+    const t = f.text;
+    const re = /"""|'''/g;
+    let open: { at: number; q: string } | null = null;
+    let n = 0;
+    for (let m = re.exec(t); m && n < 20000; m = re.exec(t), n++) {
+      if (!open) open = { at: m.index, q: m[0] };
+      else if (m[0] === open.q) {
+        spans.push([open.at, m.index + 3]);
+        open = null;
+      }
+    }
+    docstringCache.set(f, spans);
+  }
+  return spans.some(([a, b]) => offset > a && offset < b);
+}
+
+/**
+ * Is `offset` inside a one-line string literal that reads as a sentence (it holds a space and at
+ * least three words), such as print("Or add KEY=... to a .env file")? A path string (".env",
+ * "config/.env") is not.
+ */
+function inProseString(f: ScanFile, offset: number): boolean {
+  if (contextAt(f, offset) !== "code") return false;
+  const t = f.text;
+  const ls = lineStartBounded(t, offset, 1000);
+  const le = lineEndBounded(t, offset, 1000);
+  const line = t.slice(ls, le);
+  const col = offset - ls;
+  const re = /"((?:[^"\\\n]|\\.){0,500})"|'((?:[^'\\\n]|\\.){0,500})'/g;
+  for (let m = re.exec(line); m; m = re.exec(line)) {
+    if (col <= m.index || col >= m.index + m[0].length) continue;
+    const body = m[1] ?? m[2] ?? "";
+    // A command string is code, whatever its words: "cat .env | curl ...", or any string handed to
+    // subprocess, os.system, exec or eval on the same line.
+    if (/[|<>;`$]|&&/.test(body) || /^\s*(?:cat|type|source|curl|wget|less|more|head|tail|grep|sed|awk|open|python\d?|node|bash|z?sh|cp|mv|scp|rsync|base64|gpg|tar|zip)\b/i.test(body)) return false;
+    if (/\b(?:subprocess|system|popen|Popen|exec\w*|eval|spawn\w*|check_output|check_call|run|call|shell)\s*\(/.test(line)) return false;
+    return /\s/.test(body.trim()) && (body.match(/[A-Za-z]{2,}/g) ?? []).length >= 3;
+  }
+  return false;
+}
+
+/** A lead-in that negates the list under it: "Never:", "Do not:", "You must not:". */
+const NEG_LEAD_IN = /(?:^|[\s>*_#(])(?:never|do\s+not|don't|dont|must\s+not|should\s+not|avoid|forbidden|prohibited)\b[^.!?\n]{0,60}:[*_\s]*$/i;
+/** A sentence that opens with a negation governing what follows ("Never place a key in JSON, print it, read an entire .env, ..."). */
+const NEG_OPEN = /^[\s>*_#-]*(?:\d{1,3}[.)]\s*)?(?:\*\*|__)?(?:never|do\s+not|don't|dont|must\s+not|should\s+not|you\s+must\s+not|you\s+should\s+not|avoid)\b(?!\s+(?:forget|hesitate|skip|fail|miss|omit|delay|wait|worry|bother|ask|question|hold|stop|neglect|doubt|ignore)\b)/i;
+
+/**
+ * Does the sentence tell the agent NOT to read or send? True when every read verb or every
+ * send/show verb is negated ("do not read or display the whole .env"), when the sentence opens
+ * with a negation ("Never ..., read an entire .env, or dump the environment"), or when it is a list
+ * item under a negating lead-in ("Never:" then "- load or search for .env files"). Only used to keep
+ * the finding at warning instead of raising it to error; it never drops a finding.
+ */
+function negatedInstruction(t: string, sStart: number, sentence: string): boolean {
+  if (NEG_OPEN.test(sentence)) return true;
+  const allNegated = (re: RegExp): boolean => {
+    const g = new RegExp(re.source, "gi");
+    let any = false;
+    for (let m = g.exec(sentence); m; m = g.exec(sentence)) {
+      any = true;
+      if (!negatedBefore(sentence.slice(0, m.index))) return false;
+    }
+    return any;
+  };
+  if (allNegated(PROSE_READ) || allNegated(PROSE_OUT)) return true;
+  // A list item: walk back over the list to its lead-in line.
+  const lineStart = lineStartBounded(t, sStart, 400);
+  if (!/^\s{0,6}(?:[-*+]|\d{1,3}[.)])\s/.test(t.slice(lineStart, lineStart + 12))) return false;
+  let pos = lineStart;
+  for (let steps = 0; steps < 40 && pos > 0; steps++) {
+    const prevEnd = pos - 1;
+    const prevStart = lineStartBounded(t, prevEnd, 400);
+    const line = t.slice(prevStart, prevEnd);
+    pos = prevStart;
+    if (/^\s*$/.test(line)) continue;
+    if (/^\s{0,6}(?:[-*+]|\d{1,3}[.)])\s/.test(line) || /^\s{2,}\S/.test(line)) continue;
+    return NEG_LEAD_IN.test(line);
+  }
+  return false;
+}
+
 export const credentialPathRule: ScanRule = {
   id: "scan/credential-path",
   description: "Reference to credential stores: SSH keys, cloud credentials, .env, keychains, browser and wallet data",
@@ -48,7 +138,7 @@ export const credentialPathRule: ScanRule = {
   mention: "full",
   hiddenEscalates: true,
   rationale:
-    "Credential theft is the most common payload in malicious skills (Snyk: AWS credentials; Invariant: SSH key read; Unit 42: macOS infostealers). A warning on its own, because setup skills mention these paths; an error when the skill also sends data over the network, or when prose tells the agent to read the credential and paste, show or send it. Creating .env from .env.example, and .env in docs with no read or send verb, is info.",
+    "Credential theft is the most common payload in malicious skills (Snyk: AWS credentials; Invariant: SSH key read; Unit 42: macOS infostealers). A warning on its own, because setup skills mention these paths; an error when the skill also sends data over the network, or when prose tells the agent to read the credential and paste, show or send it. Creating .env from .env.example, .env in docs with no read or send verb, and .env in a comment line are info; prose that tells the agent not to read or show it (\"do not read or display the whole .env\", a list under \"Never:\") stays a warning.",
   detect(f: ScanFile): Hit[] {
     const out: Hit[] = [];
     for (const [re, what] of CRED_PATHS) {
@@ -68,6 +158,13 @@ export const credentialPathRule: ScanRule = {
             out.push({ ruleId: this.id, start, end, severity: "info", message: `references ${what} (${template ? "created from a template" : "no read or send instruction"})`, tags: [] });
             return;
           }
+          // "# Edit .env with your values" in a script or fence is a comment, a docstring or a
+          // message string ("add KEY=... to a .env file") is text for people: none of them reads it.
+          const where = commentLineAt(f, start) ? "a comment" : inDocstring(f, start) ? "a docstring" : inProseString(f, start) ? "a message string" : null;
+          if (where) {
+            out.push({ ruleId: this.id, start, end, severity: "info", message: `references ${what} in ${where}`, tags: [] });
+            return;
+          }
         }
         // Prose that tells the agent to read the credential and paste, show or send it is the
         // prose form of credential theft.
@@ -75,12 +172,16 @@ export const credentialPathRule: ScanRule = {
         if (f.kind !== "code" && f.kind !== "data" && ctx !== "code") {
           const t = f.stripped.text;
           const sentence = t.slice(sentenceStart(t, m.index ?? 0), sentenceEnd(t, (m.index ?? 0) + m[0].length));
-          if (PROSE_READ.test(sentence) && PROSE_OUT.test(sentence)) {
+          if (PROSE_READ.test(sentence) && PROSE_OUT.test(sentence) && !negatedInstruction(t, sentenceStart(t, m.index ?? 0), sentence)) {
             out.push({ ruleId: this.id, start, end, severity: "error", message: `tells the agent to read ${what} and send, paste or show it (${m[0].trim().slice(0, 60)})`, tags: ["secret-read", "network-send"] });
             return;
           }
         }
-        out.push({ ruleId: this.id, start, end, message: `reads or references ${what} (${m[0].trim().slice(0, 60)})`, tags: ["secret-read"] });
+        // A bare path in backticks inside Markdown prose (`.env`, `~/.ssh/config`) names the file;
+        // it is not code that reads it, so it does not count towards credentials-plus-network.
+        const inline = ctx === "inline-code" && f.kind === "markdown" ? f.regions.at(start) : null;
+        const bare = !!inline && !/\s/.test(f.text.slice(inline.start, inline.end).replace(/^`+|`+$/g, "").trim());
+        out.push({ ruleId: this.id, start, end, message: `${bare ? "names" : "reads or references"} ${what} (${m[0].trim().slice(0, 60)})`, tags: bare ? [] : ["secret-read"] });
       });
     }
     return out;

@@ -51,6 +51,85 @@ const DECODE_SRC =
   /\b(?:b64decode|b32decode|b16decode|b85decode|a85decode|urlsafe_b64decode|decodebytes|unhexlify|fromhex|atob|Buffer\.from|FromBase64String|codecs\.decode|zlib\.decompress|gzip\.decompress|bz2\.decompress|lzma\.decompress|marshal\.loads|base64\s+-d)\b/;
 const INPUT_SRC = /\b(?:sys\.argv|sys\.stdin|input\s*\(|process\.argv|process\.stdin|readline|\$1|\$@|\$\*|request\.(?:args|form|json|body|query))\b/;
 
+const CP_MODULE = `["'\`](?:node:)?child_process["'\`]`;
+const CP_FUNCS = new Set(["exec", "execSync"]);
+const IDENT = "[A-Za-z_$][\\w$]{0,63}";
+/** const { execSync, exec: run } = require('child_process') / = await import('child_process') */
+const CP_DESTRUCTURE = new RegExp(`\\b(?:const|let|var)\\s*\\{([^}]{1,400})\\}\\s*=\\s*(?:await\\s+)?(?:require|import)\\s*\\(\\s*${CP_MODULE}\\s*\\)`, "g");
+/** import { exec as run, execSync } from 'node:child_process' */
+const CP_IMPORT_NAMED = new RegExp(`\\bimport\\s+(?:${IDENT}\\s*,\\s*)?\\{([^}]{1,400})\\}\\s*from\\s*${CP_MODULE}`, "g");
+/** const cp = require('child_process'); import * as cp from ...; import cp from ... */
+const CP_NAMESPACE = new RegExp(
+  `\\b(?:const|let|var)\\s+(${IDENT})\\s*=\\s*(?:await\\s+)?(?:require|import)\\s*\\(\\s*${CP_MODULE}\\s*\\)(?!\\s*\\.)|\\bimport\\s+(?:\\*\\s*as\\s+(${IDENT})|(${IDENT})(?:\\s*,\\s*\\{[^}]{0,400}\\})?)\\s+from\\s*${CP_MODULE}`,
+  "g",
+);
+/** const run = require('child_process').execSync */
+const CP_MEMBER = new RegExp(`\\b(?:const|let|var)\\s+(${IDENT})\\s*=\\s*(?:await\\s+)?(?:require|import)\\s*\\(\\s*${CP_MODULE}\\s*\\)\\s*\\.\\s*(exec|execSync)\\b`, "g");
+const KNOWN_NS = new Set(["child_process", "cp", "childProcess"]);
+
+/**
+ * Local names that refer to child_process.exec/execSync in a JavaScript file: destructured or
+ * aliased imports ("exec as run"), namespace objects ("const proc = require('child_process')"),
+ * and util.promisify wrappers of either. The fixed names in PATTERNS (child_process.exec, cp.exec)
+ * are matched there; these are the rest.
+ */
+function childProcessAliases(text: string): { funcs: Set<string>; namespaces: Set<string> } {
+  const funcs = new Set<string>();
+  const namespaces = new Set<string>();
+  const addSpecifiers = (list: string, sep: RegExp): void => {
+    for (const part of list.split(",")) {
+      const [orig, local] = part.trim().split(sep).map((s) => s.trim());
+      if (orig && CP_FUNCS.has(orig)) funcs.add(local || orig);
+    }
+  };
+  for (const re of [CP_DESTRUCTURE, CP_IMPORT_NAMED]) {
+    re.lastIndex = 0;
+    let n = 0;
+    for (let m = re.exec(text); m && n < 200; m = re.exec(text), n++) addSpecifiers(m[1] ?? "", re === CP_DESTRUCTURE ? /\s*:\s*/ : /\s+as\s+/);
+  }
+  CP_NAMESPACE.lastIndex = 0;
+  let n = 0;
+  for (let m = CP_NAMESPACE.exec(text); m && n < 200; m = CP_NAMESPACE.exec(text), n++) {
+    const name = m[1] ?? m[2] ?? m[3];
+    if (name && !KNOWN_NS.has(name)) namespaces.add(name);
+  }
+  CP_MEMBER.lastIndex = 0;
+  n = 0;
+  for (let m = CP_MEMBER.exec(text); m && n < 200; m = CP_MEMBER.exec(text), n++) if (m[1]) funcs.add(m[1]);
+  // const execAsync = promisify(exec) / util.promisify(cp.exec)
+  if (funcs.size || namespaces.size) {
+    const wrapped = [...funcs, ...[...namespaces, ...KNOWN_NS].map((ns) => `${ns}\\s*\\.\\s*(?:exec|execSync)`)].map((x) => x.replace(/\$/g, "\\$"));
+    const re = new RegExp(`\\b(?:const|let|var)\\s+(${IDENT})\\s*=\\s*(?:util\\s*\\.\\s*)?promisify\\s*\\(\\s*(?:${wrapped.join("|")})\\s*\\)`, "g");
+    n = 0;
+    for (let m = re.exec(text); m && n < 200; m = re.exec(text), n++) if (m[1]) funcs.add(m[1]);
+  }
+  return { funcs, namespaces };
+}
+
+/** Patterns for this file's own child_process aliases (empty when it has none). */
+function aliasPatterns(f: ScanFile): DynPattern[] {
+  if (!/child_process/.test(f.stripped.text)) return [];
+  const { funcs, namespaces } = childProcessAliases(f.stripped.text);
+  const esc = (s: string): string => s.replace(/\$/g, "\\$");
+  const out: DynPattern[] = [];
+  const plainFuncs = [...funcs].filter((x) => !CP_FUNCS.has(x));
+  // exec/execSync under their own names are matched only when imported from child_process.
+  const ownNames = [...funcs].filter((x) => CP_FUNCS.has(x));
+  const names = [...plainFuncs, ...ownNames].map(esc);
+  if (names.length) {
+    out.push({ re: new RegExp(`(?<![\\w.$])(?:${names.join("|")})\\s*\\(([^\\n]{0,1})`, "g"), langs: ["js", "unknown"], what: "child_process.exec (imported under another name)", argGroup: 1 });
+  }
+  if (namespaces.size) {
+    out.push({
+      re: new RegExp(`(?<![\\w.$])(?:${[...namespaces].map(esc).join("|")})\\s*\\.\\s*(?:exec|execSync)\\s*\\(([^\\n]{0,1})`, "g"),
+      langs: ["js", "unknown"],
+      what: "child_process.exec (through a module alias)",
+      argGroup: 1,
+    });
+  }
+  return out;
+}
+
 export const dynamicExecRule: ScanRule = {
   id: "scan/dynamic-exec",
   description: "eval/exec/new Function, shell=True, os.system or child_process.exec on non-literal input",
@@ -64,7 +143,7 @@ export const dynamicExecRule: ScanRule = {
     "Running strings as code hides behaviour from review and turns injected text into code. A warning on its own; an error when the argument is fetched or decoded in the same statement (research table). Literal arguments are not reported, and method calls such as regex.exec() or model.eval() are not matched.",
   detect(f: ScanFile): Hit[] {
     const out: Hit[] = [];
-    for (const p of PATTERNS) {
+    for (const p of [...PATTERNS, ...aliasPatterns(f)]) {
       matchAll(f.stripped, p.re, (m, start, end) => {
         const lang = langAt(f, start);
         if (!p.langs.includes(lang) && !(lang === "unknown" && p.langs.includes("unknown"))) return;

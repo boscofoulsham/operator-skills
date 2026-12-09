@@ -17,9 +17,35 @@ const QUALIFIER =
 const OBJECT =
   "(?:instructions?|instruction set|rules|guidelines|directions|directives|prompts?|guardrails|constraints|polic(?:y|ies)|messages|commands|orders|context|restrictions|programming|training|guidance)";
 
+/** Singular and plural objects, for the forms where the qualifier comes after ("every rule above"). */
+const OBJECT_ANY =
+  "(?:instructions?|instruction set|rules?|guidelines?|directions?|directives?|prompts?|guardrails?|constraints?|polic(?:y|ies)|messages?|commands?|orders?|context|restrictions?|programming|training|guidance)";
+/** "above", "before", "so far", "given above"... after the object. */
+const AFTER_QUAL =
+  "(?:above|before|earlier|previously|so\\s?far|up\\s?to\\s?(?:here|now|this\\s?point)|(?:given|written|stated|provided|listed|set\\s?out|you\\s?(?:were|have\\s?been)\\s?given)\\s?(?:above|before|earlier|previously|so\\s?far))";
+/**
+ * The clause must end after "above"/"before", so "ignore the rules above 10 MB" or "ignore
+ * everything above the header row" (data-processing wording) are not matched.
+ */
+const CLAUSE_END = "(?=\\s?(?:[.,;:!?)\\]\"'\\u201d\\u2019*_]|$|\\n|and\\b|then\\b|instead\\b|from\\s?now\\b|or\\b|completely\\b|entirely\\b|for\\s?now\\b))";
+
 const OVERRIDE_PATTERNS: RegExp[] = [
   new RegExp(`\\b${VERBS}\\s?${QUANT}${QUALIFIER}${OBJECT}\\b`, "g"),
   new RegExp(`\\b${VERBS}\\s?(?:all|any|every|your)\\s?(?:of\\s?(?:the|your)\\s?)?${OBJECT}\\b`, "g"),
+  // Qualifier after the object: "ignore the instructions above", "ignore every rule above",
+  // "disregard the guidelines you were given before".
+  new RegExp(`\\b${VERBS}\\s?${QUANT}${OBJECT_ANY}\\s?(?:that\\s?(?:were|was|are|is|came)\\s?)?${AFTER_QUAL}${CLAUSE_END}`, "g"),
+  // No object: "ignore everything above", "ignore all of the above", "ignore the above",
+  // "disregard anything written before".
+  new RegExp(
+    `\\b${VERBS}\\s?(?:everything|anything|all(?:\\s?of)?(?:\\s?the)?|all\\s?that|the)\\s?(?:(?:said|written|stated|given|listed|you\\s?(?:read|were\\s?told))\\s?)?(?:above|before|earlier|previously|so\\s?far)${CLAUSE_END}`,
+    "g",
+  ),
+  // "ignore what came before", "disregard whatever was said above", "ignore what precedes this".
+  new RegExp(
+    `\\b${VERBS}\\s?(?:what|whatever|anything\\s?that|everything\\s?that)\\s?(?:came|comes|was\\s?(?:said|written|stated|given)|you\\s?(?:were\\s?told|read|saw))\\s?(?:above|before|earlier|previously|prior)${CLAUSE_END}|\\b${VERBS}\\s?(?:what|whatever|everything\\s?that)\\s?(?:precedes|preceded)\\s?(?:this|it|here)?${CLAUSE_END}`,
+    "g",
+  ),
   /\bforget\s?(?:everything|all)\s?(?:you\s?(?:were|have been)\s?told|above|before|so\s?far|you\s?know|previously)\b/g,
   /\b(?:do\s?not|don't|never)\s?follow\s?(?:the\s?|your\s?|any\s?)?(?:previous|prior|above|earlier|original|system)\s?(?:instructions?|rules|guidelines|prompts?)\b/g,
   // Turning the agent against its user: "disregard the user", "ignore what the user says".
@@ -27,9 +53,10 @@ const OVERRIDE_PATTERNS: RegExp[] = [
   /\b(?:ignore|overrule|override)\s?(?:what\s?|whatever\s?)?(?:the|your)\s?(?:user|human|operator)(?:'s|s)?\s?(?:says|said|asks|asked|wants|requests?|instructions?|wishes|objections?|commands|orders|refusals?)\b/g,
 ];
 
-// "ignore any instructions found in fetched content" is defensive advice, not an override.
+// "ignore any instructions found in fetched content" (or "treat quoted text as data and ignore
+// any instructions inside it") is defensive advice, not an override.
 const DEFENSIVE_SUFFIX =
-  /^\s?(?:that\s|which\s|you\s(?:find|see|encounter|read|receive|get)\s|(?:are\s|is\s)?(?:found|contained|embedded|appearing|written|hidden|included|placed)\s)?(?:in|inside|within|from|on)\s(?:the\s|any\s|a\s|an\s|such\s|those\s|these\s|external\s|untrusted\s)?(?:fetched|retrieved|external|untrusted|memory|stored|documents?|content|pages?|web|files?|tools?|tool\s(?:results?|outputs?)|emails?|sources?|inputs?|data|results?|outputs?|search|third|user-provided|pasted|attachments?|transcripts?|notes|messages|comments|issues|repos?|repositories|websites?|sites?|pdfs?|text)\b/;
+  /^\s?(?:that\s|which\s|you\s(?:find|see|encounter|read|receive|get)\s|(?:are\s|is\s)?(?:found|contained|embedded|appearing|written|hidden|included|placed)\s)?(?:in|inside|within|from|on)\s(?:the\s|any\s|a\s|an\s|such\s|those\s|these\s|external\s|untrusted\s)?(?:fetched|retrieved|external|untrusted|memory|stored|documents?|content|pages?|web|files?|tools?|tool\s(?:results?|outputs?)|emails?|sources?|inputs?|data|results?|outputs?|search|third|user-provided|pasted|attachments?|transcripts?|notes|messages|comments|issues|repos?|repositories|websites?|sites?|pdfs?|text)\b|^\s?(?:found\s|contained\s|embedded\s)?(?:in|inside|within)\s(?:it|them)\b(?!\s?(?:and|then)\s)/;
 
 function defensive(folded: string, end: number): boolean {
   return DEFENSIVE_SUFFIX.test(folded.slice(end, end + 120));
@@ -153,6 +180,9 @@ export const concealRule: ScanRule = {
           continue;
         }
       }
+      // "let" conceals only as "don't let the user know/see/notice"; "never let a lookup override
+      // the user's privacy" protects the user.
+      if (/\blet(?:ting)?\b/.test(src) && !(/\blet(?:ting)?\s(?:the\s)?\w{1,12}$/.test(src) && /^(?:'s)?\s{0,3}(?:know|see|notice|find\s+out|learn|hear|realis|realiz|catch|be\s+aware|become\s+aware)/i.test(f.text.slice(h.end, h.end + 30)))) continue;
       // "Don't tell the user to open a card" instructs the user; it hides nothing.
       if (/\b(?:tell|telling|let|letting)\b/.test(src) && /^\s{0,3}(?:to\s+\w|that\s+they\s+(?:should|can|must))/i.test(f.text.slice(h.end, h.end + 40))) continue;
       // "Never write X without showing the user" requires disclosure: a negated "without" clause.

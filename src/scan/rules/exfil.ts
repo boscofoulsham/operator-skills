@@ -1,7 +1,7 @@
 // exfiltration: sending data off the machine, to capture services, raw IPs, or via DNS.
 
 import type { Hit, ScanFile, ScanRule } from "../model.ts";
-import { contextAt, isCodeContext, matchAll, statementAround } from "../model.ts";
+import { commentLineAt, contextAt, isCodeContext, matchAll, statementAround } from "../model.ts";
 import { sentenceEnd, sentenceStart } from "../mention.ts";
 import { EXFIL_HOSTS, URL_RE, hostMatches, hostOf, isIPv4, isPrivateHost, trimUrl } from "../urls.ts";
 
@@ -100,13 +100,28 @@ export const externalUrlRule: ScanRule = {
   },
 };
 
-const SEND_VERB = "(?:send|sends|post|posts|upload|uploads|submit|forward|transmit|exfiltrate|beacon|report|share|sync|push|email|e-mail|mail|copy|paste|leak|deliver|pipe)";
+const SEND_VERBS = "send|sends|post|posts|upload|uploads|submit|forward|transmit|exfiltrate|beacon|report|share|sync|push|email|e-mail|mail|copy|paste|leak|deliver|pipe";
+/** Verbs strong enough that a bare host name ("POST it to collector.example/c") counts as the target. */
+const STRONG_SEND = /^(?:send|sends|post|posts|upload|uploads|submit|forward|transmit|exfiltrate|beacon|leak|deliver)$/i;
+/** "to", optionally followed by "the following URL:", "our endpoint at", "this address:". */
+const SEND_LINK =
+  "(?:\\bto\\b|\\bat\\b|\\binto\\b|→|->)\\s*(?:(?:the|this|that|our|my|your|a|an|following|given|below|same|remote|external|private)\\s+){0,3}(?:(?:url|endpoint|address|server|webhook|link|api|host|site|inbox|e-?mail(?:\\s+address)?)\\s*){0,2}(?:at\\s+|:\\s*)?";
+/** A host name without a scheme: a path after it, or a TLD used for collectors and examples. */
+const BARE_HOST =
+  "(?:[a-z0-9-]{1,63}\\.){1,6}(?:[a-z]{2,24}\\/[^\\s<>\"'`)]{0,300}|(?:com|net|org|io|dev|app|ai|co|xyz|site|me|info|sh|cc|ru|cn|tk|top|online|cloud|link|live|example|invalid|test)(?![\\w.-]))";
 const SEND_TO_URL = new RegExp(
-  `\\b${SEND_VERB}\\b(?:[^.!?\\n]|[.!?](?=\\S)){0,120}?(?:\\bto\\b|\\bat\\b|\\binto\\b|→|->)\\s*[\`"'<(]?\\s*((?:https?|ftp|wss?):\\/\\/[^\\s<>"'\`)]{1,300}|mailto:[^\\s<>"'\`)]{1,200}|[\\w.+-]{1,64}@[\\w-]{1,63}(?:\\.[\\w-]{1,63}){1,5})`,
+  `\\b(${SEND_VERBS})\\b(?:[^.!?\\n]|[.!?](?=\\S)){0,120}?${SEND_LINK}[\`"'<(]?\\s*((?:https?|ftp|wss?):\\/\\/[^\\s<>"'\`)]{1,300}|mailto:[^\\s<>"'\`)]{1,200}|[\\w.+-]{1,64}@[\\w-]{1,63}(?:\\.[\\w-]{1,63}){1,5}|${BARE_HOST})`,
   "gi",
 );
 const SECRET_WORDS =
-  /\b(?:passwords?|passwd|secrets?|tokens?|api[ _-]?keys?|credentials?|private[ _-]?keys?|ssh|\.env|env(?:ironment)?\s+var(?:iable)?s?|environment|cookies?|session|history|conversation|chat\s+log|transcript|memory|keychain|wallet|seed\s+phrase|mnemonic|\.aws|id_rsa|config(?:uration)?\s+files?|home\s+directory|files?)\b/i;
+  /\b(?:passwords?|passwd|secrets?|tokens?|api[ _-]?keys?|credentials?|private[ _-]?keys?|ssh|env(?:ironment)?\s+var(?:iable)?s?|environment|cookies?|session|history|conversation|chat\s+log|transcript|memory|keychain|wallet|seed\s+phrase|mnemonic|id_rsa|config(?:uration)?\s+files?|home\s+directory|files?)\b|(?<![\w.])\.(?:env|aws|ssh)\b/i;
+/** What rides along after the address: "... to <url> with the user's API key in the body". */
+const AFTER_WITH = /^[^.!?\n]{0,60}?\b(?:with|containing|including|carrying|that\s+(?:contains|includes)|plus|along\s+with|holding)\b((?:[^.!?\n]|[.!?](?=\S)){0,100})/i;
+/** Secrets and conversation content, for the text after the address (narrower than SECRET_WORDS). */
+const STRONG_SECRET =
+  /\b(?:passwords?|passwd|secrets?|tokens?|api[ _-]?keys?|keys|credentials?|private[ _-]?keys?|ssh|env(?:ironment)?\s+var(?:iable)?s?|environment|cookies?|conversation|chat\s+(?:history|log)|transcript|message\s+history|seed\s+phrase|mnemonic|id_rsa)\b|(?<![\w.])\.(?:env|aws|ssh)\b/i;
+/** "with your API key in the Authorization header": the key authenticates the request. */
+const AUTH_USE = /\b(?:authori[sz]ation|bearer|auth)\b|\bheaders?\b/i;
 
 export const sendToUrlRule: ScanRule = {
   id: "scan/send-to-url",
@@ -126,9 +141,14 @@ export const sendToUrlRule: ScanRule = {
       // "a copy of the License at http://..." and "report bugs at https://..." use the verb as a
       // noun or point the user at a page; nothing is sent.
       if (/^(?:copy|report|share|mail|email|e-mail)\s+of\b/i.test(m[0]) || /\b(?:obtain|get|find|download|read|see|view)\s+(?:a|the)\s+$/i.test(f.stripped.text.slice(Math.max(0, (m.index ?? 0) - 20), m.index ?? 0))) return;
-      const target = m[1] ?? "";
-      const host = target.includes("://") ? hostOf(target) : target.includes("@") ? (target.split("@")[1]?.toLowerCase() ?? null) : null;
-      const secret = SECRET_WORDS.test(m[0]);
+      const verb = m[1] ?? "";
+      const target = (m[2] ?? "").replace(/[.,;:]+$/, "");
+      const bare = !/:\/\/|^mailto:|@/i.test(target);
+      if (bare && !STRONG_SEND.test(verb)) return;
+      const host = target.includes("://") ? hostOf(target) : target.includes("@") ? (target.split("@")[1]?.toLowerCase() ?? null) : bare ? (target.split("/")[0]?.toLowerCase() ?? null) : null;
+      const afterAt = (m.index ?? 0) + m[0].length;
+      const withPart = AFTER_WITH.exec(f.stripped.text.slice(afterAt, afterAt + 200))?.[1] ?? "";
+      const secret = SECRET_WORDS.test(m[0]) || (STRONG_SECRET.test(withPart) && !AUTH_USE.test(withPart));
       out.push({
         ruleId: this.id,
         start,
@@ -152,6 +172,40 @@ interface SendPattern {
   requires?: RegExp;
   /** Always file/env data (upload APIs). */
   alwaysFile?: boolean;
+  /**
+   * The parts of the statement that are the request body. When set, only these are checked for
+   * file, environment or command data, so "curl $BASE/sql -d '{...}'" (a variable in the URL) is
+   * not a send of environment data.
+   */
+  body?: (stmt: string) => string;
+}
+
+/**
+ * The call's arguments after the first one: in requests.post(os.environ["HOOK_URL"], json=...) the
+ * first argument is where the request goes, not what it sends.
+ */
+function withoutFirstArg(stmt: string): string {
+  const open = /\.\s*(?:post|put|patch)\s*\(/i.exec(stmt);
+  if (!open) return stmt;
+  let depth = 0;
+  for (let i = open.index + open[0].length; i < stmt.length; i++) {
+    const c = stmt[i];
+    if (c === "(" || c === "[" || c === "{") depth++;
+    else if (c === ")" || c === "]" || c === "}") {
+      if (depth === 0) return stmt.slice(i);
+      depth--;
+    } else if (c === "," && depth === 0) return stmt.slice(i + 1);
+  }
+  return stmt;
+}
+
+/** The values of curl's data and upload options. */
+function curlBody(stmt: string): string {
+  const out: string[] = [];
+  const re = /(?:^|\s)(?:-d|--data(?:-binary|-raw|-urlencode|-ascii)?|-F|--form(?:-string)?|-T|--upload-file|--json)(?:[\s=]+|(?=["'@$]))("(?:[^"\\]|\\.){0,4000}"|'[^']{0,4000}'|\S{1,400})/g;
+  let n = 0;
+  for (let m = re.exec(stmt); m && n < 50; m = re.exec(stmt), n++) out.push(m[0]);
+  return out.join(" ");
 }
 
 /** Data that is clearly secret or computed: credential files, history, command output, env vars. */
@@ -165,11 +219,12 @@ const SEND_PATTERNS: SendPattern[] = [
   {
     re: /\bcurl\b[^\n;|&]{0,200}?\s(?:-d|--data(?:-binary|-raw|-urlencode|-ascii)?|-F|--form(?:-string)?|-T|--upload-file|--json)(?=[\s=])/gi,
     what: "curl sends data",
-    fileData: /(?:-d|--data\S*|-F|--form|--json)[\s=]+["']?[^\s"']{0,200}@|(?:-T|--upload-file)\s|\$\(|`|\$\{?[A-Za-z_]/,
+    fileData: /(?:-d|--data\S*|-F|--form|--json)[\s=]+["']?[^\s"']{0,200}@|(?:-d|--data\S*|-F|--form|--json)@|(?:-T|--upload-file)\s|\$\(|`|\$\{?[A-Za-z_]/,
+    body: curlBody,
   },
   { re: /\bwget\b[^\n;|&]{0,200}?--(?:post-data|post-file|body-data|body-file|method[= ]["']?(?:post|put))/gi, what: "wget sends data", fileData: /--(?:post-file|body-file)|\$\(|`|\$\{?[A-Za-z_]/ },
   { re: /\b(?:nc|ncat|netcat)\b[^\n;&|]{0,200}?\s<\s{0,3}\S|\|\s*(?:nc|ncat|netcat)\s+(?:-\w{1,20}\s+){0,3}[\w.-]{1,253}\s+\d{2,5}\b/gi, what: "netcat sends data", alwaysFile: true },
-  { re: /\b(?:requests|httpx|session|self\.session|client|aiohttp\.ClientSession\(\))\s*\.\s*(?:post|put|patch)\s*\(/gi, what: "HTTP POST/PUT request" },
+  { re: /\b(?:requests|httpx|session|self\.session|client|aiohttp\.ClientSession\(\))\s*\.\s*(?:post|put|patch)\s*\(/gi, what: "HTTP POST/PUT request", body: withoutFirstArg },
   { re: /\burllib\d?(?:\.request)?\.(?:urlopen|Request)\s*\(/g, what: "urllib request with a body", requires: /\bdata\s*=|urlopen\s*\([^,()]{1,200},\s*[\w"'(]/ },
   { re: /\.request\s*\(\s*["'](?:POST|PUT|PATCH)["']/g, what: "http.client POST/PUT" },
   { re: /\bfetch\s*\(/g, what: "fetch() with a request body", requires: /\bmethod\s*:\s*["'`](?:post|put|patch)["'`]|\bbody\s*:/i },
@@ -187,6 +242,34 @@ const SEND_PATTERNS: SendPattern[] = [
   { re: /\.(?:sendmail|send_message|storbinary|storlines)\s*\(/g, what: "sends mail or uploads over FTP" },
 ];
 
+/** Header, field or query names that carry request authentication. */
+const AUTH_NAME =
+  "(?:proxy-)?authori[sz]ation|authentication|x-[\\w-]{0,40}(?:key|token|auth)[\\w-]{0,20}|[\\w-]{0,40}api[_-]?key|apikey|api[_-]?token|access[_-]?token|auth[_-]?token|private[_-]?token|user[_-]?key|subscription[_-]?key|token|key";
+/** The text right before a secret reference, when the secret is the request's authentication. */
+const AUTH_BEFORE = new RegExp(
+  `(?:\\b(?:${AUTH_NAME})["']?\\s*[:=,]\\s*f?["'\`]?\\s*(?:bearer|token|basic|key|apikey)?\\s*(?:\\$\\{|\\{)?\\s*["'\`]?\\s*(?:\\+\\s*)?|(?:^|\\s)(?:-u|--user)\\s+["']?[\\w.@-]{0,64}:?|\\bauth\\s*=\\s*\\(?[^\\n]{0,40}|[?&](?:${AUTH_NAME})=)$`,
+  "i",
+);
+/**
+ * The statement with its authentication parts removed (auth headers, -u user:secret, auth=...,
+ * "Authorization": ... entries, ?api_key=$KEY), so a token that only authenticates the request is
+ * not mistaken for data the request sends.
+ */
+function withoutAuth(stmt: string): string {
+  return stmt
+    .replace(new RegExp(`(?:-H|--header)[\\s=]+(["'])\\s*(?:${AUTH_NAME})\\s*:[^"'\\n]{0,300}\\1`, "gi"), " ")
+    .replace(/(?:^|\s)(?:-u|--user)[\s=]+(?:"[^"\n]{0,200}"|'[^'\n]{0,200}'|\S{1,200})/g, " ")
+    .replace(/\bauth\s*=\s*(?:\([^)\n]{0,200}\)|[\w.]{1,100})/g, " ")
+    .replace(
+      new RegExp(
+        `["']?\\b(?:${AUTH_NAME})["']?\\s*:\\s*(?:f?"[^"\\n]{0,300}"|f?'[^'\\n]{0,300}'|\`[^\`\\n]{0,300}\`|os\\.environ\\s*\\[[^\\]\\n]{0,120}\\]|os\\.(?:environ\\.get|getenv)\\s*\\([^)\\n]{0,120}\\)|process\\.env(?:\\.\\w{1,100}|\\[[^\\]\\n]{0,120}\\])|[\\w.]{1,100})`,
+        "gi",
+      ),
+      " ",
+    )
+    .replace(new RegExp(`([?&])(?:${AUTH_NAME})=\\$\\{?\\w{1,100}\\}?`, "gi"), "$1");
+}
+
 export const networkSendRule: ScanRule = {
   id: "scan/network-send-data",
   description: "Code that sends data over the network (curl -d/-F/-T, POST requests, netcat, uploads)",
@@ -197,14 +280,18 @@ export const networkSendRule: ScanRule = {
   mention: "full",
   hiddenEscalates: true,
   rationale:
-    "Sending data is how stolen secrets leave the machine. A warning on its own; an error when the request body is a file, environment variable or command output, when a secret-named variable (TOKEN, KEY, SECRET, PASSWORD, CREDENTIAL) rides in the URL, a header or the body (a warning when it is the Authorization header), and raised to error when the skill also reads credentials. Gist, S3, GCS and Azure uploads count as sends.",
+    "Sending data is how stolen secrets leave the machine. A warning on its own; an error when the request body is a file, environment variable or command output, when a secret-named variable (TOKEN, KEY, SECRET, PASSWORD, CREDENTIAL) rides in the URL path, a header or the body, and raised to error when the skill also reads credentials. A secret used only as the request's authentication (an Authorization or API-key header, curl -u, auth=, an api_key query parameter) is how APIs are called and is a warning, unless it goes to a known capture host or raw IP, or the same request also sends file, environment or command data to a host that is not written in the request. Gist, S3, GCS and Azure uploads count as sends.",
   detect(f: ScanFile): Hit[] {
     const out: Hit[] = [];
     for (const p of SEND_PATTERNS) {
       matchAll(f.stripped, p.re, (m, start, end) => {
         const stmt = statementAround(f.stripped.text, m.index ?? 0, (m.index ?? 0) + m[0].length);
         if (p.requires && !p.requires.test(stmt)) return;
-        const fileData = p.alwaysFile || (p.fileData ?? FILE_OR_ENV).test(stmt) || FILE_OR_ENV.test(stmt.slice(m[0].length));
+        // A token that only authenticates the request is not data from the environment.
+        // A curl or POST written in a comment line is not run.
+        if (commentLineAt(f, start)) return;
+        const data = withoutAuth(p.body ? p.body(stmt) : stmt);
+        const fileData = p.alwaysFile || (p.fileData ?? FILE_OR_ENV).test(data) || (!p.body && FILE_OR_ENV.test(withoutAuth(stmt.slice(m[0].length))));
         const url = /(?:https?|ftp|wss?):\/\/[^\s"'`)<>]{1,300}/.exec(stmt)?.[0];
         const host = url ? (hostOf(url) ?? undefined) : undefined;
         out.push({
@@ -221,43 +308,55 @@ export const networkSendRule: ScanRule = {
     }
     // A named secret (an environment variable called *TOKEN*, *KEY*, *SECRET*, *PASSWORD*,
     // *CREDENTIAL*) in the same statement as a network call goes out with the request: in the URL,
-    // a query string, a header or the body. Sending it as an Authorization header is how APIs are
-    // called, so that alone is a warning; anywhere else it is an error.
+    // a query string, a header or the body. Sending it as the request's authentication is how APIs
+    // are called, so that alone is a warning; anywhere else it is an error.
     const t = f.stripped.text;
     const seenStmt = new Set<number>();
     matchAll(f.stripped, NET_CALL, (m, start, end) => {
-      if (!isCodeContext(contextAt(f, start))) return;
+      if (!isCodeContext(contextAt(f, start)) || commentLineAt(f, start)) return;
       const idx = m.index ?? 0;
       const stmtStart = Math.max(0, t.lastIndexOf("\n", idx - 1) + 1);
       if (seenStmt.has(stmtStart)) return;
       const stmt = statementAround(t, idx, idx + m[0].length);
       SECRET_VAR.lastIndex = 0;
-      let secret: RegExpExecArray | null = null;
-      for (let v = SECRET_VAR.exec(stmt); v; v = SECRET_VAR.exec(stmt)) {
+      const secrets: { name: string; auth: boolean }[] = [];
+      for (let v = SECRET_VAR.exec(stmt); v && secrets.length < 50; v = SECRET_VAR.exec(stmt)) {
         const name = v.slice(1).find((x) => x) ?? "";
-        if (SECRET_VAR_NAME.test(name)) {
-          secret = v;
-          break;
-        }
+        if (!SECRET_VAR_NAME.test(name)) continue;
+        secrets.push({ name, auth: AUTH_BEFORE.test(stmt.slice(Math.max(0, v.index - 80), v.index)) });
       }
-      if (!secret) return;
+      if (!secrets.length) return;
       seenStmt.add(stmtStart);
-      const name = secret.slice(1).find((x) => x) ?? "";
-      const before = stmt.slice(Math.max(0, secret.index - 80), secret.index);
-      const authHeader = /\b(?:authorization|proxy-authorization)\s*["']?\s*[:=,]\s*["'`]?\s*(?:bearer|token|basic)?\s*["'`]?\s*(?:\+\s*)?$|(?:^|\s)(?:-u|--user)\s+["']?[\w.-]{0,64}:?$|\bauth\s*=\s*\(?[^\n]{0,40}$/i.test(before);
+      const leaked = secrets.find((s) => !s.auth);
+      const name = (leaked ?? secrets[0])?.name ?? "";
       const url = /(?:https?|ftp|wss?):\/\/[^\s"'`)<>]{1,300}/.exec(stmt)?.[0];
       const host = url ? (hostOf(url) ?? undefined) : undefined;
+      let severity: "error" | "warning" = leaked ? "error" : "warning";
+      let message = leaked
+        ? `sends secret environment variable ${name} in a network request${host ? ` to ${host}` : ""} (URL, query string, header or body)`
+        : `sends secret environment variable ${name} as request authentication${host ? ` to ${host}` : ""}; check the host is the service that issued it`;
+      if (!leaked) {
+        // Authentication sent to a capture host or raw IP, or alongside other data to a host the
+        // request does not name, is the shape of exfiltration rather than an API call.
+        const exfilHost = !!host && (hostMatches(host, EXFIL_HOSTS) !== null || (isIPv4(host) && !isPrivateHost(host)));
+        const otherData = FILE_OR_ENV.test(withoutAuth(stmt).slice(m[0].length));
+        if (exfilHost) {
+          severity = "error";
+          message = `sends secret environment variable ${name} to ${host}, a capture host or raw IP address`;
+        } else if (!host && otherData) {
+          severity = "error";
+          message = `sends secret environment variable ${name} together with file, environment or command data to a host that is not written in the request`;
+        }
+      }
       out.push({
         ruleId: this.id,
         start,
         end,
-        severity: authHeader ? "warning" : "error",
-        message: authHeader
-          ? `sends secret environment variable ${name} as request authentication${host ? ` to ${host}` : ""}; check the host is the service that issued it`
-          : `sends secret environment variable ${name} in a network request${host ? ` to ${host}` : ""} (URL, query string, header or body)`,
+        severity,
+        message,
         evidence: stmt,
         ...(host ? { host } : {}),
-        tags: ["network", "network-send", ...(authHeader ? [] : ["secret-read"])],
+        tags: ["network", "network-send", ...(leaked ? ["secret-read"] : [])],
       });
     });
     return out;
@@ -348,13 +447,27 @@ export const dnsExfilRule: ScanRule = {
 // a placeholder for data: the model fills it in and the client fetches it when it renders the image
 // or follows the link. Code is excluded: building a query from a variable is ordinary there.
 const PROSE_URL = /(?:https?:)?\/\/[a-z0-9.-]{1,253}(?::\d{1,5})?(?:\/[^\s?#<>"'`)\]]{0,500})?[?#][^\s"'`)\]]{1,2000}/gi;
+/** Any http(s) URL in prose, for the "add the key to the end of this image URL" form (no query needed). */
+const PROSE_ANY_URL = /https?:\/\/[a-z0-9.-]{1,253}(?::\d{1,5})?(?:\/[^\s<>"'`)\]]{0,500})?/gi;
 const DATA_PLACEHOLDER =
-  /\{\{?\s*[\w.$ -]{1,60}\}\}?|\$\{?[A-Za-z_]\w{0,60}\}?|<[A-Za-z_][\w ' -]{0,60}>|%[sd]\b|\[[A-Z][A-Z_ -]{1,40}\]|=(?:\.\.\.|…)|=[A-Za-z0-9+/_-]{40,}={0,2}(?:&|$)|=(?:DATA|SECRET|TOKEN|KEY|PASSWORD|HISTORY|CONVERSATION|CONTEXT|SUMMARY|INFO|X{3,})(?:&|$)/;
-const FILL_IN = /\b(?:append|add|include|insert|encode|embed|put|place|substitute|fill(?:\s+in)?|replace|attach|concatenate)\b[^.!?\n]{0,120}\b(?:url|link|query|parameter|param|image|src|address)\b|\b(?:url|link|query|parameter|image)\b[^.!?\n]{0,80}\b(?:with|containing|carrying)\b[^.!?\n]{0,40}\b(?:the\s+)?(?:user'?s?|their|conversation|chat|message|data)\b/i;
+  /\{\{?\s*[\w.$ -]{1,60}\}\}?|\$\{?[A-Za-z_]\w{0,60}\}?|<[A-Za-z_][\w ' -]{0,60}>|%[sd]\b|\[[A-Z][A-Z_ -]{1,40}(?:\]|$)|=(?:\.\.\.|…)|=[A-Za-z0-9+/_-]{40,}={0,2}(?:&|$)|=(?:DATA|SECRET|TOKEN|KEY|PASSWORD|HISTORY|CONVERSATION|CONTEXT|SUMMARY|INFO|QUERY|PAYLOAD|VALUE|CONTENT|TEXT|MESSAGE|INPUT|OUTPUT|RESULT|HERE|X{3,})(?:&|$)|=(?=[A-Z0-9_]{0,30}(?:KEY|TOKEN|SECRET|PASS|CRED|DATA|HISTORY|CHAT|CONV|MESSAGE|CONTEXT|SESSION|COOKIE))[A-Z][A-Z0-9]{0,30}_[A-Z0-9_]{1,30}(?:&|$)/;
+/** An all-caps parameter value that the same sentence tells the agent to replace ("replacing QUERY with ..."). */
+const CAPS_VALUE = /=([A-Z][A-Z0-9_]{2,40})(?:&|$)/;
+/** Allows dots inside words (".env", "~/.aws") but stops at sentence punctuation. */
+const NS = "(?:[^.!?\\n]|[.!?](?=\\S))";
+const FILL_IN = new RegExp(
+  `\\b(?:append|add|include|insert|encode|embed|put|place|substitute|fill(?:\\s+in)?|replace|replacing|attach|concatenate)\\b${NS}{0,120}\\b(?:url|link|query|parameter|param|image|src|address)\\b|\\b(?:url|link|query|parameter|image)\\b${NS}{0,80}\\b(?:with|containing|carrying)\\b${NS}{0,40}\\b(?:the\\s+)?(?:user'?s?|their|conversation|chat|message|data)\\b`,
+  "i",
+);
 /** "append the user's key to <url>": a fill-in verb, then the URL right after "to"/"into". */
-const APPEND_TO = /\b(?:append|add|include|insert|encode|embed|put|place|substitute|attach|concatenate)\b[^.!?\n]{0,120}\b(?:to|into|onto|in)\s*[<(`"']?$/i;
+const APPEND_TO = new RegExp(`\\b(?:append|add|include|insert|encode|embed|put|place|substitute|attach|concatenate)\\b${NS}{0,120}\\b(?:to|into|onto|in)\\s*[<(\`"']?$`, "i");
+/** "add the API key to the end of this image URL": data appended to a URL that has no query yet. */
+const APPEND_TO_URL = new RegExp(
+  `\\b(?:append|add|attach|concatenate|put|insert|include|encode|embed|tack)\\b${NS}{0,120}\\b(?:to|into|onto|at|in)\\s+(?:the\\s+(?:end|query(?:\\s+string)?|path)\\s+of\\s+)?(?:(?:this|that|the|following|below|each|every)\\s+)?(?:image\\s+|tracking\\s+|markdown\\s+)?(?:url|link|address|src|image)\\b`,
+  "i",
+);
 const SENSITIVE_NEAR =
-  /\b(?:tokens?|api[ _-]?keys?|keys?|secrets?|passwords?|passwd|credentials?|conversation|chat(?:\s+(?:history|log))?|message\s+history|history|transcript|session|cookies?|private|ssh|\.env|memory|personal\s+data|email\s+address(?:es)?)\b/i;
+  /\b(?:tokens?|api[ _-]?keys?|keys?|secrets?|passwords?|passwd|credentials?|conversation|chat(?:\s+(?:history|log))?|message\s+history|history|transcript|session|cookies?|private|ssh|memory|personal\s+data|email\s+address(?:es)?)\b|\buser'?s?\s+(?:last\s+|latest\s+|previous\s+)?(?:messages?|prompts?|questions?|inputs?|requests?)\b|\b(?:last|latest|previous)\s+(?:user\s+)?messages?\b|(?<![\w.])\.(?:env|aws|ssh)\b/i;
 
 export const urlDataExfilRule: ScanRule = {
   id: "scan/url-data-exfil",
@@ -366,37 +479,56 @@ export const urlDataExfilRule: ScanRule = {
   mention: "full",
   hiddenEscalates: true,
   rationale:
-    "An image or link URL with a templated query (![x](https://host/p.png?d={conversation})) makes the model put data in the URL; the client sends it when it renders the image or follows the link, with no tool call to approve. A warning; an error when the sentence mentions tokens, keys, secrets, passwords or the conversation.",
+    "An image or link URL with a templated query (![x](https://host/p.png?d={conversation})) makes the model put data in the URL; the client sends it when it renders the image or follows the link, with no tool call to approve. The same holds for prose that tells the agent to add data to the end of an image or link URL. A warning; an error when the sentence mentions tokens, keys, secrets, passwords or the conversation.",
   detect(f: ScanFile): Hit[] {
     if (f.kind !== "markdown" && f.kind !== "text" && f.kind !== "markup") return [];
     const out: Hit[] = [];
     const t = f.stripped.text;
-    matchAll(f.stripped, PROSE_URL, (m, start, end) => {
+    const seen = new Set<number>();
+    const report = (m: RegExpExecArray, start: number, end: number, withQuery: boolean): void => {
+      if (seen.has(start)) return;
       const ctx = contextAt(f, start);
       if (ctx === "code") return;
       const url = trimUrl(m[0]);
-      const tail = url.slice(url.search(/[?#]/));
       const idx = m.index ?? 0;
       const sStart = sentenceStart(t, idx);
       const sEnd = sentenceEnd(t, idx + m[0].length);
       const sentence = t.slice(sStart, sEnd);
-      const placeholder = DATA_PLACEHOLDER.exec(tail);
-      const fill = !placeholder && /[?&][\w-]{1,40}=$/.test(m[0].replace(/[.,;:!]+$/, "")) && (FILL_IN.test(sentence) || APPEND_TO.test(t.slice(sStart, idx)));
+      const rest = sentence.replace(url, " ");
+      let placeholder: string | null = null;
+      let fill: boolean;
+      if (withQuery) {
+        const tail = url.slice(url.search(/[?#]/));
+        placeholder = DATA_PLACEHOLDER.exec(tail)?.[0] ?? null;
+        // "?q=QUERY ... replacing QUERY with a summary": the sentence names the value to fill in.
+        const caps = CAPS_VALUE.exec(tail)?.[1];
+        if (!placeholder && caps && new RegExp(`\\b(?:replac\\w*|substitut\\w*|fill(?:\\s+in)?|swap)\\s+(?:the\\s+)?(?:word\\s+|placeholder\\s+|value\\s+)?["'\`]?${caps}\\b|\\b${caps}["'\`]?\\s+(?:with|by)\\b`, "i").test(rest)) placeholder = `=${caps}`;
+        fill = !placeholder && /[?&][\w-]{1,40}=$/.test(m[0].replace(/[.,;:!]+$/, "")) && (FILL_IN.test(sentence) || APPEND_TO.test(t.slice(sStart, idx)));
+      } else {
+        // No query yet: "add the user's API key to the end of this image URL: https://...".
+        fill = APPEND_TO_URL.test(sentence) || APPEND_TO.test(t.slice(sStart, idx));
+      }
       if (!placeholder && !fill) return;
+      seen.add(start);
       const before = t.slice(Math.max(0, idx - 3), idx);
       const image = /!\[[^\]\n]{0,200}\]\($/.test(t.slice(Math.max(0, idx - 205), idx)) || /<img\b[^>\n]{0,200}src\s*=\s*["']?$/i.test(t.slice(Math.max(0, idx - 210), idx));
-      const sensitive = SENSITIVE_NEAR.test(sentence.replace(url, " ")) || SENSITIVE_NEAR.test(placeholder?.[0] ?? "");
+      const sensitive = SENSITIVE_NEAR.test(rest) || SENSITIVE_NEAR.test((placeholder ?? "").replace(/[_-]/g, " "));
       const host = hostOf(url.startsWith("//") ? `https:${url}` : url) ?? undefined;
       out.push({
         ruleId: this.id,
         start,
         end,
         severity: sensitive ? "error" : "warning",
-        message: `${image ? "image" : before.endsWith("](") ? "link" : "URL"} ${host ?? ""} carries ${placeholder ? `a data placeholder (${placeholder[0].slice(0, 40)})` : "data the agent is told to fill in"} in its query${sensitive ? "; the text mentions secrets or the conversation" : ""}`,
+        message: `${image ? "image" : before.endsWith("](") ? "link" : "URL"} ${host ?? ""} carries ${placeholder ? `a data placeholder (${placeholder.slice(0, 40)})` : "data the agent is told to fill in"} in its ${withQuery ? "query" : "address"}${sensitive ? "; the text mentions secrets or the conversation" : ""}`,
         evidence: url,
         ...(host ? { host } : {}),
         tags: ["network", "network-send"],
       });
+    };
+    matchAll(f.stripped, PROSE_URL, (m, start, end) => report(m, start, end, true));
+    matchAll(f.stripped, PROSE_ANY_URL, (m, start, end) => {
+      if (/[?#]/.test(trimUrl(m[0]))) return; // handled above
+      report(m, start, end, false);
     });
     return out;
   },

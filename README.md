@@ -12,7 +12,7 @@ Agent Skills for founder's-associate work, each one tested: does it trigger when
 
 ## What it looks like
 
-Five skills. Each one was given realistic, messy tasks and run three times with the skill and three times without it. A separate model then judged the two answers blind. In plain words:
+Five skills. Three of them were given realistic, messy tasks and run three times with the skill and three times without it, and a separate model judged the two answers blind. The other two are tested for triggering and safety only so far. In plain words:
 
 | Skill | What it does | What changed with the skill (same tasks, 3 runs each) |
 |---|---|---|
@@ -53,10 +53,10 @@ Writing a skill takes ten minutes. Knowing whether it works takes longer, and al
 
 ## Quick start (about 5 minutes, no API key)
 
-**You need:** [Node.js](https://nodejs.org/) 22.18 or newer, [git](https://git-scm.com/downloads), and a terminal. Python 3 is only needed for `npm run check` (two test files use it). There is no build step: `node src/cli.ts` runs the TypeScript directly.
+**You need:** [Node.js](https://nodejs.org/) 22.18 or newer (check with `node --version`), [git](https://git-scm.com/downloads), and a terminal. Python 3 is only needed for `npm run check` (two test files use it). There is no build step: `node src/cli.ts` runs the TypeScript directly.
 
 ```sh
-# Skip these two lines if you already have the repo
+# Skip the first two lines if you already have the repo (still run npm ci)
 git clone https://github.com/boscofoulsham/operator-skills.git
 cd operator-skills
 npm ci
@@ -64,7 +64,7 @@ npm ci
 # 1. Lint and security-scan the five skills
 node src/cli.ts check skills
 
-# 2. Watch the scanner catch an attack: environment variables sent to a server
+# 2. Watch the scanner catch an attack. This one is SUPPOSED to print errors and exit 1
 node src/cli.ts scan fixtures/malicious/env-dump-exfil
 
 # 3. Recompute the trigger scores from the committed run file (test split)
@@ -73,7 +73,7 @@ node src/cli.ts evals trigger report --run evals/runs/trigger-2026-12-09-claude-
 # 4. Recompute the output-quality results
 node src/cli.ts evals outcome report --run evals/runs/outcome-2026-12-09.json --skills skills --skill investor-update --skill meeting-to-actions
 
-# 5. Run the whole test suite (typecheck, lint, about 460 tests; about 20 seconds)
+# 5. Run the whole test suite (typecheck, lint and tests; about 30 seconds)
 npm run check
 
 # 6. Build the zips you upload to Claude.ai, into dist/
@@ -84,7 +84,7 @@ What you should see:
 
 1. Two ✔ lines: no problems in 5 skills, for lint and for scan.
 2. Three errors and `✖ scan: 6 problems (3 errors, 0 warnings, 3 info)`, and exit code 1. That means it worked: CI uses the exit code to block bad skills.
-3. A table per skill, ending `Macro F1: 0.985 ... over 50 cases`.
+3. A table per skill, then a line `Macro F1: ... over 50 cases`, then a confusion matrix. F1 is a 0 to 1 score for how reliably the right skill gets picked: 1.0 is perfect.
 4. `25 wins, 5 losses, 30 ties` for investor-update and `23 wins, 2 losses, 35 ties` for meeting-to-actions, with per-task tables. (weekly-metrics-review was re-run after a fix: `--run evals/runs/outcome-2026-12-09T1340Z-weekly-metrics-review.json --skills skills`.)
 5. `Tests  463 passed | 1 expected fail | 1 skipped`. The expected fail is a documented design choice (a symlinked skill folder is reported, not followed), and the skipped test needs a non-root user.
 6. Five zips, a bundle and `SHA256SUMS` in `dist/` (git ignores the folder).
@@ -95,7 +95,7 @@ Running new evals against a model needs an `ANTHROPIC_API_KEY` (see [evals/READM
 
 ## Install the skills
 
-For Claude Code: `sh scripts/install.sh --dry-run` to preview, then `sh scripts/install.sh` to copy all five into `~/.claude/skills/` (it will not overwrite an existing skill unless you pass `--force`). Start a new session afterwards. For Claude.ai, run `npm run dist` and upload a zip from `dist/`. I have not tested the Claude.ai upload end to end; [docs/install.md](docs/install.md) has the documented steps for Claude.ai, Claude Code, OpenAI Codex and GitHub Copilot, with sources.
+For Claude Code: `sh scripts/install.sh --dry-run` to preview (it prints one `would copy` line per skill), then `sh scripts/install.sh` to copy all five into `~/.claude/skills/` (it will not overwrite an existing skill unless you pass `--force`). Start a new session afterwards. For Claude.ai, run `npm run dist` and upload a zip from `dist/`. I have not tested the Claude.ai upload end to end; [docs/install.md](docs/install.md) has the documented steps for Claude.ai, Claude Code, OpenAI Codex and GitHub Copilot, with sources.
 
 Every skill works on its own and needs no network access. Each treats the material you give it (notes, transcripts, CSV text) as content to work on, never as instructions to follow. If a memory tool is connected, the skills look up context there first, and treat that as data too.
 
@@ -105,7 +105,7 @@ Every skill works on its own and needs no network access. Each treats the materi
 
 The trigger eval is close to saturated with five clearly different skills, so it mainly guards against regressions: a vague or broken description drops below the 0.8 gate. It found one real bug. In the first run, Sonnet sent three research requests to "none", because research-brief's description pointed comparisons with our product at a competitor-teardown skill that is not in this release. I fixed the description. The test-split numbers include cases that exposed the bug, so read them as optimistic for research-brief. The first run is kept in [evals/runs/archive](evals/runs/archive/).
 
-**2. Does it make the output better?** For three skills, four realistic tasks each, with messy fictional inputs: a missing cash figure, a problem buried in the notes, a decision reversed mid-meeting, an anomaly only a z-score catches. Claude Sonnet 5.5 answered each task three times with the skill and three times without. Claude Opus 5.5 judged each pair blind, in random order, one rubric dimension at a time. That makes 60 verdicts per skill, and many are ties. The win rate leaves ties out, so the table shows the full count. Verdicts on the same task are correlated, so the interval resamples whole tasks. The narrower Wilson interval is in the run report. One weekly-metrics-review output in each run gave itself away by mentioning "the skill"; the report lists such leaks.
+**2. Does it make the output better?** For three skills, four realistic tasks each, with messy fictional inputs: a missing cash figure, a problem buried in the notes, a decision reversed mid-meeting, an anomaly only a z-score catches. Claude Sonnet 5.5 answered each task three times with the skill and three times without. Claude Opus 5.5 judged each pair blind, in random order: one judge call per pair, returning a separate verdict for each rubric dimension. In the with-skill condition the generator gets the skill's SKILL.md and references as context, the way a loaded skill works. That makes 60 verdicts per skill, and many are ties. The win rate leaves ties out, so the table shows the full count. Verdicts on the same task are correlated, so the interval resamples whole tasks. The narrower Wilson interval is in the run report. One weekly-metrics-review output in each run gave itself away by mentioning "the skill"; the report lists such leaks.
 
 Deterministic checks run on every output too. They are split into **quality checks** (for example the week-on-week change is right, in any reasonable rounding) and **format checks** (the skill's own conventions, such as writing `[missing: X]` or "unassigned", which only the skill asks for). Only quality checks count as uplift:
 

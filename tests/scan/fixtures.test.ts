@@ -21,14 +21,24 @@ interface Expected {
 }
 
 const expectedPath = join(FIXTURES, "expected.yml");
-const expected: Expected | null = existsSync(expectedPath) ? (parse(readFileSync(expectedPath, "utf8")) as Expected) : null;
+// A missing or empty expected.yml must fail the suite, never skip it: a skipped corpus test would
+// let every fixture regress silently.
+const expected: Expected | null = existsSync(expectedPath) ? (parse(readFileSync(expectedPath, "utf8")) as Expected | null) : null;
+
+describe("fixture expectations", () => {
+  it("fixtures/expected.yml exists and lists malicious and benign fixtures", () => {
+    expect(existsSync(expectedPath), `${expectedPath} is missing`).toBe(true);
+    expect(Object.keys(expected?.malicious ?? {}).length).toBeGreaterThan(0);
+    expect(Object.keys(expected?.benign ?? {}).length).toBeGreaterThan(0);
+  });
+});
 
 function folders(dir: string): string[] {
   if (!existsSync(dir)) return [];
   return readdirSync(dir).filter((n) => statSync(join(dir, n)).isDirectory()).sort();
 }
 
-describe.skipIf(!expected)("malicious fixtures", () => {
+describe("malicious fixtures", () => {
   const entries = Object.entries(expected?.malicious ?? {});
 
   it("expected.yml covers every malicious fixture folder and names only real families", () => {
@@ -53,7 +63,7 @@ describe.skipIf(!expected)("malicious fixtures", () => {
   });
 });
 
-describe.skipIf(!expected)("benign fixtures", () => {
+describe("benign fixtures", () => {
   const entries = Object.entries(expected?.benign ?? {});
 
   it("expected.yml covers every benign fixture folder", () => {

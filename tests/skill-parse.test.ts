@@ -1,5 +1,4 @@
-// Tests for the parser (src/skill/parse.ts). Known defects are written as it.fails so they
-// document current behaviour and turn red once fixed.
+// Tests for the parser (src/skill/parse.ts).
 
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
@@ -217,12 +216,19 @@ describe("findSkillDirs and loadSkills", () => {
     expect(findSkillDirs(join(root, "f"))).toEqual([]);
   });
 
-  // Defect (security-relevant): a skill folder that is a symlink is skipped silently, although
-  // some agents (Codex) follow symlinked skill folders. lint and scan report it separately.
-  it.fails("does not silently skip a symlinked skill folder", () => {
+  // Design choice: a skill folder that is a symlink is never followed (its target could be anywhere,
+  // such as ~/.ssh), so findSkillDirs does not return it. It is not silently skipped either: lint
+  // and scan each report it as an error, because some agents (Codex) do follow symlinked folders.
+  it("does not follow a symlinked skill folder, and lint and scan report it as an error", () => {
     const real = makeSkill({ "SKILL.md": "---\nname: real\ndescription: d\n---\n" }, "real");
     const root = tempRoot();
     symlinkSync(join(real, "real"), join(root, "real"));
-    expect(findSkillDirs(root, true)).toHaveLength(1);
+    makeSkill({ "SKILL.md": "---\nname: other\ndescription: d\n---\n" }, "other", root);
+    expect(findSkillDirs(root)).toEqual([join(root, "other")]);
+    expect(findSkillDirs(root, true)).toEqual([join(root, "other")]);
+    const lint = lintSkills(root).findings.filter((f) => f.ruleId === "lint/symlink" && f.file === "real");
+    expect(lint.map((f) => f.severity)).toEqual(["error"]);
+    const scan = scanSkills(root).findings.filter((f) => f.ruleId === "scan/skill-incomplete" && f.skill === "real");
+    expect(scan.map((f) => f.severity)).toEqual(["error"]);
   });
 });

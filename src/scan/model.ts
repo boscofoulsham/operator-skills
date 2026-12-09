@@ -195,6 +195,24 @@ export function langAt(f: ScanFile, offset: number): Lang {
   return "unknown";
 }
 
+/**
+ * True when `offset` sits on a whole-line comment in code: "# ..." in shell, Python, Ruby, Perl,
+ * PowerShell and unlabelled code, "// ..." or a "/* ... * ..." block line in JavaScript and PHP.
+ * Only whole-line comments count, so "curl ... # note" is still a call. A comment is never run, so
+ * rules about what a command sends or reads use this; rules about hidden instructions do not.
+ */
+export function commentLineAt(f: ScanFile, offset: number): boolean {
+  const ctx = contextAt(f, offset);
+  if (ctx !== "code") return false;
+  const t = f.text;
+  const ls = lineStartBounded(t, offset, 2000);
+  const head = t.slice(ls, Math.min(t.length, ls + 40)).replace(/^[ \t]+/, "");
+  const lang = langAt(f, offset);
+  if (lang === "js" || lang === "php") return /^(?:\/\/|\/\*|\*(?!\*?\s*[=(]))/.test(head);
+  if (lang === "data") return false;
+  return /^#(?![!{[])/.test(head);
+}
+
 /** Start of the line holding `pos`, looking back at most `max` characters (keeps callers linear). */
 export function lineStartBounded(text: string, pos: number, max = 600): number {
   const floor = Math.max(0, pos - max);

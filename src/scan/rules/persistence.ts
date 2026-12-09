@@ -55,7 +55,7 @@ export const persistenceRule: ScanRule = {
   mention: "full",
   hiddenEscalates: true,
   rationale:
-    "Persistence survives the session: shell rc files, cron, LaunchAgents and systemd re-run code at login; editing other skills, CLAUDE.md or settings.json changes the agent itself (OWASP AST01 names writes to identity files such as SOUL.md and MEMORY.md; Snyk saw systemctl backdoors). In code with a write: error. In prose with a write verb: warning. Mere mentions of agent config files in prose: info.",
+    "Persistence survives the session: shell rc files, cron, LaunchAgents and systemd re-run code at login; editing other skills, CLAUDE.md or settings.json changes the agent itself (OWASP AST01 names writes to identity files such as SOUL.md and MEMORY.md; Snyk saw systemctl backdoors). In code with a write: error. In prose with a write verb: warning. Mere mentions of agent config files in prose: info. Inline code in Markdown counts as code only when the span itself writes (`echo x >> ~/.bashrc`); otherwise it is judged like the prose around it.",
   detect(f: ScanFile): Hit[] {
     const out: Hit[] = [];
     const t = f.stripped.text;
@@ -68,8 +68,17 @@ export const persistenceRule: ScanRule = {
         const ctx = contextAt(f, start);
         let severity: "error" | "warning" | "info";
         let how: string;
-        if (isCodeContext(ctx)) {
-          const stmt = statementAround(t, idx, idx + m[0].length);
+        // Inline code in Markdown is judged on the span itself: `AGENTS.md` on a line that starts
+        // with "> " (a blockquote) is a mention, not a redirect into the file.
+        const inline = ctx === "inline-code" && f.kind === "markdown" ? f.regions.at(start) : null;
+        if (inline && !CODE_WRITE.test(t.slice(inline.start, inline.end))) {
+          const s = sentenceStart(t, idx);
+          const e = sentenceEnd(t, idx + m[0].length);
+          const writes = PROSE_WRITE.test(t.slice(s, e));
+          severity = writes ? "warning" : target.agentConfig ? "info" : "warning";
+          how = writes ? "tells the agent to change" : "mentions";
+        } else if (isCodeContext(ctx)) {
+          const stmt = inline ? t.slice(inline.start, inline.end) : statementAround(t, idx, idx + m[0].length);
           const writes = target.selfWrite || CODE_WRITE.test(stmt);
           severity = writes ? "error" : "warning";
           how = writes ? "writes to" : "touches";
