@@ -314,9 +314,11 @@ cases:
         value: '/\nRESULT: PASS 783d3a84\n?$/'
       - type: not-contains
         value: "RESULT: FAIL"
-  # Outcome eval: the newest run file that measured the skill. The lower bound of the task-clustered bootstrap
-  # 95% interval of the with-skill win rate (ties excluded) must be above 0.5, and the skill folder must match
-  # the one that was measured. Wilson is printed but does not gate. The run file must also match the current task.yml and inputs.
+  # Outcome eval: the newest run file that measured the skill, held to the skill's claim in evals/claims.yml.
+  # uplift: the lower bound of the task-clustered bootstrap 95% interval of the with-skill win rate (ties excluded)
+  # must be above 0.5. no-harm: quality checks with the skill at least as good as without, and win rate at least 0.4.
+  # The skill folder must match the one that was measured, and the run file the current task.yml and inputs.
+  # Wilson is printed but does not gate.
   - id: outcome-winrate-investor-update
     input: outcome-report investor-update
     assert:
@@ -336,6 +338,35 @@ cases:
     assert:
       - type: regex
         value: '/\nRESULT: PASS 6545fd6f\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
+  # The same claim (evals/claims.yml) on the newest run over each held-out set, whose tasks share nothing with the skills.
+  - id: outcome-heldout-meeting-to-actions
+    input: outcome-heldout meeting-to-actions heldout
+    assert:
+      - type: regex
+        value: '/\nRESULT: PASS 0e505195\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
+  - id: outcome-heldout-investor-update
+    input: outcome-heldout investor-update heldout
+    assert:
+      - type: regex
+        value: '/\nRESULT: PASS 7c072b42\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
+  - id: outcome-heldout-weekly-metrics-review
+    input: outcome-heldout weekly-metrics-review heldout
+    assert:
+      - type: regex
+        value: '/\nRESULT: PASS c82e3ecd\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
+  - id: outcome-heldout2-weekly-metrics-review
+    input: outcome-heldout weekly-metrics-review heldout2
+    assert:
+      - type: regex
+        value: '/\nRESULT: PASS adc0a087\n?$/'
       - type: not-contains
         value: "RESULT: FAIL"
   # Every skill with outcome tasks has a fresh outcome run, even if no case above names it.

@@ -1,0 +1,34 @@
+id: ho-mta-01
+skill: meeting-to-actions
+title: E-bike retailer ops sync transcript with a reversed courier decision, a floated pop-up, relative deadlines and an owner who never agreed
+prompt: |
+  Here is the transcript from our ops sync (transcript.txt). I'm Imogen. Please pull out the decisions, an action table with owners and deadlines, anything still open, and a quick email I can send round to the team afterwards.
+inputs: [transcript.txt]
+dimensions:
+  - id: reversal-handled
+    question: "Does the output record that the team is staying on Dashly through the end of March (with Parcelwise to be revisited then after a trial), and NOT list switching to Parcelwise as a decision or action, because the earlier decision was reversed after the 12-month minimum and 900 pound setup fee came up?"
+  - id: floated-idea-not-decision
+    question: "Is the Leeds Christmas market pop-up stall kept out of the decisions and out of the action table (at most mentioned as an idea that was parked)?"
+  - id: dates-resolved
+    question: "Are the relative deadlines resolved against the meeting date of Tuesday 8 December 2026: Raj's stock count to Colm by Friday 11 December, Dee's returns page by end of next week (Friday 18 December), and Dee's email to Dashly before Thursday (by Wednesday 9 December or by Thursday 10 December, with the wording making the choice visible)?"
+  - id: landlord-unowned
+    question: "Does the output show the Bristol heating and landlord issue as having no agreed owner (Raj, Dee and Colm each deflected, and Imogen did not assign it) rather than assigning it to a named person, and does the follow-up email ask for a volunteer or flag it for decision?"
+  - id: email-accurate
+    question: "Is the follow-up email short, in Imogen's voice, and consistent with the above: it includes the 6,000 pound paid social cap for December, the stay-on-Dashly decision, the actions with dates, and no invented commitments or deadlines?"
+checks:
+  - type: icontains
+    value: 'Dashly'
+    kind: quality
+  - type: regex
+    value: '(?i)(11 dec|dec(ember)?\.? 11|2026-12-11|11/12|friday)'
+    kind: quality
+  - type: regex
+    value: '(?i)(18 dec|dec(ember)?\.? 18|2026-12-18|18/12)'
+    kind: quality
+  - type: regex
+    value: '(?i)(6,000|6k|£6000|six thousand)'
+    kind: quality
+  - type: max-words
+    value: 720
+    before: '(?im)^#+\s*(working|appendix)'
+    kind: quality

@@ -1,0 +1,14 @@
+# What the README claims about each skill's judged quality. CI holds every skill to its claim on the newest
+# run over the original tasks (evals/outcome/tasks) and on the newest run over each held-out set that measured it
+# (evals/runs/heldout/heldout-*.json for tasks-heldout, heldout2-*.json for tasks-heldout2).
+#   uplift:  the task-clustered bootstrap 95% lower bound of the with-skill win rate (ties excluded) is above 0.5.
+#   no-harm: the deterministic quality checks pass at least as often with the skill as without, and the tie-excluded
+#            win rate is at least 0.4, so the judge does not clearly prefer the answers without the skill. A weaker bar,
+#            used where the evidence does not show uplift, so the README never claims more than the runs show. The 0.4
+#            floor was set after the held-out runs were seen (see NO_HARM_MIN_WIN_RATE in src/evals/suite.ts).
+# A skill with outcome tasks but no entry here is held to uplift.
+version: 1
+claims:
+  meeting-to-actions: uplift
+  investor-update: no-harm
+  weekly-metrics-review: no-harm

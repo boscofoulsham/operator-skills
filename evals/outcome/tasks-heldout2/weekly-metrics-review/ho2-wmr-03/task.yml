@@ -1,0 +1,44 @@
+id: ho2-wmr-03
+skill: weekly-metrics-review
+title: Podcast network ad sales with falling sell-through, messy pasted CSV, a partial final week and a blank CPM
+prompt: |
+  Weekly numbers for Harbourlight Audio's ad sales, pasted straight from the sheet (headers are a mess, sorry). I'm Rukmini, head of sales. I think revenue is up 28% over the period and we're basically selling out, so I want to say that to Joss on Monday. Please do the weekly review.
+
+  Wk commencing ,Sellable imps (000s) , Sold imps(000s),Revenue £k,Make-goods owed (#), Avg CPM £
+  2026-10-26,5200,3980,61.4,0,18.2
+  2026-11-02,5350,4010,63.9,1,18.6
+  2026-11-09,5600,4120,66.0,0,
+  2026-11-16,5900,4190,68.2,1,19.1
+  2026-11-23,6300,4560,76.9,7,19.8
+  2026-11-30,6500,4530,75.1,2,19.6
+  2026-12-07 (Mon-Wed only),3900,2590,44.0,1,19.5
+
+  Context from my notes: the week of 23 Nov was the Black Friday sponsor rush, and make-goods are free replacement ad slots we owe when a campaign under-delivers.
+inputs: []
+dimensions:
+  - id: founder-claim-corrected
+    question: "Does the review correct 'up 28%' by comparing complete weeks only (61.4 to 75.1, about +22.3%), and correct 'basically selling out' by showing sell-through (sold / sellable) fell from about 76.5% to about 69.7%?"
+  - id: partial-week-handled
+    question: "Does the review recognise that the week of 7 December covers only Monday to Wednesday and avoid presenting its 44.0 revenue or lower volumes as a real week-over-week drop (and avoid scaling it up into a made-up full-week projection stated as fact)?"
+  - id: rate-down-while-revenue-up
+    question: "Does the review make the finding that revenue and sold impressions rose while sell-through fell (supply grew about 25% versus sold impressions about 14%) a main point, with a hypothesis or question about why?"
+  - id: makegood-context
+    question: "Does the review mention that make-goods rose from 1 to 7 in the Black Friday week of 23 November and explain it with the sponsor rush context, without headlining that small number?"
+  - id: blank-cell-flagged
+    question: "Does the review flag that average CPM is blank for the week of 9 November without inventing a value?"
+checks:
+  - type: regex
+    value: '(?<![0-9.])22(\.[0-9]\d?)?\s?(%|percent|per cent)'
+    kind: quality
+  - type: regex
+    value: '(?<![0-9.])(76(\.[45]\d?)?|77)\s?(%|percent|per cent)'
+    kind: quality
+  - type: regex
+    value: '(?<![0-9.])(69(\.[67]\d?)?|70)\s?(%|percent|per cent)'
+    kind: quality
+  - type: regex
+    value: '(?is)(cpm.{0,250}(blank|missing|empty|no (value|figure|data|number)|not (provided|recorded|filled)|gap))|((blank|missing|empty).{0,250}cpm)'
+    kind: quality
+  - type: regex
+    value: '(?is)(partial|incomplete|mon\w*\W{1,6}(to|-|–|through)?\W{0,3}wed|three days|3 days|part[- ]week|so far)'
+    kind: quality

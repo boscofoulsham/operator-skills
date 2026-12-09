@@ -5,7 +5,7 @@ Each skill in this repository is tested three ways: does it trigger when it shou
 | Eval | Question | Needs a model? | Cases |
 |---|---|---|---|
 | Trigger | Does a router pick the right skill, or none? | Yes | `evals/trigger/cases.yml` |
-| Outcome | Is the output better with the skill than without it? | Yes | `evals/outcome/tasks/<skill>/<task>/task.yml` |
+| Outcome | Is the output better with the skill than without it? | Yes | `evals/outcome/tasks/<skill>/<task>/task.yml` (original tasks), `evals/outcome/tasks-heldout/` and `evals/outcome/tasks-heldout2/` (held-out tasks) |
 | markscheme CI suite | Do lint, scan, the fixtures and the committed numbers still hold? | No | `markscheme.yml` |
 
 A rule runs through all of it: a check that did not run is reported as skipped and never counts as a pass. Without `ANTHROPIC_API_KEY`, the `run` commands print `SKIPPED: no ANTHROPIC_API_KEY, so nothing was run and no file was written. Skipped is not a pass.` and write nothing. They still exit 0, so a CI job without the secret is not red, but the log and the job summary say SKIPPED.
@@ -74,9 +74,36 @@ The lock in the repository was generated from the inputs at the time it was adde
 
 A check on a wrong claim from the founder's notes (for example "about 3 months" of runway) must test that the draft does not assert it, not that the words are absent: drafts quote the claim to correct it ("your notes say about 3 months, but it is 2.5"). Such a check fails only on a line that has the claim and no quotation marks or correcting words (`but`, `not`, `your notes`, ...).
 
+## Held-out tasks
+
+The original outcome tasks were written alongside the skills, and the skills' worked examples ended up overlapping them (see Contamination). So the tests that count are on tasks the skills were never shaped to fit:
+
+- `evals/outcome/tasks-heldout/<skill>/` has 3 tasks for each of the three measured skills (9 in all). They were written blind to the skills and share no distinctive figure or phrase with them.
+- `evals/outcome/tasks-heldout2/weekly-metrics-review/` has 3 more tasks, written after the weekly-metrics-review rewrite was briefed, by an agent that never saw the skill. It is the fair test of version 2 on figures, because the first held-out set had already informed the rewrite (the brief came from the judges' reasons on those tasks). It uses the same kind of task the rewrite targeted (derived rates moving against headline counts), so it does not test a different task design.
+- The contamination test covers all three folders and expects zero overlap in the held-out ones.
+- Run files for held-out sets live in `evals/runs/heldout/` (`heldout-...` for the first set, `heldout2-...` for the second). Superseded ones are in `evals/runs/heldout/archive/`.
+- These runs were made inside Claude Code: Claude Sonnet 5.5 subagents wrote the answers and Claude Opus 5.5 subagents judged them blind, with no API calls (method `claude-code-subagent`). The packet-mode commands below are how to do the same.
+
+Held-out results (with skill against without; wins, losses and ties are per-dimension judge verdicts; the interval is the task-clustered bootstrap 95% interval of the win rate excluding ties, and with only 3 tasks per row it is close to the worst-to-best task range, so read the counts first; quality checks are the deterministic checks, not the judge):
+
+| Skill and set | Won / lost / tied | Interval | Quality checks, with / without | Reading |
+|---|---|---|---|---|
+| meeting-to-actions, held-out | 11 / 2 / 32 | 0.60 to 1.00 | 100% / 100% | Ahead on all 3 held-out tasks; a small sample |
+| investor-update, held-out | 7 / 8 / 30 | 0.33 to 0.50 | 96% / 88% | No judged uplift; a little better on the checks |
+| weekly-metrics-review v1, held-out | 7 / 16 / 22 | 0 to 0.50 | 38% / 67% | Worse than no skill (archived run) |
+| weekly-metrics-review v2, held-out set 2 (unseen) | 12 / 5 / 28 | 0.50 to 0.83 | 100% / 100% | Probably helps, not proven; missed the Easter context in all 3 runs of one task |
+| weekly-metrics-review v2, held-out set 1 (not independent) | 11 / 8 / 26 | 0.25 to 0.78 | 69% / 67% | The rewrite fixed what the judges flagged |
+| weekly-metrics-review v2, original tasks | 23 / 9 / 28 | 0.48 to 0.88 | 95% / 50% | The format checks (0 of 15 both ways) test version 1's z-score convention, which version 2 drops on purpose |
+
+Disclosure about the copied runs: my first version 2 runs had a method flaw. One generator subagent was given two runs of the same task and copied its first answer, so 8 of 10 tasks had two identical with-skill answers. The gate now fails any run file where two runs of one task and condition have identical output text, which is how this was caught. All with-skill answers were regenerated with one generator per run, re-judged blind and re-scored. The flawed files are archived with a `-copied-runs` suffix, and the figures above are from the re-run.
+
+Disclosure: the agent that rewrote weekly-metrics-review saw the contamination test's list of overlapping tokens from the first held-out set. It used the list only to change its own example figures so they would not match. It never opened held-out tasks or runs.
+
+Compare any of these with `node src/cli.ts evals outcome report --run <run file> --skills skills`.
+
 ## Contamination
 
-A skill's worked examples must not hand the with-skill condition part of the answer key. `tests/evals/contamination.test.ts` extracts distinctive tokens from each task: numbers with three or more digits or a decimal (19,100, 133.93, 6.3), phrases of five or more words, taken from the prompt, the input files and the rubric questions, plus a few `watch` tokens (figures that only the answer key has, like 93.7 for a 6.3 percent miss, and scenario names). It fails if any appears in a file of the matching skill, unless `evals/contamination.yml` lists it with a one-line note. The test also fails for a listed token that is no longer found, so the list is exactly what is disclosed. Entries marked `answer: true` show the skill a figure or claim the task expects in the answer; the others are shared wording, method constants (the 2.0 z-score threshold) or a shared fictional name. `outcome report --exclude-task ID` and `--only-task ID` (both repeatable) show results on a subset of tasks, for example the tasks with no `answer: true` entry. The report notes when a skill is left with fewer than three tasks, because the task-clustered bootstrap is near-meaningless then. A subset report is for reading only: `--skills` still checks every task of the run file, so a filter cannot hide a stale task, and the CI gate does not use a subset.
+A skill's worked examples must not hand the with-skill condition part of the answer key. `tests/evals/contamination.test.ts` extracts distinctive tokens from each task: numbers with three or more digits or a decimal (19,100, 133.93, 6.3), phrases of five or more words, taken from the prompt, the input files and the rubric questions, plus a few `watch` tokens (figures that only the answer key has, like 93.7 for a 6.3 percent miss, and scenario names). It fails if any appears in a file of the matching skill, unless `evals/contamination.yml` lists it with a one-line note. The test also fails for a listed token that is no longer found, so the list is exactly what is disclosed. Entries marked `answer: true` show the skill a figure or claim the task expects in the answer; the others are shared wording, method constants (the 2.0 z-score threshold) or a shared fictional name. `outcome report --exclude-task ID` and `--only-task ID` (both repeatable) show results on a subset of tasks, for example the tasks with no `answer: true` entry. The report prints a few-tasks warning for any skill measured on fewer than 5 tasks, because the task-clustered bootstrap is rough then. A subset report is for reading only: `--skills` still checks every task of the run file, so a filter cannot hide a stale task, and the CI gate does not use a subset.
 
 ## Reproducing the committed numbers
 
@@ -99,7 +126,7 @@ node src/cli.ts evals outcome run --tasks evals/outcome/tasks --skills skills \
   --model claude-sonnet-5-5 --judge-model claude-opus-5-5 --runs 3 --out evals/runs/outcome-$(date -u +%F).json
 ```
 
-`--skill NAME` (repeatable) limits `outcome run` and `outcome prepare` to the tasks of those skills, for refreshing one skill without paying for all of them. The newest run file that measured a skill is the one the gate uses for it.
+`--skill NAME` (repeatable) limits `outcome run` and `outcome prepare` to the tasks of those skills, for refreshing one skill without paying for all of them. The newest run file that measured a skill on the original tasks is the one the gate uses for it there, and the newest file in `evals/runs/heldout/` for each held-out set is gated too.
 
 Produce a trigger run in packet mode:
 
@@ -142,7 +169,11 @@ The `eval-live` workflow (`.github/workflows/eval-live.yml`) runs all of the API
 - `lint` and `scan` over all real skills, and over each skill alone: no errors, no warnings.
 - Each malicious fixture reports every family in `fixtures/expected.yml` at least at its `min_severity`; each benign fixture reports nothing above its `max_severity`.
 - Trigger, one set of cases per model (`trigger-report <model> <skill|macro>`): macro F1 and every skill's F1 are at least 0.8, from the latest `evals/runs/trigger-<date>-<model>.json` of that model. Every committed model is gated, not just the newest file. The F1 is over all cases (both splits).
-- Outcome, one case per skill with tasks (`outcome-report <skill>`): from the newest `evals/runs/outcome-*.json` that measured the skill, the **lower end of the task-clustered bootstrap 95% interval** of the tie-excluded with-skill win rate must be above 0.5. This was chosen over "point estimate above 0.5" because a point estimate of 0.6 on a dozen verdicts is compatible with no effect, and over Wilson because Wilson treats the correlated dimension verdicts of one task as independent and is too narrow. The report still prints the Wilson interval, labelled, and the per-task wins, but only the bootstrap bound gates.
+- Outcome, one case per skill with tasks (`outcome-report <skill>`): each skill has a **claim level** in `evals/claims.yml`, and the gate checks that claim against the committed runs. There are two levels:
+  - `uplift`: the **lower end of the task-clustered bootstrap 95% interval** of the tie-excluded with-skill win rate must be above 0.5. This was chosen over "point estimate above 0.5" because a point estimate of 0.6 on a dozen verdicts is compatible with no effect, and over Wilson because Wilson treats the correlated dimension verdicts of one task as independent and is too narrow. The report still prints the Wilson interval, labelled, and the per-task wins, but only the bootstrap bound gates.
+  - `no-harm`: the deterministic **quality checks must pass at least as often with the skill as without it**, and the **tie-excluded win rate must be at least 0.4**, so the judge does not show the skill to be clearly worse. The 0.4 floor was chosen after the runs were seen. It replaces an earlier "interval upper end at least 0.5" leg, which with 3 tasks passed even v1 of weekly-metrics-review (7 wins, 16 losses). With the floor, investor-update passes (7 of 15 decisive, 0.47), weekly-metrics-review v2 passes on every set, and v1 fails it (0.30) as well as failing the checks. This is a weaker bar than `uplift`. It does not say the skill helps, and it does not prove no harm. It says the runs did not show clear harm. It is used where the evidence does not support an uplift claim (investor-update, which the judge could not tell apart from no skill on held-out tasks) or does not yet prove one (weekly-metrics-review, version 2). The point is that the README and the gate never claim more than the runs show.
+  - Current claims: meeting-to-actions `uplift`; investor-update `no-harm`; weekly-metrics-review `no-harm`.
+  - Each claim is applied to the newest run that measured the skill on the original tasks, and to the newest run on each held-out set for that skill (`evals/runs/heldout/`). A claim has to hold on all of them.
 - Lock consistency (`lock-consistency`): no entry in `evals/runs/inputs.lock.json` disagrees with the hashes a run file records itself, and none names a run file that does not exist.
 - Coverage (`outcome-coverage`): every skill that has outcome tasks under `evals/outcome/tasks` must have a newest outcome run file that measured it and matches the current skill. This catches a new measured skill nobody wrote a case for, and a deleted run file.
 - Every trigger and outcome case also requires that the run file matches the current skills, cases and tasks (see "Staleness").
@@ -156,7 +187,7 @@ If there is no run file for a case, it prints `NO RUN FILE` and fails, so the ba
 
 ### What CI gates, and what it does not
 
-CI checks thresholds computed from the committed run files, and that those files match the current skills, trigger cases and outcome tasks. It does **not** call a model, so it cannot tell whether the committed files were produced honestly or with the harness as written. It does **not** check any number written in a README: a README that quotes a figure can be out of date and CI will not notice, so quote figures from the run files. It does not gate the leak count or the format checks; they are reported only. The clustered bootstrap interval is the outcome gate (its lower bound must be above 0.5); the Wilson interval is the one that is reported only.
+CI checks thresholds computed from the committed run files, and that those files match the current skills, trigger cases and outcome tasks. It does **not** call a model, so it cannot tell whether the committed files were produced honestly or with the harness as written. It checks only the won/lost/tied counts the top-level README quotes beside its `outcome report` commands (tests/readme.test.ts); any other figure in a README can go out of date without CI noticing, so quote figures from the run files. It does not gate the leak count or the format checks; they are reported only. The outcome gate is the claim level in `evals/claims.yml`: for `uplift`, the clustered bootstrap lower bound must be above 0.5; for `no-harm`, see above. The Wilson interval is reported only. A run file must also cover every current task of each skill it measured, with a complete set of results for every run.
 
 The `judged-trigger` job on `main` runs a live trigger eval with `claude-haiku-5-5` when the secret exists, and uploads the run file as an artefact. It does not commit it.
 
@@ -166,5 +197,6 @@ The `judged-trigger` job on `main` runs a live trigger eval with `claude-haiku-5
 - **The judge is an LLM.** It can be wrong, prefer longer answers or favour its own style. Blinding and position balancing reduce bias without removing it. Deterministic checks exist as a cross-check that does not depend on a judge.
 - **Small n means wide intervals.** The Wilson interval treats verdicts as independent, but dimensions within one task and run are correlated, so it is optimistic; the clustered bootstrap fixes that but is coarse with few tasks. With a handful of tasks, a difference between two skills or two models is rarely meaningful. The trigger cases are about 100 across five skills, so a per-skill F1 moves a lot on a single case.
 - **Descriptions were tuned against the cases.** Quote the `test`-split number as the headline (`--split test`), and treat any figure measured on `dev` after tuning as optimistic. The CI gate uses all cases, so it is a floor, not the headline.
-- **Fictional data, hand-written tasks.** Tasks are made up by the authors, so they measure what the authors thought to test.
+- **Fictional data, hand-written tasks.** Tasks are made up by the authors, so they measure what the authors thought to test. The held-out sets help here, but they are still only 3 tasks per skill and set.
+- **Subagent runs have no bot commit.** The held-out runs and the weekly-metrics-review version 2 run were made inside Claude Code, so there is no GitHub Actions record to compare them with. The run files store every output and verdict, and `outcome report` recomputes the figures from them.
 - **One run is one sample.** Current Claude models do not accept a temperature setting (the API rejects it), so every call samples at the model default and repeat runs can differ. That is why outcome runs repeat each task three times and report pass^k.

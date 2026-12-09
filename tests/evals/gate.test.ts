@@ -58,6 +58,21 @@ describe("markscheme.yml", () => {
     const ids = suite.cases.map((c) => c.id);
     expect(ids).toContain("outcome-coverage-all-measured-skills");
     for (const t of loadTasks(join(repo, "evals", "outcome", "tasks"))) expect(ids).toContain(`outcome-winrate-${t.skill}`);
+    for (const skill of readdirSync(join(repo, "skills"))) {
+      for (const model of ["claude-haiku-5-5", "claude-sonnet-5-5"]) expect(ids, `${model} ${skill}`).toContain(`trigger-${model}-f1-${skill}`);
+    }
+  });
+  it("has an outcome-heldout case for every skill measured on every held-out set, so dropping one fails", () => {
+    const ids = suite.cases.map((c) => c.id);
+    const sets = readdirSync(join(repo, "evals", "outcome")).filter((d) => /^tasks-heldout\d*$/.test(d));
+    expect(sets.length).toBeGreaterThan(0);
+    for (const d of sets) {
+      const set = d.replace(/^tasks-/, "");
+      for (const skill of new Set(loadTasks(join(repo, "evals", "outcome", d)).map((t) => t.skill))) {
+        expect(ids, `${set} ${skill}`).toContain(`outcome-${set}-${skill}`);
+        expect(suite.cases.find((c) => c.id === `outcome-${set}-${skill}`)?.input).toBe(`outcome-heldout ${skill} ${set}`);
+      }
+    }
   });
 });
 
@@ -127,6 +142,8 @@ describe("the suite fails when the evidence goes missing or stale", () => {
   it("deleting the outcome run files fails every outcome case", { timeout: 120000 }, () => {
     const dir = copyRepo();
     for (const n of readdirSync(join(dir, "evals", "runs")).filter((x) => x.startsWith("outcome-"))) rmSync(join(dir, "evals", "runs", n));
+    // The held-out runs are outcome runs too (outcome-heldout-* cases).
+    for (const n of readdirSync(join(dir, "evals", "runs", "heldout")).filter((x) => x.endsWith(".json"))) rmSync(join(dir, "evals", "runs", "heldout", n));
     const bad = failing(dir, outcomeIds);
     expect(bad.sort()).toEqual(suite.cases.map((c) => c.id).filter(outcomeIds).sort());
   });
@@ -459,6 +476,8 @@ describe("a relabelled trigger case fails the gate", () => {
     const kept = JSON.parse(committed).files as Record<string, unknown>;
     for (const [n, e] of Object.entries(regenerated)) expect(e, n).toEqual(kept[n]);
     for (const n of Object.keys(kept).filter((k) => !(k in regenerated))) {
+      // The other reason: a superseded run file moved to archive/ keeps its lock entry as history (`evals lock` only scans evals/runs).
+      if (existsSync(join(dir, "evals", "runs", "archive", n))) continue;
       const own = JSON.parse(readFileSync(join(dir, "evals", "runs", n), "utf8")) as { taskSha256?: unknown };
       expect(own.taskSha256, `${n} is only in the committed lock because it records its own hashes`).toBeDefined();
     }
@@ -503,6 +522,160 @@ describe("an edited outcome check fails the gate", () => {
     expect(out).toMatch(/iu-01: stale outcome run/);
   });
 
+  it("a run file must cover every current task: a task dropped from it, or a new task never run, fails (original and held-out)", { timeout: 240000 }, () => {
+    const outcomeRunOf = (dir: string, sub: string, prefix: string, skill: string) => {
+      const d = join(dir, "evals", "runs", sub);
+      const n = readdirSync(d).filter((x) => x.startsWith(prefix) && x.includes(skill)).sort().at(-1) as string;
+      return join(d, n);
+    };
+    const drop = (p: string, id: string) => {
+      const f = JSON.parse(readFileSync(p, "utf8")) as { tasks: Array<{ id: string }> };
+      f.tasks = f.tasks.filter((t) => t.id !== id);
+      writeFileSync(p, JSON.stringify(f));
+    };
+    // Dropping the one held-out task weekly-metrics-review lost must not leave a passing, flattering run.
+    const a = copyRepo();
+    drop(outcomeRunOf(a, "heldout", "heldout2-", "weekly-metrics-review"), "ho2-wmr-01");
+    const outA = agent(a, "outcome-heldout weekly-metrics-review heldout2");
+    expect(outA).toMatch(/ho2-wmr-01: stale outcome run: this weekly-metrics-review task is under the tasks folder but not in the run file/);
+    expect(holds(casesById(["outcome-heldout2-weekly-metrics-review"])[0] as Case, outA)).toBe(false);
+    // The same on the original tasks.
+    const b = copyRepo();
+    drop(outcomeRunOf(b, "", "outcome-", "weekly-metrics-review"), "wmr-04");
+    expect(holds(casesById(["outcome-winrate-weekly-metrics-review"])[0] as Case, agent(b, "outcome-report weekly-metrics-review"))).toBe(false);
+    // A new held-out task folder with no run.
+    const c = copyRepo();
+    const src = join(c, "evals", "outcome", "tasks-heldout", "investor-update");
+    const first = readdirSync(src).sort()[0] as string;
+    cpSync(join(src, first), join(src, "ho-iu-99"), { recursive: true });
+    const yml = join(src, "ho-iu-99", "task.yml");
+    writeFileSync(yml, readFileSync(yml, "utf8").replace(/^id: .*$/m, "id: ho-iu-99"));
+    const outC = agent(c, "outcome-heldout investor-update heldout");
+    expect(outC).toMatch(/ho-iu-99: stale outcome run/);
+    expect(holds(casesById(["outcome-heldout-investor-update"])[0] as Case, outC)).toBe(false);
+  });
+
+  it("a listed task with some or all of its results deleted fails (original and held-out runs)", { timeout: 240000 }, () => {
+    const runOf = (dir: string, sub: string, prefix: string) => {
+      const d = join(dir, "evals", "runs", sub);
+      return join(d, readdirSync(d).filter((x) => x.startsWith(prefix) && x.includes("weekly-metrics-review")).sort().at(-1) as string);
+    };
+    type Run = { key: Array<{ taskId: string; run: number }>; outputs: Array<{ taskId: string; run: number }>; verdicts: Array<{ taskId: string; run: number }>; checks: Array<{ taskId: string; run: number }> };
+    const strip = (p: string, keep: (x: { taskId: string; run: number }) => boolean) => {
+      const f = JSON.parse(readFileSync(p, "utf8")) as Run;
+      for (const k of ["key", "outputs", "verdicts", "checks"] as const) f[k] = f[k].filter(keep) as never;
+      writeFileSync(p, JSON.stringify(f));
+    };
+    // All three pairs of the one held-out task the skill lost, kept in `tasks` (review round 7, M10).
+    const a = copyRepo();
+    strip(runOf(a, "heldout", "heldout2-"), (x) => x.taskId !== "ho2-wmr-01");
+    const outA = agent(a, "outcome-heldout weekly-metrics-review heldout2");
+    expect(outA).toMatch(/ho2-wmr-01: incomplete outcome run: run 1 needs exactly one blinding key/);
+    expect(holds(casesById(["outcome-heldout2-weekly-metrics-review"])[0] as Case, outA)).toBe(false);
+    // One run of one original task (M11).
+    const b = copyRepo();
+    strip(runOf(b, "", "outcome-"), (x) => !(x.taskId === "wmr-02" && x.run === 3));
+    const outB = agent(b, "outcome-report weekly-metrics-review");
+    expect(outB).toMatch(/wmr-02: incomplete outcome run: run 3 needs/);
+    expect(holds(casesById(["outcome-winrate-weekly-metrics-review"])[0] as Case, outB)).toBe(false);
+    expect(failing(b, (id) => id === "outcome-coverage-all-measured-skills")).toEqual(["outcome-coverage-all-measured-skills"]);
+  });
+
+  it("results are checked against the current task.yml: dropped dimensions, emptied dimension lists, duplicates and extra runs fail", { timeout: 300000 }, () => {
+    type V = { taskId: string; run: number; dimension: string };
+    type Run = { tasks: Array<{ id: string; dimensions: string[] }>; verdicts: V[]; key: Array<{ taskId: string; run: number }> };
+    const edit = (dir: string, sub: string, prefix: string, skill: string, fn: (f: Run) => void) => {
+      const d = join(dir, "evals", "runs", sub);
+      const p = join(d, readdirSync(d).filter((x) => x.startsWith(prefix) && x.includes(skill)).sort().at(-1) as string);
+      const f = JSON.parse(readFileSync(p, "utf8")) as Run;
+      fn(f);
+      writeFileSync(p, JSON.stringify(f));
+    };
+    const fails = (dir: string, input: string, id: string, msg: RegExp) => {
+      const out = agent(dir, input);
+      expect(out).toMatch(msg);
+      expect(holds(casesById([id])[0] as Case, out)).toBe(false);
+    };
+    // Round 8: keep ho2-wmr-01 listed, empty its dimension list and delete its verdicts, then claim uplift.
+    const a = copyRepo();
+    edit(a, "heldout", "heldout2-", "weekly-metrics-review", (f) => {
+      for (const t of f.tasks) if (t.id === "ho2-wmr-01") t.dimensions = [];
+      f.verdicts = f.verdicts.filter((v) => v.taskId !== "ho2-wmr-01");
+    });
+    writeFileSync(join(a, "evals", "claims.yml"), readFileSync(join(a, "evals", "claims.yml"), "utf8").replace("weekly-metrics-review: no-harm", "weekly-metrics-review: uplift"));
+    fails(a, "outcome-heldout weekly-metrics-review heldout2", "outcome-heldout2-weekly-metrics-review", /ho2-wmr-01: incomplete outcome run: the run file lists dimensions \[\]/);
+    // Dropping one dimension and its verdicts from the investor-update held-out run, task.yml untouched.
+    const b = copyRepo();
+    edit(b, "heldout", "heldout-", "investor-update", (f) => {
+      const t = f.tasks[0] as { id: string; dimensions: string[] };
+      const gone = t.dimensions.pop() as string;
+      f.verdicts = f.verdicts.filter((v) => !(v.taskId === t.id && v.dimension === gone));
+    });
+    fails(b, "outcome-heldout investor-update heldout", "outcome-heldout-investor-update", /incomplete outcome run: the run file lists dimensions/);
+    // A duplicated verdict.
+    const c = copyRepo();
+    edit(c, "heldout", "heldout-", "meeting-to-actions", (f) => f.verdicts.push({ ...(f.verdicts[0] as V) }));
+    fails(c, "outcome-heldout meeting-to-actions heldout", "outcome-heldout-meeting-to-actions", /run 1 needs exactly one verdict for each dimension/);
+    // Rows for a run 4 that meta.runs (3) does not cover.
+    const d = copyRepo();
+    edit(d, "", "outcome-", "weekly-metrics-review", (f) => {
+      f.key.push({ ...(f.key[0] as { taskId: string; run: number }), run: 4 });
+      f.verdicts.push({ ...(f.verdicts[0] as V), run: 4 });
+    });
+    fails(d, "outcome-report weekly-metrics-review", "outcome-winrate-weekly-metrics-review", /row\(s\) belong to no listed task or to a run outside 1\.\.3/);
+  });
+
+  it("a task listed twice, a task filed under another skill, a flipped check flag and a copied output all fail", { timeout: 300000 }, () => {
+    type O = { taskId: string; run: number; condition: string; text: string };
+    type Run = { tasks: Array<{ id: string; skill: string; dimensions: string[] }>; outputs: O[]; checks: Array<{ taskId: string; run: number; condition: string; index: number; pass: boolean }>; key: unknown[]; verdicts: unknown[]; skillSha256?: Record<string, string> };
+    const file = (dir: string, sub: string, prefix: string, skill: string) => {
+      const d = join(dir, "evals", "runs", sub);
+      return join(d, readdirSync(d).filter((x) => x.startsWith(prefix) && x.includes(skill)).sort().at(-1) as string);
+    };
+    const edit = (p: string, fn: (f: Run) => void) => {
+      const f = JSON.parse(readFileSync(p, "utf8")) as Run;
+      fn(f);
+      writeFileSync(p, JSON.stringify(f));
+    };
+    const fails = (dir: string, input: string, id: string, msg: RegExp) => {
+      const out = agent(dir, input);
+      expect(out).toMatch(msg);
+      expect(holds(casesById([id])[0] as Case, out)).toBe(false);
+    };
+    // Round 9: the best task listed 7 times, with uplift claimed.
+    const a = copyRepo();
+    edit(file(a, "heldout", "heldout2-", "weekly-metrics-review"), (f) => {
+      const t = f.tasks.find((x) => x.id === "ho2-wmr-03") as Run["tasks"][number];
+      for (let i = 0; i < 6; i++) f.tasks.push({ ...t });
+    });
+    writeFileSync(join(a, "evals", "claims.yml"), readFileSync(join(a, "evals", "claims.yml"), "utf8").replace("weekly-metrics-review: no-harm", "weekly-metrics-review: uplift"));
+    fails(a, "outcome-heldout weekly-metrics-review heldout2", "outcome-heldout2-weekly-metrics-review", /ho2-wmr-03: incomplete outcome run: the task is listed 7 times/);
+    // Round 9: an investor-update task and all its rows copied into the meeting-to-actions run, filed as meeting-to-actions.
+    const b = copyRepo();
+    const iu = JSON.parse(readFileSync(file(b, "heldout", "heldout-", "investor-update"), "utf8")) as Run;
+    edit(file(b, "heldout", "heldout-", "meeting-to-actions"), (f) => {
+      const id = "ho-iu-01";
+      f.tasks.push({ ...(iu.tasks.find((t) => t.id === id) as Run["tasks"][number]), skill: "meeting-to-actions" });
+      for (const k of ["outputs", "checks", "key", "verdicts"] as const) (f[k] as unknown[]).push(...(iu[k] as Array<{ taskId: string }>).filter((x) => x.taskId === id));
+    });
+    fails(b, "outcome-heldout meeting-to-actions heldout", "outcome-heldout-meeting-to-actions", /ho-iu-01: incomplete outcome run: the run file files it under meeting-to-actions but task.yml belongs to investor-update/);
+    // A failed check flipped to passed.
+    const c = copyRepo();
+    edit(file(c, "heldout", "heldout-", "investor-update"), (f) => {
+      const r = f.checks.find((x) => !x.pass && x.condition === "with-skill") as Run["checks"][number];
+      r.pass = true;
+    });
+    fails(c, "outcome-heldout investor-update heldout", "outcome-heldout-investor-update", /tampered outcome run: run \d with-skill check \d+ is stored as passed but recomputes as failed/);
+    // One run's output copied over another run of the same task and condition.
+    const d = copyRepo();
+    edit(file(d, "heldout", "heldout-", "meeting-to-actions"), (f) => {
+      const one = f.outputs.find((o) => o.run === 1 && o.condition === "with-skill") as O;
+      const two = f.outputs.find((o) => o.taskId === one.taskId && o.run === 2 && o.condition === "with-skill") as O;
+      two.text = one.text;
+    });
+    fails(d, "outcome-heldout meeting-to-actions heldout", "outcome-heldout-meeting-to-actions", /suspect outcome run: two with-skill runs have identical output text/);
+  });
+
   it("editing a task input file fails too, and a run file with neither hash is unverified", { timeout: 240000 }, () => {
     const dir = copyRepo();
     freshen(dir);
@@ -511,7 +684,12 @@ describe("an edited outcome check fails the gate", () => {
     const copy = copyRepo();
     freshen(copy);
     rmSync(join(copy, "evals", "runs", "inputs.lock.json"));
-    // The newest weekly-metrics-review run file records no hashes of its own (the lock vouches for it), so without the lock it is unverified.
+    // Every committed outcome run records its own hashes now, so make one that records none: with no lock either, it is unverified.
+    const runP = join(copy, "evals", "runs", runsOf(copy, "outcome-").filter((n) => n.includes("weekly-metrics-review")).sort().at(-1) as string);
+    const run = JSON.parse(readFileSync(runP, "utf8")) as Record<string, unknown>;
+    delete run.taskSha256;
+    delete run.taskBodySha256;
+    writeFileSync(runP, JSON.stringify(run));
     const out = agent(copy, "outcome-report weekly-metrics-review");
     expect(out).toMatch(/outcome inputs unverified/);
     expect(holds(casesById(["outcome-winrate-weekly-metrics-review"])[0] as Case, out)).toBe(false);

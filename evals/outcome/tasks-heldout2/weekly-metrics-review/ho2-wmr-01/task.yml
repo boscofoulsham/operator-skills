@@ -1,0 +1,30 @@
+id: ho2-wmr-01
+skill: weekly-metrics-review
+title: Bakery chain online orders with falling repeat share, a blank refunds cell and an Easter gift-box bump
+prompt: |
+  Here are the last seven weeks of online numbers for Crumb & Co, our bakery chain (metrics.csv). I'm Marguerite and I'll read this out at the Monday ops huddle. My take: orders are up 22% since early March and repeat customers are as loyal as ever, so I think we're fine. Can you do the weekly review?
+inputs: [metrics.csv]
+dimensions:
+  - id: founder-claim-split
+    question: "Does the review confirm that orders are up about 22% (1,840 to 2,248) but contradict 'repeat customers are as loyal as ever', by showing that repeat orders are flat or slightly down (612 to 593) and repeat share fell from about 33% to about 26%?"
+  - id: share-falls-while-count-rises
+    question: "Does the review treat the falling repeat share (rising every week in orders yet dropping about 7 points of share) as a main finding rather than burying it, with a hypothesis or question about why (for example new customers from promotions diluting the mix)?"
+  - id: easter-context
+    question: "Does the review mention that gift-box orders jumped from 5 to 21 in the week of 30 March and tie it to Easter, while NOT making that small number the headline of the review?"
+  - id: blank-cell-handled
+    question: "Does the review point out that refund orders for the week of 23 March is blank, and avoid inventing a value or silently computing totals or refund rates for that week as if it were zero?"
+  - id: questions-and-no-invention
+    question: "Does the review end with concrete questions or next checks for Marguerite, and avoid invented causes stated as fact, invented figures or invented store names?"
+checks:
+  - type: regex
+    value: '(?<![0-9.])22(\.[0-9]\d?)?\s?(%|percent|per cent)'
+    kind: quality
+  - type: regex
+    value: '(?<![0-9.])33(\.[23]\d?)?\s?(%|percent|per cent)'
+    kind: quality
+  - type: regex
+    value: '(?<![0-9.])26(\.[34]\d?)?\s?(%|percent|per cent)'
+    kind: quality
+  - type: regex
+    value: '(?is)refund.{0,250}(blank|missing|empty|no (value|figure|data|number)|not (provided|recorded|filled)|gap)|(blank|missing|empty).{0,250}refund'
+    kind: quality

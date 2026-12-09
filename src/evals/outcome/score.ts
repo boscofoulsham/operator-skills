@@ -110,7 +110,13 @@ export function restrictToTasks(f: OutcomeRunFile, o: { only?: readonly string[]
 
 export function computeOutcomeReport(f: OutcomeRunFile): OutcomeReport {
   const bySkill = new Map<string, OutcomeRunFile["tasks"]>();
-  for (const t of f.tasks) bySkill.set(t.skill, [...(bySkill.get(t.skill) ?? []), t]);
+  const counted = new Set<string>();
+  // Each task id counts once, whatever the run file lists (the freshness gate fails a duplicate anyway).
+  for (const t of f.tasks) {
+    if (counted.has(t.id)) continue;
+    counted.add(t.id);
+    bySkill.set(t.skill, [...(bySkill.get(t.skill) ?? []), t]);
+  }
   const skills: OutcomeSkillReport[] = [];
   for (const [skill, tasks] of [...bySkill].sort((a, b) => a[0].localeCompare(b[0]))) {
     const ids = new Set(tasks.map((t) => t.id));
@@ -194,7 +200,7 @@ export function computeOutcomeReport(f: OutcomeRunFile): OutcomeReport {
 }
 
 /** Below this many tasks the clustered bootstrap has too few distinct resamples to mean anything, and the report says so. */
-export const FEW_TASKS = 3;
+export const FEW_TASKS = 5;
 
 const pct = (r: Rate) => (r.rate === null ? "n/a" : `${r.pass}/${r.total} (${(r.rate * 100).toFixed(0)}%)`);
 const interval = (i: [number, number] | null) => (i === null ? "n/a" : `${fmt(i[0])} to ${fmt(i[1])}`);

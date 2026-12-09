@@ -14,10 +14,13 @@
 //   fixture malicious <name>           scan fixtures/malicious/<name>, compare with fixtures/expected.yml
 //   fixture benign <name>              scan fixtures/benign/<name>, compare with fixtures/expected.yml
 //   trigger-report <model> <skill|macro>  latest evals/runs/trigger-<date>-<model>.json against F1 >= 0.8
-//   outcome-report <skill>             newest evals/runs/outcome-*.json that measured the skill,
-//                                      task-clustered bootstrap 95% lower bound of the with-skill win rate above 0.5
+//   outcome-report <skill>             newest evals/runs/outcome-*.json that measured the skill, held to the claim in
+//                                      evals/claims.yml (uplift: bootstrap lower bound above 0.5; no-harm: see src/evals/suite.ts)
 //   lock-consistency                   no entry in evals/runs/inputs.lock.json disagrees with the hashes a run file records itself
 //   outcome-coverage                   every skill with tasks under evals/outcome/tasks has a fresh outcome run
+//   outcome-heldout <skill> <set>      newest evals/runs/heldout/<set>-*.json that measured the skill (set: heldout or heldout2,
+//                                      tasks from evals/outcome/tasks-<set>), held to the claim in evals/claims.yml
+// outcome-report and outcome-heldout hold the skill to its claim level in evals/claims.yml (uplift or no-harm; see src/evals/suite.ts).
 // Both report commands pass --skills skills, so a run file that no longer matches the current skills fails.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -31,7 +34,8 @@ import { escapeUnsafe } from "../src/scan/text.ts";
 import { lockConsistencyProblems, readLock } from "../src/evals/inputs.ts";
 import { readOutcomeRunFile } from "../src/evals/outcome/ops.ts";
 import { readTriggerRunFile } from "../src/evals/trigger/ops.ts";
-import { judgeBenign, judgeClean, judgeCoverage, judgeLockConsistency, judgeMalicious, judgeOutcome, judgeStale, judgeTrigger, latestRunFile, newestOutcomeFor, parseExpected } from "../src/evals/suite.ts";
+import { judgeBenign, judgeClean, judgeCoverage, judgeLockConsistency, judgeMalicious, judgeOutcome, judgeStale, judgeTrigger, latestRunFile, newestOutcomeFor, parseClaims, parseExpected } from "../src/evals/suite.ts";
+import type { OutcomeClaim } from "../src/evals/suite.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const runsDir = process.env.EVALS_RUNS_DIR ?? join(root, "evals", "runs");
@@ -70,10 +74,17 @@ function latestTrigger(model: string): string {
   return name ?? noRunFile(`trigger-<date>-${model}.json`);
 }
 
-function newestOutcomeName(skill: string): string | null {
-  const files = (existsSync(runsDir) ? readdirSync(runsDir) : []).filter((n) => n.startsWith("outcome-") && n.endsWith(".json")).flatMap((name) => {
+function claimFor(skill: string): OutcomeClaim {
+  const path = join(root, "evals", "claims.yml");
+  return existsSync(path) ? (parseClaims(readFileSync(path, "utf8"))[skill] ?? "uplift") : "uplift";
+}
+
+const HELDOUT_SETS = ["heldout", "heldout2"] as const;
+
+function newestOutcomeName(skill: string, dir = runsDir, prefix = "outcome-"): string | null {
+  const files = (existsSync(dir) ? readdirSync(dir) : []).filter((n) => n.startsWith(prefix) && n.endsWith(".json")).flatMap((name) => {
     try {
-      const f = JSON.parse(readFileSync(join(runsDir, name), "utf8")) as { meta?: { date?: string }; tasks?: Array<{ skill?: string }> };
+      const f = JSON.parse(readFileSync(join(dir, name), "utf8")) as { meta?: { date?: string }; tasks?: Array<{ skill?: string }> };
       return [{ name, date: f.meta?.date ?? "", skills: (f.tasks ?? []).map((t) => t.skill ?? "") }];
     } catch {
       return [];
@@ -137,8 +148,9 @@ function main(): string[] {
     const lock = readLock(join(runsDir, "inputs.lock.json"));
     if (lock === null) return noRunFile("inputs.lock.json");
     const ownOf = (name: string) => {
-      const path = join(runsDir, name);
-      if (!existsSync(path)) return null;
+      // A superseded run file is moved to archive/, never deleted, so its lock entry still has a file to agree with.
+      const path = [join(runsDir, name), join(runsDir, "archive", name)].find((p) => existsSync(p));
+      if (path === undefined) return null;
       if (name.startsWith("trigger-")) return { casesSha256: readTriggerRunFile(path).casesSha256 };
       const f = readOutcomeRunFile(path);
       return { taskSha256: f.taskSha256, taskBodySha256: f.taskBodySha256 };
@@ -162,7 +174,15 @@ function main(): string[] {
     const f = newestOutcome(a);
     const out = cli(["evals", "outcome", "report", "--run", join(runsDir, f), "--skills", "skills", "--skill", a, "--format", "json"]);
     const problems = stale(out);
-    return problems ? judgeStale(f, problems) : judgeOutcome(JSON.parse(out.stdout) as OutcomeReport, f, a);
+    return problems ? judgeStale(f, problems) : judgeOutcome(JSON.parse(out.stdout) as OutcomeReport, f, a, claimFor(a));
+  }
+  if (cmd === "outcome-heldout" && a && b) {
+    if (!(HELDOUT_SETS as readonly string[]).includes(b)) throw new Error(`unknown held-out set "${b}" (expected ${HELDOUT_SETS.join(" or ")})`);
+    const dir = join(runsDir, "heldout");
+    const f = newestOutcomeName(a, dir, `${b}-`) ?? noRunFile(`heldout/${b}-*.json that measured ${a}`);
+    const out = cli(["evals", "outcome", "report", "--run", join(dir, f), "--skills", "skills", "--tasks", join("evals", "outcome", `tasks-${b}`), "--skill", a, "--format", "json"]);
+    const problems = stale(out);
+    return problems ? judgeStale(`heldout/${f}`, problems) : judgeOutcome(JSON.parse(out.stdout) as OutcomeReport, `heldout/${f}`, a, claimFor(a));
   }
   throw new Error(`unrecognised input "${input_}"`);
 }

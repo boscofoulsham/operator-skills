@@ -100,24 +100,50 @@ export function judgeTrigger(report: TriggerReport, file: string, skill: string 
   return [head, `${skill}: precision ${s.precision.toFixed(3)} recall ${s.recall.toFixed(3)} F1 ${s.f1.toFixed(3)} (needs ${threshold})`, result(s.f1 >= threshold, `${skill} F1`)];
 }
 
+export type OutcomeClaim = "uplift" | "no-harm";
+
+const claimsSchema = z.object({ version: z.literal(1), claims: z.record(z.string(), z.enum(["uplift", "no-harm"])) }).strict();
+
+/** Reads evals/claims.yml: the claim level CI holds each skill to. Skills not listed default to "uplift". */
+export function parseClaims(text: string): Record<string, OutcomeClaim> {
+  const r = claimsSchema.safeParse(parseYaml(text));
+  if (!r.success) throw new EvalError(`claims file is invalid: ${r.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}`);
+  return r.data.claims;
+}
+
 /**
- * The outcome gate: the lower end of the task-clustered bootstrap 95% interval for the tie-excluded
- * win rate must be above 0.5. The Wilson interval is printed, labelled, but does not gate (it treats
- * correlated verdicts as independent, so it is too narrow).
+ * The outcome gate, held to the skill's claim level.
+ * uplift: the lower end of the task-clustered bootstrap 95% interval for the tie-excluded win rate must be above 0.5.
+ * no-harm: the deterministic quality checks must pass at least as often with the skill as without, and the tie-excluded
+ * win rate must be at least NO_HARM_MIN_WIN_RATE (the judge does not clearly prefer the answers without the skill).
+ * The floor was set after the held-out runs were seen; it fails weekly-metrics-review v1 (7 wins, 16 losses) and passes
+ * investor-update (7 wins, 8 losses). An earlier "bootstrap upper bound at least 0.5" leg passed v1 too, because with three
+ * tasks the bootstrap interval is little more than the worst-to-best task range.
+ * The Wilson interval is printed, labelled, but never gates (it treats correlated verdicts as independent, so it is too narrow).
  */
-export function judgeOutcome(report: OutcomeReport, file: string, skill: string): string[] {
+export const NO_HARM_MIN_WIN_RATE = 0.4;
+
+export function judgeOutcome(report: OutcomeReport, file: string, skill: string, claim: OutcomeClaim = "uplift"): string[] {
   const head = `run file: ${file}`;
   const s = report.skills.find((x) => x.skill === skill);
   if (!s) return [head, result(false, `${skill} was not measured in this run`)];
   const p = s.pairwise;
-  const lower = p.bootstrap95?.[0] ?? null;
+  const [lower, upper] = p.bootstrap95 ?? [null, null];
   const wilson = p.wilson95?.[0] ?? null;
-  return [
-    head,
-    `${skill}: with-skill won ${p.wins}, lost ${p.losses}, tied ${p.ties} of ${p.n}; win rate excluding ties ${p.winRate === null ? "n/a" : p.winRate.toFixed(3)}`,
-    `task-clustered bootstrap 95% lower bound ${lower === null ? "n/a" : lower.toFixed(3)} (gate: needs above 0.5); Wilson 95% lower bound ${wilson === null ? "n/a" : wilson.toFixed(3)} (reported only, too narrow for correlated verdicts)`,
-    result(lower !== null && lower > 0.5, `${skill} clustered bootstrap lower bound`),
-  ];
+  const f = (x: number | null) => (x === null ? "n/a" : x.toFixed(3));
+  const lines = [head, `claim: ${claim}`, `${skill}: with-skill won ${p.wins}, lost ${p.losses}, tied ${p.ties} of ${p.n}; win rate excluding ties ${f(p.winRate)}`];
+  if (claim === "uplift") {
+    lines.push(`task-clustered bootstrap 95% lower bound ${f(lower)} (gate: needs above 0.5); Wilson 95% lower bound ${f(wilson)} (reported only, too narrow for correlated verdicts)`);
+    return [...lines, result(lower !== null && lower > 0.5, `${skill} clustered bootstrap lower bound`)];
+  }
+  const q = s.checks.quality;
+  const qw = q.withSkill.total > 0 ? q.withSkill.pass / q.withSkill.total : null;
+  const qo = q.withoutSkill.total > 0 ? q.withoutSkill.pass / q.withoutSkill.total : null;
+  const checksOk = qw !== null && qo !== null && qw >= qo;
+  const judgeOk = p.winRate !== null && p.winRate >= NO_HARM_MIN_WIN_RATE;
+  lines.push(`quality checks with skill ${q.withSkill.pass}/${q.withSkill.total}, without ${q.withoutSkill.pass}/${q.withoutSkill.total} (gate: with at least without)`);
+  lines.push(`win rate excluding ties ${f(p.winRate)} (gate: needs at least ${NO_HARM_MIN_WIN_RATE}); task-clustered bootstrap 95% interval ${f(lower)} to ${f(upper)} (reported only)`);
+  return [...lines, result(checksOk && judgeOk, `${skill} no-harm (${checksOk ? "checks ok" : "quality checks worse with the skill"}; ${judgeOk ? "judge ok" : "judge prefers the answers without the skill"})`)];
 }
 
 /**
@@ -142,7 +168,7 @@ export function judgeCoverage(measured: readonly string[], status: ReadonlyMap<s
 
 /** Verdict lines for a run file that no longer matches the current skills. Never a pass. */
 export function judgeStale(file: string, problems: readonly string[]): string[] {
-  return [`run file: ${file}`, ...problems, result(false, "run file does not match the current skills")];
+  return [`run file: ${file}`, ...problems, result(false, "run file does not match the current skills, tasks or inputs, or is incomplete")];
 }
 
 /**

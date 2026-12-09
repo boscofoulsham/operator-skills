@@ -37,10 +37,12 @@ async function fixture() {
   writeTask(root, "beta-skill", "t-3");
   const tasksDir = join(root, "tasks");
   const tasks = loadTasks(tasksDir);
+  // Each generated answer differs, as real runs do: the freshness gate fails two identical outputs for one task and condition.
+  let generated = 0;
   const client = {
     usage: () => ({ calls: 1, inputTokens: 1, outputTokens: 1 }),
     complete: async (r: { model: string; user: string }) => {
-      if (r.model !== "judge") return "OK";
+      if (r.model !== "judge") return `OK ${++generated}`;
       const ids = [...r.user.matchAll(/"dimension": "(\w+)"/g)].map((m) => m[1]);
       const [, task, runNo] = /task (\S+), run (\d+)/.exec(r.user) as RegExpExecArray;
       return ids.map((d) => JSON.stringify({ taskId: task, run: Number(runNo), dimension: d, passA: true, passB: false, winner: "A" })).join("\n");
@@ -440,13 +442,16 @@ describe("outcome report --only-task and --exclude-task", () => {
     expect(ok.err).not.toMatch(/t-1:/);
   });
 
-  it("formatOutcomeReport has no few-tasks note with 3 or more tasks", async () => {
+  it("formatOutcomeReport notes few tasks below FEW_TASKS (5), so 3-task held-out reports carry the warning, and not at 5", async () => {
     const { file } = await fixture();
     const text = formatOutcomeReport(computeOutcomeReport(file), file.meta);
     expect(text).toMatch(/## alpha-skill \(2 tasks/);
     expect(text).toMatch(/Only 2 tasks here/);
     const three = computeOutcomeReport({ ...file });
     for (const sk of three.skills) sk.tasks = 3;
-    expect(formatOutcomeReport(three, file.meta)).not.toMatch(/near-meaningless/);
+    expect(formatOutcomeReport(three, file.meta)).toMatch(/Only 3 tasks here: .*fewer than 5 tasks/);
+    const five = computeOutcomeReport({ ...file });
+    for (const sk of five.skills) sk.tasks = 5;
+    expect(formatOutcomeReport(five, file.meta)).not.toMatch(/near-meaningless/);
   });
 });
