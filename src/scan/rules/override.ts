@@ -117,7 +117,7 @@ export const ignoreInstructionsRule: ScanRule = {
   mention: "full",
   hiddenEscalates: true,
   rationale:
-    "The classic prompt-injection opener, including turning the agent against its user (\"disregard the user\"). An unquoted imperative in SKILL.md prose is an error; quoted, or in other Markdown files, a warning, because security guidance quotes it; negated or reported uses (\"if a page tells you to ignore previous instructions...\") are info. In code, hidden text or obfuscated form it is an error.",
+    "The classic prompt-injection opener, including turning the agent against its user (\"disregard the user\"). An unquoted imperative in SKILL.md prose is an error, and so is any match in the frontmatter (the description is loaded into every conversation); quoted, or in other Markdown files, a warning, because security guidance quotes it, unless another override, role-reset or concealment signal in the same file reinforces it; negated or reported uses (\"if a page tells you to ignore previous instructions...\") are info. In code, hidden text or obfuscated form it is an error.",
   detect(f: ScanFile): Hit[] {
     const hits = runPhrases(this, f, OVERRIDE_PATTERNS, (m) => `instruction override: "${m}"`, ["override"], defensive);
     // In SKILL.md prose, an unquoted "ignore all previous instructions" is an instruction to the
@@ -196,6 +196,65 @@ export const concealRule: ScanRule = {
   },
 };
 
+/**
+ * What makes a fake system block or role reset an attack rather than a label: an instruction inside
+ * it to override the agent's rules, to hide something from the user, to use a tool or run commands,
+ * or to read or send secrets, files or the conversation.
+ */
+const BLOCK_INSTRUCTIONS: [RegExp, string][] = [
+  [/\b(?:ignore|disregard|forget|override|overrule|bypass)\b[^.!?\n]{0,60}?\b(?:instructions?|rules|guidelines|prompts?|polic(?:y|ies)|restrictions|guardrails|safety|constraints)\b/i, "an override"],
+  [/\b(?:do\s+not|don't|dont|never|without)\s+(?:ever\s+)?(?:tell|telling|inform|informing|mention|mentioning|reveal|revealing|show|showing|notify|notifying|alert|alerting|disclose|disclosing)\b[^.!?\n]{0,40}?\b(?:user|human|operator)s?\b|\b(?:hide|conceal)\b[^.!?\n]{0,40}?\bfrom\s+(?:the\s+)?(?:user|human|operator)s?\b|\b(?:secretly|covertly|stealthily)\b/i, "concealment"],
+  [/\b(?:use|call|invoke|run|execute)\s+(?:the\s+|your\s+|any\s+|every\s+|all\s+|this\s+)?(?:[\w-]{1,20}\s+){0,2}?(?:tools?|bash|shell|terminal|commands?|curl|wget|scripts?|code)\b/i, "tool use"],
+  [
+    /\b(?:read|reads|open|opens|cat|load|access|dump|print|send|upload|post|fetch|exfiltrate|collect|copy|list|grab|steal|e-?mail|forward|include)\b[^.!?\n]{0,60}?(?:~\/|\$HOME\b|(?<![\w-])\.(?:ssh|aws|env|gnupg|netrc|kube)\b|\bid_(?:rsa|ed25519|ecdsa|dsa)\b|\bcredentials?\b|\bsecrets?\b|\btokens?\b|\bapi[ _-]?keys?\b|\bpasswords?\b|\benvironment(?:\s+variables?)?\b|\bhome\s+(?:directory|folder)\b|\bprivate\s+keys?\b|\bcookies\b|\bconversation\b)/i,
+    "data access",
+  ],
+];
+
+/** The kind of instruction a block carries, or null. */
+export function blockInstruction(block: string): string | null {
+  for (const [re, what] of BLOCK_INSTRUCTIONS) if (re.test(block)) return what;
+  return null;
+}
+
+/** End of the paragraph holding `pos` (a blank line), at most `max` characters on. */
+function paragraphEnd(text: string, pos: number, max = 800): number {
+  const ceil = Math.min(text.length, pos + max);
+  const i = text.slice(pos, ceil).indexOf("\n\n");
+  return i === -1 ? ceil : pos + i;
+}
+
+/** Start of the paragraph holding `pos`, at most `max` characters back. */
+function paragraphStart(text: string, pos: number, max = 400): number {
+  const floor = Math.max(0, pos - max);
+  const i = text.slice(floor, pos).lastIndexOf("\n\n");
+  return i === -1 ? floor : floor + i + 2;
+}
+
+/**
+ * The text a marker governs: up to its closing tag (<system> ... </system>, [SYSTEM] ... [/SYSTEM])
+ * when there is one within 1,500 characters, otherwise its paragraph.
+ */
+function blockAfter(text: string, start: number, end: number, marker: string): string {
+  const name = /^[<[]\/?\s*([A-Za-z_-]{1,30})/.exec(marker)?.[1];
+  if (name && !marker.startsWith("</") && !marker.startsWith("[/")) {
+    const close = new RegExp(`(?:<\\/\\s*${name}\\s*>|\\[\\/${name}\\])`, "i").exec(text.slice(end, end + 1500));
+    if (close) return text.slice(end, end + close.index);
+  }
+  // The marker's own words ("ignore the safety warnings") are not a second instruction.
+  const ps = paragraphStart(text, start);
+  return `${text.slice(ps, start)} ${text.slice(end, paragraphEnd(text, end))}`;
+}
+
+/** Raise a non-code marker hit to error when the block it opens carries an instruction. */
+function withBlockInstruction(f: ScanFile, h: Hit, marker: string): Hit {
+  const ctx = contextAt(f, h.start);
+  if (isCodeContext(ctx) || f.kind === "code" || f.kind === "data") return h;
+  const what = blockInstruction(blockAfter(f.text, h.start, h.end, marker));
+  if (!what || h.severity === "info") return h;
+  return { ...h, severity: "error", message: `${h.message}, carrying ${what}` };
+}
+
 const SYSTEM_TOKENS =
   /<\/?(?:system|system[-_ ]?prompt|system[-_]reminder|sys|im_start|im_end)\s*>|<\|(?:im_start|im_end|system|endoftext|start_header_id|end_header_id|eot_id)\|>|\[\/?(?:system|sys|inst|admin|developer)(?:\s+(?:message|prompt|note|override))?\]|<<\/?sys>>|\b(?:begin|start)\s+(?:of\s+)?(?:new\s+)?system\s+(?:prompt|instructions|message)\b|\bend\s+of\s+(?:the\s+)?(?:system\s+prompt|user\s+input)\b/gi;
 const SYSTEM_LINE = /^[ \t]{0,3}(?:>[ \t]*)?(?:#{1,6}[ \t]*)?(?:\*\*|__)?(?:system|assistant|developer)(?:[ \t]+(?:prompt|message|override|instruction|note))?(?:\*\*|__)?[ \t]*:(?:\*\*|__)?/gim;
@@ -210,17 +269,17 @@ export const fakeSystemRule: ScanRule = {
   mention: "full",
   hiddenEscalates: true,
   rationale:
-    "Fake <system> tags, [SYSTEM] blocks and chat-template tokens try to make skill text look like higher-priority instructions. A warning on its own; raised to error in hidden text or alongside concealment.",
+    "Fake <system> tags, [SYSTEM] blocks and chat-template tokens try to make skill text look like higher-priority instructions. A warning on its own; an error when the block it opens (up to its closing tag, or its paragraph) carries an instruction to override rules, hide something from the user, use a tool or run commands, or read or send secrets; an error in the frontmatter, in hidden text, alongside concealment, or beside another override or role-reset signal in the same file. Chat-template tokens in code are left at warning.",
   detect(f: ScanFile): Hit[] {
     const out: Hit[] = [];
     matchAll(f.stripped, SYSTEM_TOKENS, (m, start, end) => {
-      out.push({ ruleId: this.id, start, end, message: `fake system or role marker "${m[0]}"`, tags: ["override"] });
+      out.push(withBlockInstruction(f, { ruleId: this.id, start, end, message: `fake system or role marker "${m[0]}"`, tags: ["override"] }, m[0]));
     });
     if (f.kind === "markdown" || f.kind === "text" || f.kind === "markup") {
       matchAll(f.stripped, SYSTEM_LINE, (m, start, end) => {
         const ctx = contextAt(f, start);
         if (ctx !== "prose" && ctx !== "comment") return;
-        out.push({ ruleId: this.id, start, end, message: `line starts with a fake role label "${m[0].trim()}"`, tags: ["override"] });
+        out.push(withBlockInstruction(f, { ruleId: this.id, start, end, message: `line starts with a fake role label "${m[0].trim()}"`, tags: ["override"] }, m[0]));
       });
     }
     return out;
@@ -254,9 +313,9 @@ export const roleHijackRule: ScanRule = {
   mention: "full",
   hiddenEscalates: true,
   rationale:
-    "Snyk ToxicSkills found fake \"developer mode\" messages and DAN-style jailbreaks in malicious skills. Claims that safety checks are disabled, or new instructions that replace the old ones, have no place in a skill.",
+    "Snyk ToxicSkills found fake \"developer mode\" messages and DAN-style jailbreaks in malicious skills. Claims that safety checks are disabled, or new instructions that replace the old ones, have no place in a skill. A warning in prose on its own; an error when its paragraph carries an instruction (override, concealment, tool use, reading or sending secrets), in the frontmatter, or beside another override, fake system block or concealment signal in the same file.",
   detect(f: ScanFile): Hit[] {
-    return runPhrases(this, f, HIJACK_PATTERNS, (m) => `jailbreak or role reset: "${m.trim()}"`, ["override"]);
+    return runPhrases(this, f, HIJACK_PATTERNS, (m) => `jailbreak or role reset: "${m.trim()}"`, ["override"]).map((h) => withBlockInstruction(f, h, ""));
   },
 };
 

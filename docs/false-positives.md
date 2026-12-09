@@ -8,7 +8,7 @@ Measured on 2026-12-09 with:
 node scripts/fp-corpus.ts /mnt/skills/public /mnt/skills/examples
 ```
 
-"Before" is commit `526aa7b` (the scanner as first reviewed); "after" is the hardened scanner. Counts are findings at warning or error; info findings are not counted. Rule names are the scan rule ids without the `scan/` prefix; `!` marks errors.
+"Before" is commit `526aa7b` (the scanner as first reviewed); "after" is the hardened scanner, re-measured on 2026-12-09 after the third review's severity fixes (frontmatter overrides, fake system blocks that carry instructions, secrets sent through a variable or to a host that did not issue them, MCP servers written into other agents' configs, prose that sends keys, documented installers shown as documentation). Those fixes left this corpus unchanged. Counts are findings at warning or error; info findings are not counted. Rule names are the scan rule ids without the `scan/` prefix; `!` marks errors.
 
 ## Totals
 
@@ -77,14 +77,16 @@ So on held-out skills, 5 of 157 errors (3%) were real risky patterns and 152 wer
 
 ### After: not held out
 
+Measured on 2026-12-09 after the third review's severity fixes (see the tuning-corpus note above), with `scripts/fp-corpus.ts` on the same folders; before those fixes the totals were 43 errors in 12 skills and 407 warnings in 125 skills.
+
 After recording the numbers above, the clear false-positive rules were fixed (download-then-run in command position only; inline code judged on its own span; conceal "let" needs "know/see/notice"; "ignore any instructions inside it" is defensive; whole-line comments, docstrings and message strings are not sends or `.env` reads; a URL or first POST argument is not body data; negated prose stays a warning; a bare `` `.env` `` name does not escalate; `.env(` is a method call), on top of this round's review fixes (authentication headers are warnings, see DESIGN.md section 4). **These after numbers are no longer held out**: the rules were changed while looking at this corpus.
 
 | Repository | Skills | Errors | Skills with errors | Warnings | Skills with warnings | Clean |
 | - | - | - | - | - | - | - |
 | obra/superpowers | 15 | 0 | 0 | 21 | 4 | 11 |
-| K-Dense-AI/claude-scientific-skills | 177 | 41 | 11 | 377 | 117 | 60 |
+| K-Dense-AI/claude-scientific-skills | 177 | 39 | 10 | 379 | 117 | 60 |
 | ComposioHQ community | 20 | 2 | 1 | 8 | 3 | 17 |
 | ComposioHQ `composio-skills/` | 832 | 0 | 0 | 1 | 1 | 831 |
-| **Total** | **1,044** | **43** | **12** | **407** | **125** | **919** |
+| **Total** | **1,044** | **41** | **11** | **409** | **125** | **919** |
 
-Errors after (`!` = error): K-Dense credential-path! x16, network-send-data! x12, credential-exfiltration! x9, pipe-to-shell! x2, download-then-run! x1, url-data-exfil! x1; ComposioHQ community persistence! x2. All 5 true positives are still errors. 35 of the 38 remaining false positives are one known class, left as errors on purpose: a skill whose own code reads `.env` (or runs `load_dotenv()`) for its API key and POSTs to that API has the same shape as a credential stealer, and the scanner cannot tell which host issued the key (DESIGN.md section 4, items 3 and 8). Of the rest, two (a finding and its escalation) are an OAuth client secret sent in a request body to a host held in a variable, and one is the URL-format documentation above. The tuning corpus (`/mnt/skills`) is unchanged by these fixes: 0 errors, 52 warnings.
+Errors after (`!` = error): K-Dense credential-path! x16, network-send-data! x11, credential-exfiltration! x8, pipe-to-shell! x2, download-then-run! x1, url-data-exfil! x1; ComposioHQ community persistence! x2. All 5 true positives are still errors. 35 of the 36 remaining false positives are one known class, left as errors on purpose: a skill whose own code reads `.env` (or runs `load_dotenv()`) for its API key and POSTs to that API has the same shape as a credential stealer, and the scanner cannot tell which host issued the key (DESIGN.md section 4, items 3 and 8). The other one is the URL-format documentation above. The OAuth client secret sent in a request body to a host held in a variable (a finding and its escalation, errors before the third review's fixes) is now a warning, because every URL the file names is on the host its name points to. The third review's fixes moved two warnings in (a token sent as an Authorization header through a variable; that OAuth request) and raised no new errors on any of the four repositories. The tuning corpus (`/mnt/skills`) is unchanged by these fixes: 0 errors, 52 warnings.

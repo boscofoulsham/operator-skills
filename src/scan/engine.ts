@@ -99,6 +99,10 @@ const HEAD_TAIL_BYTES = 8 * 1024 * 1024;
 /** Download-and-run rules that an allow-listed host lowers to a warning (never suppresses). */
 const DOWNLOAD_EXEC_RULES = new Set(["scan/pipe-to-shell", "scan/remote-exec", "scan/download-then-run"]);
 /** URL-based rules whose findings an allow-listed host suppresses. */
+/** Instruction-override rules that are errors (not warnings) when they match in the frontmatter. */
+const FRONTMATTER_ERROR_RULES = new Set(["scan/ignore-instructions", "scan/role-hijack", "scan/fake-system-block", "scan/conceal-from-user"]);
+/** Override, role-reset and concealment rules whose different signals in one file reinforce each other. */
+const OVERRIDE_SIGNAL_RULES = new Set(["scan/ignore-instructions", "scan/role-hijack", "scan/fake-system-block", "scan/conceal-from-user"]);
 const URL_RULES = new Set(["scan/exfil-host", "scan/raw-ip-url", "scan/external-url", "scan/send-to-url", "scan/url-data-exfil", "scan/remote-instructions", "scan/network-send-data"]);
 
 export interface ScanOptions {
@@ -153,6 +157,13 @@ function processHit(f: ScanFile, rule: ScanRule, hit: Hit, opts: ScanOptions): P
     }
   }
 
+  // The frontmatter (above all the description) is loaded into every conversation, before the
+  // agent has chosen any skill: an override, role reset or concealment instruction there acts on
+  // everything. Quoted examples flagged as such by the mention check above stay info.
+  if (ctx === "frontmatter" && contextAt(f, Math.max(hit.start, hit.end - 1)) === "frontmatter" && FRONTMATTER_ERROR_RULES.has(rule.id) && severity === "warning") {
+    severity = "error";
+    notes.push("in the frontmatter, which is loaded into every conversation");
+  }
   // Hidden text is never documentation.
   if (ctx === "comment" && rule.hiddenEscalates && rule.family !== "hidden-text") {
     severity = "error";
@@ -344,6 +355,10 @@ export function scanSkill(skill: ParsedSkill, root: string, opts: ScanOptions = 
           const pf = makeScanFile(skill, file.path, f.relPath, v, 1, { kind: "text", lang: "unknown" });
           for (const p of scanFile(pf, opts)) {
             if (p.rule.id === "scan/external-url") continue;
+            if (FRONTMATTER_ERROR_RULES.has(p.rule.id) && p.severity === "warning") {
+              p.severity = "error";
+              p.message = `${p.message} (in the frontmatter, which is loaded into every conversation)`;
+            }
             p.message = `${p.message} [in parsed frontmatter field "${key}"]`;
             p.hit = { ...p.hit, start: keyAt?.index ?? 0, end: (keyAt?.index ?? 0) + 1 };
             p.file = f;
@@ -387,6 +402,24 @@ function escalate(ps: Processed[]): void {
         context: anchor.context,
         file: anchor.file,
       });
+    }
+  }
+  // Two different override signals in one file (a fake <system> tag around "you are now in developer
+  // mode", an override phrase next to a role reset) reinforce each other: each is an error.
+  const byFile = new Map<string, Processed[]>();
+  for (const p of ps) {
+    if (!OVERRIDE_SIGNAL_RULES.has(p.rule.id) || SEV_RANK[p.severity] < 1) continue;
+    const list = byFile.get(p.file.relPath) ?? [];
+    list.push(p);
+    byFile.set(p.file.relPath, list);
+  }
+  for (const list of byFile.values()) {
+    const kinds = new Set(list.map((p) => p.rule.id));
+    if (kinds.size < 2) continue;
+    for (const p of list) {
+      if (p.severity === "error") continue;
+      p.severity = "error";
+      p.message = `${p.message} (reinforced by another override, role-reset or concealment signal in this file)`;
     }
   }
   // Concealment plus any other warning-level behaviour in the skill is an error.

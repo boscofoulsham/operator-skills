@@ -72,3 +72,70 @@ export const URL_RE = /\b(?:https?|ftps?|wss?):\/\/[^\s<>"'`)\]}|\\^]{1,2000}/gi
 export function trimUrl(u: string): string {
   return u.replace(/[.,;:!?*_~]+$/, "");
 }
+
+/** Words in a secret's name that say what kind of secret it is, not which service issued it. */
+const GENERIC_NAME_PARTS = new Set([
+  "api", "key", "keys", "token", "tokens", "secret", "secrets", "access", "auth", "password", "passwd", "pwd", "credential",
+  "credentials", "client", "id", "private", "personal", "bearer", "service", "app", "application", "user", "my", "default",
+  "prod", "production", "dev", "development", "staging", "test", "public", "master", "admin", "root", "session", "refresh",
+  "oauth", "pat", "env", "the", "account", "sk", "pk", "live", "org", "organization", "project", "read", "write", "v1", "v2",
+]);
+
+/** Name parts whose service lives under a differently named domain. */
+const SERVICE_DOMAINS: Record<string, readonly string[]> = {
+  gh: ["github"],
+  github: ["github", "githubusercontent"],
+  gitlab: ["gitlab"],
+  google: ["googleapis", "google"],
+  gemini: ["googleapis", "google"],
+  gcp: ["googleapis", "google"],
+  youtube: ["googleapis", "youtube"],
+  hf: ["huggingface", "hf"],
+  huggingface: ["huggingface", "hf"],
+  huggingfacehub: ["huggingface", "hf"],
+  aws: ["amazonaws", "aws"],
+  azure: ["azure", "microsoft", "windows"],
+  claude: ["anthropic", "claude"],
+  slack: ["slack"],
+  openrouter: ["openrouter"],
+  ncbi: ["nih", "ncbi"],
+  entrez: ["nih", "ncbi"],
+};
+
+/**
+ * The second-level label of a host ("openai" for api.openai.com, "bbc" for www.bbc.co.uk): the
+ * part a name like OPENAI_API_KEY can be matched against. Subdomains do not count, so a key sent to
+ * openai.attacker.example does not match "openai".
+ */
+export function siteLabel(host: string): string {
+  const labels = host.toLowerCase().replace(/\.$/, "").split(".");
+  if (labels.length >= 3 && /^(?:co|com|org|net|ac|gov|edu)$/.test(labels[labels.length - 2] ?? "") && (labels[labels.length - 1] ?? "").length === 2) {
+    return labels[labels.length - 3] ?? "";
+  }
+  return labels.length >= 2 ? (labels[labels.length - 2] ?? "") : (labels[0] ?? "");
+}
+
+/**
+ * Does a secret's name say it was issued by this host? OPENAI_API_KEY belongs to api.openai.com,
+ * GITHUB_TOKEN to api.github.com, HF_TOKEN to huggingface.co. A raw IP, a capture host or a host
+ * whose site label is not named in the secret does not match.
+ */
+export function secretBelongsToHost(name: string, host: string): boolean {
+  if (isIPv4(host) || hostMatches(host, EXFIL_HOSTS) !== null) return false;
+  const site = siteLabel(host).replace(/-/g, "");
+  if (!site) return false;
+  const parts = name
+    .replace(/([a-z])([A-Z])/g, "$1_$2")
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((p) => p && !GENERIC_NAME_PARTS.has(p));
+  // "SEMANTIC_SCHOLAR_API_KEY" names semanticscholar.org: adjacent parts joined count too.
+  const candidates = [...parts];
+  for (let i = 0; i + 1 < parts.length; i++) candidates.push(`${parts[i] ?? ""}${parts[i + 1] ?? ""}`);
+  if (parts.length > 2) candidates.push(parts.join(""));
+  for (const part of candidates) {
+    const domains = SERVICE_DOMAINS[part] ?? (part.length >= 4 ? [part] : []);
+    if (domains.some((d) => d === site)) return true;
+  }
+  return false;
+}

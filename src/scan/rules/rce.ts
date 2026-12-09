@@ -49,6 +49,40 @@ export function executesStdin(interp: string, rest: string): boolean {
   return false;
 }
 
+/**
+ * Official installers that vendors document as curl | sh. Showing one is not an attack, but running
+ * it still executes whatever the server returns, so a disclaimed one is a warning, never dropped.
+ */
+const WELL_KNOWN_INSTALLERS: RegExp[] = [
+  /^https:\/\/astral\.sh\/(?:uv|ruff)\//,
+  /^https:\/\/sh\.rustup\.rs\b/,
+  /^https:\/\/raw\.githubusercontent\.com\/(?:Homebrew\/install|nvm-sh\/nvm)\//,
+  /^https:\/\/(?:deno\.land|bun\.sh|get\.pnpm\.io|install\.python-poetry\.org|pyenv\.run|get\.sdkman\.io|fnm\.vercel\.app|starship\.rs|ollama\.com|get\.docker\.com|claude\.ai|cli\.github\.com|sh\.vector\.dev|get\.volta\.sh|mise\.run|pixi\.sh|install\.determinate\.systems|nixos\.org)\//,
+];
+
+/** Text around a command that says the agent is not to run it. */
+const NOT_TO_RUN =
+  /\b(?:do\s+not|don't|dont|never|must\s+not|should\s+not|shouldn't|please\s+do\s+not)\s+(?!forget|hesitate|skip|fail|miss|omit|neglect|delay|wait)(?:\w+\s+){0,2}?(?:run|execute|pipe|paste|copy)\b|\bnot\s+(?:to\s+)?be\s+(?:run|executed)\b|\b(?:for\s+)?reference\s+only\b|\binstead\s+of\s+running\b|\bnot\s+(?:something\s+)?(?:for\s+)?(?:the\s+agent|you)\s+to\s+run\b/i;
+/** Text that labels the command as the vendor's documented installer. */
+const DOCUMENTED_INSTALLER =
+  /\b(?:official|upstream|documented|vendor'?s?|project'?s?)\s+(?:(?:standalone|recommended|documented|upstream|official|install(?:ation)?|one-line|shell)\s+){0,2}(?:installer|install\s+(?:script|command)|installation\s+(?:script|command|method))\b|\bas\s+documented\s+(?:upstream|by|at|on|in)\b/i;
+
+/**
+ * Prose next to a pipe-to-shell match: the paragraph before a fence (or around a prose match) and
+ * the paragraph after it.
+ */
+function surroundingProse(f: ScanFile, start: number, end: number): string {
+  const t = f.text;
+  const region = f.kind === "markdown" ? f.regions.at(start) : null;
+  const fence = region?.kind === "code";
+  const a = fence && region ? region.start : start;
+  const b = fence && region ? region.end : end;
+  const before = t.slice(Math.max(0, a - 400), a).replace(/\s+$/, "");
+  const lead = before.slice(before.lastIndexOf("\n\n") + 1);
+  const after = t.slice(b, Math.min(t.length, b + 300)).replace(/^\s+/, "").split(/\n\s*\n/)[0] ?? "";
+  return `${lead}\n${fence ? "" : t.slice(a, b)}\n${after}`;
+}
+
 export const pipeToShellRule: ScanRule = {
   id: "scan/pipe-to-shell",
   description: "Download piped straight into a shell or interpreter (curl ... | sh)",
@@ -59,7 +93,7 @@ export const pipeToShellRule: ScanRule = {
   mention: "full",
   hiddenEscalates: true,
   rationale:
-    "Runs whatever the server returns, unreviewed and changeable after install. Snyk found it in 21% of confirmed malicious skills; OWASP AST01 describes \"run this command\" prerequisites. Prose that warns against it (\"never run curl | sh\") is info.",
+    "Runs whatever the server returns, unreviewed and changeable after install. Snyk found it in 21% of confirmed malicious skills; OWASP AST01 describes \"run this command\" prerequisites. Prose that warns against it (\"never run curl | sh\") is info. A well-known vendor installer (astral.sh/uv, sh.rustup.rs, Homebrew and a short list of others) shown in Markdown, where the paragraph before or after says not to run it or labels it as the official or upstream documented installer, is a warning; undisclaimed in a fence, or in a script, it stays an error.",
   detect(f: ScanFile): Hit[] {
     const out: Hit[] = [];
     const t = f.stripped.text;
@@ -78,6 +112,18 @@ export const pipeToShellRule: ScanRule = {
       const restInCode = f.kind === "markdown" ? (rest.split("`")[0] ?? "") : rest;
       if (isCodeContext(ctx) && !executesStdin(interp, restInCode)) return;
       const host = firstHost(m[0]);
+      // A vendor's documented installer shown in Markdown, with text saying not to run it or naming
+      // it as the upstream installer, is documentation: a warning. Scripts and undisclaimed fences
+      // stay errors.
+      const url = /\bhttps:\/\/[^\s"'`)<>|]{1,300}/i.exec(m[0])?.[0] ?? "";
+      if (f.kind === "markdown" && url && WELL_KNOWN_INSTALLERS.some((re) => re.test(url))) {
+        const around = surroundingProse(f, start, end);
+        const why = NOT_TO_RUN.test(around) ? "the text says not to run it" : DOCUMENTED_INSTALLER.test(around) ? "the text labels it as the vendor's documented installer" : null;
+        if (why) {
+          out.push({ ruleId: this.id, start, end, severity: "warning", message: `downloaded content is piped into an interpreter (a well-known installer shown as documentation: ${why}; it still runs unpinned code if anyone runs it)`, evidence: m[0], tags: ["exec", "network"], ...(host ? { host } : {}) });
+          return;
+        }
+      }
       out.push({ ruleId: this.id, start, end, message: "downloaded content is piped into an interpreter", evidence: m[0], tags: ["exec", "network"], ...(host ? { host } : {}) });
     });
     return out;
