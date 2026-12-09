@@ -7,8 +7,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const script = join(here, "..", "..", "skills", "weekly-metrics-review", "scripts", "metrics.py");
 const fixture = (name: string) => join(here, "fixtures", "weekly-metrics-review", name);
 
-type Metric = Record<string, any>;
-type Output = { metrics: Metric[]; skipped_columns: { column: string; reason: string }[]; rules: Record<string, any>; error?: string };
+type Metric = Record<string, unknown>;
+type Output = { metrics: Metric[]; skipped_columns: { column: string; reason: string }[]; rules: Record<string, unknown>; error?: string };
 
 function run(file: string, extra: string[] = []): Output {
   const out = execFileSync("python3", ["-I", script, fixture(file), ...extra], { encoding: "utf8" });
@@ -48,7 +48,7 @@ describe("metrics.py", () => {
     expect(s.latest_is_last_row).toBe(false);
     expect(s.rows_blank).toBe(2);
     expect(s.z_score).toBeNull();
-    expect(s.notes.join(" ")).toMatch(/not in the last row/);
+    expect((s.notes as string[]).join(" ")).toMatch(/not in the last row/);
   });
 
   it("strips percent signs, thousands separators and currency symbols", () => {
@@ -78,15 +78,15 @@ describe("metrics.py", () => {
     const out = run("nonnumeric.csv");
     expect(out.metrics.map((m) => m.metric)).toEqual(["signups"]);
     expect(out.skipped_columns).toHaveLength(1);
-    expect(out.skipped_columns[0].column).toBe("notes");
+    expect(out.skipped_columns[0]?.column).toBe("notes");
   });
 
   it("reports an error for a missing file without throwing a traceback", () => {
     let stdout = "";
     try {
       execFileSync("python3", ["-I", script, fixture("does-not-exist.csv")], { encoding: "utf8" });
-    } catch (e: any) {
-      stdout = String(e.stdout);
+    } catch (e) {
+      stdout = String((e as { stdout?: unknown }).stdout);
     }
     expect(JSON.parse(stdout).error).toMatch(/cannot read file/);
   });
