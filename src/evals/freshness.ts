@@ -41,10 +41,17 @@ export function triggerInputsProblems(run: TriggerRunRecord, inputs: InputsConte
 
 /**
  * Each measured task's task.yml and input files must be what the run was made with (the run file's own taskSha256,
- * else the lock entry). A task with neither is unverified.
+ * else the lock entry). A task with neither is unverified. And the run must cover every current task of each skill
+ * it measured: a task added since, or one dropped from the run file, makes the numbers describe a subset.
  */
 export function outcomeInputsProblems(file: OutcomeRunFile, inputs: InputsContext<OutcomeTask>): string[] {
   const problems: string[] = [];
+  const inRun = new Set(file.tasks.map((t) => t.id));
+  for (const skill of [...new Set(file.tasks.map((t) => t.skill))].sort()) {
+    for (const task of inputs.items.filter((x) => x.skill === skill && !inRun.has(x.id))) {
+      problems.push(`${task.id}: stale outcome run: this ${skill} task is under the tasks folder but not in the run file, so the numbers describe a subset of the tasks: re-run needed.`);
+    }
+  }
   for (const t of file.tasks) {
     const task = inputs.items.find((x) => x.id === t.id);
     const own = file.taskSha256?.[t.id];

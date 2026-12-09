@@ -519,6 +519,39 @@ describe("an edited outcome check fails the gate", () => {
     expect(out).toMatch(/iu-01: stale outcome run/);
   });
 
+  it("a run file must cover every current task: a task dropped from it, or a new task never run, fails (original and held-out)", { timeout: 240000 }, () => {
+    const outcomeRunOf = (dir: string, sub: string, prefix: string, skill: string) => {
+      const d = join(dir, "evals", "runs", sub);
+      const n = readdirSync(d).filter((x) => x.startsWith(prefix) && x.includes(skill)).sort().at(-1) as string;
+      return join(d, n);
+    };
+    const drop = (p: string, id: string) => {
+      const f = JSON.parse(readFileSync(p, "utf8")) as { tasks: Array<{ id: string }> };
+      f.tasks = f.tasks.filter((t) => t.id !== id);
+      writeFileSync(p, JSON.stringify(f));
+    };
+    // Dropping the one held-out task weekly-metrics-review lost must not leave a passing, flattering run.
+    const a = copyRepo();
+    drop(outcomeRunOf(a, "heldout", "heldout2-", "weekly-metrics-review"), "ho2-wmr-01");
+    const outA = agent(a, "outcome-heldout weekly-metrics-review heldout2");
+    expect(outA).toMatch(/ho2-wmr-01: stale outcome run: this weekly-metrics-review task is under the tasks folder but not in the run file/);
+    expect(holds(casesById(["outcome-heldout2-weekly-metrics-review"])[0] as Case, outA)).toBe(false);
+    // The same on the original tasks.
+    const b = copyRepo();
+    drop(outcomeRunOf(b, "", "outcome-", "weekly-metrics-review"), "wmr-04");
+    expect(holds(casesById(["outcome-winrate-weekly-metrics-review"])[0] as Case, agent(b, "outcome-report weekly-metrics-review"))).toBe(false);
+    // A new held-out task folder with no run.
+    const c = copyRepo();
+    const src = join(c, "evals", "outcome", "tasks-heldout", "investor-update");
+    const first = readdirSync(src).sort()[0] as string;
+    cpSync(join(src, first), join(src, "ho-iu-99"), { recursive: true });
+    const yml = join(src, "ho-iu-99", "task.yml");
+    writeFileSync(yml, readFileSync(yml, "utf8").replace(/^id: .*$/m, "id: ho-iu-99"));
+    const outC = agent(c, "outcome-heldout investor-update heldout");
+    expect(outC).toMatch(/ho-iu-99: stale outcome run/);
+    expect(holds(casesById(["outcome-heldout-investor-update"])[0] as Case, outC)).toBe(false);
+  });
+
   it("editing a task input file fails too, and a run file with neither hash is unverified", { timeout: 240000 }, () => {
     const dir = copyRepo();
     freshen(dir);
