@@ -20,6 +20,16 @@ async function run(args: string[]): Promise<{ code: number; out: string; err: st
 afterEach(() => vi.unstubAllEnvs());
 
 describe("evalsCommand", () => {
+  it("trigger report --split keeps only that split's picks from a full run file", async () => {
+    const runFile = join(import.meta.dirname, "fixtures", "trigger-run.json");
+    const cases = join(import.meta.dirname, "..", "..", "evals", "trigger", "cases.yml");
+    const all = await run(["trigger", "report", "--run", runFile, "--cases", cases, "--format", "json"]);
+    const test = await run(["trigger", "report", "--run", runFile, "--cases", cases, "--split", "test", "--format", "json"]);
+    expect(all.code).toBe(0);
+    expect(test.code).toBe(0);
+    expect((JSON.parse(all.out) as { n: number }).n).toBe(100);
+    expect((JSON.parse(test.out) as { n: number }).n).toBe(50);
+  });
   it("prints usage and exits 2 on missing or unknown subcommands, 0 on --help", async () => {
     expect((await run([])).code).toBe(2);
     expect((await run(["--help"])).code).toBe(0);
@@ -55,8 +65,10 @@ describe("evalsCommand", () => {
     expect(gate.code).toBe(1);
     expect(gate.err).toMatch(/beta-skill/);
     expect((await run(["trigger", "report", "--run", out, "--cases", cases, "--min-f1", "2"])).code).toBe(2);
-    // dev split has only 2 cases; the run file covers all 4, so scoring that split is a clear error, not a silent subset.
-    expect((await run(["trigger", "report", "--run", out, "--cases", cases, "--split", "dev"])).code).toBe(2);
+    // The run file covers all 4 cases; --split dev reports on the 2 dev cases only.
+    const dev = await run(["trigger", "report", "--run", out, "--cases", cases, "--split", "dev", "--format", "json"]);
+    expect(dev.code).toBe(0);
+    expect((JSON.parse(dev.out) as { n: number }).n).toBe(2);
   });
 
   it("rejects invalid picks with exit 2 and writes nothing", async () => {

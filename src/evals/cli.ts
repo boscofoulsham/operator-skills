@@ -70,7 +70,10 @@ async function trigger(sub: string, v: Values): Promise<number> {
     const run = readTriggerRunFile(need(v.run, "run"));
     const cases = filterSplit(loadCases(need(v.cases, "cases")), split);
     const skills = skillsFromCases(cases);
-    const report = computeTriggerReport(cases, validatePicks(run.picks.map((p) => JSON.stringify(p)).join("\n"), "run file", cases, skills, run.meta.seed), skills);
+    // A run covers every case; --split reports on the subset, so keep only that subset's picks.
+    const ids = new Set(cases.map((c) => c.id));
+    const picks = split === "all" ? run.picks : run.picks.filter((p) => ids.has(p.id));
+    const report = computeTriggerReport(cases, validatePicks(picks.map((p) => JSON.stringify(p)).join("\n"), "run file", cases, skills, run.meta.seed), skills);
     say(format(v.format) === "json" ? JSON.stringify(report, null, 2) : `Trigger eval (${run.meta.date}, ${run.meta.model}, ${run.meta.method}, seed ${run.meta.seed})\n\n${formatTriggerReport(report)}`);
     let code = 0;
     if (v.skills !== undefined) {
