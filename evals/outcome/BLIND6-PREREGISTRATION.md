@@ -47,3 +47,12 @@ The hash is the skill-folder hash the eval tool records in every run file.
 - The skill is also re-run on blind set 5 and on the development set, because the gate needs runs on the current text. Neither is a blind test of 3.2.0. Whatever the blind set 5 re-run shows, research-brief's claim on blind set 5 stays `reported`.
 - The task writer set each task's length check from its own idea of a tight answer, without knowing the skill's limits. Longer briefs may fail those checks more often. The checks will not be changed.
 - No skill is edited after this run in this release. If a check in a task turns out to be wrong, the fix and the before and after results will both be published.
+
+## Notes added after the run (10 December 2026)
+
+Nothing above this heading has been changed since it was committed in 2884911.
+
+- **The result.** Uplift was not shown: 32 wins, 20 losses, 32 ties, interval 0.458 to 0.804. Quality checks passed 63 of 75 with the skill and 63 of 75 without. By the rule above the claim is `no-harm`. The run file is `evals/runs/heldout/heldout6-2026-12-10T1730Z-research-brief.json`. No answer was filed under the wrong task, and no check was changed.
+- **What the writer's folder held.** "A copy of the project with the `skills` folder removed" was a folder holding the tool's source code, the three existing task folders, a stand-in skill and the brief, with a link to the real repository's dependencies folder. It had no git history, no run files and none of the project's documents.
+- **One answer broke the skill's own ceiling.** Asked for a "deep dive", one of the 15 with-skill answers ran to 1,191 words with a claims table.
+

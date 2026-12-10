@@ -170,7 +170,7 @@ Blind set 5, both runs. Run 1 is the test that counts. Run 2 shows how much a re
 | founder-outreach | 17 / 14 / 41 | 0.55 (0.34 to 0.73) | 75/81 (93%) / 71/81 (88%) | 16 / 14 / 42 | 0.53 (0.39 to 0.71) | 75/81 (93%) / 71/81 (88%) | no-harm |
 | meeting-to-actions | 15 / 17 / 49 | 0.47 (0.28 to 0.72) | 79/90 (88%) / 80/90 (89%) | 22 / 20 / 39 | 0.52 (0.28 to 0.77) | 78/90 (87%) / 80/90 (89%) | reported (no claim) |
 | research-brief | 20 / 27 / 34 | 0.43 (0.26 to 0.56) | 88/90 (98%) / 77/90 (86%) | 22 / 25 / 34 | 0.47 (0.33 to 0.60) | 83/90 (92%) / 77/90 (86%) | reported (no claim) |
-| All five, 25 tasks | 107 / 87 / 199 | 0.552 (0.467 to 0.644) | | 111 / 84 / 198 | 0.569 (0.478 to 0.667) | | |
+| All five, 25 tasks | 107 / 87 / 199 | 0.552 (0.467 to 0.644) | | 111 / 84 / 198 | 0.569 (0.476 to 0.667) | | |
 
 Only weekly-metrics-review showed uplift, and it did so in both runs. For the other four the interval reaches below 0.5 in both runs, so the data cannot tell the skill apart from no skill. research-brief lost more verdicts than it won in both runs. meeting-to-actions lost more than it won in run 1 and passed fewer quality checks than plain Claude in both. The whole-pack interval reaches below 0.5 in both runs, so the pack as a whole is not shown to beat plain Claude. The repeat moved single skills by a few verdicts each way and changed no conclusion.
 
@@ -181,7 +181,7 @@ node evals/runs/pack-figure.ts evals/runs/heldout/heldout5-2026-12-10T1630Z-*.js
 node evals/runs/pack-figure.ts evals/runs/heldout/archive/heldout5-2026-12-10T1510Z-{founder-outreach,investor-update,meeting-to-actions,research-brief,weekly-metrics-review}.json
 ```
 
-The lower end of the interval moves in the third decimal with the order of the files: with the five run-2 files in skill order it is 0.476.
+The script puts the tasks in id order before the bootstrap, so the order of the files does not change the interval.
 
 `node evals/runs/pack-figure.ts evals/runs/heldout/heldout5-*.json` now prints something else: the gated blind-set-5 files as they stand, which are four skills at 3.1.1 and research-brief 3.2.0's third run. That line is 110 wins, 74 losses, 209 ties, win rate 0.598, interval 0.505 to 0.692. It is not a blind figure. research-brief's part was run after the skill was changed because of this set, so it does not show that the pack beats plain Claude.
 

@@ -201,13 +201,13 @@ Twelve files: ten outcome files and two trigger files. All measured skills v3.1.
 | `evals/runs/archive/outcome-2026-12-10T1630Z-research-brief.json` (archived) | research-brief 3.1.1 | development set | 30 / 11 / 40 | 0.73 (0.48 to 0.95) | 83/84 (99%) / 75/84 (89%) | 7/2/6, 4/2/9, 7/0/11, 9/0/6, 3/7/8 | no-harm, then |
 | `evals/runs/outcome-2026-12-10T1630Z-founder-outreach.json` | founder-outreach 3.1.1 | development set | 15 / 9 / 48 | 0.63 (0.28 to 0.81) | 75/75 (100%) / 68/75 (91%) | 0/3/9, 2/1/12, 4/3/8, 8/1/6, 1/1/13 | no-harm |
 
-Whole pack, blind set 5, run 2, 25 tasks: 111 / 84 / 198; 0.569 (0.478 to 0.667). To print it, give the script the four gated files and research-brief's archived one:
+Whole pack, blind set 5, run 2, 25 tasks: 111 / 84 / 198; 0.569 (0.476 to 0.667). To print it, give the script the four gated files and research-brief's archived one:
 
 ```sh
 node evals/runs/pack-figure.ts evals/runs/heldout/heldout5-2026-12-10T1630Z-*.json evals/runs/heldout/archive/heldout5-2026-12-10T1630Z-research-brief.json
 ```
 
-The lower end of the interval moves in the third decimal with the order of the files. With the five files in skill order it is 0.476, which is the figure this file gave before research-brief's file moved.
+The script puts the tasks in id order before the bootstrap, so the order of the files does not change the interval.
 
 Whole pack, development set, 25 tasks: 125 / 37 / 237; 0.772 (0.671 to 0.858). To print it, in bash:
 
@@ -363,6 +363,8 @@ Checks I made on 10 December 2026:
 Blind sets 4 and 5 were written by an agent that was told not to open `skills/`, the eval work folders or `evals/runs/`. The briefs are saved as `evals/outcome/tasks/BRIEF.md` and `evals/outcome/tasks-heldout5/BRIEF.md`; the second is the first with the set number and paths changed. The blind set 5 writer reported that it never opened the skills. I cannot prove that.
 
 **Note added 10 December 2026, after the review of v3.1.0: the writers could have read the skills.** Both briefs told the writer to check its tasks with `node src/cli.ts evals outcome prepare --tasks <its task folder> --skills skills --out <a scratch folder> --runs 1` (line 24 of each brief, which adds "the CLI reads the skills; you still must not"). That command writes each task's with-skill prompt, which contains the full skill text, into the scratch folder. So the skill text was on each writer's disk while it worked. Each brief asks the writer to confirm in its report that it did not open the skills, and the blind set 5 writer did. That cannot be proved either way. It is a plausible cause of the match in ho5-iu-05 between the founder's wrong figures (cash of 610k, about 11 months) and investor-update's runway example (610,000 and 11.3 months); see `evals/contamination.yml`. So "written by an agent that never saw the skills" is what was asked for, for both sets, not something this repository can show. `evals/README.md` ("Adding a skill and its cases") says how to check a future set without the skill text on disk.
+
+**What the blind set 6 writer's folder held.** The "copy of the project with the skills folder removed" was a folder with five things in it: the tool's source code (`src`), `package.json` and `tsconfig.json`, the three task folders (`evals/outcome/tasks`, `tasks-heldout5` and `tasks-retired`, so the writer could match the format and avoid repeating a scenario), a stand-in skill with no instructions, and the brief. Its dependencies folder was a link to the real repository's `node_modules`. It had no `skills` folder, no git history, no run files and none of the project's documents (README, design notes, pre-registrations).
 
 **How blind set 6 was written.** Its brief is saved as `evals/outcome/tasks-heldout6/BRIEF.md`. It is the blind set 5 brief cut down to one skill, with two changes that answer the weakness in the note above. First, a fresh Opus agent worked in a copy of the project with the `skills` folder removed, and validated its tasks against a stand-in skill with no instructions in it (`--skills stub-skills` in the brief). So the skill text was never on disk where it worked. Second, it was told not to describe its tasks in its report. The report said only that five tasks were written and validated, plus two small doubts about its own checks. One limit remains. The writer could still have opened the real repository on the same machine. It was told not to and reported that it did not. That cannot be proved.
 

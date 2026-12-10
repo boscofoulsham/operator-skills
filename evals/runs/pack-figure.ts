@@ -5,6 +5,7 @@
 //
 // Each file is read with the same validating loader and counted with the same code as `outcome report`.
 // A task that appears in more than one file is an error, so passing a file twice cannot double-count.
+// The tasks are put in id order before the bootstrap, so the interval does not depend on the order of the files.
 // This script does not check that a run file matches the current skills or tasks: `outcome report --skills` does.
 import { readOutcomeRunFile } from "../../src/evals/outcome/ops.ts";
 import { computeOutcomeReport } from "../../src/evals/outcome/score.ts";
@@ -42,7 +43,8 @@ for (const file of files) {
     }
   }
 }
-const interval = clusteredBootstrapWinRate([...perTask.values()], seed);
+const inIdOrder = [...perTask.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([, counts]) => counts);
+const interval = clusteredBootstrapWinRate(inIdOrder, seed);
 const rate = wins + losses === 0 ? null : wins / (wins + losses);
 console.log(
   `${String(perTask.size)} tasks: ${String(wins)} wins, ${String(losses)} losses, ${String(ties)} ties. ` +
