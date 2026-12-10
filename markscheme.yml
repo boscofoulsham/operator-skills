@@ -314,8 +314,8 @@ cases:
         value: '/\nRESULT: PASS 783d3a84\n?$/'
       - type: not-contains
         value: "RESULT: FAIL"
-  # Outcome eval on the development pool (evals/outcome/tasks, the tasks the skills were edited against): the newest run
-  # file that measured the skill, held to the skill's development claim (claims in evals/claims.yml).
+  # Outcome eval on the development set (evals/outcome/tasks, the 25 tasks the v3.1.0 skills were edited against): the newest
+  # run file that measured the skill, held to the skill's development claim (claims in evals/claims.yml).
   # uplift: the lower bound of the task-clustered bootstrap 95% interval of the with-skill win rate (ties excluded)
   # must be above 0.5. no-harm: quality checks with the skill at least as good as without, and win rate at least 0.4.
   # The skill folder must match the one that was measured, and the run file the current task.yml and inputs.
@@ -355,44 +355,44 @@ cases:
         value: '/\nRESULT: PASS f1421572\n?$/'
       - type: not-contains
         value: "RESULT: FAIL"
-  # Blind set 4 (evals/outcome/tasks-heldout4, fingerprint in evals/outcome/BLIND4-PREREGISTRATION.md): the newest run over it,
-  # held to the skill's claim for that set (heldout.heldout4 in evals/claims.yml), which is separate from the development claim.
-  # no-harm: quality checks with the skill at least as good as without, and win rate at least 0.4. reported: no quality claim,
-  # the numbers are printed. A missing, stale or incomplete run file, or a wrong run count, fails at every level.
-  # Its overlaps with the skills are listed in evals/contamination.yml.
-  - id: outcome-heldout4-investor-update
-    input: outcome-heldout investor-update heldout4
+  # Blind set 5 (evals/outcome/tasks-heldout5, fingerprint in evals/outcome/BLIND5-PREREGISTRATION.md): the newest run over it,
+  # held to the skill's claim for that set (heldout.heldout5 in evals/claims.yml), which is separate from the development claim.
+  # uplift: as above. no-harm: quality checks with the skill at least as good as without, and win rate at least 0.4.
+  # reported: no quality claim, the numbers are printed. A missing, stale or incomplete run file, or a wrong run count, fails
+  # at every level. Its overlaps with the skills are listed in evals/contamination.yml.
+  - id: outcome-heldout5-investor-update
+    input: outcome-heldout investor-update heldout5
     assert:
       - type: regex
-        value: '/\nRESULT: PASS 93b675dc\n?$/'
+        value: '/\nRESULT: PASS 2400b844\n?$/'
       - type: not-contains
         value: "RESULT: FAIL"
-  - id: outcome-heldout4-meeting-to-actions
-    input: outcome-heldout meeting-to-actions heldout4
+  - id: outcome-heldout5-meeting-to-actions
+    input: outcome-heldout meeting-to-actions heldout5
     assert:
       - type: regex
-        value: '/\nRESULT: PASS b13c55f0\n?$/'
+        value: '/\nRESULT: PASS e87765df\n?$/'
       - type: not-contains
         value: "RESULT: FAIL"
-  - id: outcome-heldout4-weekly-metrics-review
-    input: outcome-heldout weekly-metrics-review heldout4
+  - id: outcome-heldout5-weekly-metrics-review
+    input: outcome-heldout weekly-metrics-review heldout5
     assert:
       - type: regex
-        value: '/\nRESULT: PASS 77e0487a\n?$/'
+        value: '/\nRESULT: PASS 2aa95994\n?$/'
       - type: not-contains
         value: "RESULT: FAIL"
-  - id: outcome-heldout4-research-brief
-    input: outcome-heldout research-brief heldout4
+  - id: outcome-heldout5-research-brief
+    input: outcome-heldout research-brief heldout5
     assert:
       - type: regex
-        value: '/\nRESULT: PASS 15915d92\n?$/'
+        value: '/\nRESULT: PASS de9cfa24\n?$/'
       - type: not-contains
         value: "RESULT: FAIL"
-  - id: outcome-heldout4-founder-outreach
-    input: outcome-heldout founder-outreach heldout4
+  - id: outcome-heldout5-founder-outreach
+    input: outcome-heldout founder-outreach heldout5
     assert:
       - type: regex
-        value: '/\nRESULT: PASS 841e23e5\n?$/'
+        value: '/\nRESULT: PASS ca23a88d\n?$/'
       - type: not-contains
         value: "RESULT: FAIL"
   # Every skill with outcome tasks has a fresh outcome run, even if no case above names it.

@@ -204,8 +204,9 @@ describe("check kinds", () => {
   });
 });
 
+// The retired tasks (evals/outcome/tasks-retired): the checks the archived runs were scored with. Not gated, but still the record.
 describe("committed task checks accept equivalent figures", () => {
-  const tasks = loadTasks(join(import.meta.dirname, "..", "..", "evals", "outcome", "tasks"));
+  const tasks = loadTasks(join(import.meta.dirname, "..", "..", "evals", "outcome", "tasks-retired"));
   const check = (taskId: string, index: number) => (text: string) => runCheck(tasks.find((t) => t.id === taskId)!.checks[index]!, text);
   it("wmr-01 ticket change", () => {
     const c = check("wmr-01", 0);
@@ -242,6 +243,65 @@ describe("committed task checks accept equivalent figures", () => {
     expect(check("mta-01", 3)("Due 2027-01-11")).toBe(true);
     expect(check("mta-01", 4)("By Dec 4")).toBe(true);
     expect(check("mta-01", 4)("By 14 Dec")).toBe(false);
+  });
+});
+
+// The same properties on the tasks that are gated now: the development set (evals/outcome/tasks) and blind set 5 (evals/outcome/tasks-heldout5).
+describe("gated task checks accept equivalent figures", () => {
+  const outcome = join(import.meta.dirname, "..", "..", "evals", "outcome");
+  const tasks = [...loadTasks(join(outcome, "tasks")), ...loadTasks(join(outcome, "tasks-heldout5"))];
+  const check = (taskId: string, index: number) => (text: string) => runCheck(tasks.find((t) => t.id === taskId)!.checks[index]!, text);
+  it("the gated tasks are the 25 development tasks and the 25 tasks of blind set 5", () => {
+    expect(tasks.filter((t) => t.id.startsWith("ho4-")).length).toBe(25);
+    expect(tasks.filter((t) => t.id.startsWith("ho5-")).length).toBe(25);
+    expect(tasks.length).toBe(50);
+  });
+  it("every numeric check accepts a rounded or reformatted figure and rejects a missing or different one", () => {
+    // Development set. ho4-iu-02: revenue per day rose about 3.3% (3,000 to 3,100); underlying burn was about 59,000; runway about 20 months.
+    expect(check("ho4-iu-02", 0)("revenue per day rose 3.3%")).toBe(true);
+    expect(check("ho4-iu-02", 0)("revenue per day rose 3.25 per cent")).toBe(true);
+    expect(check("ho4-iu-02", 0)("revenue per day rose to 3,100")).toBe(true);
+    expect(check("ho4-iu-02", 0)("revenue per day rose 13.3%")).toBe(false);
+    expect(check("ho4-iu-02", 0)("3.6% short of plan")).toBe(false);
+    expect(check("ho4-iu-02", 2)("underlying burn of about £59k")).toBe(true);
+    expect(check("ho4-iu-02", 2)("underlying burn of 59,000")).toBe(true);
+    expect(check("ho4-iu-02", 2)("burn of 21,000")).toBe(false);
+    expect(check("ho4-iu-02", 3)("about 20 months of runway")).toBe(true);
+    expect(check("ho4-iu-02", 3)("twenty months")).toBe(true);
+    expect(check("ho4-iu-02", 3)("120 months")).toBe(false);
+    expect(check("ho4-wmr-02", 2)("about 303 orders a day")).toBe(true);
+    expect(check("ho4-wmr-02", 2)("1,300 orders")).toBe(false);
+    expect(check("ho4-wmr-02", 2)("£300 a day")).toBe(false);
+    expect(check("ho4-mta-01", 0)("by 9 October")).toBe(true);
+    expect(check("ho4-mta-01", 0)("by Oct 9th")).toBe(true);
+    expect(check("ho4-mta-01", 0)("by 2026-10-09")).toBe(true);
+    expect(check("ho4-mta-01", 0)("by 19 October")).toBe(false);
+    expect(check("ho4-mta-01", 3)("£6.4k")).toBe(true);
+    expect(check("ho4-mta-01", 3)("£6,400")).toBe(true);
+    expect(check("ho4-mta-01", 3)("£64,000")).toBe(false);
+    // Blind set 5.
+    expect(check("ho5-iu-01", 0)("MRR fell to £50,900")).toBe(true);
+    expect(check("ho5-iu-01", 0)("MRR fell to £50.9k")).toBe(true);
+    expect(check("ho5-iu-01", 0)("MRR was £52,600")).toBe(false);
+    expect(check("ho5-iu-01", 3)("9.8 months of runway")).toBe(true);
+    expect(check("ho5-iu-01", 3)("just under ten months")).toBe(true);
+    expect(check("ho5-iu-01", 3)("19.8 months of runway")).toBe(false);
+    expect(check("ho5-iu-01", 3)("11 months of runway")).toBe(false);
+    expect(check("ho5-iu-05", 1)("cash at bank is £460,300")).toBe(true);
+    expect(check("ho5-iu-05", 1)("cash at bank is about £460k")).toBe(true);
+    expect(check("ho5-iu-05", 1)("cash is £610k")).toBe(false);
+    expect(check("ho5-wmr-02", 0)("one order of £9,600")).toBe(true);
+    expect(check("ho5-wmr-02", 0)("one order of £9.6k")).toBe(true);
+    expect(check("ho5-wmr-02", 0)("one order of £960")).toBe(false);
+    expect(check("ho5-mta-04", 5)("by 19 Feb")).toBe(true);
+    expect(check("ho5-mta-04", 5)("by February 19")).toBe(true);
+    expect(check("ho5-mta-04", 5)("by 9 Feb")).toBe(false);
+  });
+  it("no gated check is a format check: every check counts towards the quality figures the no-harm claim is held to", () => {
+    for (const t of tasks) {
+      expect(t.checks.length, `${t.id} has checks`).toBeGreaterThan(0);
+      for (const c of t.checks) expect(c.kind ?? "quality", `${t.id}: ${String(c.value)}`).toBe("quality");
+    }
   });
 });
 

@@ -29,9 +29,11 @@ describe("evalsCommand", () => {
     const runPath = join(dir, "run.json");
     const original = JSON.parse(readFileSync(src, "utf8")) as { outputs: unknown[]; verdicts: unknown[]; checks: { kind?: string }[] };
     // Pretend the run was scored with no checks at all.
-    const tasksDir = join(import.meta.dirname, "..", "..", "evals", "outcome", "tasks");
+    // The frozen file is a run of iu-01, one of the retired tasks, so the task is read from evals/outcome/tasks-retired.
+    const tasksDir = join(import.meta.dirname, "..", "..", "evals", "outcome", "tasks-retired");
     // The frozen file predates body hashes; give it the current ones, as a run made today would record.
     const bodies = taskBodyHashes(loadTasks(tasksDir).filter((t) => t.id === "iu-01"));
+    expect(Object.keys(bodies)).toEqual(["iu-01"]);
     writeFileSync(runPath, JSON.stringify({ ...original, checks: [], taskBodySha256: bodies }));
     const r = await run(["outcome", "recheck", "--run", runPath, "--tasks", tasksDir, "--date", "2026-12-09"]);
     expect(r.code).toBe(0);

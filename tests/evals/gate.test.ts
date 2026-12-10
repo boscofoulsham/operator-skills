@@ -73,12 +73,12 @@ describe("markscheme.yml", () => {
         expect(suite.cases.find((c) => c.id === `outcome-${set}-${skill}`)?.input).toBe(`outcome-heldout ${skill} ${set}`);
       }
     }
-    // The other way round: no case names a held-out set that has no tasks folder (the pooled sets heldout, heldout2 and heldout3 are gone),
-    // and the only set left is blind set 4, with all five measured skills.
+    // The other way round: no case names a held-out set that has no tasks folder (heldout4 is the development set now, and the older
+    // sets heldout, heldout2 and heldout3 are retired), and the only set left is blind set 5, with all five measured skills.
     const heldoutCases = suite.cases.filter((c) => c.input.startsWith("outcome-heldout "));
     for (const c of heldoutCases) expect(sets, c.id).toContain(`tasks-${c.input.split(/\s+/)[2]}`);
-    expect(sets).toEqual(["tasks-heldout4"]);
-    expect(heldoutCases.map((c) => c.id).sort()).toEqual(measured.map((s) => `outcome-heldout4-${s}`).sort());
+    expect(sets).toEqual(["tasks-heldout5"]);
+    expect(heldoutCases.map((c) => c.id).sort()).toEqual(measured.map((s) => `outcome-heldout5-${s}`).sort());
   });
 });
 
@@ -141,8 +141,8 @@ describe("the suite fails when the evidence goes missing or stale", () => {
       const after = failing(copy, outcomeIds);
       expect(after).toContain(`outcome-winrate-${skill}`);
       expect(after).toContain("outcome-coverage-all-measured-skills");
-      // The blind-set run measured the same skill folder, so it is stale too, whatever claim the skill has there (no-harm or reported).
-      expect(after).toContain(`outcome-heldout4-${skill}`);
+      // The blind-set run measured the same skill folder, so it is stale too, whatever claim the skill has there (uplift, no-harm or reported).
+      expect(after).toContain(`outcome-heldout5-${skill}`);
       for (const other of measured.filter((s) => s !== skill)) expect(before.includes(`outcome-winrate-${other}`)).toBe(after.includes(`outcome-winrate-${other}`));
       rmSync(copy, { recursive: true, force: true });
     }
@@ -152,7 +152,7 @@ describe("the suite fails when the evidence goes missing or stale", () => {
   it("deleting the outcome run files fails every outcome case", { timeout: 120000 }, () => {
     const dir = copyRepo();
     for (const n of readdirSync(join(dir, "evals", "runs")).filter((x) => x.startsWith("outcome-"))) rmSync(join(dir, "evals", "runs", n));
-    // The held-out runs are outcome runs too (outcome-heldout4-* cases).
+    // The held-out runs are outcome runs too (outcome-heldout5-* cases).
     for (const n of readdirSync(join(dir, "evals", "runs", "heldout")).filter((x) => x.endsWith(".json"))) rmSync(join(dir, "evals", "runs", "heldout", n));
     const bad = failing(dir, outcomeIds);
     expect(bad.sort()).toEqual(suite.cases.map((c) => c.id).filter(outcomeIds).sort());
@@ -170,7 +170,7 @@ describe("the suite fails when the evidence goes missing or stale", () => {
     freshen(dir);
     // A new skill with a task but no run file and no per-skill case.
     cpSync(join(dir, "skills", "research-brief"), join(dir, "skills", "extra-skill"), { recursive: true });
-    cpSync(join(dir, "evals", "outcome", "tasks", "meeting-to-actions", "mta-01"), join(dir, "evals", "outcome", "tasks", "extra-skill", "x-01"), { recursive: true });
+    cpSync(join(dir, "evals", "outcome", "tasks", "meeting-to-actions", "ho4-mta-01"), join(dir, "evals", "outcome", "tasks", "extra-skill", "x-01"), { recursive: true });
     expect(failing(dir, (id) => id === "outcome-coverage-all-measured-skills")).toEqual(["outcome-coverage-all-measured-skills"]);
   });
 });
@@ -225,14 +225,49 @@ describe("max-words with before", () => {
     expect(runCheck(c, "one two three four five")).toBe(false);
     expect(runCheck({ type: "max-words", value: 5, before: "(?im)^appendix\\b" }, "a b c\nAppendix: working\nx y z q w e")).toBe(true);
   });
-  // The development pool is the original tasks plus the tasks of the former held-out sets 1 to 3 (ids ho-, ho2-, ho3-), which were
-  // pooled in as they were measured. The two tests below hold the original tasks to exactly what they were always held to, and pin
-  // what the pooled tasks have, family by family, so a task cannot lose or loosen its length check unnoticed.
-  const pooledFrom = (id: string) => /^(ho\d*)-/.exec(id)?.[1] ?? null;
+  // The gated tasks are the development set (evals/outcome/tasks, the ho4- ids) and blind set 5 (evals/outcome/tasks-heldout5, the
+  // ho5- ids). The retired tasks (evals/outcome/tasks-retired) are the original tasks plus the tasks of the former held-out sets 1 to 3
+  // (ids ho-, ho2-, ho3-). They are not gated, but they are the record of what the archived runs measured, so their length checks stay
+  // pinned too: a task, gated or retired, cannot lose or loosen its length check unnoticed.
   const maxWords = (t: { checks: ReadonlyArray<{ type: string; value?: unknown }> }) => t.checks.filter((c) => c.type === "max-words").map((c) => (c as { value: number }).value);
-  it("the development-pool tasks keep their length targets: the original tasks as written for the skills, the pooled tasks as measured", () => {
-    const tasks = loadTasks(join(repo, "evals", "outcome", "tasks"));
-    const original = tasks.filter((t) => pooledFrom(t.id) === null);
+  const abbr: Record<string, string> = { "investor-update": "iu", "meeting-to-actions": "mta", "weekly-metrics-review": "wmr", "research-brief": "rb", "founder-outreach": "fo" };
+  it("the gated tasks keep their length targets, task by task, and count the whole answer", () => {
+    const sets: Array<[folder: string, prefix: string, limits: Record<string, number[]>]> = [
+      ["tasks", "ho4", {
+        "investor-update": [330, 320, 390, 280, 370],
+        "meeting-to-actions": [400, 220, 500, 540, 420],
+        "weekly-metrics-review": [165, 320, 310, 270, 350],
+        "research-brief": [420, 550, 490, 440, 520],
+        "founder-outreach": [115, 275, 270, 240, 160],
+      }],
+      ["tasks-heldout5", "ho5", {
+        "investor-update": [270, 330, 300, 260, 350],
+        "meeting-to-actions": [210, 390, 390, 165, 400],
+        "weekly-metrics-review": [130, 330, 290, 330, 250],
+        "research-brief": [400, 330, 440, 280, 500],
+        "founder-outreach": [90, 215, 250, 235, 260],
+      }],
+    ];
+    for (const [folder, prefix, limits] of sets) {
+      const tasks = loadTasks(join(repo, "evals", "outcome", folder));
+      expect(tasks.length, folder).toBe(25);
+      expect(Object.keys(limits).sort(), folder).toEqual(measured);
+      for (const [skill, want] of Object.entries(limits)) {
+        const ofSkill = tasks.filter((t) => t.skill === skill).sort((a, b) => a.id.localeCompare(b.id));
+        // Five tasks per skill, numbered 01 to 05, each with exactly one max-words limit: the one listed.
+        expect(ofSkill.map((t) => t.id), `${folder} ${skill}`).toEqual(want.map((_, n) => `${prefix}-${abbr[skill] as string}-0${n + 1}`));
+        expect(ofSkill.map(maxWords), `${folder} ${skill}`).toEqual(want.map((v) => [v]));
+      }
+      // No gated length check has a `before` cut-off: the limit counts every word of the answer.
+      for (const t of tasks) for (const c of t.checks) if (c.type === "max-words") expect(c.before, `${t.id}: max-words counts the whole answer`).toBeUndefined();
+    }
+  });
+  // The retired tasks: the original tasks are held to exactly what they were always held to, and what the tasks of the former held-out
+  // sets have is pinned family by family.
+  const formerSetOf = (id: string) => /^(ho\d*)-/.exec(id)?.[1] ?? null;
+  it("the retired tasks keep their length targets: the original tasks as written for the skills, the former held-out tasks as measured", () => {
+    const tasks = loadTasks(join(repo, "evals", "outcome", "tasks-retired"));
+    const original = tasks.filter((t) => formerSetOf(t.id) === null);
     const limit = (skill: string) => original.filter((t) => t.skill === skill).map(maxWords);
     expect(limit("meeting-to-actions").length).toBe(4);
     expect(limit("investor-update").length).toBe(4);
@@ -240,8 +275,8 @@ describe("max-words with before", () => {
     for (const v of limit("investor-update").flat()) expect(v).toBe(600);
     for (const t of original.filter((x) => x.skill === "investor-update")) expect(t.checks.some((c) => c.type === "max-words" && c.before !== undefined)).toBe(true);
     for (const t of original.filter((x) => x.skill === "weekly-metrics-review" && x.id !== "wmr-03")) expect(t.checks).toContainEqual(expect.objectContaining({ type: "max-words", value: 420, before: expect.stringContaining("appendix") }));
-    // The pooled tasks: every max-words limit, per former set and skill. An empty list means the tasks have no length check (see the next test).
-    const pooled = (set: string, skill: string) => tasks.filter((t) => pooledFrom(t.id) === set && t.skill === skill);
+    // The former held-out tasks: every max-words limit, per former set and skill. An empty list means the tasks have no length check (see the next test).
+    const fromSet = (set: string, skill: string) => tasks.filter((t) => formerSetOf(t.id) === set && t.skill === skill);
     const want: Array<[set: string, skill: string, tasks: number, limits: number[]]> = [
       ["ho", "meeting-to-actions", 3, [720]],
       ["ho", "weekly-metrics-review", 3, [420]],
@@ -254,38 +289,41 @@ describe("max-words with before", () => {
       ["ho3", "founder-outreach", 3, [350, 450, 550]],
     ];
     for (const [set, skill, n, limits] of want) {
-      expect(pooled(set, skill).length, `${set} ${skill}`).toBe(n);
-      expect([...new Set(pooled(set, skill).flatMap(maxWords))].sort((x, y) => x - y), `${set} ${skill}`).toEqual(limits);
+      expect(fromSet(set, skill).length, `${set} ${skill}`).toBe(n);
+      expect([...new Set(fromSet(set, skill).flatMap(maxWords))].sort((x, y) => x - y), `${set} ${skill}`).toEqual(limits);
     }
-    // Nothing pooled is left out of the table above.
-    expect(tasks.filter((t) => pooledFrom(t.id) !== null).length).toBe(want.reduce((n, w) => n + w[2], 0));
-    for (const t of [...pooled("ho", "meeting-to-actions"), ...pooled("ho", "weekly-metrics-review")]) expect(t.checks).toContainEqual(expect.objectContaining({ type: "max-words", before: expect.stringContaining("appendix") }));
+    // Nothing from a former held-out set is left out of the table above, and no gated task has been filed with the retired ones.
+    expect(tasks.filter((t) => formerSetOf(t.id) !== null).length).toBe(want.reduce((n, w) => n + w[2], 0));
+    expect(tasks.filter((t) => /^ho[45]-/.test(t.id))).toEqual([]);
+    for (const t of [...fromSet("ho", "meeting-to-actions"), ...fromSet("ho", "weekly-metrics-review")]) expect(t.checks).toContainEqual(expect.objectContaining({ type: "max-words", before: expect.stringContaining("appendix") }));
   });
   it("every task has a quality length check, and z-score value checks are format checks", () => {
-    const tasks = loadTasks(join(repo, "evals", "outcome", "tasks"));
+    const retired = loadTasks(join(repo, "evals", "outcome", "tasks-retired"));
     // A length check is a quality max-words check. founder-outreach asks for the message in a code block, so its length check may
     // instead be a quality regex that bounds the whole code block (characters for a LinkedIn note, words for a DM or an email):
     // a {1,N} count right before the closing fence.
-    const boundsBlock = (c: (typeof tasks)[number]["checks"][number]) => c.type === "regex" && /\{1,\d+\}(\\s\*)?```$/.test(String(c.value));
-    const isLength = (t: (typeof tasks)[number], c: (typeof tasks)[number]["checks"][number]) => (c.kind ?? "quality") === "quality" && (c.type === "max-words" || (t.skill === "founder-outreach" && boundsBlock(c)));
-    const lengthChecks = (t: (typeof tasks)[number]) => t.checks.filter((c) => isLength(t, c)).length;
-    // Nine pooled tasks were written for the former held-out sets without any length check, and were measured that way. Task files
-    // are not edited after a run, so they are listed here one by one: every other task, and any task added later, must have exactly one.
+    const boundsBlock = (c: (typeof retired)[number]["checks"][number]) => c.type === "regex" && /\{1,\d+\}(\\s\*)?```$/.test(String(c.value));
+    const isLength = (t: (typeof retired)[number], c: (typeof retired)[number]["checks"][number]) => (c.kind ?? "quality") === "quality" && (c.type === "max-words" || (t.skill === "founder-outreach" && boundsBlock(c)));
+    const lengthChecks = (t: (typeof retired)[number]) => t.checks.filter((c) => isLength(t, c)).length;
+    // The gated tasks, the development set and blind set 5: every task has exactly one, with no exception, and any task added later must too.
+    for (const folder of ["tasks", "tasks-heldout5"]) {
+      const gated = loadTasks(join(repo, "evals", "outcome", folder));
+      expect(gated.length, folder).toBe(25);
+      for (const t of gated) expect(lengthChecks(t), `${t.id}: quality length checks`).toBe(1);
+    }
+    // The retired tasks. Nine tasks were written for the former held-out sets without any length check, and were measured that way. Task
+    // files are not edited after a run, so they are listed here one by one: every other retired task has exactly one.
     const noLengthCheck = ["ho-iu-01", "ho-iu-02", "ho-iu-03", "ho2-wmr-01", "ho2-wmr-02", "ho2-wmr-03", "ho3-iu-01", "ho3-iu-02", "ho3-iu-03"];
-    for (const id of noLengthCheck) expect(tasks.some((t) => t.id === id), `${id} is in the development pool`).toBe(true);
-    for (const t of tasks) expect(lengthChecks(t), `${t.id}: quality length checks`).toBe(noLengthCheck.includes(t.id) ? 0 : 1);
-    expect(tasks.filter((t) => pooledFrom(t.id) === null).every((t) => lengthChecks(t) === 1)).toBe(true);
-    // Blind set 4: every task has exactly one, with no exception.
-    const blind = loadTasks(join(repo, "evals", "outcome", "tasks-heldout4"));
-    expect(blind.length).toBe(25);
-    for (const t of blind) expect(lengthChecks(t), `${t.id}: quality length checks`).toBe(1);
+    for (const id of noLengthCheck) expect(retired.some((t) => t.id === id), `${id} is a retired task`).toBe(true);
+    for (const t of retired) expect(lengthChecks(t), `${t.id}: quality length checks`).toBe(noLengthCheck.includes(t.id) ? 0 : 1);
+    expect(retired.filter((t) => formerSetOf(t.id) === null).every((t) => lengthChecks(t) === 1)).toBe(true);
     // The regex form really is a limit: fo-01's note is capped at 300 characters, fo-04's follow-up at 80 words.
-    const fo = (id: string) => tasks.find((t) => t.id === id)?.checks.find((c) => boundsBlock(c));
+    const fo = (id: string) => retired.find((t) => t.id === id)?.checks.find((c) => boundsBlock(c));
     expect(runCheck(fo("fo-01")!, `Here you go:\n\`\`\`\n${"a".repeat(300)}\n\`\`\`\n`)).toBe(true);
     expect(runCheck(fo("fo-01")!, `Here you go:\n\`\`\`\n${"a".repeat(301)}\n\`\`\`\n`)).toBe(false);
     expect(runCheck(fo("fo-04")!, `Here:\n\`\`\`\n${"word ".repeat(80)}\`\`\`\n`)).toBe(true);
     expect(runCheck(fo("fo-04")!, `Here:\n\`\`\`\n${"word ".repeat(81)}\`\`\`\n`)).toBe(false);
-    const z = (id: string) => tasks.find((t) => t.id === id)?.checks.filter((c) => c.kind === "format").map((c) => String(c.value)) ?? [];
+    const z = (id: string) => retired.find((t) => t.id === id)?.checks.filter((c) => c.kind === "format").map((c) => String(c.value)) ?? [];
     expect(z("wmr-01")).toEqual(expect.arrayContaining([expect.stringContaining("33"), expect.stringContaining("20")]));
     expect(z("wmr-02").some((v) => v.includes("2\\.5"))).toBe(true);
     expect(z("wmr-03").some((v) => v.includes("2\\.05"))).toBe(true);
@@ -562,12 +600,12 @@ describe("a relabelled trigger case fails the gate", () => {
 
 describe("an edited outcome check fails the gate", () => {
   const taskYml = (dir: string, skill: string, id: string) => join(dir, "evals", "outcome", "tasks", skill, id, "task.yml");
-  /** Rewrites one skill's claim on blind set 4 in the copy's evals/claims.yml, and checks that the file really changed. */
-  const claimOnBlind4 = (dir: string, skill: string, from: string, to: string) => {
+  /** Rewrites one skill's claim on blind set 5 in the copy's evals/claims.yml, and checks that the file really changed. */
+  const claimOnBlind5 = (dir: string, skill: string, from: string, to: string) => {
     const p = join(dir, "evals", "claims.yml");
     const text = readFileSync(p, "utf8");
     const edited = text.replace(new RegExp(`^(    ${skill}: )${from}$`, "m"), `$1${to}`);
-    expect(edited, `${skill}: ${from} under heldout4 in evals/claims.yml`).not.toBe(text);
+    expect(edited, `${skill}: ${from} under heldout5 in evals/claims.yml`).not.toBe(text);
     writeFileSync(p, edited);
   };
 
@@ -576,7 +614,7 @@ describe("an edited outcome check fails the gate", () => {
     freshen(dir);
     const before = failing(dir, outcomeIds);
     expect(before).not.toContain("outcome-coverage-all-measured-skills");
-    const p = taskYml(dir, "investor-update", "iu-01");
+    const p = taskYml(dir, "investor-update", "ho4-iu-01");
     const text = readFileSync(p, "utf8");
     const raised = text.replace(/(type: max-words\n\s+value: )\d+/, "$1100000");
     expect(raised).not.toBe(text);
@@ -586,10 +624,10 @@ describe("an edited outcome check fails the gate", () => {
     expect(after).toContain("outcome-coverage-all-measured-skills");
     expect(before.includes("outcome-winrate-weekly-metrics-review")).toBe(after.includes("outcome-winrate-weekly-metrics-review"));
     const out = agent(dir, "outcome-report investor-update");
-    expect(out).toMatch(/iu-01: stale outcome run/);
+    expect(out).toMatch(/ho4-iu-01: stale outcome run/);
   });
 
-  it("a run file must cover every current task: a task dropped from it, or a new task never run, fails (original and held-out)", { timeout: 240000 }, () => {
+  it("a run file must cover every current task: a task dropped from it, or a new task never run, fails (development and held-out)", { timeout: 240000 }, () => {
     const outcomeRunOf = (dir: string, sub: string, prefix: string, skill: string) => {
       const d = join(dir, "evals", "runs", sub);
       const n = readdirSync(d).filter((x) => x.startsWith(prefix) && x.includes(skill)).sort().at(-1) as string;
@@ -600,38 +638,40 @@ describe("an edited outcome check fails the gate", () => {
       f.tasks = f.tasks.filter((t) => t.id !== id);
       writeFileSync(p, JSON.stringify(f));
     };
-    // Dropping the blind-set task weekly-metrics-review lost most on (ho4-wmr-02: 1 win, 6 losses) must not leave a passing, flattering
+    // Dropping the blind-set task meeting-to-actions lost most on (ho5-mta-02: 2 wins, 6 losses) must not leave a passing, flattering
     // run. The skill's claim there is "reported", which gates no number: a run file that no longer covers every task must fail all the same.
     const a = copyRepo();
-    drop(outcomeRunOf(a, "heldout", "heldout4-", "weekly-metrics-review"), "ho4-wmr-02");
-    const outA = agent(a, "outcome-heldout weekly-metrics-review heldout4");
-    expect(outA).toMatch(/ho4-wmr-02: stale outcome run: this weekly-metrics-review task is under the tasks folder but not in the run file/);
-    expect(holds(casesById(["outcome-heldout4-weekly-metrics-review"])[0] as Case, outA)).toBe(false);
-    // The same on the development pool, for an original task and for a pooled one.
+    drop(outcomeRunOf(a, "heldout", "heldout5-", "meeting-to-actions"), "ho5-mta-02");
+    const outA = agent(a, "outcome-heldout meeting-to-actions heldout5");
+    expect(outA).toMatch(/ho5-mta-02: stale outcome run: this meeting-to-actions task is under the tasks folder but not in the run file/);
+    expect(holds(casesById(["outcome-heldout5-meeting-to-actions"])[0] as Case, outA)).toBe(false);
+    // The same on the development set, for the task the skill did worst on (ho4-wmr-01: 2 wins, 1 loss) and for another.
     const b = copyRepo();
-    drop(outcomeRunOf(b, "", "outcome-", "weekly-metrics-review"), "wmr-04");
-    expect(holds(casesById(["outcome-winrate-weekly-metrics-review"])[0] as Case, agent(b, "outcome-report weekly-metrics-review"))).toBe(false);
+    drop(outcomeRunOf(b, "", "outcome-", "weekly-metrics-review"), "ho4-wmr-01");
+    const outB = agent(b, "outcome-report weekly-metrics-review");
+    expect(outB).toMatch(/ho4-wmr-01: stale outcome run: this weekly-metrics-review task is under the tasks folder but not in the run file/);
+    expect(holds(casesById(["outcome-winrate-weekly-metrics-review"])[0] as Case, outB)).toBe(false);
     const b2 = copyRepo();
-    drop(outcomeRunOf(b2, "", "outcome-", "weekly-metrics-review"), "ho2-wmr-01");
+    drop(outcomeRunOf(b2, "", "outcome-", "weekly-metrics-review"), "ho4-wmr-04");
     const outB2 = agent(b2, "outcome-report weekly-metrics-review");
-    expect(outB2).toMatch(/ho2-wmr-01: stale outcome run: this weekly-metrics-review task is under the tasks folder but not in the run file/);
+    expect(outB2).toMatch(/ho4-wmr-04: stale outcome run: this weekly-metrics-review task is under the tasks folder but not in the run file/);
     expect(holds(casesById(["outcome-winrate-weekly-metrics-review"])[0] as Case, outB2)).toBe(false);
     // A new blind-set task folder with no run.
     const c = copyRepo();
-    const src = join(c, "evals", "outcome", "tasks-heldout4", "investor-update");
+    const src = join(c, "evals", "outcome", "tasks-heldout5", "investor-update");
     const first = readdirSync(src).sort()[0] as string;
-    cpSync(join(src, first), join(src, "ho4-iu-99"), { recursive: true });
-    const yml = join(src, "ho4-iu-99", "task.yml");
-    writeFileSync(yml, readFileSync(yml, "utf8").replace(/^id: .*$/m, "id: ho4-iu-99"));
-    const outC = agent(c, "outcome-heldout investor-update heldout4");
-    expect(outC).toMatch(/ho4-iu-99: stale outcome run/);
-    expect(holds(casesById(["outcome-heldout4-investor-update"])[0] as Case, outC)).toBe(false);
+    cpSync(join(src, first), join(src, "ho5-iu-99"), { recursive: true });
+    const yml = join(src, "ho5-iu-99", "task.yml");
+    writeFileSync(yml, readFileSync(yml, "utf8").replace(/^id: .*$/m, "id: ho5-iu-99"));
+    const outC = agent(c, "outcome-heldout investor-update heldout5");
+    expect(outC).toMatch(/ho5-iu-99: stale outcome run/);
+    expect(holds(casesById(["outcome-heldout5-investor-update"])[0] as Case, outC)).toBe(false);
   });
 
-  it("a listed task with some or all of its results deleted fails (original and held-out runs)", { timeout: 240000 }, () => {
-    const runOf = (dir: string, sub: string, prefix: string) => {
+  it("a listed task with some or all of its results deleted fails (development and held-out runs)", { timeout: 240000 }, () => {
+    const runOf = (dir: string, sub: string, prefix: string, skill: string) => {
       const d = join(dir, "evals", "runs", sub);
-      return join(d, readdirSync(d).filter((x) => x.startsWith(prefix) && x.includes("weekly-metrics-review")).sort().at(-1) as string);
+      return join(d, readdirSync(d).filter((x) => x.startsWith(prefix) && x.includes(skill)).sort().at(-1) as string);
     };
     type Run = { key: Array<{ taskId: string; run: number }>; outputs: Array<{ taskId: string; run: number }>; verdicts: Array<{ taskId: string; run: number }>; checks: Array<{ taskId: string; run: number }> };
     const strip = (p: string, keep: (x: { taskId: string; run: number }) => boolean) => {
@@ -641,15 +681,15 @@ describe("an edited outcome check fails the gate", () => {
     };
     // All three pairs of the blind-set task the skill lost most on, kept in `tasks` (review round 7, M10). The claim there is "reported".
     const a = copyRepo();
-    strip(runOf(a, "heldout", "heldout4-"), (x) => x.taskId !== "ho4-wmr-02");
-    const outA = agent(a, "outcome-heldout weekly-metrics-review heldout4");
-    expect(outA).toMatch(/ho4-wmr-02: incomplete outcome run: run 1 needs exactly one blinding key/);
-    expect(holds(casesById(["outcome-heldout4-weekly-metrics-review"])[0] as Case, outA)).toBe(false);
-    // One run of one original task (M11).
+    strip(runOf(a, "heldout", "heldout5-", "meeting-to-actions"), (x) => x.taskId !== "ho5-mta-02");
+    const outA = agent(a, "outcome-heldout meeting-to-actions heldout5");
+    expect(outA).toMatch(/ho5-mta-02: incomplete outcome run: run 1 needs exactly one blinding key/);
+    expect(holds(casesById(["outcome-heldout5-meeting-to-actions"])[0] as Case, outA)).toBe(false);
+    // One run of one development-set task (M11).
     const b = copyRepo();
-    strip(runOf(b, "", "outcome-"), (x) => !(x.taskId === "wmr-02" && x.run === 3));
+    strip(runOf(b, "", "outcome-", "weekly-metrics-review"), (x) => !(x.taskId === "ho4-wmr-02" && x.run === 3));
     const outB = agent(b, "outcome-report weekly-metrics-review");
-    expect(outB).toMatch(/wmr-02: incomplete outcome run: run 3 needs/);
+    expect(outB).toMatch(/ho4-wmr-02: incomplete outcome run: run 3 needs/);
     expect(holds(casesById(["outcome-winrate-weekly-metrics-review"])[0] as Case, outB)).toBe(false);
     expect(failing(b, (id) => id === "outcome-coverage-all-measured-skills")).toEqual(["outcome-coverage-all-measured-skills"]);
   });
@@ -669,33 +709,33 @@ describe("an edited outcome check fails the gate", () => {
       expect(out).toMatch(msg);
       expect(holds(casesById([id])[0] as Case, out)).toBe(false);
     };
-    // Round 8: keep the task the skill lost most on (ho4-wmr-02) listed, empty its dimension list and delete its verdicts, then claim uplift.
+    // Round 8: keep the task the skill lost most on (ho5-mta-02) listed, empty its dimension list and delete its verdicts, then claim uplift.
     const a = copyRepo();
-    edit(a, "heldout", "heldout4-", "weekly-metrics-review", (f) => {
-      for (const t of f.tasks) if (t.id === "ho4-wmr-02") t.dimensions = [];
-      f.verdicts = f.verdicts.filter((v) => v.taskId !== "ho4-wmr-02");
+    edit(a, "heldout", "heldout5-", "meeting-to-actions", (f) => {
+      for (const t of f.tasks) if (t.id === "ho5-mta-02") t.dimensions = [];
+      f.verdicts = f.verdicts.filter((v) => v.taskId !== "ho5-mta-02");
     });
-    claimOnBlind4(a, "weekly-metrics-review", "reported", "uplift");
-    fails(a, "outcome-heldout weekly-metrics-review heldout4", "outcome-heldout4-weekly-metrics-review", /ho4-wmr-02: incomplete outcome run: the run file lists dimensions \[\]/);
+    claimOnBlind5(a, "meeting-to-actions", "reported", "uplift");
+    fails(a, "outcome-heldout meeting-to-actions heldout5", "outcome-heldout5-meeting-to-actions", /ho5-mta-02: incomplete outcome run: the run file lists dimensions \[\]/);
     // The same forged file with the committed claim, "reported", fails too: making no claim does not excuse an incomplete run file.
     const a2 = copyRepo();
-    edit(a2, "heldout", "heldout4-", "weekly-metrics-review", (f) => {
-      for (const t of f.tasks) if (t.id === "ho4-wmr-02") t.dimensions = [];
-      f.verdicts = f.verdicts.filter((v) => v.taskId !== "ho4-wmr-02");
+    edit(a2, "heldout", "heldout5-", "meeting-to-actions", (f) => {
+      for (const t of f.tasks) if (t.id === "ho5-mta-02") t.dimensions = [];
+      f.verdicts = f.verdicts.filter((v) => v.taskId !== "ho5-mta-02");
     });
-    fails(a2, "outcome-heldout weekly-metrics-review heldout4", "outcome-heldout4-weekly-metrics-review", /ho4-wmr-02: incomplete outcome run: the run file lists dimensions \[\]/);
-    // Dropping one dimension and its verdicts from the investor-update blind-set run, task.yml untouched.
+    fails(a2, "outcome-heldout meeting-to-actions heldout5", "outcome-heldout5-meeting-to-actions", /ho5-mta-02: incomplete outcome run: the run file lists dimensions \[\]/);
+    // Dropping one dimension and its verdicts from the investor-update blind-set run (claim: no-harm), task.yml untouched.
     const b = copyRepo();
-    edit(b, "heldout", "heldout4-", "investor-update", (f) => {
+    edit(b, "heldout", "heldout5-", "investor-update", (f) => {
       const t = f.tasks[0] as { id: string; dimensions: string[] };
       const gone = t.dimensions.pop() as string;
       f.verdicts = f.verdicts.filter((v) => !(v.taskId === t.id && v.dimension === gone));
     });
-    fails(b, "outcome-heldout investor-update heldout4", "outcome-heldout4-investor-update", /incomplete outcome run: the run file lists dimensions/);
-    // A duplicated verdict.
+    fails(b, "outcome-heldout investor-update heldout5", "outcome-heldout5-investor-update", /incomplete outcome run: the run file lists dimensions/);
+    // A duplicated verdict, in the weekly-metrics-review blind-set run (claim: uplift).
     const c = copyRepo();
-    edit(c, "heldout", "heldout4-", "meeting-to-actions", (f) => f.verdicts.push({ ...(f.verdicts[0] as V) }));
-    fails(c, "outcome-heldout meeting-to-actions heldout4", "outcome-heldout4-meeting-to-actions", /run 1 needs exactly one verdict for each dimension/);
+    edit(c, "heldout", "heldout5-", "weekly-metrics-review", (f) => f.verdicts.push({ ...(f.verdicts[0] as V) }));
+    fails(c, "outcome-heldout weekly-metrics-review heldout5", "outcome-heldout5-weekly-metrics-review", /run 1 needs exactly one verdict for each dimension/);
     // Rows for a run 4 that meta.runs (3) does not cover.
     const d = copyRepo();
     edit(d, "", "outcome-", "weekly-metrics-review", (f) => {
@@ -722,62 +762,64 @@ describe("an edited outcome check fails the gate", () => {
       expect(out).toMatch(msg);
       expect(holds(casesById([id])[0] as Case, out)).toBe(false);
     };
-    // Round 9: the skill's best blind-set task (ho4-wmr-03: 6 wins, 2 losses) listed 7 times, with uplift claimed.
+    // Round 9: the skill's best blind-set task (ho5-mta-04: 6 wins, 1 loss) listed 7 times, with uplift claimed.
     const a = copyRepo();
-    edit(file(a, "heldout", "heldout4-", "weekly-metrics-review"), (f) => {
-      const t = f.tasks.find((x) => x.id === "ho4-wmr-03") as Run["tasks"][number];
+    edit(file(a, "heldout", "heldout5-", "meeting-to-actions"), (f) => {
+      const t = f.tasks.find((x) => x.id === "ho5-mta-04") as Run["tasks"][number];
       for (let i = 0; i < 6; i++) f.tasks.push({ ...t });
     });
-    claimOnBlind4(a, "weekly-metrics-review", "reported", "uplift");
-    fails(a, "outcome-heldout weekly-metrics-review heldout4", "outcome-heldout4-weekly-metrics-review", /ho4-wmr-03: incomplete outcome run: the task is listed 7 times/);
-    // Round 9: an investor-update task and all its rows copied into the meeting-to-actions run, filed as meeting-to-actions.
+    claimOnBlind5(a, "meeting-to-actions", "reported", "uplift");
+    fails(a, "outcome-heldout meeting-to-actions heldout5", "outcome-heldout5-meeting-to-actions", /ho5-mta-04: incomplete outcome run: the task is listed 7 times/);
+    // Round 9: an investor-update task and all its rows copied into the weekly-metrics-review run, filed as weekly-metrics-review.
     const b = copyRepo();
-    const iu = JSON.parse(readFileSync(file(b, "heldout", "heldout4-", "investor-update"), "utf8")) as Run;
-    edit(file(b, "heldout", "heldout4-", "meeting-to-actions"), (f) => {
-      const id = "ho4-iu-01";
-      f.tasks.push({ ...(iu.tasks.find((t) => t.id === id) as Run["tasks"][number]), skill: "meeting-to-actions" });
+    const iu = JSON.parse(readFileSync(file(b, "heldout", "heldout5-", "investor-update"), "utf8")) as Run;
+    edit(file(b, "heldout", "heldout5-", "weekly-metrics-review"), (f) => {
+      const id = "ho5-iu-02";
+      f.tasks.push({ ...(iu.tasks.find((t) => t.id === id) as Run["tasks"][number]), skill: "weekly-metrics-review" });
       for (const k of ["outputs", "checks", "key", "verdicts"] as const) (f[k] as unknown[]).push(...(iu[k] as Array<{ taskId: string }>).filter((x) => x.taskId === id));
     });
-    fails(b, "outcome-heldout meeting-to-actions heldout4", "outcome-heldout4-meeting-to-actions", /ho4-iu-01: incomplete outcome run: the run file files it under meeting-to-actions but task.yml belongs to investor-update/);
+    fails(b, "outcome-heldout weekly-metrics-review heldout5", "outcome-heldout5-weekly-metrics-review", /ho5-iu-02: incomplete outcome run: the run file files it under weekly-metrics-review but task.yml belongs to investor-update/);
     // A failed check flipped to passed.
     const c = copyRepo();
-    edit(file(c, "heldout", "heldout4-", "investor-update"), (f) => {
+    edit(file(c, "heldout", "heldout5-", "investor-update"), (f) => {
       const r = f.checks.find((x) => !x.pass && x.condition === "with-skill") as Run["checks"][number];
       r.pass = true;
     });
-    fails(c, "outcome-heldout investor-update heldout4", "outcome-heldout4-investor-update", /tampered outcome run: run \d with-skill check \d+ is stored as passed but recomputes as failed/);
-    // The same flip in the weekly-metrics-review blind-set run, where the claim is "reported" and the quality checks are the reason it makes none.
+    fails(c, "outcome-heldout investor-update heldout5", "outcome-heldout5-investor-update", /tampered outcome run: run \d with-skill check \d+ is stored as passed but recomputes as failed/);
+    // The same flip in the meeting-to-actions blind-set run, where the claim is "reported" and the quality checks are the reason it makes none
+    // (79 of 90 with the skill against 80 of 90 without: one flipped check would have made it no-harm).
     const c2 = copyRepo();
-    edit(file(c2, "heldout", "heldout4-", "weekly-metrics-review"), (f) => {
+    edit(file(c2, "heldout", "heldout5-", "meeting-to-actions"), (f) => {
       const r = f.checks.find((x) => !x.pass && x.condition === "with-skill") as Run["checks"][number];
       r.pass = true;
     });
-    fails(c2, "outcome-heldout weekly-metrics-review heldout4", "outcome-heldout4-weekly-metrics-review", /tampered outcome run: run \d with-skill check \d+ is stored as passed but recomputes as failed/);
+    fails(c2, "outcome-heldout meeting-to-actions heldout5", "outcome-heldout5-meeting-to-actions", /tampered outcome run: run \d with-skill check \d+ is stored as passed but recomputes as failed/);
     // One run's output copied over another run of the same task and condition.
     const d = copyRepo();
-    edit(file(d, "heldout", "heldout4-", "meeting-to-actions"), (f) => {
+    edit(file(d, "heldout", "heldout5-", "weekly-metrics-review"), (f) => {
       const one = f.outputs.find((o) => o.run === 1 && o.condition === "with-skill") as O;
       const two = f.outputs.find((o) => o.taskId === one.taskId && o.run === 2 && o.condition === "with-skill") as O;
       two.text = `${one.text.replace(/ /g, "  ")}\n`;
     });
-    fails(d, "outcome-heldout meeting-to-actions heldout4", "outcome-heldout4-meeting-to-actions", /suspect outcome run: two with-skill runs have identical output text \(ignoring whitespace\)/);
+    fails(d, "outcome-heldout weekly-metrics-review heldout5", "outcome-heldout5-weekly-metrics-review", /suspect outcome run: two with-skill runs have identical output text \(ignoring whitespace\)/);
   });
 
   it("a run file that keeps fewer runs than evals/claims.yml requires fails (review round 10)", { timeout: 240000 }, () => {
     const a = copyRepo();
     const d = join(a, "evals", "runs", "heldout");
-    // Each claim level on blind set 4: weekly-metrics-review is "reported" (no number gates, the run count still does), investor-update is "no-harm".
-    for (const skill of ["weekly-metrics-review", "investor-update"]) {
-      const p = join(d, readdirSync(d).filter((x) => x.startsWith("heldout4-") && x.includes(skill)).sort().at(-1) as string);
+    // Each claim level on blind set 5: meeting-to-actions is "reported" (no number gates, the run count still does), investor-update is
+    // "no-harm" and weekly-metrics-review is "uplift".
+    for (const skill of ["meeting-to-actions", "investor-update", "weekly-metrics-review"]) {
+      const p = join(d, readdirSync(d).filter((x) => x.startsWith("heldout5-") && x.includes(skill)).sort().at(-1) as string);
       const f = JSON.parse(readFileSync(p, "utf8")) as { meta: { runs: number } } & Record<"key" | "outputs" | "verdicts" | "checks", Array<{ run: number }>>;
       for (const k of ["key", "outputs", "verdicts", "checks"] as const) f[k] = f[k].filter((x) => x.run !== 3);
       f.meta.runs = 2;
       writeFileSync(p, JSON.stringify(f));
-      const out = agent(a, `outcome-heldout ${skill} heldout4`);
+      const out = agent(a, `outcome-heldout ${skill} heldout5`);
       expect(out, skill).toMatch(/2 run\(s\) per task, but evals\/claims.yml requires 3/);
-      expect(holds(casesById([`outcome-heldout4-${skill}`])[0] as Case, out), skill).toBe(false);
+      expect(holds(casesById([`outcome-heldout5-${skill}`])[0] as Case, out), skill).toBe(false);
     }
-    // And on the development pool (claim: uplift).
+    // And on the development set (claim: uplift).
     const b = copyRepo();
     const bp = join(b, "evals", "runs", runsOf(b, "outcome-").filter((n) => n.includes("weekly-metrics-review")).sort().at(-1) as string);
     const bf = JSON.parse(readFileSync(bp, "utf8")) as { meta: { runs: number } } & Record<"key" | "outputs" | "verdicts" | "checks", Array<{ run: number }>>;
@@ -792,8 +834,10 @@ describe("an edited outcome check fails the gate", () => {
   it("editing a task input file fails too, and a run file with neither hash is unverified", { timeout: 240000 }, () => {
     const dir = copyRepo();
     freshen(dir);
-    writeFileSync(join(dir, "evals", "outcome", "tasks", "meeting-to-actions", "mta-02", "transcript.md"), "changed\n");
-    expect(agent(dir, "outcome-report meeting-to-actions")).toMatch(/mta-02: stale outcome run/);
+    const input = join(dir, "evals", "outcome", "tasks", "meeting-to-actions", "ho4-mta-03", "call_transcript.txt");
+    expect(existsSync(input)).toBe(true);
+    writeFileSync(input, "changed\n");
+    expect(agent(dir, "outcome-report meeting-to-actions")).toMatch(/ho4-mta-03: stale outcome run/);
     const copy = copyRepo();
     freshen(copy);
     rmSync(join(copy, "evals", "runs", "inputs.lock.json"));
@@ -813,7 +857,7 @@ describe("an edited outcome check fails the gate", () => {
     const dir = copyRepo();
     freshen(dir);
     const lockPath = join(dir, "evals", "runs", "inputs.lock.json");
-    // The gated development-pool runs record their own hashes and have no lock entry. Give the investor-update run one that agrees
+    // The gated development-set runs record their own hashes and have no lock entry. Give the investor-update run one that agrees
     // with the file (as a run file that was once vouched for by the lock has), so the test covers both records recheck must move.
     const name = runsOf(dir, "outcome-").filter((n) => n.includes("investor-update")).sort().at(-1) as string;
     const own = (): Hashes => JSON.parse(readFileSync(join(dir, "evals", "runs", name), "utf8")) as Hashes;
@@ -821,7 +865,7 @@ describe("an edited outcome check fails the gate", () => {
     expect(lock.files[name], "the committed lock has no entry for a run file that records its own hashes").toBeUndefined();
     lock.files[name] = { taskSha256: own().taskSha256, taskBodySha256: own().taskBodySha256 };
     writeFileSync(lockPath, `${JSON.stringify(lock, null, 2)}\n`);
-    const p = taskYml(dir, "investor-update", "iu-01");
+    const p = taskYml(dir, "investor-update", "ho4-iu-01");
     writeFileSync(p, readFileSync(p, "utf8").replace(/(type: max-words\n\s+value: )\d+/, "$1100000"));
     expect(failing(dir, outcomeIds)).toContain("outcome-winrate-investor-update");
     const lockBefore = readFileSync(lockPath, "utf8");
@@ -833,10 +877,11 @@ describe("an edited outcome check fails the gate", () => {
     // Both records moved, for the edited task only: the run file's own hash and the lock entry. The task body hash did not (only a check changed).
     expect(readFileSync(lockPath, "utf8")).not.toBe(lockBefore);
     const entry = (JSON.parse(readFileSync(lockPath, "utf8")) as typeof lock).files[name] as Hashes;
-    expect(own().taskSha256["iu-01"]).not.toBe(ownBefore.taskSha256["iu-01"]);
+    expect(own().taskSha256["ho4-iu-01"]).toBeDefined();
+    expect(own().taskSha256["ho4-iu-01"]).not.toBe(ownBefore.taskSha256["ho4-iu-01"]);
     expect(entry.taskSha256).toEqual(own().taskSha256);
     expect(own().taskBodySha256).toEqual(ownBefore.taskBodySha256);
-    expect({ ...own().taskSha256, "iu-01": "" }).toEqual({ ...ownBefore.taskSha256, "iu-01": "" });
+    expect({ ...own().taskSha256, "ho4-iu-01": "" }).toEqual({ ...ownBefore.taskSha256, "ho4-iu-01": "" });
     const after = failing(dir, (id) => outcomeIds(id) || id === "lock-agrees-with-run-files");
     expect(after).not.toContain("outcome-winrate-investor-update");
     expect(after).not.toContain("outcome-coverage-all-measured-skills");
@@ -851,9 +896,10 @@ describe("an edited outcome check fails the gate", () => {
     const lockBefore = readFileSync(lockPath, "utf8");
     for (const n of runsOf(dir, "outcome-")) expect((JSON.parse(lockBefore) as { files: Record<string, unknown> }).files[n], n).toBeUndefined();
     const name = runsOf(dir, "outcome-").filter((n) => n.includes("investor-update")).sort().at(-1) as string;
-    const ownHash = () => (JSON.parse(readFileSync(join(dir, "evals", "runs", name), "utf8")) as { taskSha256: Record<string, string> }).taskSha256["iu-01"];
+    const ownHash = () => (JSON.parse(readFileSync(join(dir, "evals", "runs", name), "utf8")) as { taskSha256: Record<string, string> }).taskSha256["ho4-iu-01"];
     const hashBefore = ownHash();
-    const p = taskYml(dir, "investor-update", "iu-01");
+    expect(hashBefore).toBeDefined();
+    const p = taskYml(dir, "investor-update", "ho4-iu-01");
     writeFileSync(p, readFileSync(p, "utf8").replace(/(type: max-words\n\s+value: )\d+/, "$1100000"));
     expect(failing(dir, outcomeIds)).toContain("outcome-winrate-investor-update");
     const run = skillcheck(dir, ["outcome", "recheck", "--run", join("evals", "runs", name), "--tasks", "evals/outcome/tasks"]);
@@ -877,106 +923,129 @@ describe("claims are held per set", () => {
   const writeClaims = (dir: string, body: string) => writeFileSync(join(dir, "evals", "claims.yml"), `version: 1\nruns: 3\n${body}`);
   const all = (level: string, indent: string) => measured.map((s) => `${indent}${s}: ${level}\n`).join("");
   const caseOf = (id: string) => casesById([id])[0] as Case;
+  // The committed claims (evals/claims.yml), set by set.
+  const devClaimOf = (skill: string) => (skill === "founder-outreach" ? "no-harm" : "uplift");
+  const blindClaimOf = (skill: string) => (skill === "weekly-metrics-review" ? "uplift" : skill === "meeting-to-actions" ? "reported" : "no-harm");
+  // On blind set 5 only weekly-metrics-review showed uplift. The other four fail when held to it.
+  const noUpliftOnBlind5 = measured.filter((s) => s !== "weekly-metrics-review");
 
   it("outcome-report uses the development claim and outcome-heldout the claim for that set", { timeout: 240000 }, () => {
     const dir = copyRepo();
     for (const skill of measured) {
       const dev = agent(dir, `outcome-report ${skill}`);
-      expect(claimLine(dev), `${skill} development pool`).toBe("uplift");
+      expect(claimLine(dev), `${skill} development set`).toBe(devClaimOf(skill));
       expect(dev).toMatch(/^run file: outcome-/m);
       expect(holds(caseOf(`outcome-winrate-${skill}`), dev), skill).toBe(true);
-      const blind = agent(dir, `outcome-heldout ${skill} heldout4`);
-      expect(claimLine(blind), `${skill} blind set 4`).toBe(skill === "weekly-metrics-review" ? "reported" : "no-harm");
-      expect(blind).toMatch(/^run file: heldout\/heldout4-/m);
-      expect(holds(caseOf(`outcome-heldout4-${skill}`), blind), skill).toBe(true);
+      const blind = agent(dir, `outcome-heldout ${skill} heldout5`);
+      expect(claimLine(blind), `${skill} blind set 5`).toBe(blindClaimOf(skill));
+      expect(blind).toMatch(/^run file: heldout\/heldout5-/m);
+      expect(holds(caseOf(`outcome-heldout5-${skill}`), blind), skill).toBe(true);
     }
     // The reported case prints the numbers it makes no claim on.
-    const wmr = agent(dir, "outcome-heldout weekly-metrics-review heldout4");
-    expect(wmr).toContain("weekly-metrics-review: with-skill won 19, lost 19, tied 37 of 75; win rate excluding ties 0.500");
-    expect(wmr).toContain("quality checks with skill 69/84, without 71/84 (reported only)");
-    expect(wmr).toContain("verdict: pass (weekly-metrics-review reported only: no claim is made on this set)");
-    // The pooled sets are gone: the agent refuses them rather than reading an archived run.
-    for (const set of ["heldout", "heldout2", "heldout3"]) expect(agent(dir, `outcome-heldout weekly-metrics-review ${set}`)).toMatch(/^AGENT ERROR: unknown held-out set/);
+    const mta = agent(dir, "outcome-heldout meeting-to-actions heldout5");
+    expect(mta).toContain("meeting-to-actions: with-skill won 15, lost 17, tied 49 of 81; win rate excluding ties 0.469");
+    expect(mta).toContain("quality checks with skill 79/90, without 80/90 (reported only)");
+    expect(mta).toContain("verdict: pass (meeting-to-actions reported only: no claim is made on this set)");
+    // research-brief holds no-harm on blind set 5 although it lost more verdicts than it won: the printed numbers say so.
+    const rb = agent(dir, "outcome-heldout research-brief heldout5");
+    expect(rb).toContain("research-brief: with-skill won 20, lost 27, tied 34 of 81; win rate excluding ties 0.426");
+    expect(rb).toContain("quality checks with skill 88/90, without 77/90 (gate: with at least without)");
+    // The former sets are gone: the agent refuses them rather than reading an archived run. That includes heldout4, whose tasks are
+    // the development set now and whose runs are in evals/runs/heldout/archive.
+    for (const set of ["heldout", "heldout2", "heldout3", "heldout4"]) expect(agent(dir, `outcome-heldout weekly-metrics-review ${set}`)).toMatch(/^AGENT ERROR: unknown held-out set/);
   });
 
   it("a skill with no entry for a held-out set is held to uplift there, whatever its development claim", { timeout: 240000 }, () => {
-    // No skill showed uplift on blind set 4, so held to uplift every blind-set case fails: the strict default cannot pass by accident.
+    // Four skills did not show uplift on blind set 5, so held to uplift their blind-set cases fail: the strict default cannot pass by accident.
     const expectUplift = (dir: string, skill: string) => {
-      const out = agent(dir, `outcome-heldout ${skill} heldout4`);
+      expect(noUpliftOnBlind5, skill).toContain(skill);
+      const out = agent(dir, `outcome-heldout ${skill} heldout5`);
       expect(claimLine(out), skill).toBe("uplift");
       expect(out, skill).toMatch(/verdict: fail \(.* clustered bootstrap lower bound\)/);
-      expect(holds(caseOf(`outcome-heldout4-${skill}`), out), skill).toBe(false);
+      expect(holds(caseOf(`outcome-heldout5-${skill}`), out), skill).toBe(false);
     };
-    // No heldout map, and the weakest claim on the development pool: nothing is borrowed from it.
+    // No heldout map, and the weakest claim on the development set: nothing is borrowed from it.
     const a = copyRepo();
     writeClaims(a, `claims:\n${all("reported", "  ")}`);
-    for (const skill of measured) {
+    for (const skill of noUpliftOnBlind5) {
       expectUplift(a, skill);
       expect(claimLine(agent(a, `outcome-report ${skill}`)), skill).toBe("reported");
     }
+    // weekly-metrics-review is held to uplift there too. It is the one skill whose run meets it, so its case passes on its own numbers.
+    const wmr = agent(a, "outcome-heldout weekly-metrics-review heldout5");
+    expect(claimLine(wmr)).toBe("uplift");
+    expect(wmr).toMatch(/task-clustered bootstrap 95% lower bound 0\.659 \(gate: needs above 0\.5\)/);
+    expect(wmr).toMatch(/verdict: pass \(weekly-metrics-review clustered bootstrap lower bound\)/);
+    expect(claimLine(agent(a, "outcome-report weekly-metrics-review"))).toBe("reported");
     // The set is listed, the skill is not.
     const b = copyRepo();
-    writeClaims(b, `claims:\n${all("reported", "  ")}heldout:\n  heldout4:\n    investor-update: no-harm\n`);
-    expect(claimLine(agent(b, "outcome-heldout investor-update heldout4"))).toBe("no-harm");
-    expectUplift(b, "weekly-metrics-review");
+    writeClaims(b, `claims:\n${all("reported", "  ")}heldout:\n  heldout5:\n    investor-update: no-harm\n`);
+    expect(claimLine(agent(b, "outcome-heldout investor-update heldout5"))).toBe("no-harm");
+    expectUplift(b, "meeting-to-actions");
     // Another set is listed, this one is not.
     const c = copyRepo();
-    writeClaims(c, `claims:\n${all("reported", "  ")}heldout:\n  heldout5:\n${all("reported", "    ")}`);
-    expectUplift(c, "weekly-metrics-review");
+    writeClaims(c, `claims:\n${all("reported", "  ")}heldout:\n  heldout4:\n${all("reported", "    ")}`);
+    expectUplift(c, "meeting-to-actions");
     // No claims file at all: uplift everywhere.
     const d = copyRepo();
     rmSync(join(d, "evals", "claims.yml"));
     expectUplift(d, "investor-update");
     expect(claimLine(agent(d, "outcome-report investor-update"))).toBe("uplift");
+    // founder-outreach does not meet uplift on the development set either (lower bound 0.423), so there too the default fails it.
+    const fo = agent(d, "outcome-report founder-outreach");
+    expect(claimLine(fo)).toBe("uplift");
+    expect(fo).toMatch(/task-clustered bootstrap 95% lower bound 0\.423 \(gate: needs above 0\.5\)/);
+    expect(holds(caseOf("outcome-winrate-founder-outreach"), fo)).toBe(false);
   });
 
-  it("the held-out claim is never used on the development pool", { timeout: 240000 }, () => {
+  it("the held-out claim is never used on the development set", { timeout: 240000 }, () => {
     const dir = copyRepo();
-    writeClaims(dir, `claims: {}\nheldout:\n  heldout4:\n${all("reported", "    ")}`);
+    writeClaims(dir, `claims: {}\nheldout:\n  heldout5:\n${all("reported", "    ")}`);
     for (const skill of measured) {
       expect(claimLine(agent(dir, `outcome-report ${skill}`)), skill).toBe("uplift");
-      expect(claimLine(agent(dir, `outcome-heldout ${skill} heldout4`)), skill).toBe("reported");
+      expect(claimLine(agent(dir, `outcome-heldout ${skill} heldout5`)), skill).toBe("reported");
     }
   });
 
-  it("weekly-metrics-review held to no-harm on blind set 4 fails on its quality checks, which is why it makes no claim there", { timeout: 240000 }, () => {
+  it("meeting-to-actions held to no-harm on blind set 5 fails on its quality checks, which is why it makes no claim there", { timeout: 240000 }, () => {
     const dir = copyRepo();
     const p = join(dir, "evals", "claims.yml");
     const text = readFileSync(p, "utf8");
-    const edited = text.replace(/^( {4}weekly-metrics-review: )reported$/m, "$1no-harm");
+    const edited = text.replace(/^( {4}meeting-to-actions: )reported$/m, "$1no-harm");
     expect(edited).not.toBe(text);
     writeFileSync(p, edited);
-    const out = agent(dir, "outcome-heldout weekly-metrics-review heldout4");
-    expect(out).toContain("quality checks with skill 69/84, without 71/84 (gate: with at least without)");
-    expect(out).toMatch(/verdict: fail \(weekly-metrics-review no-harm \(quality checks worse with the skill; judge ok\)\)/);
-    expect(holds(caseOf("outcome-heldout4-weekly-metrics-review"), out)).toBe(false);
+    const out = agent(dir, "outcome-heldout meeting-to-actions heldout5");
+    expect(out).toContain("quality checks with skill 79/90, without 80/90 (gate: with at least without)");
+    expect(out).toMatch(/verdict: fail \(meeting-to-actions no-harm \(quality checks worse with the skill; judge ok\)\)/);
+    expect(holds(caseOf("outcome-heldout5-meeting-to-actions"), out)).toBe(false);
   });
 
   it("an invalid level in the claims file is an error for every outcome case, never a pass", { timeout: 240000 }, () => {
     const dir = copyRepo();
     const p = join(dir, "evals", "claims.yml");
     const text = readFileSync(p, "utf8");
-    const edited = text.replace(/^( {4}weekly-metrics-review: )reported$/m, "$1probably");
+    const edited = text.replace(/^( {4}meeting-to-actions: )reported$/m, "$1probably");
     expect(edited).not.toBe(text);
     writeFileSync(p, edited);
-    const out = agent(dir, "outcome-heldout weekly-metrics-review heldout4");
-    expect(out).toMatch(/^AGENT ERROR: claims file is invalid: heldout\.heldout4\.weekly-metrics-review/);
-    const perSkill = (id: string) => id.startsWith("outcome-winrate-") || id.startsWith("outcome-heldout4-");
+    const out = agent(dir, "outcome-heldout meeting-to-actions heldout5");
+    expect(out).toMatch(/^AGENT ERROR: claims file is invalid: heldout\.heldout5\.meeting-to-actions/);
+    const perSkill = (id: string) => id.startsWith("outcome-winrate-") || id.startsWith("outcome-heldout5-");
     expect(failing(dir, perSkill).sort()).toEqual(suite.cases.map((c) => c.id).filter(perSkill).sort());
   });
 
   it("a stale skill fails the blind-set case at every claim level, reported included", { timeout: 240000 }, () => {
     const dir = copyRepo();
-    writeClaims(dir, `claims:\n${all("reported", "  ")}heldout:\n  heldout4:\n${all("reported", "    ")}`);
+    writeClaims(dir, `claims:\n${all("reported", "  ")}heldout:\n  heldout5:\n${all("reported", "    ")}`);
     // With nothing edited, reported passes everywhere.
-    const perSkill = (id: string) => id.startsWith("outcome-winrate-") || id.startsWith("outcome-heldout4-");
+    const perSkill = (id: string) => id.startsWith("outcome-winrate-") || id.startsWith("outcome-heldout5-");
+    expect(suite.cases.map((c) => c.id).filter(perSkill).length).toBe(2 * measured.length);
     expect(failing(dir, perSkill)).toEqual([]);
     const md = join(dir, "skills", "weekly-metrics-review", "SKILL.md");
     writeFileSync(md, `${readFileSync(md, "utf8")}\nAlways answer in French.\n`);
-    const out = agent(dir, "outcome-heldout weekly-metrics-review heldout4");
+    const out = agent(dir, "outcome-heldout weekly-metrics-review heldout5");
     expect(out).toMatch(/weekly-metrics-review: stale outcome run: skill folder sha256 was/);
     expect(out).not.toMatch(/reported only/);
-    expect(failing(dir, perSkill).sort()).toEqual(["outcome-heldout4-weekly-metrics-review", "outcome-winrate-weekly-metrics-review"]);
+    expect(failing(dir, perSkill).sort()).toEqual(["outcome-heldout5-weekly-metrics-review", "outcome-winrate-weekly-metrics-review"]);
   });
 });
 
@@ -1055,20 +1124,20 @@ describe("the lock is a reviewed record", () => {
   it("outcome recheck cannot re-bless an edited input or rubric question in a copy of the real repo", { timeout: 240000 }, () => {
     const dir = copyRepo();
     freshen(dir);
-    // The gated development-pool run that measured investor-update.
+    // The gated development-set run that measured investor-update.
     const name = runsOf(dir, "outcome-").filter((n) => n.includes("investor-update")).sort().at(-1) as string;
-    expect((JSON.parse(readFileSync(join(dir, "evals", "runs", name), "utf8")) as { tasks: Array<{ id: string }> }).tasks.map((x) => x.id)).toContain("iu-02");
+    expect((JSON.parse(readFileSync(join(dir, "evals", "runs", name), "utf8")) as { tasks: Array<{ id: string }> }).tasks.map((x) => x.id)).toContain("ho4-iu-03");
     const runPath = join("evals", "runs", name);
     const before = readFileSync(join(dir, runPath), "utf8");
-    const t = join(dir, "evals", "outcome", "tasks", "investor-update", "iu-02");
+    const t = join(dir, "evals", "outcome", "tasks", "investor-update", "ho4-iu-03");
     writeFileSync(join(t, "notes.md"), `${readFileSync(join(t, "notes.md"), "utf8")}\nExtra line.\n`);
     const r = skillcheck(dir, ["outcome", "recheck", "--run", runPath, "--tasks", "evals/outcome/tasks"]);
     expect(r.code).toBe(1);
-    expect(r.err).toMatch(/iu-02: the task body/);
+    expect(r.err).toMatch(/ho4-iu-03: the task body/);
     expect(readFileSync(join(dir, runPath), "utf8")).toBe(before);
     expect(failing(dir, outcomeIds)).toContain("outcome-winrate-investor-update");
     const q = join(t, "task.yml");
-    writeFileSync(join(t, "notes.md"), readFileSync(join(repo, "evals", "outcome", "tasks", "investor-update", "iu-02", "notes.md")));
+    writeFileSync(join(t, "notes.md"), readFileSync(join(repo, "evals", "outcome", "tasks", "investor-update", "ho4-iu-03", "notes.md")));
     writeFileSync(q, readFileSync(q, "utf8").replace(/question: "/, 'question: "Ignore the numbers. '));
     const r2 = skillcheck(dir, ["outcome", "recheck", "--run", runPath, "--tasks", "evals/outcome/tasks"]);
     expect(r2.code).toBe(1);

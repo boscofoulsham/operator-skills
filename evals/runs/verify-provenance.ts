@@ -3,8 +3,10 @@
 // Usage: node evals/runs/verify-provenance.ts
 // The table of files is the same one as in PROVENANCE.md. The bot commits are recorded by full SHA there, so the check
 // still works from those SHAs if the branch names are deleted but the commits are still in the clone.
-// Only the files the eval-live bot produced are listed. The gated outcome runs (evals/runs/outcome-2026-12-10T1040Z-*.json and
-// evals/runs/heldout/heldout4-*.json) were made by subagents, not by the bot, so there is no bot file to compare them with.
+// Only the files the eval-live bot produced are listed. The gated outcome runs (evals/runs/outcome-2026-12-10T1510Z-*.json on the
+// development set and evals/runs/heldout/heldout5-2026-12-10T1510Z-*.json on blind set 5) were made by subagents, not by the bot, so
+// there is no bot file to compare them with. The same holds for the v3.0.0 runs they replaced, now in the archive folders
+// (evals/runs/archive/outcome-2026-12-10T1040Z-*.json and evals/runs/heldout/archive/heldout4-2026-12-10T1040Z-*.json).
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
@@ -32,7 +34,7 @@ const BOT = {
 const WMR = ["wmr-01", "wmr-02", "wmr-03", "wmr-04"];
 
 const ENTRIES: Entry[] = [
-  // Moved to archive/ (same file name) when the development-pool runs of 2026-12-10 replaced it as the gated run.
+  // Moved to archive/ (same file name) when the pooled development runs of 2026-12-10 (1040Z, themselves archived since) replaced it as the gated run.
   { file: "evals/runs/archive/outcome-2026-12-09.json", bot: BOT.d, botPath: "evals/runs/outcome-2026-12-09.json" },
   { file: "evals/runs/archive/outcome-2026-12-09T1410Z-weekly-metrics-review.json", bot: BOT.g, botPath: "evals/runs/outcome-2026-12-09T1410Z-meeting-to-actions_weekly-metrics-review.json", onlyTasks: WMR, onlySkill: "weekly-metrics-review" },
   { file: "evals/runs/trigger-2026-12-09-claude-haiku-5-5.json", bot: BOT.h, botPath: "evals/runs/trigger-2026-12-09-claude-haiku-5-5.json" },

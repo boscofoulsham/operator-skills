@@ -118,17 +118,17 @@ const claimsSchema = z
   })
   .strict();
 
-/** evals/claims.yml, parsed: the required run count, the claim per skill on the development pool, and the claim per skill on each held-out set. */
+/** evals/claims.yml, parsed: the required run count, the claim per skill on the development set, and the claim per skill on each held-out set. */
 export interface ClaimsFile {
   runs: number;
-  /** The claim on the development pool (evals/outcome/tasks). */
+  /** The claim on the development set (evals/outcome/tasks). */
   claims: Record<string, OutcomeClaim>;
   /** The claim on each held-out set: heldout[<set>][<skill>]. A set or skill that is not listed is held to uplift. */
   heldout: Record<string, Record<string, OutcomeClaim>>;
 }
 
 /**
- * Reads evals/claims.yml: the required run count, the claim level CI holds each skill to on the development pool (`claims`)
+ * Reads evals/claims.yml: the required run count, the claim level CI holds each skill to on the development set (`claims`)
  * and on each held-out set (`heldout`, optional). A skill that is not listed is held to "uplift": see devClaim and heldoutClaim.
  */
 export function parseClaimsFile(text: string): ClaimsFile {
@@ -137,14 +137,14 @@ export function parseClaimsFile(text: string): ClaimsFile {
   return { runs: r.data.runs, claims: r.data.claims, heldout: r.data.heldout ?? {} };
 }
 
-/** The development-pool claim levels alone. */
+/** The development-set claim levels alone. */
 export function parseClaims(text: string): Record<string, OutcomeClaim> {
   return parseClaimsFile(text).claims;
 }
 
 const own = <T>(o: Record<string, T> | undefined, k: string): T | undefined => (o !== undefined && Object.hasOwn(o, k) ? o[k] : undefined);
 
-/** The claim a skill is held to on the development pool. Not listed means uplift, the strictest level. */
+/** The claim a skill is held to on the development set. Not listed means uplift, the strictest level. */
 export function devClaim(file: Pick<ClaimsFile, "claims">, skill: string): OutcomeClaim {
   return own(file.claims, skill) ?? "uplift";
 }

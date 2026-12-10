@@ -14,11 +14,11 @@
 //   fixture malicious <name>           scan fixtures/malicious/<name>, compare with fixtures/expected.yml
 //   fixture benign <name>              scan fixtures/benign/<name>, compare with fixtures/expected.yml
 //   trigger-report <model> <skill|macro>  latest evals/runs/trigger-<date>-<model>.json against F1 >= 0.8
-//   outcome-report <skill>             newest evals/runs/outcome-*.json that measured the skill on the development pool
+//   outcome-report <skill>             newest evals/runs/outcome-*.json that measured the skill on the development set
 //                                      (evals/outcome/tasks), held to the skill's development claim: `claims` in evals/claims.yml
 //   lock-consistency                   no entry in evals/runs/inputs.lock.json disagrees with the hashes a run file records itself
 //   outcome-coverage                   every skill with tasks under evals/outcome/tasks has a fresh outcome run
-//   outcome-heldout <skill> <set>      newest evals/runs/heldout/<set>-*.json that measured the skill (set: heldout4, the blind set,
+//   outcome-heldout <skill> <set>      newest evals/runs/heldout/<set>-*.json that measured the skill (set: heldout5, blind set 5,
 //                                      tasks from evals/outcome/tasks-<set>), held to the skill's claim for that set:
 //                                      `heldout.<set>` in evals/claims.yml
 // Claim levels (see src/evals/suite.ts): uplift (bootstrap lower bound above 0.5), no-harm (quality checks at least as good with
@@ -84,8 +84,10 @@ function claimsFile(): Omit<ClaimsFile, "runs"> & { runs: number | undefined } {
 }
 
 // The held-out sets the gate reads: tasks under evals/outcome/tasks-<set>, run files evals/runs/heldout/<set>-*.json.
-// The former sets (heldout, heldout2, heldout3) were pooled into evals/outcome/tasks; their run files are in the archive folders.
-const HELDOUT_SETS = ["heldout4"] as const;
+// Blind set 5 is the only one. The former set heldout4 (blind set 4) is now the development set, evals/outcome/tasks, because the
+// v3.1.0 skills were edited against it. The older sets (heldout, heldout2, heldout3) are retired with the older development tasks,
+// under evals/outcome/tasks-retired. Their run files are in the archive folders and are not gated.
+const HELDOUT_SETS = ["heldout5"] as const;
 
 function newestOutcomeName(skill: string, dir = runsDir, prefix = "outcome-"): string | null {
   const files = (existsSync(dir) ? readdirSync(dir) : []).filter((n) => n.startsWith(prefix) && n.endsWith(".json")).flatMap((name) => {

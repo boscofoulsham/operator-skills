@@ -89,28 +89,30 @@ describe("suite verdicts", () => {
     expect(() => parseClaims("version: 1\nclaims:\n  a: uplift\n")).toThrow(/claims file is invalid/);
     expect(() => parseClaims("version: 1\nruns: 3\nclaims:\n  a: probably\n")).toThrow(/claims file is invalid/);
     expect(() => parseClaims("version: 1\nruns: 3\nclaims: {}\nextra: 1\n")).toThrow(/claims file is invalid/);
-    // The committed file: uplift for all five skills on the development pool (the tasks the skills were edited against).
-    expect(parseClaims(readFileSync(join(repoRoot, "evals", "claims.yml"), "utf8"))).toEqual({ "meeting-to-actions": "uplift", "investor-update": "uplift", "weekly-metrics-review": "uplift", "research-brief": "uplift", "founder-outreach": "uplift" });
+    // The committed file, on the development set (the tasks the skills were edited against): uplift for four skills, no-harm for founder-outreach.
+    expect(parseClaims(readFileSync(join(repoRoot, "evals", "claims.yml"), "utf8"))).toEqual({ "meeting-to-actions": "uplift", "investor-update": "uplift", "weekly-metrics-review": "uplift", "research-brief": "uplift", "founder-outreach": "no-harm" });
     expect(parseClaimsFile(readFileSync(join(repoRoot, "evals", "claims.yml"), "utf8")).runs).toBe(3);
   });
   it("outcome reported: no number gates, the numbers are still printed, and an unmeasured skill or a wrong run count still fails", () => {
     const rate = (pass: number, total: number) => ({ pass, total, rate: total ? pass / total : null });
     const mk = (wins: number, losses: number, ties: number, b: [number, number] | null, qw: [number, number], qo: [number, number], runs = 3) => ({ skills: [{ skill: "s", tasks: 5, runs, pairwise: { n: wins + losses + ties, wins, losses, ties, winRate: wins + losses ? wins / (wins + losses) : null, tiesAsHalf: null, wilson95: null, bootstrap95: b, perTask: [] }, dimensions: [], checks: { quality: { withSkill: rate(...qw), withoutSkill: rate(...qo) }, format: { withSkill: rate(0, 0), withoutSkill: rate(0, 0) } }, passK: { withSkill: null, withoutSkill: null }, meanPass1: { withSkill: null, withoutSkill: null }, leaks: null }] });
     expect(OUTCOME_CLAIMS).toEqual(["uplift", "no-harm", "reported"]);
-    // weekly-metrics-review on blind set 4: 19 wins, 19 losses, 37 ties, quality checks 69/84 with the skill against 71/84 without.
-    const wmr = mk(19, 19, 37, [0.276, 0.655], [69, 84], [71, 84]);
-    const out = judgeOutcome(wmr, "heldout/h4.json", "s", "reported", 3);
+    // meeting-to-actions on blind set 5: 15 wins, 17 losses, 49 ties, quality checks 79/90 with the skill against 80/90 without.
+    const mta = mk(15, 17, 49, [0.276, 0.724], [79, 90], [80, 90]);
+    const out = judgeOutcome(mta, "heldout/h5.json", "s", "reported", 3);
     expect(out).toEqual([
-      "run file: heldout/h4.json",
+      "run file: heldout/h5.json",
       "claim: reported",
-      "s: with-skill won 19, lost 19, tied 37 of 75; win rate excluding ties 0.500",
-      "quality checks with skill 69/84, without 71/84 (reported only)",
-      "task-clustered bootstrap 95% interval 0.276 to 0.655 (reported only)",
+      "s: with-skill won 15, lost 17, tied 49 of 81; win rate excluding ties 0.469",
+      "quality checks with skill 79/90, without 80/90 (reported only)",
+      "task-clustered bootstrap 95% interval 0.276 to 0.724 (reported only)",
       "RESULT: PASS (s reported only: no claim is made on this set)",
     ]);
     // The same numbers fail both quality claims, which is why no claim is made: reported is the only level they pass.
-    expect(judgeOutcome(wmr, "heldout/h4.json", "s", "no-harm", 3).at(-1)).toMatch(/^RESULT: FAIL.*quality checks worse with the skill/);
-    expect(judgeOutcome(wmr, "heldout/h4.json", "s", "uplift", 3).at(-1)).toMatch(/^RESULT: FAIL/);
+    expect(judgeOutcome(mta, "heldout/h5.json", "s", "no-harm", 3).at(-1)).toMatch(/^RESULT: FAIL.*quality checks worse with the skill; judge ok/);
+    expect(judgeOutcome(mta, "heldout/h5.json", "s", "uplift", 3).at(-1)).toMatch(/^RESULT: FAIL/);
+    // One more passed check with the skill would have met no-harm, so the claim turns on a single check.
+    expect(judgeOutcome(mk(15, 17, 49, [0.276, 0.724], [80, 90], [80, 90]), "heldout/h5.json", "s", "no-harm", 3).at(-1)).toMatch(/^RESULT: PASS/);
     // No number can fail it: every verdict lost, every check failed, no decisive verdicts, no interval, no checks at all.
     expect(judgeOutcome(mk(0, 30, 0, [0, 0], [0, 10], [10, 10]), "h.json", "s", "reported", 3).at(-1)).toBe("RESULT: PASS (s reported only: no claim is made on this set)");
     const empty = judgeOutcome(mk(0, 0, 0, null, [0, 0], [0, 0]), "h.json", "s", "reported", 3);
@@ -119,65 +121,73 @@ describe("suite verdicts", () => {
     // It never prints a gate, because nothing gates.
     expect(out.join("\n")).not.toMatch(/gate:/);
     // What still fails: the skill is not in the run, or the run count is not the required one (more or fewer).
-    expect(judgeOutcome(wmr, "h.json", "other", "reported", 3)).toEqual(["run file: h.json", "RESULT: FAIL (other was not measured in this run)"]);
-    expect(judgeOutcome(mk(19, 19, 37, [0.276, 0.655], [69, 84], [71, 84], 2), "h.json", "s", "reported", 3).at(-1)).toBe("RESULT: FAIL (s run count)");
-    expect(judgeOutcome(mk(19, 19, 37, [0.276, 0.655], [69, 84], [71, 84], 4), "h.json", "s", "reported", 3).join("\n")).toMatch(/4 run\(s\) per task, but evals\/claims.yml requires 3[\s\S]*RESULT: FAIL/);
+    expect(judgeOutcome(mta, "h.json", "other", "reported", 3)).toEqual(["run file: h.json", "RESULT: FAIL (other was not measured in this run)"]);
+    expect(judgeOutcome(mk(15, 17, 49, [0.276, 0.724], [79, 90], [80, 90], 2), "h.json", "s", "reported", 3).at(-1)).toBe("RESULT: FAIL (s run count)");
+    expect(judgeOutcome(mk(15, 17, 49, [0.276, 0.724], [79, 90], [80, 90], 4), "h.json", "s", "reported", 3).join("\n")).toMatch(/4 run\(s\) per task, but evals\/claims.yml requires 3[\s\S]*RESULT: FAIL/);
     // The default claim is uplift, never reported.
-    expect(judgeOutcome(wmr, "h.json", "s").join("\n")).toMatch(/claim: uplift[\s\S]*RESULT: FAIL/);
+    expect(judgeOutcome(mta, "h.json", "s").join("\n")).toMatch(/claim: uplift[\s\S]*RESULT: FAIL/);
   });
-  it("claims are per set: `claims` is the development pool, `heldout.<set>` a held-out set, and an unlisted skill or set is held to uplift", () => {
-    const text = "version: 1\nruns: 3\nclaims:\n  a: no-harm\n  b: reported\nheldout:\n  heldout4:\n    a: reported\n    c: no-harm\n  heldout5: {}\n";
+  it("claims are per set: `claims` is the development set, `heldout.<set>` a held-out set, and an unlisted skill or set is held to uplift", () => {
+    const text = "version: 1\nruns: 3\nclaims:\n  a: no-harm\n  b: reported\nheldout:\n  heldout5:\n    a: reported\n    c: no-harm\n  heldout6: {}\n";
     const file = parseClaimsFile(text);
-    expect(file).toEqual({ runs: 3, claims: { a: "no-harm", b: "reported" }, heldout: { heldout4: { a: "reported", c: "no-harm" }, heldout5: {} } });
+    expect(file).toEqual({ runs: 3, claims: { a: "no-harm", b: "reported" }, heldout: { heldout5: { a: "reported", c: "no-harm" }, heldout6: {} } });
     expect(parseClaims(text)).toEqual({ a: "no-harm", b: "reported" });
-    // The development pool.
+    // The development set.
     expect(devClaim(file, "a")).toBe("no-harm");
     expect(devClaim(file, "b")).toBe("reported");
     expect(devClaim(file, "c")).toBe("uplift"); // listed only for a held-out set
     expect(devClaim(file, "zzz")).toBe("uplift");
     // A held-out set: its own entry, never the development claim.
-    expect(heldoutClaim(file, "heldout4", "a")).toBe("reported");
-    expect(heldoutClaim(file, "heldout4", "c")).toBe("no-harm");
-    expect(heldoutClaim(file, "heldout4", "b")).toBe("uplift"); // reported on the development pool, not listed here
-    expect(heldoutClaim(file, "heldout4", "zzz")).toBe("uplift");
-    expect(heldoutClaim(file, "heldout5", "a")).toBe("uplift"); // the set is listed, the skill is not
+    expect(heldoutClaim(file, "heldout5", "a")).toBe("reported");
+    expect(heldoutClaim(file, "heldout5", "c")).toBe("no-harm");
+    expect(heldoutClaim(file, "heldout5", "b")).toBe("uplift"); // reported on the development set, not listed here
+    expect(heldoutClaim(file, "heldout5", "zzz")).toBe("uplift");
+    expect(heldoutClaim(file, "heldout6", "a")).toBe("uplift"); // the set is listed, the skill is not
     expect(heldoutClaim(file, "heldout9", "a")).toBe("uplift"); // the set is not listed
     // No heldout map at all: every skill is held to uplift on every held-out set.
     const none = parseClaimsFile("version: 1\nruns: 3\nclaims:\n  a: reported\n");
     expect(none.heldout).toEqual({});
-    expect(heldoutClaim(none, "heldout4", "a")).toBe("uplift");
+    expect(heldoutClaim(none, "heldout5", "a")).toBe("uplift");
     // Names that are properties of every object are not entries.
     for (const k of ["constructor", "toString", "__proto__", "hasOwnProperty"]) {
       expect(devClaim(file, k)).toBe("uplift");
       expect(heldoutClaim(file, k, "a")).toBe("uplift");
-      expect(heldoutClaim(file, "heldout4", k)).toBe("uplift");
+      expect(heldoutClaim(file, "heldout5", k)).toBe("uplift");
     }
   });
   it("the claims file rejects an invalid level or shape in the held-out map", () => {
     const base = "version: 1\nruns: 3\nclaims:\n  a: uplift\n";
-    expect(() => parseClaimsFile(`${base}heldout:\n  heldout4:\n    a: probably\n`)).toThrow(/claims file is invalid: heldout\.heldout4\.a/);
-    expect(() => parseClaimsFile(`${base}heldout:\n  heldout4:\n    a: Reported\n`)).toThrow(/claims file is invalid/);
-    expect(() => parseClaimsFile(`${base}heldout:\n  heldout4:\n    a:\n`)).toThrow(/claims file is invalid/);
-    expect(() => parseClaimsFile(`${base}heldout:\n  heldout4: no-harm\n`)).toThrow(/claims file is invalid/);
-    expect(() => parseClaimsFile(`${base}heldout:\n  - heldout4\n`)).toThrow(/claims file is invalid/);
+    expect(() => parseClaimsFile(`${base}heldout:\n  heldout5:\n    a: probably\n`)).toThrow(/claims file is invalid: heldout\.heldout5\.a/);
+    expect(() => parseClaimsFile(`${base}heldout:\n  heldout5:\n    a: Reported\n`)).toThrow(/claims file is invalid/);
+    expect(() => parseClaimsFile(`${base}heldout:\n  heldout5:\n    a:\n`)).toThrow(/claims file is invalid/);
+    expect(() => parseClaimsFile(`${base}heldout:\n  heldout5: no-harm\n`)).toThrow(/claims file is invalid/);
+    expect(() => parseClaimsFile(`${base}heldout:\n  - heldout5\n`)).toThrow(/claims file is invalid/);
     expect(() => parseClaimsFile(`${base}heldout: no-harm\n`)).toThrow(/claims file is invalid/);
     // A misspelt key is not silently ignored (which would hold nothing to the intended claim, or hide a typo).
-    expect(() => parseClaimsFile(`${base}held-out:\n  heldout4:\n    a: no-harm\n`)).toThrow(/claims file is invalid/);
-    // An invalid level on the development pool is still rejected, and reported is a valid level there too.
+    expect(() => parseClaimsFile(`${base}held-out:\n  heldout5:\n    a: no-harm\n`)).toThrow(/claims file is invalid/);
+    // An invalid level on the development set is still rejected, and reported is a valid level there too.
     expect(() => parseClaimsFile("version: 1\nruns: 3\nclaims:\n  a: none\n")).toThrow(/claims file is invalid: claims\.a/);
     expect(parseClaims("version: 1\nruns: 3\nclaims:\n  a: reported\n")).toEqual({ a: "reported" });
   });
-  it("the committed claims file: uplift on the development pool, and on blind set 4 no-harm for four skills and reported for weekly-metrics-review", () => {
+  it("the committed claims file: on the development set uplift for four skills and no-harm for founder-outreach; on blind set 5 uplift for weekly-metrics-review, no-harm for three and reported for meeting-to-actions", () => {
     const text = readFileSync(join(repoRoot, "evals", "claims.yml"), "utf8");
     const file = parseClaimsFile(text);
     const skills = ["investor-update", "meeting-to-actions", "research-brief", "founder-outreach", "weekly-metrics-review"];
     expect(Object.keys(file.claims).sort()).toEqual([...skills].sort());
-    for (const s of skills) expect(devClaim(file, s), s).toBe("uplift");
-    expect(file.heldout).toEqual({ heldout4: { "investor-update": "no-harm", "meeting-to-actions": "no-harm", "research-brief": "no-harm", "founder-outreach": "no-harm", "weekly-metrics-review": "reported" } });
-    for (const s of skills) expect(heldoutClaim(file, "heldout4", s), s).toBe(s === "weekly-metrics-review" ? "reported" : "no-harm");
-    // The header says why weekly-metrics-review gets no claim there, in plain sentences with no em-dashes.
+    for (const s of skills) expect(devClaim(file, s), s).toBe(s === "founder-outreach" ? "no-harm" : "uplift");
+    // Blind set 5 is the only held-out set: the former heldout4 entry is gone, because its tasks are the development set now.
+    expect(file.heldout).toEqual({ heldout5: { "weekly-metrics-review": "uplift", "investor-update": "no-harm", "founder-outreach": "no-harm", "research-brief": "no-harm", "meeting-to-actions": "reported" } });
+    for (const s of skills) expect(heldoutClaim(file, "heldout5", s), s).toBe(s === "weekly-metrics-review" ? "uplift" : s === "meeting-to-actions" ? "reported" : "no-harm");
+    for (const s of skills) expect(heldoutClaim(file, "heldout4", s), s).toBe("uplift");
+    // The header says why each weaker claim is what it is, in plain sentences with no em-dashes: founder-outreach's interval on the
+    // development set, research-brief's lost verdicts and meeting-to-actions' quality checks on blind set 5.
     const header = text.slice(0, text.indexOf("version: 1"));
-    expect(header).toContain("69/84 against 71/84");
+    expect(header).toContain("0.42");
+    expect(header).toContain("20 to 27");
+    expect(header).toContain("79 of 90");
+    expect(header).toContain("80 of 90");
+    expect(header).toContain("Only weekly-metrics-review showed it");
+    expect(header).not.toContain("heldout4");
     expect(header).not.toMatch(/[\u2013\u2014]/);
   });
   it("picks the latest trigger file per model and the newest outcome file that measured the skill", () => {
