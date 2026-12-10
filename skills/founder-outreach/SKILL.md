@@ -4,7 +4,7 @@ description: 'Writes short, human cold notes to founders, investors and operator
 license: MIT
 metadata:
   author: Bosco Foulsham
-  version: "3.1.0"
+  version: "3.1.1"
 ---
 
 # Founder outreach

@@ -4,7 +4,7 @@ description: Turns meeting notes or a raw transcript into decisions (with who de
 license: MIT
 metadata:
   author: Bosco Foulsham
-  version: "3.1.0"
+  version: "3.1.1"
 ---
 
 # Meeting to actions

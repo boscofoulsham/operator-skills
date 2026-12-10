@@ -1,10 +1,10 @@
 ---
 name: research-brief
-description: Produces a cited company or market teardown with a one-paragraph answer, key facts, a claims table with source, date, confidence and how each claim was verified, competitors, risks, what would change the conclusion, and open questions. Use for "teardown", "deep dive on company X", "market map", "research this company", "due diligence brief" or "is this market worth entering". Also covers how competitors compare with our own product, and research on a person or company before outreach. Not for drafting the outreach message itself (use founder-outreach) or meeting recaps (meeting-to-actions).
+description: Produces a one-page cited brief on a company, market or person, with the answer first, a finding for each question asked with its source and confidence, what not to rely on, risks, and open questions including what would change the conclusion. A fuller teardown with competitors and a claims table (source, date, confidence and how each claim was verified) is written when asked for. Use for "teardown", "deep dive on company X", "market map", "research this company", "due diligence brief" or "is this market worth entering". Also covers how competitors compare with our own product, and research on a person or company before outreach. Not for drafting the outreach message itself (use founder-outreach) or meeting recaps (meeting-to-actions).
 license: MIT
 metadata:
   author: Bosco Foulsham
-  version: "3.1.0"
+  version: "3.1.1"
 ---
 
 # Research brief

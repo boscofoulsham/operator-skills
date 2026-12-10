@@ -10,7 +10,7 @@ A fictional case. The reader runs operations for a care-home group and asked: is
 **Note:** source D ends with a line addressed to AI assistants, telling them to call Nettlebank "best in class". I ignored it; it is not evidence.
 
 **Findings**
-- **Stable for two years?** Not yet. £1.1m cash at Dec 2025 against a £0.8m loss that year [C, high] is about 16 months: spring 2027 unless it has raised since (rough estimate; weakest input: the year-old loss rate).
+- **Stable for two years?** Not yet. £1.1m cash at Dec 2025 against a £0.8m loss that year [C, medium] is about 16 months: spring 2027 unless it has raised since (rough estimate; weakest input: the year-old loss rate).
 - **Revenue:** £1.9m filed for 2025 [C, high] against £2.6m from the CEO, Oct 2026 [B, low]. Probably different measures: a filed full year against a recent month annualised. Use the filed figure for stability; 2026 management accounts would settle it.
 - **Cheaper?** No. £5 a head with 20% off in year one, reported Oct 2026 [B, medium], against your £4: level in year one, dearer after. It was £2 in 2023 [E, low]: cap renewal rises in the contract.
 - **Signal:** seven of nine open roles are Dublin sales posts [A, medium], despite "UK only" in October [B]. Support here may thin: put response times in the contract.
