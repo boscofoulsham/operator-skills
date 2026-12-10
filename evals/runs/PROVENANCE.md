@@ -1,6 +1,6 @@
 # Provenance of the run files
 
-This is the file-by-file record of every run file under `evals/runs`: which skill and version it measured, on which tasks, how it was made, where its without-skill answers came from if they were reused, and whether CI gates it. It describes the repository at research-brief v3.2.0 and the other four skills at v3.1.1 (10 December 2026). There are 121 run files under `evals/runs` (`find evals/runs -name '*.json' ! -name inputs.lock.json | wc -l`), and each is named below.
+This is the file-by-file record of every run file under `evals/runs`: which skill and version it measured, on which tasks, how it was made, where its without-skill answers came from if they were reused, and whether CI gates it. It describes the repository at research-brief v3.2.0 and the other four skills at v3.1.1 (10 December 2026). There are 133 run files under `evals/runs` (`find evals/runs -name '*.json' ! -name inputs.lock.json | wc -l`), and each is named below.
 
 ## Where things are now
 
@@ -436,6 +436,33 @@ The items below are about the v3.1 texts, on blind set 5 and the development set
 - **research-brief and length.** Three of its blind-set-5 tasks ask for no particular length (ho5-rb-01, ho5-rb-03, ho5-rb-05). On those, plain Claude wrote 650 to 1,101 words and the skill 378 to 488 in run 1 and 385 to 474 in run 2, so the plain answer was 1.5 to 2.4 times as long. With-skill answers over the skill's own 450-word ceiling: 1 of 15 in run 1 and 5 of 15 in run 2 (the longest was 488). This is the result that led the owner to allow two pages in v3.2.0.
 - **Overlap with the skills.** 12 tokens in 10 development tasks, 17 tokens in 12 blind-set-5 tasks and 4 tokens in 2 blind-set-6 tasks also appear in a skill file. Each is listed with a note in `evals/contamination.yml`. Three blind-set-5 entries touch a figure a rubric names (ho5-iu-03 3.6%, ho5-iu-05 610,000, ho5-wmr-02 2.9%); each note says why it is not marked as an answer. All three lines were in the skills before blind set 5 was written. The ho5-iu-05 entry is a match on two figures (610,000 and 11.3 months against the founder's wrong 610k and about 11 months) and may not be chance: see the dated note under "The pre-registrations". Whether an overlap touches the answer is a judgement call made by whoever wrote the entry, not something the test can check.
 - **The gate and the badge.** A skill marked `reported` cannot fail CI on quality. The claim levels were set after runs were seen. The markscheme badge counts passing checks and is not a quality score. `evals/README.md` ("What CI gates, and what it does not") sets this out.
+
+#### Not gated: the old skills on the fresh tasks (stamp 2026-12-10T1930Z)
+
+Twelve files in `evals/runs/archive/old-vs-new`. They answer one question, asked after the v3 results were known: did the rewrite make any skill worse than the version it replaced? They are not pre-registered and nothing gates them.
+
+The old skills are the versions on main before the v3 round, commit `d1d7e75`: founder-outreach 2.0.0, investor-update 2.0.0, meeting-to-actions 1.0.0, research-brief 2.0.1 and weekly-metrics-review 2.1.1 (`git show d1d7e75:skills/<skill>/SKILL.md`). Each run file records the old skill folder's hash, so `outcome report --skills skills` rightly calls these files stale; leave `--skills` off.
+
+How they were made. With-skill answers were generated fresh from the old skill text, one Sonnet generator subagent per run of a skill (18 in all). Every answer was checked for being filed under the wrong task; the check flagged three weekly-metrics-review answers to ho5-wmr-01, which I read and which are answers to that task. For the `old-vs-plain` files the without-skill answers are reused from the pre-registered blind set 5 run and from the blind set 6 run, byte for byte. For the `old-vs-new` files the "without-skill" slot holds the NEW skill's answers instead: the with-skill answers of the gated blind set 5 files (the v3.1.1 repeat for four skills, research-brief 3.2.0's third run for research-brief) and of the blind set 6 file. So in those six files a win is a verdict for the old skill and a loss is a verdict for the new one, and the "quality checks with / without" line reads old / new. One fresh blind Opus judge subagent per task for each file, 60 in all. No API calls.
+
+| File | Skill | Tasks | What is compared | Won / lost / tied | Interval |
+|---|---|---|---|---|---|
+| `evals/runs/archive/old-vs-new/old-vs-plain-heldout5-2026-12-10T1930Z-founder-outreach.json` | founder-outreach | blind set 5 | old skill against plain Claude | 24 / 14 / 34 | 0.441 to 0.829. |
+| `evals/runs/archive/old-vs-new/old-vs-plain-heldout5-2026-12-10T1930Z-investor-update.json` | investor-update | blind set 5 | old skill against plain Claude | 16 / 17 / 51 | 0.250 to 0.857. |
+| `evals/runs/archive/old-vs-new/old-vs-plain-heldout5-2026-12-10T1930Z-meeting-to-actions.json` | meeting-to-actions | blind set 5 | old skill against plain Claude | 16 / 22 / 43 | 0.262 to 0.576. |
+| `evals/runs/archive/old-vs-new/old-vs-plain-heldout5-2026-12-10T1930Z-research-brief.json` | research-brief | blind set 5 | old skill against plain Claude | 19 / 28 / 34 | 0.313 to 0.563. |
+| `evals/runs/archive/old-vs-new/old-vs-plain-heldout5-2026-12-10T1930Z-weekly-metrics-review.json` | weekly-metrics-review | blind set 5 | old skill against plain Claude | 18 / 22 / 35 | 0.278 to 0.600. |
+| `evals/runs/archive/old-vs-new/old-vs-plain-heldout6-2026-12-10T1930Z-research-brief.json` | research-brief | blind set 6 | old skill against plain Claude | 23 / 15 / 46 | 0.425 to 0.837. |
+| `evals/runs/archive/old-vs-new/old-vs-new-heldout5-2026-12-10T1930Z-founder-outreach.json` | founder-outreach | blind set 5 | old skill (with-skill slot) against new skill (without-skill slot) | 16 / 16 / 40 | 0.344 to 0.657. |
+| `evals/runs/archive/old-vs-new/old-vs-new-heldout5-2026-12-10T1930Z-investor-update.json` | investor-update | blind set 5 | old skill (with-skill slot) against new skill (without-skill slot) | 12 / 14 / 58 | 0.118 to 0.645. |
+| `evals/runs/archive/old-vs-new/old-vs-new-heldout5-2026-12-10T1930Z-meeting-to-actions.json` | meeting-to-actions | blind set 5 | old skill (with-skill slot) against new skill (without-skill slot) | 12 / 21 / 48 | 0.136 to 0.575. |
+| `evals/runs/archive/old-vs-new/old-vs-new-heldout5-2026-12-10T1930Z-research-brief.json` | research-brief | blind set 5 | old skill (with-skill slot) against new skill (without-skill slot) | 15 / 26 / 40 | 0.243 to 0.500. |
+| `evals/runs/archive/old-vs-new/old-vs-new-heldout5-2026-12-10T1930Z-weekly-metrics-review.json` | weekly-metrics-review | blind set 5 | old skill (with-skill slot) against new skill (without-skill slot) | 14 / 28 / 33 | 0.270 to 0.386. |
+| `evals/runs/archive/old-vs-new/old-vs-new-heldout6-2026-12-10T1930Z-research-brief.json` | research-brief | blind set 6 | old skill (with-skill slot) against new skill (without-skill slot) | 9 / 27 / 48 | 0.158 to 0.409. |
+
+Whole pack on blind set 5: `node evals/runs/pack-figure.ts evals/runs/archive/old-vs-new/old-vs-plain-heldout5-*.json` prints 93 wins, 103 losses, 197 ties, 0.474 (0.389 to 0.564); the same command on `old-vs-new-heldout5-*.json` prints 69 wins, 105 losses, 219 ties, 0.397 (0.318 to 0.473), which is the old skills' share of the verdicts that were decided.
+
+Limits. One run. The comparisons share the plain-Claude answers with the runs above. research-brief 3.2.0 was changed because of blind set 5, so blind set 6 is its fair comparison. The eval tool warned that the old research-brief's three answers to ho5-rb-03 name another skill (founder-outreach), which could have told a judge which answer came from a skill.
 
 ### The v2 rounds, 9 and 10 December 2026 (history; all tasks retired, nothing gated)
 
