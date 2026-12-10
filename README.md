@@ -14,7 +14,7 @@ Agent Skills for founder's-associate work, each one tested: does it trigger when
 
 Five skills, all five with output-quality tests. Each test task was answered three times with the skill and three times without it, and a separate model judged each pair blind.
 
-The test that counts is the **blind set** (`evals/outcome/tasks-heldout3`): 15 tasks, 3 per skill, written for this round and never seen by the agents that rewrote the skills. The other task sets were read by the agents that rewrote the skills this round, so for these versions they are dev sets. Here is what the blind set showed.
+The test that counts is the **blind set** (`evals/outcome/tasks-heldout3`): 15 tasks, 3 per skill, written for this round and never seen by the agents that rewrote the skills. The other task sets were read by the agents that rewrote the skills this round, so for these versions they are dev sets. The blind set is not fully untouched either: its results were seen before the investor-update and meeting-to-actions version choices and before the small research-brief 2.0.1 and weekly-metrics-review 2.1.1 fixes (see PROVENANCE). Here is what the blind set showed.
 
 | Skill and version | Blind set: won / lost / tied | Win rate, ties left out (rough interval) | Quality checks, with / without | Claim CI holds it to | What it means |
 |---|---|---|---|---|---|
