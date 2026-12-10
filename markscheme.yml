@@ -395,6 +395,15 @@ cases:
         value: '/\nRESULT: PASS ca23a88d\n?$/'
       - type: not-contains
         value: "RESULT: FAIL"
+  # Blind set 6 (evals/outcome/tasks-heldout6, fingerprint in evals/outcome/BLIND6-PREREGISTRATION.md): five research-brief
+  # tasks, the fresh test of research-brief 3.2.0. Held to heldout.heldout6 in evals/claims.yml, by the same rules as above.
+  - id: outcome-heldout6-research-brief
+    input: outcome-heldout research-brief heldout6
+    assert:
+      - type: regex
+        value: '/\nRESULT: PASS 9aa712d8\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
   # Every skill with outcome tasks has a fresh outcome run, even if no case above names it.
   - id: outcome-coverage-all-measured-skills
     input: outcome-coverage

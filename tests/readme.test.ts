@@ -38,18 +38,20 @@ const gated = [...gatedDev, ...gatedBlind];
 
 /**
  * The verdict counts of every gated run file, pinned here: the README must quote these, and a run file swapped for another
- * fails this test even if the README is edited to match. One development-set file and one blind-set file per skill.
+ * fails this test even if the README is edited to match. One development-set file and one blind set 5 file per skill, and the one
+ * blind set 6 file, which is research-brief's.
  */
 const COUNTS: Record<string, string> = {
   "evals/runs/outcome-2026-12-10T1630Z-investor-update.json": "28 wins, 1 losses, 58 ties",
   "evals/runs/outcome-2026-12-10T1630Z-meeting-to-actions.json": "23 wins, 9 losses, 52 ties",
   "evals/runs/outcome-2026-12-10T1630Z-weekly-metrics-review.json": "29 wins, 7 losses, 39 ties",
-  "evals/runs/outcome-2026-12-10T1630Z-research-brief.json": "30 wins, 11 losses, 40 ties",
+  "evals/runs/outcome-2026-12-10T1730Z-research-brief.json": "27 wins, 5 losses, 49 ties",
   "evals/runs/outcome-2026-12-10T1630Z-founder-outreach.json": "15 wins, 9 losses, 48 ties",
   "evals/runs/heldout/heldout5-2026-12-10T1630Z-investor-update.json": "20 wins, 15 losses, 49 ties",
   "evals/runs/heldout/heldout5-2026-12-10T1630Z-meeting-to-actions.json": "22 wins, 20 losses, 39 ties",
   "evals/runs/heldout/heldout5-2026-12-10T1630Z-weekly-metrics-review.json": "31 wins, 10 losses, 34 ties",
-  "evals/runs/heldout/heldout5-2026-12-10T1630Z-research-brief.json": "22 wins, 25 losses, 34 ties",
+  "evals/runs/heldout/heldout5-2026-12-10T1730Z-research-brief.json": "21 wins, 15 losses, 45 ties",
+  "evals/runs/heldout/heldout6-2026-12-10T1730Z-research-brief.json": "32 wins, 20 losses, 32 ties",
   "evals/runs/heldout/heldout5-2026-12-10T1630Z-founder-outreach.json": "16 wins, 14 losses, 42 ties",
 };
 
@@ -76,15 +78,18 @@ const isDev = (args: readonly string[], skill?: string) =>
   [undefined, "evals/outcome/tasks"].includes(flag(args, "--tasks")) && /^evals\/runs\/outcome-[^/]+\.json$/.test(flag(args, "--run") ?? "") && (skill === undefined || (flag(args, "--run") as string).endsWith(`-${skill}.json`));
 
 describe("the gated run files", () => {
-  it("are one development-set file and one blind set 5 file per measured skill, with the pinned counts", () => {
+  it("are one development-set file and one blind set 5 file per measured skill, plus research-brief's blind set 6 file, with the pinned counts", () => {
     expect([...gated].sort()).toEqual(Object.keys(COUNTS).sort());
     for (const skill of SKILLS) {
       expect(gatedDev.filter((f) => f.endsWith(`-${skill}.json`)).length, `development set ${skill}`).toBe(1);
       expect(gatedBlind.filter((f) => f.endsWith(`-${skill}.json`) && f.startsWith("evals/runs/heldout/heldout5-")).length, `blind set 5 ${skill}`).toBe(1);
     }
+    expect(gatedBlind.filter((f) => f.startsWith("evals/runs/heldout/heldout6-"))).toEqual(["evals/runs/heldout/heldout6-2026-12-10T1730Z-research-brief.json"]);
     // Each file, reported with the freshness check on, exits 0 and prints its pinned counts.
     for (const [file, counts] of Object.entries(COUNTS)) {
-      const r = run(["evals", "outcome", "report", "--run", file, "--skills", "skills", ...(file.includes("/heldout/") ? ["--tasks", BLIND_TASKS] : [])]);
+      // A held-out file's tasks folder follows from its name: heldout5-... is read against evals/outcome/tasks-heldout5.
+      const set = /\/heldout\/(heldout\d+)-/.exec(file)?.[1];
+      const r = run(["evals", "outcome", "report", "--run", file, "--skills", "skills", ...(set === undefined ? [] : ["--tasks", `evals/outcome/tasks-${set}`])]);
       expect(r.code, `${file}: ${r.out.slice(-400)}`).toBe(0);
       expect(r.out, file).toContain(counts);
     }
@@ -185,13 +190,28 @@ describe("README claim levels", () => {
   it("the development-set table's claim column is what evals/claims.yml holds each skill to", () => {
     check("| Skill | Trigger F1", "Claim CI holds it to", (s) => devClaim(claims, s));
   });
-  it("the claim table gives both levels as evals/claims.yml has them", () => {
+  it("the claim table gives every level as evals/claims.yml has them", () => {
     check("| Skill | Development set | Blind set 5 |", "Development set", (s) => devClaim(claims, s));
     check("| Skill | Development set | Blind set 5 |", "Blind set 5", (s) => heldoutClaim(claims, "heldout5", s));
+    // Blind set 6 has research-brief tasks only: its level for that skill, and no level for the others.
+    const t = table("| Skill | Development set | Blind set 5 |");
+    const col = t.header.indexOf("Blind set 6");
+    expect(col).toBeGreaterThanOrEqual(0);
+    for (const row of t.rows) expect(row[col], rowSkill(row)).toBe(rowSkill(row) === "research-brief" ? heldoutClaim(claims, "heldout6", "research-brief") : "not in this set");
+  });
+  it("the research-brief 3.2.0 table's claim column is what evals/claims.yml holds it to on each blind set", () => {
+    const t = table("| research-brief 3.2.0 on |");
+    const col = t.header.indexOf("Claim CI holds it to");
+    expect(col).toBeGreaterThanOrEqual(0);
+    expect(t.rows.length).toBe(2);
+    const setOf = (row: readonly string[]) => (/^Blind set (\d)/.exec(row[0] ?? "")?.[1] ?? "");
+    expect(t.rows.map(setOf)).toEqual(["6", "5"]);
+    for (const row of t.rows) expect(level(row[col] ?? ""), row[0]).toBe(heldoutClaim(claims, `heldout${setOf(row)}`, "research-brief"));
   });
   it("every skill in evals/claims.yml is one of the five the README tables cover", () => {
     expect(Object.keys(claims.claims).sort()).toEqual([...SKILLS].sort());
-    expect(Object.keys(claims.heldout)).toEqual(["heldout5"]);
+    expect(Object.keys(claims.heldout).sort()).toEqual(["heldout5", "heldout6"]);
+    expect(claims.heldout["heldout6"]).toEqual({ "research-brief": heldoutClaim(claims, "heldout6", "research-brief") });
     expect(Object.keys(claims.heldout["heldout5"] ?? {}).sort()).toEqual([...SKILLS].sort());
   });
 });

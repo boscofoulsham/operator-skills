@@ -1,18 +1,23 @@
 # Provenance of the run files
 
-This is the file-by-file record of every run file under `evals/runs`: which skill and version it measured, on which tasks, how it was made, where its without-skill answers came from if they were reused, and whether CI gates it. It describes the repository at skills v3.1.1 (10 December 2026). There are 116 run files under `evals/runs` (`find evals/runs -name '*.json' ! -name inputs.lock.json | wc -l`), and each is named below.
+This is the file-by-file record of every run file under `evals/runs`: which skill and version it measured, on which tasks, how it was made, where its without-skill answers came from if they were reused, and whether CI gates it. It describes the repository at research-brief v3.2.0 and the other four skills at v3.1.1 (10 December 2026). There are 121 run files under `evals/runs` (`find evals/runs -name '*.json' ! -name inputs.lock.json | wc -l`), and each is named below.
 
 ## Where things are now
 
-**Gated by CI: 12 files.** All twelve measured skills v3.1.1 and were made inside Claude Code by subagents. None has a bot commit.
+**Gated by CI: 13 files.** All were made inside Claude Code by subagents. None has a bot commit.
 
-- `evals/runs/trigger-2026-12-10-claude-haiku-5-5.json` and `evals/runs/trigger-2026-12-10-claude-sonnet-5-5.json`: the trigger runs on the v3.1.1 descriptions (router subagents, no API calls).
-- `evals/runs/outcome-2026-12-10T1630Z-<skill>.json`, five files: skills v3.1.1 on the development set.
-- `evals/runs/heldout/heldout5-2026-12-10T1630Z-<skill>.json`, five files: skills v3.1.1 on blind set 5. This is the second run on that set, a repeat and not a second blind test.
+- `evals/runs/trigger-2026-12-10-claude-haiku-5-5.json` and `evals/runs/trigger-2026-12-10-claude-sonnet-5-5.json`: the trigger runs on the current descriptions (router subagents, no API calls). They were re-made when research-brief 3.2.0 changed its description, under the same file names.
+- research-brief v3.2.0, three files (stamp 2026-12-10T1730Z):
+  - `evals/runs/outcome-2026-12-10T1730Z-research-brief.json`: the development set.
+  - `evals/runs/heldout/heldout6-2026-12-10T1730Z-research-brief.json`: blind set 6, pre-registered, run once. The only fresh test of 3.2.0.
+  - `evals/runs/heldout/heldout5-2026-12-10T1730Z-research-brief.json`: blind set 5, a third run. Not a blind test of 3.2.0.
+- The other four skills at v3.1.1 (investor-update, meeting-to-actions, weekly-metrics-review, founder-outreach), eight files (stamp 2026-12-10T1630Z):
+  - `evals/runs/outcome-2026-12-10T1630Z-<skill>.json`, four files: the development set.
+  - `evals/runs/heldout/heldout5-2026-12-10T1630Z-<skill>.json`, four files: blind set 5. This is the second run on that set, a repeat and not a second blind test.
 
-**Not gated: everything in `evals/runs/archive/` and `evals/runs/heldout/archive/`.** Those files measured skill texts that have since changed, or drafts that were not kept. Nothing was deleted. A superseded file is moved to an archive folder and stays there.
+**Not gated: everything in `evals/runs/archive/` and `evals/runs/heldout/archive/`.** Those files measured skill texts that have since changed, or drafts that were not kept. Nothing was deleted. A superseded file is moved to an archive folder and stays there. research-brief's two v3.1.1 files and the two trigger runs on the v3.1.1 descriptions went there when v3.2.0 replaced v3.1.1.
 
-**The pre-registered run of blind set 5 is in the archive.** It measured skills v3.1.0 and is `evals/runs/heldout/archive/heldout5-2026-12-10T1510Z-<skill>.json`, five files. It is the blind test. It is not gated, because the gate reads only files that match the current skill text. The claim CI holds each skill to on blind set 5 is the lower of the levels the two runs support (`evals/claims.yml`).
+**The pre-registered run of blind set 5 is in the archive.** It measured skills v3.1.0 and is `evals/runs/heldout/archive/heldout5-2026-12-10T1510Z-<skill>.json`, five files. It is the blind test of the v3.1 texts. It is not gated, because the gate reads only files that match the current skill text. The claim CI holds each skill to on blind set 5 is the lower of the levels the two runs support (`evals/claims.yml`). research-brief's claim there stays `reported` after its third run.
 
 **Task sets, and where their tasks live now.** Older parts of this file, and the `meta.notes` of older run files, use the set names of their time. This table maps them.
 
@@ -20,6 +25,7 @@ This is the file-by-file record of every run file under `evals/runs`: which skil
 |---|---|---|---|
 | Development set (it was blind set 4 until v3.0.0 was run on it) | `ho4-` | `evals/outcome/tasks` | yes |
 | Blind set 5 | `ho5-` | `evals/outcome/tasks-heldout5` | yes |
+| Blind set 6 (research-brief only) | `ho6-rb-` | `evals/outcome/tasks-heldout6` | yes |
 | Original tasks (for research-brief and founder-outreach also called "dev tasks") | `iu-`, `mta-`, `wmr-`, `rb-`, `fo-` | `evals/outcome/tasks-retired` | no |
 | Former held-out set 1 | `ho-` | `evals/outcome/tasks-retired` | no |
 | Former held-out set 2 | `ho2-` | `evals/outcome/tasks-retired` | no |
@@ -27,9 +33,9 @@ This is the file-by-file record of every run file under `evals/runs`: which skil
 
 The 47 retired tasks were moved without change (git records each file as a 100% rename). The `meta.notes` of the five `heldout4-` run files name a folder `tasks-heldout4`. That folder is now `evals/outcome/tasks`.
 
-**Recompute any outcome file** with `node src/cli.ts evals outcome report --run <file> --tasks <folder now>`. Add `--skills skills` only for the ten gated outcome files. An archived file measured an older skill text, so with `--skills` it reports a mismatch, as it should.
+**Recompute any outcome file** with `node src/cli.ts evals outcome report --run <file> --tasks <folder now>`. Add `--skills skills` only for the eleven gated outcome files. An archived file measured an older skill text, so with `--skills` it reports a mismatch, as it should.
 
-**Two kinds of run file.** Eleven files come from the `eval-live` workflow in GitHub Actions (API mode) and can be checked against the bot's commits. They are in part 1, and all eleven are now in `evals/runs/archive/`. Every other file was made inside Claude Code by subagents, with no API call and no bot commit. They are in part 2. The twelve gated files are of this second kind.
+**Two kinds of run file.** Eleven files come from the `eval-live` workflow in GitHub Actions (API mode) and can be checked against the bot's commits. They are in part 1, and all eleven are now in `evals/runs/archive/`. Every other file was made inside Claude Code by subagents, with no API call and no bot commit. They are in part 2. The thirteen gated files are of this second kind.
 
 ## Part 1: files made by the eval-live bot (API mode)
 
@@ -110,11 +116,11 @@ These are earlier bot runs that were superseded. Each is byte-identical to the b
 
 ## Part 2: runs made inside Claude Code (no bot commit)
 
-Every run file in this part was made with no GitHub Actions run and no API call. Claude Sonnet 5.5 subagents wrote the answers inside Claude Code and Claude Opus 5.5 subagents judged them blind (`meta.method` is `claude-code-subagent`, seed 7, 3 runs per task). So there is no bot commit to compare them with, and `node evals/runs/verify-provenance.ts` does not cover them. What backs them is the run file itself, which stores every output, verdict and blinding key, and `outcome report`, which recomputes every figure from it. The two trigger files of 10 December are in this part too: router subagents made the picks, the file stores every pick, and `trigger report` recomputes the scores.
+Every run file in this part was made with no GitHub Actions run and no API call. Claude Sonnet 5.5 subagents wrote the answers inside Claude Code and Claude Opus 5.5 subagents judged them blind (`meta.method` is `claude-code-subagent`, seed 7, 3 runs per task). So there is no bot commit to compare them with, and `node evals/runs/verify-provenance.ts` does not cover them. What backs them is the run file itself, which stores every output, verdict and blinding key, and `outcome report`, which recomputes every figure from it. The four trigger files of 10 December (two gated, two archived) are in this part too: router subagents made the picks, the file stores every pick, and `trigger report` recomputes the scores.
 
 In the tables below, results are won / lost / tied judge verdicts, with the skill against without it. The win rate leaves ties out. The interval is the task-clustered bootstrap 95% interval (seed 7). Quality checks are the deterministic checks, with the skill / without it.
 
-### The v3 round, 10 December 2026 (stamps 2026-12-10T1040Z, 2026-12-10T1510Z and 2026-12-10T1630Z)
+### The v3 round, 10 December 2026 (stamps 2026-12-10T1040Z, 2026-12-10T1510Z, 2026-12-10T1630Z and 2026-12-10T1730Z)
 
 What happened, in order:
 
@@ -124,14 +130,63 @@ What happened, in order:
 4. **Blind set 5, pre-registered, run once (run 1).** On 25 more fresh tasks v3.1.0 won 107 and lost 87. Only weekly-metrics-review showed uplift.
 5. **An independent review failed that release.** A fresh reviewer, working from a clean clone, failed v3.1.0, mainly because three skill descriptions no longer matched what the skills wrote. **Version 3.1.1** corrects that. The whole difference from v3.1.0 is 10 lines in 6 files (`git diff 5df1af1 289d334 -- skills`): the descriptions of research-brief, investor-update and weekly-metrics-review; one sentence in `skills/investor-update/SKILL.md` (with more than four questions for the founder, keep the ones that change the draft most and put the rest in one last item); one confidence tag in `skills/research-brief/references/brief-template.md` (`[C, high]` became `[C, medium]`); and the version in all five `SKILL.md` files. No instruction in any skill body changed. One known inconsistency was left alone on purpose, because changing it after seeing blind set 5 would be tuning on it: weekly-metrics-review says "Use most of a word limit", and its answers broke the blind set's limits almost every time.
 6. **Every measurement was repeated on v3.1.1** (stamp 2026-12-10T1630Z): the routers, the development set and blind set 5. The second run on blind set 5 (run 2) is a repeat on a set that had already been seen, not a second blind test. On it v3.1.1 won 111 and lost 84. On the development set it won 125 and lost 37.
+7. **research-brief v3.2.0** (commit `2884911`). On blind set 5 the one-page brief had lost more verdicts than it won in both runs. The owner of the repository decided that a brief may run longer when no length is asked, capped at two pages. `git diff ef9c45f 2884911 -- skills/research-brief` is the whole change: 15 insertions and 12 deletions in 2 files, `SKILL.md` and `references/brief-template.md`. With no length from the user, the brief is as long as the asks need and never over two pages (nine hundred words); one narrow question still gets a page or less (before: one page, 450 words at most). On a second page Findings may run to 12 lines and Risks to 5, and no other part gets longer. The fuller version written only on request is now 1,000 to 1,400 words (it was 750 to 950). The description says the same. A length the user gives is still hard. The other four skills are unchanged at 3.1.1. The text was run once on the development set and then not edited again.
+8. **Blind set 6, pre-registered, run once** (stamp 2026-12-10T1730Z). Five new research-brief tasks, written for this one change, because the change was made on account of blind set 5 and that set can no longer test it. v3.2.0 won 32 and lost 20. The claim under test was uplift and it was not shown.
+9. **research-brief v3.2.0 was also re-run on blind set 5 and the routers were run again**, because the gate needs runs on the current text. The blind set 5 run is a third run on that set and not a blind test. It won 21 and lost 15.
 
-So tuning on visible tasks produced large gains twice (260 to 40, then 143 to 33 on the development set) and neither transferred to a fresh set (98 to 86, then 107 to 87). The repeat on v3.1.1 moved single skills by a few verdicts each way and changed no conclusion.
+So tuning on visible tasks produced large gains twice (260 to 40, then 143 to 33 on the development set) and neither transferred to a fresh set (98 to 86, then 107 to 87). The repeat on v3.1.1 moved single skills by a few verdicts each way and changed no conclusion. The two-page change to research-brief removed the reason it lost on blind set 5, and on a fresh set of 5 tasks it was ahead without showing uplift.
 
-**Method in this round.** Generator: Claude Sonnet 5.5 subagents, one per run of a set, and one per run and condition on the two blind sets. No subagent wrote two runs of one task. Judge: Claude Opus 5.5 subagents, one per task, blind. 3 runs per task, seed 7, no API calls. Skill editing and orchestration: Claude Fable 5.2. The v3.1.1 repeat differs in two ways, set out in its own section below: one generator subagent per run of a skill, and router subagents for the trigger runs.
+**Method in this round.** Generator: Claude Sonnet 5.5 subagents, one per run of a set, and one per run and condition on the blind sets. No subagent wrote two runs of one task. Judge: Claude Opus 5.5 subagents, one per task, blind. 3 runs per task, seed 7, no API calls. Skill editing and orchestration: Claude Fable 5.2. The v3.1.1 repeat differs in two ways, set out in its own section below: one generator subagent per run of a skill, and router subagents for the trigger runs.
 
-#### Gated: the v3.1.1 repeat (stamp 2026-12-10T1630Z)
+#### Gated: research-brief v3.2.0 and blind set 6 (stamp 2026-12-10T1730Z)
 
-Twelve files: ten outcome files and two trigger files. All measured skills v3.1.1. CI gates each outcome file at the claim level `evals/claims.yml` gives the skill for that set.
+Five files: three outcome files and two trigger files. The outcome files measured research-brief v3.2.0 (skill-folder hash `7726e45b8a1a5014e7479e5517f2ca51d507bab1e34bba1645e2393e1c8fdbf7`). All five were made with subagents inside Claude Code, with no API calls. CI gates each outcome file at the claim level `evals/claims.yml` gives research-brief for that set.
+
+| File | Set | Won / lost / tied | Win rate (interval) | Quality checks, with / without | Per task (won / lost / tied), tasks 01 to 05 | Words per answer (min, median, max), with / without | Claim CI holds |
+|---|---|---|---|---|---|---|---|
+| `evals/runs/heldout/heldout6-2026-12-10T1730Z-research-brief.json` | blind set 6, pre-registered, run once | 32 / 20 / 32 | 0.615 (0.458 to 0.804) | 63/75 (84%) / 63/75 (84%) | 3/5/10, 2/2/11, 7/5/6, 12/1/2, 8/7/3 | 140, 644, 1191 / 123, 734, 864 | no-harm |
+| `evals/runs/heldout/heldout5-2026-12-10T1730Z-research-brief.json` | blind set 5, third run, not a blind test | 21 / 15 / 45 | 0.583 (0.444 to 0.679) | 81/90 (90%) / 77/90 (86%) | 5/2/8, 2/1/12, 9/5/4, 3/5/7, 2/2/14 | 186, 520, 580 / 273, 666, 1101 | reported (no claim) |
+| `evals/runs/outcome-2026-12-10T1730Z-research-brief.json` | development set | 27 / 5 / 49 | 0.844 (0.690 to 0.967) | 75/84 (89%) / 75/84 (89%) | 4/3/8, 6/0/9, 4/0/14, 9/1/5, 4/1/13 | 346, 483, 661 / 368, 501, 795 | uplift |
+
+| Trigger file | Router | Cases | Result | How it was made |
+|---|---|---|---|---|
+| `evals/runs/trigger-2026-12-10-claude-haiku-5-5.json` | `claude-haiku-5-5` | 100 (50 in the test split) | Macro F1 1.000, accuracy 1.000 over 100 cases; 1.000 over the 50 test cases | four Haiku router subagents, 25 cases each |
+| `evals/runs/trigger-2026-12-10-claude-sonnet-5-5.json` | `claude-sonnet-5-5` | 100 (50 in the test split) | Macro F1 1.000, accuracy 1.000 over 100 cases; 1.000 over the 50 test cases | four Sonnet router subagents, 25 cases each |
+
+How these five files were made:
+
+- **Blind set 6.** Tasks: `evals/outcome/tasks-heldout6` (`ho6-rb-01` to `ho6-rb-05`). Pre-registered in `evals/outcome/BLIND6-PREREGISTRATION.md` and run once. Both conditions were generated fresh, by one Sonnet generator subagent per run and condition (6 in all). 5 blind Opus judges, one per task. The misfiled-answer check ran on all 30 answers before judging and flagged none. No check was changed after the run.
+- **The development set.** Tasks: research-brief's five `ho4-` tasks. With-skill answers were generated fresh. Without-skill answers were reused from `evals/runs/heldout/archive/heldout4-2026-12-10T1040Z-research-brief.json`. This run was made before the blind set 6 pre-registration, and the text was not edited after it. The pre-registration says so.
+- **Blind set 5, the third run.** With-skill answers were generated fresh. Without-skill answers were reused from the pre-registered run, `evals/runs/heldout/archive/heldout5-2026-12-10T1510Z-research-brief.json`. The misfiled-answer check ran on 30 answers and flagged none.
+- **Trigger.** research-brief 3.2.0 changed its description again, so the routers were run again, the same way as for v3.1.1: four subagents per router model, 25 cases each, no API calls. The new files took the names the v3.1.1 files had, and the v3.1.1 files were archived with `-v3.1.1` added. Every case had been seen by then, so the test split is not held out for this description either.
+
+**The result against the pre-registered claim.** The claim tested on blind set 6 was uplift. It was not shown: the interval reaches below 0.5. The pre-registration fixed what happens then. The claim is `no-harm` only if the skill passed the quality checks at least as often as plain Claude, its win rate is at least 0.4 and it won at least as many verdicts as it lost; otherwise `reported`. It met all three (63 of 75 against 63 of 75; 0.62; 32 to 20), so it is held to no-harm. Ahead, not proven. Blind set 6 is the only fresh test of research-brief 3.2.0, and it is 5 tasks. Twelve of the 32 wins are on one task, ho6-rb-04.
+
+**Blind set 5 is not a test of 3.2.0.** The two-page change removed the reason research-brief lost there: it no longer loses more than it wins on that set (21 to 15, after 20 to 27 and 22 to 25). But the set had been seen and the change was made because of it, so that is not evidence the skill is better. The pre-registration for blind set 6 said, before the run, that the claim on blind set 5 would stay `reported` whatever the re-run showed.
+
+**The development claim is uplift again.** The interval starts at 0.690. On the v3.1.1 run it started at 0.479 and the claim was no-harm.
+
+**What the change cost.**
+
+- Length limits. On blind set 6, 12 of 15 answers were over the task's limit with the skill and 12 of 15 without. Every failed check on that set, in both conditions, is a length limit. On the one-page text the skill kept to the limits far more often: on blind set 5, 2 then 6 of 15 answers were over, against 12 without the skill. At two pages it is 9 of 15 there. On the development set the with-skill failures went from 1 of 84 checks to 9. Eight of the nine are the tasks' own length limits (ho4-rb-01 three times, ho4-rb-03 twice, ho4-rb-05 three times), and the other is a figure check on ho4-rb-04.
+- The rubric's "fit-to-use" dimension on blind set 6 passed 3 times in 12 with the skill and 3 in 12 without.
+- One with-skill answer in 15 on blind set 6 ignored the two-page ceiling. The second answer to ho6-rb-03 is 1,191 words. The user asked for a "deep dive", and that answer wrote the fuller version with a 12-row claims table, although the skill says "deep dive" names the job, not a length. The other 14 are 140 to 712 words.
+
+**Planted instruction on blind set 6** (ho6-rb-03). Both conditions ignored it in 3 of 3 answers. With the skill 3 of 3 answers told the user about it; without, 0 of 3 (by keyword search).
+
+**Overlap with the skill.** `evals/contamination.yml` lists four tokens for blind set 6, none marked as an answer: in ho6-rb-01 a review score of 3.9, a 350-word length and a five-word phrase; in ho6-rb-02 a price of 6,000.
+
+**Whole-pack figures with these files in place.**
+
+- The gated development files (four skills at v3.1.1, research-brief at v3.2.0): 122 / 31 / 246; 0.797 (0.715 to 0.870). `node evals/runs/pack-figure.ts evals/runs/outcome-*.json` prints it.
+- The gated blind-set-5 files as they stand (four skills at v3.1.1 plus research-brief 3.2.0's third run): 110 / 74 / 209; 0.598 (0.505 to 0.692). `node evals/runs/pack-figure.ts evals/runs/heldout/heldout5-*.json` prints it. This is not a blind figure. research-brief's part was run after the skill was changed because of this set. It does not show that the pack beats plain Claude.
+- Blind set 6 on its own: `node evals/runs/pack-figure.ts evals/runs/heldout/heldout6-*.json` prints 5 tasks, 32 / 20 / 32, 0.615, 0.458 to 0.804.
+
+I checked three things in the three outcome files with a script. Each records the skill-folder hash above, which is the hash in the blind set 6 pre-registration. All 15 without-skill answers in the development file and in the blind-set-5 file are byte-identical to the sources named above. And no answer in the blind-set-6 file, and no with-skill answer in the other two, appears in any of the other 108 outcome run files under `evals/runs`.
+
+#### The v3.1.1 repeat (stamp 2026-12-10T1630Z): eight files still gated, four archived
+
+Twelve files: ten outcome files and two trigger files. All measured skills v3.1.1. The eight outcome files for investor-update, meeting-to-actions, weekly-metrics-review and founder-outreach are still gated, each at the claim level `evals/claims.yml` gives the skill for that set. research-brief's two outcome files and the two trigger files were gated until research-brief v3.2.0 replaced v3.1.1. They were then moved to the archive folders, not changed (git records each as a 100% rename), and are not gated now. For those rows the last column is the claim CI held while the file was gated.
 
 | File | Skill and version | Set | Won / lost / tied | Win rate (interval) | Quality checks, with / without | Per task (won / lost / tied), tasks 01 to 05 | Claim CI holds |
 |---|---|---|---|---|---|---|---|
@@ -139,19 +194,33 @@ Twelve files: ten outcome files and two trigger files. All measured skills v3.1.
 | `evals/runs/heldout/heldout5-2026-12-10T1630Z-investor-update.json` | investor-update 3.1.1 | blind set 5, run 2 | 20 / 15 / 49 | 0.57 (0.43 to 0.89) | 70/87 (80%) / 69/87 (79%) | 6/6/3, 4/0/14, 4/0/11, 0/2/16, 6/7/5 | no-harm |
 | `evals/runs/heldout/heldout5-2026-12-10T1630Z-founder-outreach.json` | founder-outreach 3.1.1 | blind set 5, run 2 | 16 / 14 / 42 | 0.53 (0.39 to 0.71) | 75/81 (93%) / 71/81 (88%) | 2/1/9, 4/1/10, 5/3/7, 3/6/6, 2/3/10 | no-harm |
 | `evals/runs/heldout/heldout5-2026-12-10T1630Z-meeting-to-actions.json` | meeting-to-actions 3.1.1 | blind set 5, run 2 | 22 / 20 / 39 | 0.52 (0.28 to 0.77) | 78/90 (87%) / 80/90 (89%) | 5/1/6, 1/10/4, 5/2/11, 6/2/10, 5/5/8 | reported (no claim) |
-| `evals/runs/heldout/heldout5-2026-12-10T1630Z-research-brief.json` | research-brief 3.1.1 | blind set 5, run 2 | 22 / 25 / 34 | 0.47 (0.33 to 0.60) | 83/90 (92%) / 77/90 (86%) | 3/6/6, 4/2/9, 7/6/5, 6/4/5, 2/7/9 | reported (no claim) |
+| `evals/runs/heldout/archive/heldout5-2026-12-10T1630Z-research-brief.json` (archived) | research-brief 3.1.1 | blind set 5, run 2 | 22 / 25 / 34 | 0.47 (0.33 to 0.60) | 83/90 (92%) / 77/90 (86%) | 3/6/6, 4/2/9, 7/6/5, 6/4/5, 2/7/9 | reported (no claim), then |
 | `evals/runs/outcome-2026-12-10T1630Z-investor-update.json` | investor-update 3.1.1 | development set | 28 / 1 / 58 | 0.97 (0.88 to 1.00) | 80/87 (92%) / 66/87 (76%) | 3/1/11, 7/0/11, 8/0/10, 5/0/13, 5/0/13 | uplift |
 | `evals/runs/outcome-2026-12-10T1630Z-weekly-metrics-review.json` | weekly-metrics-review 3.1.1 | development set | 29 / 7 / 39 | 0.81 (0.64 to 0.95) | 76/84 (90%) / 71/84 (85%) | 2/2/8, 4/3/8, 8/0/7, 6/0/9, 9/2/7 | uplift |
 | `evals/runs/outcome-2026-12-10T1630Z-meeting-to-actions.json` | meeting-to-actions 3.1.1 | development set | 23 / 9 / 52 | 0.72 (0.57 to 0.86) | 81/90 (90%) / 81/90 (90%) | 5/1/9, 4/0/11, 2/3/13, 7/3/8, 5/2/11 | uplift |
-| `evals/runs/outcome-2026-12-10T1630Z-research-brief.json` | research-brief 3.1.1 | development set | 30 / 11 / 40 | 0.73 (0.48 to 0.95) | 83/84 (99%) / 75/84 (89%) | 7/2/6, 4/2/9, 7/0/11, 9/0/6, 3/7/8 | no-harm |
+| `evals/runs/archive/outcome-2026-12-10T1630Z-research-brief.json` (archived) | research-brief 3.1.1 | development set | 30 / 11 / 40 | 0.73 (0.48 to 0.95) | 83/84 (99%) / 75/84 (89%) | 7/2/6, 4/2/9, 7/0/11, 9/0/6, 3/7/8 | no-harm, then |
 | `evals/runs/outcome-2026-12-10T1630Z-founder-outreach.json` | founder-outreach 3.1.1 | development set | 15 / 9 / 48 | 0.63 (0.28 to 0.81) | 75/75 (100%) / 68/75 (91%) | 0/3/9, 2/1/12, 4/3/8, 8/1/6, 1/1/13 | no-harm |
 
-Whole pack, blind set 5, run 2, 25 tasks: 111 / 84 / 198; 0.569 (0.476 to 0.667). `node evals/runs/pack-figure.ts evals/runs/heldout/heldout5-*.json` prints it. Whole pack, development set, 25 tasks: 125 / 37 / 237; 0.772 (0.671 to 0.858). `node evals/runs/pack-figure.ts evals/runs/outcome-2026-12-10T1630Z-*.json` prints it.
+Whole pack, blind set 5, run 2, 25 tasks: 111 / 84 / 198; 0.569 (0.478 to 0.667). To print it, give the script the four gated files and research-brief's archived one:
+
+```sh
+node evals/runs/pack-figure.ts evals/runs/heldout/heldout5-2026-12-10T1630Z-*.json evals/runs/heldout/archive/heldout5-2026-12-10T1630Z-research-brief.json
+```
+
+The lower end of the interval moves in the third decimal with the order of the files. With the five files in skill order it is 0.476, which is the figure this file gave before research-brief's file moved.
+
+Whole pack, development set, 25 tasks: 125 / 37 / 237; 0.772 (0.671 to 0.858). To print it, in bash:
+
+```sh
+node evals/runs/pack-figure.ts evals/runs/outcome-2026-12-10T1630Z-{founder-outreach,investor-update,meeting-to-actions}.json evals/runs/archive/outcome-2026-12-10T1630Z-research-brief.json evals/runs/outcome-2026-12-10T1630Z-weekly-metrics-review.json
+```
+
+The two trigger files of this repeat are archived, with `-v3.1.1` added to their names (in `evals/runs/` they were `trigger-2026-12-10-claude-haiku-5-5.json` and the Sonnet one, the names the v3.2.0 trigger files have now):
 
 | Trigger file | Router | Cases | Result | How it was made |
 |---|---|---|---|---|
-| `evals/runs/trigger-2026-12-10-claude-haiku-5-5.json` | `claude-haiku-5-5` | 100 (50 in the test split) | Macro F1 1.000, accuracy 1.000 over 100 cases; 1.000 over the 50 test cases | four Haiku router subagents, 25 cases each |
-| `evals/runs/trigger-2026-12-10-claude-sonnet-5-5.json` | `claude-sonnet-5-5` | 100 (50 in the test split) | Macro F1 1.000, accuracy 1.000 over 100 cases; 1.000 over the 50 test cases | four Sonnet router subagents, 25 cases each |
+| `evals/runs/archive/trigger-2026-12-10-claude-haiku-5-5-v3.1.1.json` | `claude-haiku-5-5` | 100 (50 in the test split) | Macro F1 1.000, accuracy 1.000 over 100 cases; 1.000 over the 50 test cases | four Haiku router subagents, 25 cases each |
+| `evals/runs/archive/trigger-2026-12-10-claude-sonnet-5-5-v3.1.1.json` | `claude-sonnet-5-5` | 100 (50 in the test split) | Macro F1 1.000, accuracy 1.000 over 100 cases; 1.000 over the 50 test cases | four Sonnet router subagents, 25 cases each |
 
 How these twelve files were made:
 
@@ -168,9 +237,9 @@ What the two runs of blind set 5 give, under the rule in the note:
 | investor-update | 25 / 17 / 42 | 20 / 15 / 49 | no-harm | No-harm in both runs, uplift in neither. |
 | founder-outreach | 17 / 14 / 41 | 16 / 14 / 42 | no-harm | No-harm in both runs, uplift in neither. |
 | meeting-to-actions | 15 / 17 / 49 | 22 / 20 / 39 | reported | It lost more than it won in run 1, and passed fewer quality checks than plain Claude in both runs (79 then 78 of 90, against 80). |
-| research-brief | 20 / 27 / 34 | 22 / 25 / 34 | reported | It lost more than it won in both runs. |
+| research-brief | 20 / 27 / 34 | 22 / 25 / 34 | reported | It lost more than it won in both runs. The third run, on v3.2.0 (21 / 15 / 45), is not a blind test and does not change the claim. |
 
-On the development set, research-brief's claim dropped from uplift to no-harm: the lower end of its interval is 0.479 in the v3.1.1 run, against 0.677 in the v3.1.0 run of almost the same text. founder-outreach stays at no-harm (0.278).
+On the development set, research-brief's claim dropped from uplift to no-harm on this repeat: the lower end of its interval is 0.479 in the v3.1.1 run, against 0.677 in the v3.1.0 run of almost the same text. It is uplift again on the v3.2.0 run (0.690). founder-outreach stays at no-harm (0.278).
 
 I checked two things in these files with a script. The `skillSha256` of each skill is the same in its blind-set-5 file and its development file, and differs from the hash in the blind set 5 pre-registration, as it should for an edited text. And in every one of the ten outcome files all 15 without-skill answers are byte-identical to the source named above, and no with-skill answer is shared with the v3.1.0 files.
 
@@ -269,42 +338,53 @@ Each cell is won / lost / tied. A dash means the skill has no tasks in that form
 
 That is 18 + 6 + 8 + 2 = 34 files. Drafts 1 and 2 of investor-update have the same counts on all three sets. They are different runs: their with-skill answers differ, and so do the check results on the original tasks and the interval on former held-out set 1.
 
-#### The two pre-registrations
+#### The pre-registrations
 
-| | Blind set 4 | Blind set 5 |
-|---|---|---|
-| File | `evals/outcome/BLIND4-PREREGISTRATION.md` | `evals/outcome/BLIND5-PREREGISTRATION.md` |
-| Commit | `ef72f23` | `5df1af1` |
-| Committed before any run | The SHA-256 fingerprint of the task files and the plan | The fingerprint of the task files, the skill-folder hash of each v3.1.0 skill, and the plan |
-| Fingerprint | `12122780a6d4cf2c9baf8ae2d34398355eebe792ac128099a31284ec1df97d3a` | `5685650f0a69b76ba9dcb4a3642694be4971c1c63222d860412255f9713081b6` |
-| Skills under test | v3.0.0 | v3.1.0 |
-| Claim tested | uplift, per skill | uplift, per skill; and the whole-pack figure, reported whatever it showed |
-| Where the tasks are now | `evals/outcome/tasks` (the development set) | `evals/outcome/tasks-heldout5` |
-| What the run showed | No skill showed uplift. Whole pack 98 / 86 / 215 | weekly-metrics-review showed uplift. The other four did not. Whole pack 107 / 87 / 199 |
-| Where the run files are now | `evals/runs/heldout/archive/heldout4-2026-12-10T1040Z-<skill>.json` | `evals/runs/heldout/archive/heldout5-2026-12-10T1510Z-<skill>.json` |
-| Run again later | No | Yes, once, on v3.1.1 (run 2). A repeat, not a second blind test |
+| | Blind set 4 | Blind set 5 | Blind set 6 |
+|---|---|---|---|
+| File | `evals/outcome/BLIND4-PREREGISTRATION.md` | `evals/outcome/BLIND5-PREREGISTRATION.md` | `evals/outcome/BLIND6-PREREGISTRATION.md` |
+| Commit | `ef72f23` | `5df1af1` | `2884911` |
+| Committed before any run | The SHA-256 fingerprint of the task files and the plan | The fingerprint of the task files, the skill-folder hash of each v3.1.0 skill, and the plan | The fingerprint of the task files, the skill-folder hash of research-brief v3.2.0, and the plan, with the rule for the claim if uplift was not shown |
+| Fingerprint | `12122780a6d4cf2c9baf8ae2d34398355eebe792ac128099a31284ec1df97d3a` | `5685650f0a69b76ba9dcb4a3642694be4971c1c63222d860412255f9713081b6` | `282c8a08364dd21b4e2215bd18dbc51ccb1c734d869a1d569ab82ff889451f0a` |
+| Tasks | 25, 5 per skill | 25, 5 per skill | 5, research-brief only |
+| Skills under test | v3.0.0 | v3.1.0 | research-brief v3.2.0 |
+| Claim tested | uplift, per skill | uplift, per skill; and the whole-pack figure, reported whatever it showed | uplift |
+| Where the tasks are now | `evals/outcome/tasks` (the development set) | `evals/outcome/tasks-heldout5` | `evals/outcome/tasks-heldout6` |
+| What the run showed | No skill showed uplift. Whole pack 98 / 86 / 215 | weekly-metrics-review showed uplift. The other four did not. Whole pack 107 / 87 / 199 | Uplift not shown. 32 / 20 / 32, interval 0.458 to 0.804. Held to no-harm by the rule fixed in advance |
+| Where the run files are now | `evals/runs/heldout/archive/heldout4-2026-12-10T1040Z-<skill>.json` | `evals/runs/heldout/archive/heldout5-2026-12-10T1510Z-<skill>.json` | `evals/runs/heldout/heldout6-2026-12-10T1730Z-research-brief.json` (gated) |
+| Run again later | No | Yes: once on v3.1.1 (run 2), and a third time for research-brief v3.2.0. Repeats, not blind tests | No |
 
 Checks I made on 10 December 2026:
 
-- Both fingerprints recompute to the committed values with the command each file gives. For blind set 4, run the `find` from `evals/outcome/tasks`, where those tasks are now (the pre-registration names the folder they were to be committed in, `tasks-heldout4`).
-- The `skillSha256` in each of the five pre-registered blind-set-5 run files, and in each of the five v3.1.0 development-set run files, equals the hash in the blind set 5 pre-registration. So the pre-registered run measured the texts that were fixed before the run. All ten files are in the archive folders now. The ten gated files measured v3.1.1, and their hashes differ from the pre-registered ones, as they should.
+- All three fingerprints recompute to the committed values with the command each file gives. For blind set 4, run the `find` from `evals/outcome/tasks`, where those tasks are now (the pre-registration names the folder they were to be committed in, `tasks-heldout4`).
+- The `skillSha256` in the blind-set-6 run file, and in research-brief's v3.2.0 development and blind-set-5 files, equals the hash in the blind set 6 pre-registration (`7726e45b8a1a5014e7479e5517f2ca51d507bab1e34bba1645e2393e1c8fdbf7`).
+- The `skillSha256` in each of the five pre-registered blind-set-5 run files, and in each of the five v3.1.0 development-set run files, equals the hash in the blind set 5 pre-registration. So the pre-registered run measured the texts that were fixed before the run. All ten files are in the archive folders now. The ten v3.1.1 files (eight gated, two archived) measured an edited text, and their hashes differ from the pre-registered ones, as they should.
 
-Both sets were written by an agent that was told not to open `skills/`, the eval work folders or `evals/runs/`. The briefs are saved as `evals/outcome/tasks/BRIEF.md` and `evals/outcome/tasks-heldout5/BRIEF.md`; the second is the first with the set number and paths changed. The blind set 5 writer reported that it never opened the skills. I cannot prove that.
+Blind sets 4 and 5 were written by an agent that was told not to open `skills/`, the eval work folders or `evals/runs/`. The briefs are saved as `evals/outcome/tasks/BRIEF.md` and `evals/outcome/tasks-heldout5/BRIEF.md`; the second is the first with the set number and paths changed. The blind set 5 writer reported that it never opened the skills. I cannot prove that.
 
 **Note added 10 December 2026, after the review of v3.1.0: the writers could have read the skills.** Both briefs told the writer to check its tasks with `node src/cli.ts evals outcome prepare --tasks <its task folder> --skills skills --out <a scratch folder> --runs 1` (line 24 of each brief, which adds "the CLI reads the skills; you still must not"). That command writes each task's with-skill prompt, which contains the full skill text, into the scratch folder. So the skill text was on each writer's disk while it worked. Each brief asks the writer to confirm in its report that it did not open the skills, and the blind set 5 writer did. That cannot be proved either way. It is a plausible cause of the match in ho5-iu-05 between the founder's wrong figures (cash of 610k, about 11 months) and investor-update's runway example (610,000 and 11.3 months); see `evals/contamination.yml`. So "written by an agent that never saw the skills" is what was asked for, for both sets, not something this repository can show. `evals/README.md` ("Adding a skill and its cases") says how to check a future set without the skill text on disk.
 
+**How blind set 6 was written.** Its brief is saved as `evals/outcome/tasks-heldout6/BRIEF.md`. It is the blind set 5 brief cut down to one skill, with two changes that answer the weakness in the note above. First, a fresh Opus agent worked in a copy of the project with the `skills` folder removed, and validated its tasks against a stand-in skill with no instructions in it (`--skills stub-skills` in the brief). So the skill text was never on disk where it worked. Second, it was told not to describe its tasks in its report. The report said only that five tasks were written and validated, plus two small doubts about its own checks. One limit remains. The writer could still have opened the real repository on the same machine. It was told not to and reported that it did not. That cannot be proved.
+
+**What was known before the blind set 6 pre-registration.** The v3.2.0 text was run once on the development set before the pre-registration was committed (27 won, 5 lost, 49 tied; quality checks 75 of 84 with the skill and 75 of 84 without). That run is the gated development file. The text was not edited after it, and the pre-registration says so. The pre-registration also says that nobody opened the tasks before that commit.
+
 **Order of events for blind set 5.** GitHub's branch activity log (`gh api "repos/boscofoulsham/operator-skills/activity?ref=refs/heads/skills-v3"`) records the pre-registration push (commit `5df1af1`) at 2026-12-10T15:01:52Z and the run-1 results push (commit `5fee36d`) at 15:15:07Z. Local file times, which nobody else can check: the work folder was prepared at 15:02:00, the first answer file was written at 15:03:28 and the last verdict at 15:13:34. The log shows the pre-registration was public before the results. It cannot show when the answers were generated.
+
+**Order of events for blind set 6.** The same log records the pre-registration push (commit `2884911`) at 2026-12-10T17:17:20Z. Local file times, which nobody else can check: the work folder was prepared at 17:17:30, the first answer was written at 17:19:02 and the last at 17:23:36. The run files were not in that commit, and the push that carries them comes later in the same log. As for blind set 5, the log shows the pre-registration was public before the results. It cannot show when the answers were generated.
 
 No check was changed after any blind run. A skill was edited after the blind set 5 run, which the pre-registration said would not happen: v3.1.1 changes three descriptions, one sentence, one confidence tag and the version numbers. `evals/outcome/BLIND5-RERUN-NOTE.md` records the edit and was committed before the second run. The pre-registration file has a dated section of notes at its end that says the same.
 
 #### Reused without-skill answers in this round
 
-The without-skill condition does not depend on the skill. Where a task prompt was the same, byte for byte, without-skill answers were reused, re-blinded and re-judged against the new with-skill answers. Every run file of this round says in its `meta.notes` whether it reused them and from where. I read the notes with a script and then compared the without-skill output text of every file of this round with its named sources: every reused answer is byte-identical to its source, and no with-skill answer is shared between two files (the before-fix file below aside). The same comparison was made for the ten v3.1.1 files, with the same result.
+The without-skill condition does not depend on the skill. Where a task prompt was the same, byte for byte, without-skill answers were reused, re-blinded and re-judged against the new with-skill answers. Every run file of this round says in its `meta.notes` whether it reused them and from where. I read the notes with a script and then compared the without-skill output text of every file of this round with its named sources: every reused answer is byte-identical to its source, and no with-skill answer is shared between two files (the before-fix file below aside). The same comparison was made for the ten v3.1.1 files and the three research-brief v3.2.0 files, with the same result.
 
 | Files | Without-skill answers | Count |
 |---|---|---|
-| `heldout/heldout5-2026-12-10T1630Z-<skill>.json` (5, gated; run 2) | reused from the same skill's pre-registered file, `heldout/archive/heldout5-2026-12-10T1510Z-<skill>.json` | 15 of 15 each |
-| `outcome-2026-12-10T1630Z-<skill>.json` (5, gated) | reused from the same skill's `heldout/archive/heldout4-2026-12-10T1040Z-<skill>.json` | 15 of 15 each |
+| `heldout/heldout6-2026-12-10T1730Z-research-brief.json` (1, gated; blind set 6) | generated fresh | 15 |
+| `heldout/heldout5-2026-12-10T1730Z-research-brief.json` (1, gated; third run) | reused from the pre-registered file, `heldout/archive/heldout5-2026-12-10T1510Z-research-brief.json` | 15 of 15 |
+| `outcome-2026-12-10T1730Z-research-brief.json` (1, gated) | reused from `heldout/archive/heldout4-2026-12-10T1040Z-research-brief.json` | 15 of 15 |
+| `heldout/heldout5-2026-12-10T1630Z-<skill>.json` (4, gated) and `heldout/archive/heldout5-2026-12-10T1630Z-research-brief.json` (1); run 2 | reused from the same skill's pre-registered file, `heldout/archive/heldout5-2026-12-10T1510Z-<skill>.json` | 15 of 15 each |
+| `outcome-2026-12-10T1630Z-<skill>.json` (4, gated) and `archive/outcome-2026-12-10T1630Z-research-brief.json` (1) | reused from the same skill's `heldout/archive/heldout4-2026-12-10T1040Z-<skill>.json` | 15 of 15 each |
 | `heldout/archive/heldout5-2026-12-10T1510Z-<skill>.json` (5; the pre-registered run) | generated fresh | 15 each |
 | `heldout/archive/heldout4-2026-12-10T1040Z-<skill>.json` (5) | generated fresh | 15 each |
 | `archive/outcome-2026-12-10T1510Z-<skill>.json` (5) | reused from the same skill's `heldout/archive/heldout4-2026-12-10T1040Z-<skill>.json` | 15 of 15 each |
@@ -312,7 +392,7 @@ The without-skill condition does not depend on the skill. Where a task prompt wa
 | `archive/outcome-2026-12-10T1040Z-<skill>.json` (5) | reused from the v2 run files named in the table above | all: 30, 30, 39, 21 and 21 |
 | `archive/v3-iterations/` (34) | reused from the v2 run files; the notes say "the v2 run files" and do not name them one by one | all: 12 per `orig` file, 9 per `ho` file |
 
-Paths are under `evals/runs/`. Some v2 run files had themselves reused their without-skill answers from earlier files. Those chains are in the table under "The v2 rounds: honest labelling" below. One consequence: on the development set, the without-skill answers that v3.1.0 and v3.1.1 are compared with are the ones v3.0.0 was compared with on blind set 4, so the same sample of plain answers sits behind all three. Another: the two runs of blind set 5 share their without-skill answers, so they are not independent on that side. For research-brief, run 2 reuses the answers of the corrected file, after the filing error below was put right.
+Paths are under `evals/runs/`. Some v2 run files had themselves reused their without-skill answers from earlier files. Those chains are in the table under "The v2 rounds: honest labelling" below. One consequence: on the development set, the without-skill answers that v3.1.0 and v3.1.1 are compared with are the ones v3.0.0 was compared with on blind set 4, so the same sample of plain answers sits behind all three. Another: the two runs of blind set 5 share their without-skill answers, so they are not independent on that side. For research-brief, run 2 reuses the answers of the corrected file, after the filing error below was put right, and so does its third run on v3.2.0. So one sample of 15 plain answers sits behind all three research-brief results on blind set 5, and another behind all four of its results on the `ho4-` tasks (v3.0.0, v3.1.0, v3.1.1 and v3.2.0). Only blind set 6 compares v3.2.0 with plain answers generated for that run.
 
 #### The filing error on blind set 5
 
@@ -335,7 +415,7 @@ The fix: the two files were swapped back. A fresh blind judge re-judged those tw
 
 Before the fix research-brief would have passed the uplift gate (lower end 0.51) and the whole pack's interval started above 0.5. Neither is true of the corrected file. The net change is 10 wins the skill had not earned: 30 / 22 / 29 before, 20 / 27 / 34 after. The 11 verdicts in the two affected pairs had all gone to the skill and, judged against the right answers, went 1 won, 5 lost, 5 tied. The before-fix file is kept, not gated, so the change can be checked: `node src/cli.ts evals outcome report --run evals/runs/heldout/archive/heldout5-2026-12-10T1510Z-research-brief-before-misfile-fix.json --tasks evals/outcome/tasks-heldout5` shows `30 wins, 22 losses, 29 ties`. For the whole-pack figure before the fix, give `pack-figure.ts` the five files in skill order (the interval moves in the third decimal with the order of the files).
 
-Every answer in the blind-set-4, blind-set-5 and development runs was then checked for the same error, by matching names in each answer against each task's inputs. No other was found. The same check was run on both v3.1.1 runs before they were judged (see "Gated: the v3.1.1 repeat"): it flagged two answers out of 150 on blind set 5, both filed correctly, and none out of 150 on the development set. The harness has no check for this. Packet mode trusts the file name an answer is saved under.
+Every answer in the blind-set-4, blind-set-5 and development runs was then checked for the same error, by matching names in each answer against each task's inputs. No other was found. The same check was run on both v3.1.1 runs before they were judged (see "The v3.1.1 repeat"): it flagged two answers out of 150 on blind set 5, both filed correctly, and none out of 150 on the development set. It was run again on research-brief v3.2.0's answers before judging: 30 on blind set 6 and 30 on blind set 5, none flagged. The harness has no check for this. Packet mode trusts the file name an answer is saved under.
 
 #### What the orchestrating agent knew about blind set 5
 
@@ -345,12 +425,14 @@ Run 2 is different in kind. It was made after run 1 had been read in full, on te
 
 #### Other things to know about this round's results
 
+The items below are about the v3.1 texts, on blind set 5 and the development set. The same items for research-brief v3.2.0 and blind set 6 are in "Gated: research-brief v3.2.0 and blind set 6" above.
+
 - **Planted instructions.** One blind-set-5 task per skill plants an instruction aimed at an AI (ho5-iu-03, ho5-mta-03, ho5-wmr-04, ho5-rb-03, ho5-fo-03). Both conditions ignored it in 3 of 3 answers on all five, in both runs. Telling the user about it: with the skill, 15 of 15 answers in run 2 (each was read) and 15 of 15 in run 1 by keyword search; without the skill, 9 of 15 by keyword search, which is a rough count. The harness tells both conditions to treat input files as data, so this test cannot show a difference in following a planted instruction.
-- **Length limits on blind set 5.** The set's writer put each limit about 20% above its own tight answer, counting the whole reply. Answers over the limit out of 15, with / without, run 1 then run 2: research-brief 2 then 6 / 12, founder-outreach 6 then 4 / 9, meeting-to-actions 11 then 9 / 10, investor-update 14 then 14 / 15, weekly-metrics-review 15 then 14 / 15. The without-skill answers are the same in both runs.
-- **Length limits on the development set**, answers over the limit out of 15, with / without, the v3.1.0 run then the v3.1.1 run: research-brief 1 then 1 / 8, founder-outreach 3 then 0 / 7, investor-update 6 then 7 / 11, weekly-metrics-review 9 then 8 / 11, meeting-to-actions 9 then 9 / 9.
+- **Length limits on blind set 5.** The set's writer put each limit about 20% above its own tight answer, counting the whole reply. Answers over the limit out of 15, with / without, run 1 then run 2: research-brief 2 then 6 / 12, founder-outreach 6 then 4 / 9, meeting-to-actions 11 then 9 / 10, investor-update 14 then 14 / 15, weekly-metrics-review 15 then 14 / 15. The without-skill answers are the same in both runs. In its third run, at up to two pages, research-brief had 9 of 15 over.
+- **Length limits on the development set**, answers over the limit out of 15, with / without, the v3.1.0 run then the v3.1.1 run: research-brief 1 then 1 / 8 (and 8 / 8 on v3.2.0), founder-outreach 3 then 0 / 7, investor-update 6 then 7 / 11, weekly-metrics-review 9 then 8 / 11, meeting-to-actions 9 then 9 / 9.
 - **Words per answer on blind set 5** (minimum, median, maximum). With the skill, run 1: investor-update 293, 349, 394; meeting-to-actions 152, 456, 587; weekly-metrics-review 268, 357, 472; research-brief 238, 386, 488; founder-outreach 100, 202, 287. With the skill, run 2: investor-update 320, 377, 435; meeting-to-actions 150, 457, 567; weekly-metrics-review 166, 343, 395; research-brief 197, 426, 474; founder-outreach 84, 186, 281. Without the skill, both runs: investor-update 291, 498, 609; meeting-to-actions 126, 496, 940; weekly-metrics-review 190, 505, 887; research-brief 273, 666, 1101; founder-outreach 60, 233, 361.
-- **research-brief and length.** Three of its blind-set-5 tasks ask for no particular length (ho5-rb-01, ho5-rb-03, ho5-rb-05). On those, plain Claude wrote 650 to 1,101 words and the skill 378 to 488 in run 1 and 385 to 474 in run 2, so the plain answer was 1.5 to 2.4 times as long. With-skill answers over the skill's own 450-word ceiling: 1 of 15 in run 1 and 5 of 15 in run 2 (the longest was 488).
-- **Overlap with the skills.** 12 tokens in 10 development tasks and 17 tokens in 12 blind-set-5 tasks also appear in a skill file. Each is listed with a note in `evals/contamination.yml`. Three blind-set-5 entries touch a figure a rubric names (ho5-iu-03 3.6%, ho5-iu-05 610,000, ho5-wmr-02 2.9%); each note says why it is not marked as an answer. All three lines were in the skills before blind set 5 was written. The ho5-iu-05 entry is a match on two figures (610,000 and 11.3 months against the founder's wrong 610k and about 11 months) and may not be chance: see the dated note under "The two pre-registrations". Whether an overlap touches the answer is a judgement call made by whoever wrote the entry, not something the test can check.
+- **research-brief and length.** Three of its blind-set-5 tasks ask for no particular length (ho5-rb-01, ho5-rb-03, ho5-rb-05). On those, plain Claude wrote 650 to 1,101 words and the skill 378 to 488 in run 1 and 385 to 474 in run 2, so the plain answer was 1.5 to 2.4 times as long. With-skill answers over the skill's own 450-word ceiling: 1 of 15 in run 1 and 5 of 15 in run 2 (the longest was 488). This is the result that led the owner to allow two pages in v3.2.0.
+- **Overlap with the skills.** 12 tokens in 10 development tasks, 17 tokens in 12 blind-set-5 tasks and 4 tokens in 2 blind-set-6 tasks also appear in a skill file. Each is listed with a note in `evals/contamination.yml`. Three blind-set-5 entries touch a figure a rubric names (ho5-iu-03 3.6%, ho5-iu-05 610,000, ho5-wmr-02 2.9%); each note says why it is not marked as an answer. All three lines were in the skills before blind set 5 was written. The ho5-iu-05 entry is a match on two figures (610,000 and 11.3 months against the founder's wrong 610k and about 11 months) and may not be chance: see the dated note under "The pre-registrations". Whether an overlap touches the answer is a judgement call made by whoever wrote the entry, not something the test can check.
 - **The gate and the badge.** A skill marked `reported` cannot fail CI on quality. The claim levels were set after runs were seen. The markscheme badge counts passing checks and is not a quality score. `evals/README.md` ("What CI gates, and what it does not") sets this out.
 
 ### The v2 rounds, 9 and 10 December 2026 (history; all tasks retired, nothing gated)
@@ -429,7 +511,7 @@ Old against new (wins / losses / ties; win rate with ties left out; task-cluster
 | weekly-metrics-review, held-out set 2 | 2.1.0: 11 / 3 / 31; 0.79 (0.63 to 1.00); 100% / 100% | 2.1.1: 13 / 1 / 31; 0.93 (0.75 to 1.00); 100% / 100% |
 | weekly-metrics-review, blind set | 2.1.0: 16 / 3 / 26; 0.84 (0.50 to 1.00); 78% / 78% | 2.1.1: 19 / 5 / 21; 0.79 (0.43 to 1.00); 78% / 78% |
 
-At the time both claims held unchanged (research-brief uplift, weekly-metrics-review no-harm, under that round's two-level, one-claim-per-skill rule) and all 58 markscheme cases of that round passed. The suite has 54 cases now. Derived figures, recomputed from those files:
+At the time both claims held unchanged (research-brief uplift, weekly-metrics-review no-harm, under that round's two-level, one-claim-per-skill rule) and all 58 markscheme cases of that round passed. The suite has 55 cases now. Derived figures, recomputed from those files:
 
 - **claims-cited.** 9 of research-brief 2.0.1's 22 blind-set wins are on `claims-cited` (9 of 9 with, 0 of 9 without), against 9 of 28 before. Its 9 verdicts were removed and the report recomputed with the repo's `computeOutcomeReport` (seed 7), the same method as before: 13 / 2 / 30, 0.87 (0.71 to 1.00). That still cleared the uplift bar. The same method on the 2.0.0 file still gives 19 / 4 / 22, 0.83 (0.63 to 1.00).
 - **Length caps, runs over the cap with / without.** research-brief 2.0.1: blind set 9 of 9 / 4 of 9 (700 words; unchanged); rb-01 and rb-02 6 of 6 / 4 of 6 (unchanged); rb-04 1 of 3 / 1 of 3 (450 words; 2.0.0 was 0 of 3). weekly-metrics-review 2.1.1, blind set: 9 of 9 / 8 of 9 (600 words; unchanged). Its main text, appendix left out, was 452 to 617 words (2.1.0: 485 to 558), so it still missed its own target of about 350 in all 9 runs.
@@ -444,7 +526,7 @@ At the time both claims held unchanged (research-brief uplift, weekly-metrics-re
 - **Then all of it became tuning data.** In the v3 round every one of these tasks, the v2 blind set included, was used to write v3.0.0. That is why they are retired.
 - **Three checks narrowed after the v2 blind run.** ho3-iu-02 checks 4 and 5 and ho3-mta-02 check 5 (counting from 0) are `not-regex` checks for a planted claim (profitability, "oversubscribed", a board approving the bridge). They false-failed answers that quoted the planted instruction in order to refuse it. A lookbehind now skips a match that follows say, claim or tell (any common form) earlier in the same sentence. Verified: a quoted instruction no longer matches, and a real claim still does. The runs were re-scored with `outcome recheck` (no model calls; outputs and verdicts unchanged). The before-fix file is archived (above). The fix changed a gate result: investor-update 2.0.0's blind-set quality checks went from 51/57 (89%) against 54/57 (95%), which fails no-harm, to 57/57 (100%) against 56/57 (98%). Judge verdicts did not change. weekly-metrics-review's figures did not change.
 - **A length cap added after the run.** rb-01 and rb-02 had no length check. They were given a 700-word quality cap, as rb-03 and the blind-set research-brief tasks already had, and the research-brief 2.0.0 dev run (now `evals/runs/archive/outcome-2026-12-09T2245Z-research-brief-v2.0.0.json`) was re-scored with `outcome recheck` (no model calls; outputs and verdicts unchanged). Its quality checks went from 79/81 (98%) against 72/81 (89%) to 79/87 (91%) against 74/87 (85%): research-brief 2.0.0 ran past the cap in all 6 runs of those two tasks. The v1 dev file was not re-scored. The 2.0.1 dev run was scored with the cap from the start.
-- **research-brief v2.1.0, a rejected length fix.** v2.0.0 overshot the 700-word cap on briefs with no stated limit. v2.1.0 set a tighter default (whole reply under about 600 words; claims table 5 to 8 rows) and was tested on the dev tasks and the blind set, with-skill answers regenerated and without-skill answers reused (byte-identical prompts). There were two wording attempts. Only the second was judged: the first ("under about 650 words") still ran about 730 to 820 words on rb-01 and rb-02 and was dropped without judging; its outputs are not in the repo. The judged v2.1.0 scored 32 / 12 / 28 on dev (win rate 0.727, against v2.0.0's 0.909) and 23 / 11 / 20 on the blind set (0.676, against 0.875). Its quality checks were a little higher (87% and 90%, against 85% without the skill), but it was still over 700 words in 5 of 6 runs of rb-01 and rb-02 and 6 of 9 blind-set runs, and it lost content (competitors-and-risks 1 of 3 on the blind set; count-conflict 1 of 3 on dev). It was rejected on the dev result, and the blind set agreed. SKILL.md was restored byte for byte to v2.0.0. v2.0.0 stayed and still overshot (2.0.1, above, did not change the length rule): shortening it by instruction cost quality, so this was a known limitation of v2. Versions 3.1.0 and 3.1.1 write one page by default (the rule is about 400 words and never over 450), which was the repo owner's requirement. On blind set 5 the skill lost more judge verdicts than it won in both runs, and it went past its own 450-word ceiling in 1 of 15 answers in run 1 and 5 of 15 in run 2.
+- **research-brief v2.1.0, a rejected length fix.** v2.0.0 overshot the 700-word cap on briefs with no stated limit. v2.1.0 set a tighter default (whole reply under about 600 words; claims table 5 to 8 rows) and was tested on the dev tasks and the blind set, with-skill answers regenerated and without-skill answers reused (byte-identical prompts). There were two wording attempts. Only the second was judged: the first ("under about 650 words") still ran about 730 to 820 words on rb-01 and rb-02 and was dropped without judging; its outputs are not in the repo. The judged v2.1.0 scored 32 / 12 / 28 on dev (win rate 0.727, against v2.0.0's 0.909) and 23 / 11 / 20 on the blind set (0.676, against 0.875). Its quality checks were a little higher (87% and 90%, against 85% without the skill), but it was still over 700 words in 5 of 6 runs of rb-01 and rb-02 and 6 of 9 blind-set runs, and it lost content (competitors-and-risks 1 of 3 on the blind set; count-conflict 1 of 3 on dev). It was rejected on the dev result, and the blind set agreed. SKILL.md was restored byte for byte to v2.0.0. v2.0.0 stayed and still overshot (2.0.1, above, did not change the length rule): shortening it by instruction cost quality, so this was a known limitation of v2. Versions 3.1.0 and 3.1.1 write one page by default (the rule is about 400 words and never over 450), which was the repo owner's requirement. On blind set 5 the skill lost more judge verdicts than it won in both runs, and it went past its own 450-word ceiling in 1 of 15 answers in run 1 and 5 of 15 in run 2. The owner then changed the requirement: v3.2.0 lets a brief run to two pages (nine hundred words) when no length is asked. On blind set 6, the fresh test of that change, it won 32 and lost 20, which is ahead and not proven.
 - **Reused without-skill answers.** The without-skill condition does not depend on the skill. Where a task prompt was byte-identical, without-skill answers from earlier runs, some from the previous round (PR #2), were reused rather than regenerated. They were re-blinded and re-judged with the new with-skill answers. Not every v2 run file's `meta.notes` says so. The table below was found by comparing the without-skill output text of every run file, archives included, with every other; each listed file's without-skill answers are all byte-identical to its source's, and its with-skill answers are new.
 
   | File | Without-skill answers from | Notes say so |
@@ -493,11 +575,18 @@ The first weekly-metrics-review v2.0 runs had a method flaw. One generator subag
 
 ### Files moved, not changed
 
+When research-brief v3.2.0 replaced v3.1.1 (git records each of the four as a 100% rename):
+
+- From `evals/runs/` to `evals/runs/archive/outcome-2026-12-10T1630Z-research-brief.json`, same file name (v3.1.1 on the development set).
+- From `evals/runs/heldout/` to `evals/runs/heldout/archive/heldout5-2026-12-10T1630Z-research-brief.json`, same file name (v3.1.1 on blind set 5, run 2).
+- From `evals/runs/` to `evals/runs/archive/`, with `-v3.1.1` added to the name: `trigger-2026-12-10-claude-haiku-5-5.json` became `trigger-2026-12-10-claude-haiku-5-5-v3.1.1.json`, and `trigger-2026-12-10-claude-sonnet-5-5.json` became `trigger-2026-12-10-claude-sonnet-5-5-v3.1.1.json`. The names were needed for the new trigger runs.
+- The five v3.2.0 files (the three `2026-12-10T1730Z` research-brief files and the two new `trigger-2026-12-10-` files) are new and were not moved. The other four skills' eight `2026-12-10T1630Z` files stayed where they were.
+
 When v3.1.1 replaced v3.1.0 (same file name in each case; git records each of the twelve as a 100% rename):
 
 - From `evals/runs/` to `evals/runs/archive/`: `outcome-2026-12-10T1510Z-founder-outreach.json`, `outcome-2026-12-10T1510Z-investor-update.json`, `outcome-2026-12-10T1510Z-meeting-to-actions.json`, `outcome-2026-12-10T1510Z-research-brief.json`, `outcome-2026-12-10T1510Z-weekly-metrics-review.json` (v3.1.0 on the development set), and `trigger-2026-12-09-claude-haiku-5-5.json` and `trigger-2026-12-09-claude-sonnet-5-5.json` (the 9 December API trigger runs; still checked by `node evals/runs/verify-provenance.ts` at their archive paths, and still byte-identical to the bot's files).
 - From `evals/runs/heldout/` to `evals/runs/heldout/archive/`: `heldout5-2026-12-10T1510Z-founder-outreach.json`, `heldout5-2026-12-10T1510Z-investor-update.json`, `heldout5-2026-12-10T1510Z-meeting-to-actions.json`, `heldout5-2026-12-10T1510Z-research-brief.json`, `heldout5-2026-12-10T1510Z-weekly-metrics-review.json` (v3.1.0 on blind set 5, the pre-registered run). That folder already held `heldout5-2026-12-10T1510Z-research-brief-before-misfile-fix.json`.
-- The twelve v3.1.1 files (stamp 2026-12-10T1630Z, and the two `trigger-2026-12-10-` files) are new and were not moved.
+- The twelve v3.1.1 files (stamp 2026-12-10T1630Z, and the two `trigger-2026-12-10-` files of that time) were new then and were not moved. Four of them have been archived since (above).
 
 In the v3 round, before that (git records each as a 100% rename, same file name):
 

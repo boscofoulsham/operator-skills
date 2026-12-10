@@ -74,11 +74,12 @@ describe("markscheme.yml", () => {
       }
     }
     // The other way round: no case names a held-out set that has no tasks folder (heldout4 is the development set now, and the older
-    // sets heldout, heldout2 and heldout3 are retired), and the only set left is blind set 5, with all five measured skills.
+    // sets heldout, heldout2 and heldout3 are retired). Two sets are left: blind set 5, with all five measured skills, and blind
+    // set 6, which has research-brief tasks only.
     const heldoutCases = suite.cases.filter((c) => c.input.startsWith("outcome-heldout "));
     for (const c of heldoutCases) expect(sets, c.id).toContain(`tasks-${c.input.split(/\s+/)[2]}`);
-    expect(sets).toEqual(["tasks-heldout5"]);
-    expect(heldoutCases.map((c) => c.id).sort()).toEqual(measured.map((s) => `outcome-heldout5-${s}`).sort());
+    expect(sets.sort()).toEqual(["tasks-heldout5", "tasks-heldout6"]);
+    expect(heldoutCases.map((c) => c.id).sort()).toEqual([...measured.map((s) => `outcome-heldout5-${s}`), "outcome-heldout6-research-brief"].sort());
   });
 });
 
@@ -247,11 +248,14 @@ describe("max-words with before", () => {
         "research-brief": [400, 330, 440, 280, 500],
         "founder-outreach": [90, 215, 250, 235, 260],
       }],
+      // Blind set 6 has research-brief tasks only.
+      ["tasks-heldout6", "ho6", { "research-brief": [420, 300, 540, 165, 540] }],
     ];
     for (const [folder, prefix, limits] of sets) {
       const tasks = loadTasks(join(repo, "evals", "outcome", folder));
-      expect(tasks.length, folder).toBe(25);
-      expect(Object.keys(limits).sort(), folder).toEqual(measured);
+      // Five tasks for each skill the set covers: all five skills, except blind set 6, which is research-brief alone.
+      expect(tasks.length, folder).toBe(5 * Object.keys(limits).length);
+      expect(Object.keys(limits).sort(), folder).toEqual(folder === "tasks-heldout6" ? ["research-brief"] : measured);
       for (const [skill, want] of Object.entries(limits)) {
         const ofSkill = tasks.filter((t) => t.skill === skill).sort((a, b) => a.id.localeCompare(b.id));
         // Five tasks per skill, numbered 01 to 05, each with exactly one max-words limit: the one listed.
@@ -306,9 +310,9 @@ describe("max-words with before", () => {
     const isLength = (t: (typeof retired)[number], c: (typeof retired)[number]["checks"][number]) => (c.kind ?? "quality") === "quality" && (c.type === "max-words" || (t.skill === "founder-outreach" && boundsBlock(c)));
     const lengthChecks = (t: (typeof retired)[number]) => t.checks.filter((c) => isLength(t, c)).length;
     // The gated tasks, the development set and blind set 5: every task has exactly one, with no exception, and any task added later must too.
-    for (const folder of ["tasks", "tasks-heldout5"]) {
+    for (const [folder, count] of [["tasks", 25], ["tasks-heldout5", 25], ["tasks-heldout6", 5]] as const) {
       const gated = loadTasks(join(repo, "evals", "outcome", folder));
-      expect(gated.length, folder).toBe(25);
+      expect(gated.length, folder).toBe(count);
       for (const t of gated) expect(lengthChecks(t), `${t.id}: quality length checks`).toBe(1);
     }
     // The retired tasks. Nine tasks were written for the former held-out sets without any length check, and were measured that way. Task
@@ -947,7 +951,7 @@ describe("claims are held per set", () => {
   const all = (level: string, indent: string) => measured.map((s) => `${indent}${s}: ${level}\n`).join("");
   const caseOf = (id: string) => casesById([id])[0] as Case;
   // The committed claims (evals/claims.yml), set by set.
-  const devClaimOf = (skill: string) => (skill === "founder-outreach" || skill === "research-brief" ? "no-harm" : "uplift");
+  const devClaimOf = (skill: string) => (skill === "founder-outreach" ? "no-harm" : "uplift");
   const blindClaimOf = (skill: string) => (skill === "weekly-metrics-review" ? "uplift" : skill === "meeting-to-actions" || skill === "research-brief" ? "reported" : "no-harm");
   // On blind set 5 only weekly-metrics-review showed uplift. The other four fail when held to it.
   const noUpliftOnBlind5 = measured.filter((s) => s !== "weekly-metrics-review");
@@ -969,12 +973,22 @@ describe("claims are held per set", () => {
     expect(mta).toContain("meeting-to-actions: with-skill won 22, lost 20, tied 39 of 81; win rate excluding ties 0.524");
     expect(mta).toContain("quality checks with skill 78/90, without 80/90 (reported only)");
     expect(mta).toContain("verdict: pass (meeting-to-actions reported only: no claim is made on this set)");
-    // research-brief lost more verdicts than it won in both runs of blind set 5, so it makes no claim there either (the rule in
-    // evals/outcome/BLIND5-RERUN-NOTE.md). Its numbers would pass no-harm, which is why that rule was needed.
+    // research-brief lost more verdicts than it won in both runs of blind set 5 on the v3.1 text, so it makes no claim there (the rule
+    // in evals/outcome/BLIND5-RERUN-NOTE.md). The gated file is now a third run, on v3.2.0, which was changed because of this set: it is
+    // ahead, and still makes no claim, because blind set 5 is not a blind test of that text.
     const rb = agent(dir, "outcome-heldout research-brief heldout5");
-    expect(rb).toContain("research-brief: with-skill won 22, lost 25, tied 34 of 81; win rate excluding ties 0.468");
-    expect(rb).toContain("quality checks with skill 83/90, without 77/90 (reported only)");
+    expect(rb).toContain("research-brief: with-skill won 21, lost 15, tied 45 of 81; win rate excluding ties 0.583");
+    expect(rb).toContain("quality checks with skill 81/90, without 77/90 (reported only)");
     expect(rb).toContain("verdict: pass (research-brief reported only: no claim is made on this set)");
+    // Blind set 6 is the fresh test of research-brief 3.2.0. It did not show uplift, and is held to no-harm.
+    const rb6 = agent(dir, "outcome-heldout research-brief heldout6");
+    expect(claimLine(rb6)).toBe("no-harm");
+    expect(rb6).toMatch(/^run file: heldout\/heldout6-/m);
+    expect(rb6).toContain("research-brief: with-skill won 32, lost 20, tied 32 of 84; win rate excluding ties 0.615");
+    expect(rb6).toContain("quality checks with skill 63/75, without 63/75 (gate: with at least without)");
+    expect(holds(caseOf("outcome-heldout6-research-brief"), rb6)).toBe(true);
+    // A set with tasks for one skill has no run for the others: asking is "no run file", never a pass.
+    expect(agent(dir, "outcome-heldout investor-update heldout6")).toMatch(/^NO RUN FILE: /);
     // The former sets are gone: the agent refuses them rather than reading an archived run. That includes heldout4, whose tasks are
     // the development set now and whose runs are in evals/runs/heldout/archive.
     for (const set of ["heldout", "heldout2", "heldout3", "heldout4"]) expect(agent(dir, `outcome-heldout weekly-metrics-review ${set}`)).toMatch(/^AGENT ERROR: unknown held-out set/);

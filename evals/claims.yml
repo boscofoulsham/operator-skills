@@ -4,8 +4,10 @@
 # There are two kinds of task set, and a skill has a separate claim on each.
 #   claims:   the development set (evals/outcome/tasks). These are the 25 tasks the v3.1 skills were edited against.
 #             A skill that passes here fits the tasks it was tuned on. That shows fit. It does not show general quality.
-#   heldout:  the held-out sets. heldout5 is blind set 5 (evals/outcome/tasks-heldout5), the fresh test. Its tasks were
-#             written and fingerprinted (evals/outcome/BLIND5-PREREGISTRATION.md) before any skill was run on it.
+#   heldout:  the held-out sets. heldout5 is blind set 5 (evals/outcome/tasks-heldout5), the fresh test of the v3.1
+#             skills. Its tasks were written and fingerprinted (evals/outcome/BLIND5-PREREGISTRATION.md) before any skill
+#             was run on it. heldout6 is blind set 6 (evals/outcome/tasks-heldout6): five research-brief tasks, the fresh
+#             test of research-brief 3.2.0, pre-registered in evals/outcome/BLIND6-PREREGISTRATION.md.
 #
 # The levels:
 #   uplift:   the task-clustered bootstrap 95% lower bound of the with-skill win rate (ties excluded) is above 0.5.
@@ -17,11 +19,11 @@
 #   reported: no quality claim is made. The numbers are printed for the reader and none of them can fail CI. The run file
 #             must still exist, be complete, match the current skill and tasks, and have the required number of runs.
 #
-# Blind set 5 was run twice, and the claim is the lower of the two.
+# Blind set 5 was run twice on the v3.1 skills, and the claim is the lower of the two.
 #   Run 1 is the pre-registered run, on v3.1.0 (evals/runs/heldout/archive/heldout5-2026-12-10T1510Z-*.json). The claim under
 #   test was uplift for every skill. Only weekly-metrics-review showed it.
-#   Run 2 is a repeat on v3.1.1, which differs from v3.1.0 only in descriptions and two corrected lines. It is the file CI
-#   reads now (evals/runs/heldout/heldout5-2026-12-10T1630Z-*.json), because a run file must match the current skill text.
+#   Run 2 is a repeat on v3.1.1, which differs from v3.1.0 only in descriptions and two corrected lines
+#   (evals/runs/heldout/heldout5-2026-12-10T1630Z-*.json; research-brief's file is in the archive folder).
 #   The rule for combining them was committed before run 2 (evals/outcome/BLIND5-RERUN-NOTE.md): each skill gets the
 #   lower of the levels the two runs support, and a skill that lost more judge verdicts than it won in either run gets
 #   reported, so "no-harm" never sits beside more losses than wins.
@@ -34,9 +36,17 @@
 #                          plain Claude in both runs (79 then 78 of 90, against 80). Reported only.
 #   research-brief         20 / 27, then 22 / 25. It lost more than it won in both runs. Reported only.
 #
-# On the development set (v3.1.1 run) investor-update, meeting-to-actions and weekly-metrics-review meet uplift.
-# research-brief does not: the lower end of its interval is 0.48 (it was 0.68 in the v3.1.0 run of almost the same text,
-# which shows how much one run moves). founder-outreach does not either: 0.28. Both meet no-harm there.
+# research-brief 3.2.0 was written because of that result: a brief may now run to two pages when no length is asked.
+#   On blind set 5 it was run a third time (21 / 15). That is not a blind test of 3.2.0, so the claim there stays
+#   reported, as the blind set 6 pre-registration said it would before the run.
+#   On blind set 6, the fresh test, the claim under test was uplift. It did not show it: 32 won, 20 lost, 32 tied, and the
+#   interval runs from 0.46 to 0.80. It meets the rule fixed in advance for no-harm (quality checks 63 of 75 with the
+#   skill and 63 of 75 without, win rate 0.62, more verdicts won than lost), so it is held to no-harm there.
+#
+# On the development set investor-update, meeting-to-actions and weekly-metrics-review (v3.1.1 runs) and research-brief
+# (v3.2.0 run, interval from 0.69) meet uplift. founder-outreach does not: the lower end of its interval is 0.28. It meets
+# no-harm there. One run moves a lot: research-brief's interval started at 0.68 on v3.1.0 and at 0.48 on v3.1.1, two texts
+# that differ in a description and one line.
 #
 # A skill with no entry under claims is held to uplift. A skill with no entry for a held-out set is held to uplift on
 # that set. The development claim is never used for a held-out set.
@@ -48,7 +58,7 @@ claims:
   investor-update: uplift
   meeting-to-actions: uplift
   weekly-metrics-review: uplift
-  research-brief: no-harm
+  research-brief: uplift
   founder-outreach: no-harm
 # The claim on each held-out set.
 heldout:
@@ -58,3 +68,5 @@ heldout:
     founder-outreach: no-harm
     meeting-to-actions: reported
     research-brief: reported
+  heldout6:
+    research-brief: no-harm

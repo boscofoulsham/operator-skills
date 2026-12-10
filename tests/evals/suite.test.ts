@@ -89,8 +89,8 @@ describe("suite verdicts", () => {
     expect(() => parseClaims("version: 1\nclaims:\n  a: uplift\n")).toThrow(/claims file is invalid/);
     expect(() => parseClaims("version: 1\nruns: 3\nclaims:\n  a: probably\n")).toThrow(/claims file is invalid/);
     expect(() => parseClaims("version: 1\nruns: 3\nclaims: {}\nextra: 1\n")).toThrow(/claims file is invalid/);
-    // The committed file, on the development set (the tasks the skills were edited against): uplift for three skills, no-harm for research-brief and founder-outreach.
-    expect(parseClaims(readFileSync(join(repoRoot, "evals", "claims.yml"), "utf8"))).toEqual({ "meeting-to-actions": "uplift", "investor-update": "uplift", "weekly-metrics-review": "uplift", "research-brief": "no-harm", "founder-outreach": "no-harm" });
+    // The committed file, on the development set (the tasks the skills were edited against): uplift for four skills, no-harm for founder-outreach.
+    expect(parseClaims(readFileSync(join(repoRoot, "evals", "claims.yml"), "utf8"))).toEqual({ "meeting-to-actions": "uplift", "investor-update": "uplift", "weekly-metrics-review": "uplift", "research-brief": "uplift", "founder-outreach": "no-harm" });
     expect(parseClaimsFile(readFileSync(join(repoRoot, "evals", "claims.yml"), "utf8")).runs).toBe(3);
   });
   it("outcome reported: no number gates, the numbers are still printed, and an unmeasured skill or a wrong run count still fails", () => {
@@ -169,14 +169,19 @@ describe("suite verdicts", () => {
     expect(() => parseClaimsFile("version: 1\nruns: 3\nclaims:\n  a: none\n")).toThrow(/claims file is invalid: claims\.a/);
     expect(parseClaims("version: 1\nruns: 3\nclaims:\n  a: reported\n")).toEqual({ a: "reported" });
   });
-  it("the committed claims file: on the development set uplift for three skills and no-harm for research-brief and founder-outreach; on blind set 5 uplift for weekly-metrics-review, no-harm for two and reported for meeting-to-actions and research-brief", () => {
+  it("the committed claims file: on the development set uplift for four skills and no-harm for founder-outreach; on blind set 5 uplift for weekly-metrics-review, no-harm for two and reported for meeting-to-actions and research-brief; on blind set 6 no-harm for research-brief", () => {
     const text = readFileSync(join(repoRoot, "evals", "claims.yml"), "utf8");
     const file = parseClaimsFile(text);
     const skills = ["investor-update", "meeting-to-actions", "research-brief", "founder-outreach", "weekly-metrics-review"];
     expect(Object.keys(file.claims).sort()).toEqual([...skills].sort());
-    for (const s of skills) expect(devClaim(file, s), s).toBe(s === "founder-outreach" || s === "research-brief" ? "no-harm" : "uplift");
-    // Blind set 5 is the only held-out set: the former heldout4 entry is gone, because its tasks are the development set now.
-    expect(file.heldout).toEqual({ heldout5: { "weekly-metrics-review": "uplift", "investor-update": "no-harm", "founder-outreach": "no-harm", "research-brief": "reported", "meeting-to-actions": "reported" } });
+    for (const s of skills) expect(devClaim(file, s), s).toBe(s === "founder-outreach" ? "no-harm" : "uplift");
+    // Two held-out sets: blind set 5 for all five skills and blind set 6 for research-brief alone. The former heldout4 entry is gone,
+    // because its tasks are the development set now.
+    expect(file.heldout).toEqual({
+      heldout5: { "weekly-metrics-review": "uplift", "investor-update": "no-harm", "founder-outreach": "no-harm", "research-brief": "reported", "meeting-to-actions": "reported" },
+      heldout6: { "research-brief": "no-harm" },
+    });
+    expect(heldoutClaim(file, "heldout6", "research-brief")).toBe("no-harm");
     for (const s of skills) expect(heldoutClaim(file, "heldout5", s), s).toBe(s === "weekly-metrics-review" ? "uplift" : s === "meeting-to-actions" || s === "research-brief" ? "reported" : "no-harm");
     for (const s of skills) expect(heldoutClaim(file, "heldout4", s), s).toBe("uplift");
     // The header says why each weaker claim is what it is, in plain sentences with no em-dashes: the two development-set intervals
@@ -188,6 +193,8 @@ describe("suite verdicts", () => {
     expect(header).toContain("15 / 17, then 22 / 20");
     expect(header).toContain("79 then 78 of 90, against 80");
     expect(header).toContain("BLIND5-RERUN-NOTE.md");
+    expect(header).toContain("BLIND6-PREREGISTRATION.md");
+    expect(header).toContain("32 won, 20 lost, 32 tied");
     expect(header).toContain("Only weekly-metrics-review showed it");
     expect(header).not.toContain("heldout4");
     expect(header).not.toMatch(/[\u2013\u2014]/);
