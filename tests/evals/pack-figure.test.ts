@@ -1,6 +1,7 @@
 // evals/runs/pack-figure.ts prints the whole-pack figure for a set of outcome run files: wins, losses and ties over every task,
 // and the same task-clustered bootstrap interval the per-skill reports use. The pre-registration of blind set 5 promised that
-// figure whatever it showed, so the line it prints for the five gated blind-set-5 files is pinned here.
+// figure whatever it showed, so the line it prints is pinned here for both runs of blind set 5: the gated files (the second run,
+// on v3.1.1) and the archived pre-registered run (on v3.1.0).
 import { execFileSync } from "node:child_process";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -23,15 +24,37 @@ describe("evals/runs/pack-figure.ts", () => {
     expect(files.length).toBe(5);
     const r = packFigure(files);
     expect(r.code, r.err).toBe(0);
-    expect(r.out).toBe("25 tasks: 107 wins, 87 losses, 199 ties. Win rate, ties left out: 0.552. Task-clustered bootstrap 95% interval: 0.467 to 0.644.\n");
+    expect(r.out).toBe("25 tasks: 111 wins, 84 losses, 198 ties. Win rate, ties left out: 0.569. Task-clustered bootstrap 95% interval: 0.476 to 0.667.\n");
     // The totals are the five per-skill counts added up (pinned one by one in tests/readme.test.ts).
-    expect([25 + 15 + 30 + 20 + 17, 17 + 17 + 12 + 27 + 14, 42 + 49 + 33 + 34 + 41]).toEqual([107, 87, 199]);
+    expect([20 + 22 + 31 + 22 + 16, 15 + 20 + 10 + 25 + 14, 49 + 39 + 34 + 34 + 42]).toEqual([111, 84, 198]);
     // The counts and the win rate do not depend on the order of the files. The interval can move in the third decimal place, because
     // the bootstrap resamples the tasks in the order they were read, so the pinned line is for the files in name order, as the shell
     // expands evals/runs/heldout/heldout5-*.json.
     const reversed = packFigure([...files].reverse());
     expect(reversed.code, reversed.err).toBe(0);
-    expect(reversed.out).toMatch(/^25 tasks: 107 wins, 87 losses, 199 ties\. Win rate, ties left out: 0\.552\. Task-clustered bootstrap 95% interval: 0\.4\d\d to 0\.6\d\d\.\n$/);
+    expect(reversed.out).toMatch(/^25 tasks: 111 wins, 84 losses, 198 ties\. Win rate, ties left out: 0\.569\. Task-clustered bootstrap 95% interval: 0\.4\d\d to 0\.6\d\d\.\n$/);
+  });
+  it("prints the whole-pack figure for the pre-registered run of blind set 5, now in the archive", () => {
+    const dir = join("evals", "runs", "heldout", "archive");
+    const files = readdirSync(join(repo, dir)).filter((n) => /^heldout5-2026-12-10T1510Z-[a-z-]+\.json$/.test(n) && !n.includes("before-misfile-fix")).sort().map((n) => join(dir, n));
+    expect(files.length).toBe(5);
+    const r = packFigure(files);
+    expect(r.code, r.err).toBe(0);
+    expect(r.out).toBe("25 tasks: 107 wins, 87 losses, 199 ties. Win rate, ties left out: 0.552. Task-clustered bootstrap 95% interval: 0.467 to 0.644.\n");
+  });
+  it("refuses to count a task twice", () => {
+    const file = join("evals", "runs", "heldout", "archive", "heldout5-2026-12-10T1510Z-research-brief.json");
+    const r = packFigure([file, file]);
+    expect(r.code).toBe(1);
+    expect(r.out).toBe("");
+    expect(r.err).toMatch(/task ho5-rb-01 is in both .* and .*: each task may be counted once/);
+  });
+  it("fails with a clear message, and no figure, on a file that is not an outcome run file", () => {
+    const r = packFigure([join("evals", "claims.yml")]);
+    expect(r.code).toBe(1);
+    expect(r.out).toBe("");
+    expect(r.err.trim().length).toBeGreaterThan(0);
+    expect(r.err).not.toMatch(/\n\s+at /);
   });
   it("prints usage and exits 2 when no run file is given", () => {
     const r = packFigure([]);

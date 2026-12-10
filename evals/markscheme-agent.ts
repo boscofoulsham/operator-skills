@@ -85,7 +85,7 @@ function claimsFile(): Omit<ClaimsFile, "runs"> & { runs: number | undefined } {
 
 // The held-out sets the gate reads: tasks under evals/outcome/tasks-<set>, run files evals/runs/heldout/<set>-*.json.
 // Blind set 5 is the only one. The former set heldout4 (blind set 4) is now the development set, evals/outcome/tasks, because the
-// v3.1.0 skills were edited against it. The older sets (heldout, heldout2, heldout3) are retired with the older development tasks,
+// v3.1 skills were edited against it. The older sets (heldout, heldout2, heldout3) are retired with the older development tasks,
 // under evals/outcome/tasks-retired. Their run files are in the archive folders and are not gated.
 const HELDOUT_SETS = ["heldout5"] as const;
 

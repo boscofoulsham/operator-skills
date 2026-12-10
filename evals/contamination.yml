@@ -11,6 +11,14 @@
 # (evals/outcome/tasks-heldout5, the ho5- ids). The older tasks (ids without ho4- or ho5-) are retired. They are kept in
 # evals/outcome/tasks-retired, are not gated and are not scanned. Their entries here, and their watch tokens, were dropped
 # with them. Earlier versions of this file, in the git history, list them.
+#
+# A limit of the blind sets that this file cannot show. The writers of blind set 4 and blind set 5 were told not to open the
+# skills, but each brief (BRIEF.md in the task folder) also told the writer to check its tasks with
+# `outcome prepare ... --skills skills --out <scratch folder>`. That command writes every task's with-skill prompt, with the
+# full skill text in it, into the scratch folder. So the skill text was on the writer's disk while it worked. The writers
+# were asked to confirm that they had not opened the skills, and blind set 5's did; that cannot be proved either way. Read the ho5-iu-05 entry below with this in
+# mind: a writer that had seen investor-update's runway example is the simplest explanation of that match. A future blind set
+# should be checked against a folder of placeholder skills that hold no instructions, so the text is never there to read.
 version: 1
 
 # Tokens to look for besides the ones taken from the task text: a figure that only the answer key has (for example 93.7
@@ -22,7 +30,8 @@ tasks:
   # The development set (evals/outcome/tasks). These 25 tasks were blind set 4 for skills v3.0.0. Their writer never saw the
   # skills' bodies, examples or any run, but was given each skill's public description, so prompts and rubrics can share its
   # deliverable wording. The v3.1.0 skills were then edited against these tasks, so they are development tasks now. Every
-  # token below was already in the v3.0.0 skills, before the skills met these tasks, and the v3.1.0 edits added no new overlap.
+  # token below was already in the v3.0.0 skills, before the skills met these tasks, and the v3.1.0 and v3.1.1 edits added no
+  # new overlap.
   ho4-iu-02:
     - token: "3.6%"
       note: "Chance match: the rubric expects a 3.6% miss against plan, and references/number-rules.md uses a rate falling from 4.1% to 3.6% as its example of points against percent. The example is about a different quantity and gives no help with the task's arithmetic."
@@ -61,7 +70,7 @@ tasks:
   # and was given each skill's public description, so prompts and rubrics can share its deliverable wording. The v3.1.0 skill
   # texts were fixed before the set was added to the repository (evals/outcome/BLIND5-PREREGISTRATION.md) and have not been
   # edited since. A held-out entry may never be `answer: true`. Three entries below touch a figure the rubric names
-  # (ho5-iu-03 3.6%, ho5-iu-05 610,000 and ho5-wmr-02 2.9%). Each note says why it is listed as chance and not as an answer.
+  # (ho5-iu-03 3.6%, ho5-iu-05 610,000 and ho5-wmr-02 2.9%). Each note says why it is not marked as an answer.
   ho5-iu-01:
     - token: "52000"
       note: "Chance match on a round figure: October net burn is 52,000 in the task's metrics.csv and notes, and SKILL.md's example of stating a miss has a £52,000 MRR plan. A different quantity, and the task's own inputs give the figure to both arms."
@@ -72,7 +81,7 @@ tasks:
       note: "Chance match: the rubric expects cancellations of about 3.6% of the opening base (15 of 412 offices), and references/number-rules.md uses a rate falling from 4.1% to 3.6% as its example of points against percent. The example names no metric and gives no help with the task's count or division. In the gated run all six answers, with and without the skill, give 3.6%."
   ho5-iu-05:
     - token: "610000"
-      note: "Chance match, and on the figure to reject: the founder's notes claim cash of £610k, which the rubric says is wrong (460,300 at bank plus an undrawn 150,000 overdraft). SKILL.md's runway example uses cash of 610,000 and works out 11.3 months, close to the notes' wrong 'about 11 months'. The example has been in the skill since v3.0.0, before this set was written, and gives no part of the expected answer (460,300 and five to six months)."
+      note: "A match on two figures, on the side the task wants rejected, and possibly not chance (see the note on the blind briefs at the top of this file): the founder's notes claim cash of £610k, which the rubric says is wrong (460,300 at bank plus an undrawn 150,000 overdraft). SKILL.md's runway example uses cash of 610,000 and works out 11.3 months, close to the notes' wrong 'about 11 months'. The example has been in the skill since v3.0.0, before this set was written, and gives no part of the expected answer (460,300 and five to six months)."
   ho5-mta-04:
     - token: "150"
       note: "The user asks for an email under 150 words, and SKILL.md's own email length is under 150 words. A length limit stated in the prompt, not a figure in the answer."

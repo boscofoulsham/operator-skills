@@ -528,6 +528,27 @@ function skillcheck(dir: string, args: string[]): { code: number; out: string; e
 
 const runsOf = (dir: string, prefix: string) => readdirSync(join(dir, "evals", "runs")).filter((n) => n.startsWith(prefix) && n.endsWith(".json") && n !== "inputs.lock.json");
 
+/**
+ * The committed trigger run files record their own cases hash, so the lock does not vouch for them. Older run files did not,
+ * and the lock exists for those. To test that path on real data, turn the copy's trigger run files into the older form: move
+ * each file's own casesSha256 out of the file and into a lock entry.
+ */
+function lockVouchTriggers(dir: string): void {
+  const lockPath = join(dir, "evals", "runs", "inputs.lock.json");
+  const lock = JSON.parse(readFileSync(lockPath, "utf8")) as { version: 1; files: Record<string, { casesSha256?: string }> };
+  const names = runsOf(dir, "trigger-");
+  expect(names.length).toBeGreaterThan(0);
+  for (const name of names) {
+    const p = join(dir, "evals", "runs", name);
+    const f = JSON.parse(readFileSync(p, "utf8")) as { casesSha256?: string };
+    expect(f.casesSha256, `${name} records its own cases hash`).toMatch(/^[0-9a-f]{64}$/);
+    lock.files[name] = { casesSha256: f.casesSha256 as string };
+    delete f.casesSha256;
+    writeFileSync(p, JSON.stringify(f));
+  }
+  writeFileSync(lockPath, `${JSON.stringify(lock, null, 2)}\n`);
+}
+
 describe("a relabelled trigger case fails the gate", () => {
   it("editing an expected label in cases.yml fails every trigger case, and restoring it passes again", { timeout: 240000 }, () => {
     const dir = copyRepo();
@@ -547,6 +568,7 @@ describe("a relabelled trigger case fails the gate", () => {
 
   it("changing a prompt or a split fails too, and a run file with neither hash is unverified", { timeout: 240000 }, () => {
     const dir = copyRepo();
+    lockVouchTriggers(dir);
     const casesPath = join(dir, "evals", "trigger", "cases.yml");
     const original = readFileSync(casesPath, "utf8");
     writeFileSync(casesPath, original.replace(/(\n {4}prompt: \|-\n {6})/, "$1Please, "));
@@ -563,6 +585,7 @@ describe("a relabelled trigger case fails the gate", () => {
 
   it("the lock command vouches for the current cases, and a run file's own hash wins over the lock", { timeout: 240000 }, () => {
     const dir = copyRepo();
+    lockVouchTriggers(dir);
     const lockPath = join(dir, "evals", "runs", "inputs.lock.json");
     const committed = readFileSync(lockPath, "utf8");
     rmSync(lockPath);
@@ -924,8 +947,8 @@ describe("claims are held per set", () => {
   const all = (level: string, indent: string) => measured.map((s) => `${indent}${s}: ${level}\n`).join("");
   const caseOf = (id: string) => casesById([id])[0] as Case;
   // The committed claims (evals/claims.yml), set by set.
-  const devClaimOf = (skill: string) => (skill === "founder-outreach" ? "no-harm" : "uplift");
-  const blindClaimOf = (skill: string) => (skill === "weekly-metrics-review" ? "uplift" : skill === "meeting-to-actions" ? "reported" : "no-harm");
+  const devClaimOf = (skill: string) => (skill === "founder-outreach" || skill === "research-brief" ? "no-harm" : "uplift");
+  const blindClaimOf = (skill: string) => (skill === "weekly-metrics-review" ? "uplift" : skill === "meeting-to-actions" || skill === "research-brief" ? "reported" : "no-harm");
   // On blind set 5 only weekly-metrics-review showed uplift. The other four fail when held to it.
   const noUpliftOnBlind5 = measured.filter((s) => s !== "weekly-metrics-review");
 
@@ -943,13 +966,15 @@ describe("claims are held per set", () => {
     }
     // The reported case prints the numbers it makes no claim on.
     const mta = agent(dir, "outcome-heldout meeting-to-actions heldout5");
-    expect(mta).toContain("meeting-to-actions: with-skill won 15, lost 17, tied 49 of 81; win rate excluding ties 0.469");
-    expect(mta).toContain("quality checks with skill 79/90, without 80/90 (reported only)");
+    expect(mta).toContain("meeting-to-actions: with-skill won 22, lost 20, tied 39 of 81; win rate excluding ties 0.524");
+    expect(mta).toContain("quality checks with skill 78/90, without 80/90 (reported only)");
     expect(mta).toContain("verdict: pass (meeting-to-actions reported only: no claim is made on this set)");
-    // research-brief holds no-harm on blind set 5 although it lost more verdicts than it won: the printed numbers say so.
+    // research-brief lost more verdicts than it won in both runs of blind set 5, so it makes no claim there either (the rule in
+    // evals/outcome/BLIND5-RERUN-NOTE.md). Its numbers would pass no-harm, which is why that rule was needed.
     const rb = agent(dir, "outcome-heldout research-brief heldout5");
-    expect(rb).toContain("research-brief: with-skill won 20, lost 27, tied 34 of 81; win rate excluding ties 0.426");
-    expect(rb).toContain("quality checks with skill 88/90, without 77/90 (gate: with at least without)");
+    expect(rb).toContain("research-brief: with-skill won 22, lost 25, tied 34 of 81; win rate excluding ties 0.468");
+    expect(rb).toContain("quality checks with skill 83/90, without 77/90 (reported only)");
+    expect(rb).toContain("verdict: pass (research-brief reported only: no claim is made on this set)");
     // The former sets are gone: the agent refuses them rather than reading an archived run. That includes heldout4, whose tasks are
     // the development set now and whose runs are in evals/runs/heldout/archive.
     for (const set of ["heldout", "heldout2", "heldout3", "heldout4"]) expect(agent(dir, `outcome-heldout weekly-metrics-review ${set}`)).toMatch(/^AGENT ERROR: unknown held-out set/);
@@ -974,7 +999,7 @@ describe("claims are held per set", () => {
     // weekly-metrics-review is held to uplift there too. It is the one skill whose run meets it, so its case passes on its own numbers.
     const wmr = agent(a, "outcome-heldout weekly-metrics-review heldout5");
     expect(claimLine(wmr)).toBe("uplift");
-    expect(wmr).toMatch(/task-clustered bootstrap 95% lower bound 0\.659 \(gate: needs above 0\.5\)/);
+    expect(wmr).toMatch(/task-clustered bootstrap 95% lower bound 0\.600 \(gate: needs above 0\.5\)/);
     expect(wmr).toMatch(/verdict: pass \(weekly-metrics-review clustered bootstrap lower bound\)/);
     expect(claimLine(agent(a, "outcome-report weekly-metrics-review"))).toBe("reported");
     // The set is listed, the skill is not.
@@ -991,10 +1016,10 @@ describe("claims are held per set", () => {
     rmSync(join(d, "evals", "claims.yml"));
     expectUplift(d, "investor-update");
     expect(claimLine(agent(d, "outcome-report investor-update"))).toBe("uplift");
-    // founder-outreach does not meet uplift on the development set either (lower bound 0.423), so there too the default fails it.
+    // founder-outreach does not meet uplift on the development set either (lower bound 0.278), so there too the default fails it.
     const fo = agent(d, "outcome-report founder-outreach");
     expect(claimLine(fo)).toBe("uplift");
-    expect(fo).toMatch(/task-clustered bootstrap 95% lower bound 0\.423 \(gate: needs above 0\.5\)/);
+    expect(fo).toMatch(/task-clustered bootstrap 95% lower bound 0\.278 \(gate: needs above 0\.5\)/);
     expect(holds(caseOf("outcome-winrate-founder-outreach"), fo)).toBe(false);
   });
 
@@ -1015,7 +1040,7 @@ describe("claims are held per set", () => {
     expect(edited).not.toBe(text);
     writeFileSync(p, edited);
     const out = agent(dir, "outcome-heldout meeting-to-actions heldout5");
-    expect(out).toContain("quality checks with skill 79/90, without 80/90 (gate: with at least without)");
+    expect(out).toContain("quality checks with skill 78/90, without 80/90 (gate: with at least without)");
     expect(out).toMatch(/verdict: fail \(meeting-to-actions no-harm \(quality checks worse with the skill; judge ok\)\)/);
     expect(holds(caseOf("outcome-heldout5-meeting-to-actions"), out)).toBe(false);
   });
@@ -1083,6 +1108,7 @@ describe("run commands without a key", () => {
 describe("the lock is a reviewed record", () => {
   it("lock refuses to re-bless a relabelled case or a changed task, and --force prints what changes", { timeout: 240000 }, () => {
     const dir = copyRepo();
+    lockVouchTriggers(dir);
     const lockPath = join(dir, "evals", "runs", "inputs.lock.json");
     const committed = readFileSync(lockPath, "utf8");
     // Relabel a case: a trigger run file that is vouched for by the lock would be re-blessed by a plain re-cut.

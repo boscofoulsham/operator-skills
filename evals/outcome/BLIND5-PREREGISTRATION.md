@@ -36,3 +36,15 @@ One thing the orchestrating agent knew when the texts were fixed: the writer's s
 - **Whole-pack figure, reported whatever it shows:** the same statistic over all 25 tasks together, and the total wins and losses.
 - If a skill does not show uplift, the README says so and the claim CI holds it to is lowered to what the run supports.
 - No skill is edited in this release after the run. If a check in a task turns out to be wrong, the fix and the before and after results will both be published.
+
+## Notes added after the run (10 December 2026)
+
+Nothing above this heading has been changed since it was committed in 5df1af1. These notes record what happened next.
+
+- **Where the files are now.** The blind-set-4 run files named above moved to `evals/runs/heldout/archive/` (same names). The run made under this plan is in `evals/runs/heldout/archive/heldout5-2026-12-10T1510Z-<skill>.json`. It moved there when skills v3.1.1 replaced v3.1.0, because the gate reads only files that match the current skill text.
+- **The result.** Four of the five skills did not show uplift. Only weekly-metrics-review did. Whole pack: 107 wins, 87 losses, 199 ties, interval 0.467 to 0.644.
+- **One correction to the run**, as the plan allows for: two without-skill research-brief answers were saved under each other's task names by a generator subagent. They were swapped back and those two pairs re-judged. Before and after are both published (see `evals/runs/PROVENANCE.md`).
+- **The plan's "no skill is edited in this release after the run" was not kept.** Version 3.1.1 edits three descriptions and two lines after the run. `evals/outcome/BLIND5-RERUN-NOTE.md`, committed before the second run, says exactly what changed and how the two runs are read together.
+- **A weakness in how this set was written.** The brief saved as `evals/outcome/tasks-heldout5/BRIEF.md` told the writer to check its tasks with `outcome prepare ... --skills skills`. That command writes each task's with-skill prompt, which contains the full skill text, into the writer's scratch folder. So the statement above that the writer worked from the public descriptions alone is what the writer was told and what it reported. It is not something this repository can prove. Blind set 4's brief had the same line.
+- **Order of events.** GitHub's activity log for the branch records the push of this file at 2026-12-10T15:01:52Z and the push of the results at 15:15:07Z. It cannot show when the answers were generated.
+

@@ -1,11 +1,11 @@
-# What the README claims about each skill's judged quality, set by set. CI holds every skill to these claims.
+# What the README claims about each skill's judged quality, set by set. CI holds every skill to these claims, and a test
+# (tests/readme.test.ts) fails if the README's claim tables say anything different from this file.
 #
 # There are two kinds of task set, and a skill has a separate claim on each.
-#   claims:   the development set (evals/outcome/tasks). These are the 25 tasks the v3.1.0 skills were edited against.
+#   claims:   the development set (evals/outcome/tasks). These are the 25 tasks the v3.1 skills were edited against.
 #             A skill that passes here fits the tasks it was tuned on. That shows fit. It does not show general quality.
 #   heldout:  the held-out sets. heldout5 is blind set 5 (evals/outcome/tasks-heldout5), the fresh test. Its tasks were
-#             written and fingerprinted (evals/outcome/BLIND5-PREREGISTRATION.md) before any skill was run on it. It was
-#             run once, as pre-registered.
+#             written and fingerprinted (evals/outcome/BLIND5-PREREGISTRATION.md) before any skill was run on it.
 #
 # The levels:
 #   uplift:   the task-clustered bootstrap 95% lower bound of the with-skill win rate (ties excluded) is above 0.5.
@@ -17,15 +17,26 @@
 #   reported: no quality claim is made. The numbers are printed for the reader and none of them can fail CI. The run file
 #             must still exist, be complete, match the current skill and tasks, and have the required number of runs.
 #
-# What the runs show:
-#   On the development set four skills meet uplift. founder-outreach does not: the lower end of its interval is 0.42.
-#   It meets no-harm there.
-#   On blind set 5 the claim under test was uplift for every skill. Only weekly-metrics-review showed it.
-#   investor-update and founder-outreach meet no-harm on blind set 5.
-#   research-brief lost more judge verdicts than it won on blind set 5 (20 to 27). It holds no-harm only because that
-#   rule's floor is a 0.4 win rate and it passed more quality checks with the skill than without.
-#   meeting-to-actions gets no claim on blind set 5. It passed 79 of 90 quality checks with the skill against 80 of 90
-#   without, one short of no-harm, so it is reported only. It also lost more judge verdicts than it won (15 to 17).
+# Blind set 5 was run twice, and the claim is the lower of the two.
+#   Run 1 is the pre-registered run, on v3.1.0 (evals/runs/heldout/archive/heldout5-2026-12-10T1510Z-*.json). The claim under
+#   test was uplift for every skill. Only weekly-metrics-review showed it.
+#   Run 2 is a repeat on v3.1.1, which differs from v3.1.0 only in descriptions and two corrected lines. It is the file CI
+#   reads now (evals/runs/heldout/heldout5-2026-12-10T1630Z-*.json), because a run file must match the current skill text.
+#   The rule for combining them was committed before run 2 (evals/outcome/BLIND5-RERUN-NOTE.md): each skill gets the
+#   lower of the levels the two runs support, and a skill that lost more judge verdicts than it won in either run gets
+#   reported, so "no-harm" never sits beside more losses than wins.
+#
+# What the two runs show on blind set 5 (won / lost, run 1 then run 2):
+#   weekly-metrics-review  30 / 12, then 31 / 10. Uplift in both.
+#   investor-update        25 / 17, then 20 / 15. No-harm in both; uplift in neither.
+#   founder-outreach       17 / 14, then 16 / 14. No-harm in both; uplift in neither.
+#   meeting-to-actions     15 / 17, then 22 / 20. It lost more than it won in run 1, and passed fewer quality checks than
+#                          plain Claude in both runs (79 then 78 of 90, against 80). Reported only.
+#   research-brief         20 / 27, then 22 / 25. It lost more than it won in both runs. Reported only.
+#
+# On the development set (v3.1.1 run) investor-update, meeting-to-actions and weekly-metrics-review meet uplift.
+# research-brief does not: the lower end of its interval is 0.48 (it was 0.68 in the v3.1.0 run of almost the same text,
+# which shows how much one run moves). founder-outreach does not either: 0.28. Both meet no-harm there.
 #
 # A skill with no entry under claims is held to uplift. A skill with no entry for a held-out set is held to uplift on
 # that set. The development claim is never used for a held-out set.
@@ -37,7 +48,7 @@ claims:
   investor-update: uplift
   meeting-to-actions: uplift
   weekly-metrics-review: uplift
-  research-brief: uplift
+  research-brief: no-harm
   founder-outreach: no-harm
 # The claim on each held-out set.
 heldout:
@@ -45,5 +56,5 @@ heldout:
     weekly-metrics-review: uplift
     investor-update: no-harm
     founder-outreach: no-harm
-    research-brief: no-harm
     meeting-to-actions: reported
+    research-brief: reported

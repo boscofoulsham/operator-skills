@@ -3,10 +3,10 @@
 // Usage: node evals/runs/verify-provenance.ts
 // The table of files is the same one as in PROVENANCE.md. The bot commits are recorded by full SHA there, so the check
 // still works from those SHAs if the branch names are deleted but the commits are still in the clone.
-// Only the files the eval-live bot produced are listed. The gated outcome runs (evals/runs/outcome-2026-12-10T1510Z-*.json on the
-// development set and evals/runs/heldout/heldout5-2026-12-10T1510Z-*.json on blind set 5) were made by subagents, not by the bot, so
-// there is no bot file to compare them with. The same holds for the v3.0.0 runs they replaced, now in the archive folders
-// (evals/runs/archive/outcome-2026-12-10T1040Z-*.json and evals/runs/heldout/archive/heldout4-2026-12-10T1040Z-*.json).
+// Only the files the eval-live bot produced are listed. The gated runs were made by subagents, not by the bot, so there is no
+// bot file to compare them with: the outcome runs (evals/runs/outcome-2026-12-10T1630Z-*.json on the development set and
+// evals/runs/heldout/heldout5-2026-12-10T1630Z-*.json on blind set 5) and the trigger runs (evals/runs/trigger-2026-12-10-*.json).
+// The same holds for every earlier 10 December run in the archive folders (the 1040Z and 1510Z files).
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
@@ -37,8 +37,9 @@ const ENTRIES: Entry[] = [
   // Moved to archive/ (same file name) when the pooled development runs of 2026-12-10 (1040Z, themselves archived since) replaced it as the gated run.
   { file: "evals/runs/archive/outcome-2026-12-09.json", bot: BOT.d, botPath: "evals/runs/outcome-2026-12-09.json" },
   { file: "evals/runs/archive/outcome-2026-12-09T1410Z-weekly-metrics-review.json", bot: BOT.g, botPath: "evals/runs/outcome-2026-12-09T1410Z-meeting-to-actions_weekly-metrics-review.json", onlyTasks: WMR, onlySkill: "weekly-metrics-review" },
-  { file: "evals/runs/trigger-2026-12-09-claude-haiku-5-5.json", bot: BOT.h, botPath: "evals/runs/trigger-2026-12-09-claude-haiku-5-5.json" },
-  { file: "evals/runs/trigger-2026-12-09-claude-sonnet-5-5.json", bot: BOT.h, botPath: "evals/runs/trigger-2026-12-09-claude-sonnet-5-5.json" },
+  // Moved to archive/ (same file names) when v3.1.1 changed three descriptions and the routers were run again.
+  { file: "evals/runs/archive/trigger-2026-12-09-claude-haiku-5-5.json", bot: BOT.h, botPath: "evals/runs/trigger-2026-12-09-claude-haiku-5-5.json" },
+  { file: "evals/runs/archive/trigger-2026-12-09-claude-sonnet-5-5.json", bot: BOT.h, botPath: "evals/runs/trigger-2026-12-09-claude-sonnet-5-5.json" },
   { file: "evals/runs/archive/outcome-2026-12-09-round0.json", bot: BOT.a, botPath: "evals/runs/outcome-2026-12-09.json" },
   { file: "evals/runs/archive/outcome-2026-12-09T1340Z-weekly-metrics-review-round1.json", bot: BOT.e, botPath: "evals/runs/outcome-2026-12-09T1340Z-weekly-metrics-review.json" },
   { file: "evals/runs/archive/outcome-2026-12-09T1410Z-meeting-to-actions_weekly-metrics-review.json", bot: BOT.g, botPath: "evals/runs/outcome-2026-12-09T1410Z-meeting-to-actions_weekly-metrics-review.json" },
