@@ -31,7 +31,7 @@ A higher rank does not make a claim right. A filing can be out of date, and a co
 - Anything from memory that you did not re-verify.
 
 **Unverified**
-- You saw it but did not or could not open a source. It goes in the "unverified" list, not the table's high or medium rows, and never in the answer up top.
+- You saw it but did not or could not open a source. It goes in the last rows of the claims table, marked "unverified" (or in the source list under a tight limit), never in the high or medium rows and never in the answer up top.
 
 ## How verified: wording to use
 

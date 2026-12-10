@@ -4,7 +4,7 @@ description: Turns a CSV or markdown table of weekly metrics into a short narrat
 license: MIT
 metadata:
   author: Bosco Foulsham
-  version: "2.1.0"
+  version: "2.1.1"
 ---
 
 # Weekly metrics review

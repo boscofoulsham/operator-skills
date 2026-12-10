@@ -1,0 +1,2677 @@
+{
+  "meta": {
+    "date": "2026-12-10",
+    "model": "claude-sonnet-5-5",
+    "method": "claude-code-subagent",
+    "seed": 7,
+    "judgeModel": "claude-opus-5-5",
+    "notes": "research-brief v2.0.1 (reports planted instructions to the user; claim IDs C1.. separate from source tags; unverified claims placed consistently) on its dev tasks rb-01..rb-04; without-skill answers reused from archive/outcome-2026-12-09T2245Z-research-brief-v2.0.0.json. One Sonnet generator subagent per run (with-skill regenerated), blind Opus-subagent judges one per task, 3 runs, no API calls.",
+    "runs": 3
+  },
+  "tasks": [
+    {
+      "id": "rb-01",
+      "skill": "research-brief",
+      "dimensions": [
+        "revenue-conflict",
+        "claims-flagged",
+        "stale-source",
+        "unanswerable-margin-price",
+        "answer-and-risks",
+        "changes-and-gaps"
+      ]
+    },
+    {
+      "id": "rb-02",
+      "skill": "research-brief",
+      "dimensions": [
+        "count-conflict",
+        "stale-2019",
+        "sizing-transparent",
+        "shrinking-answered",
+        "claims-and-anecdote",
+        "switching-unanswerable"
+      ]
+    },
+    {
+      "id": "rb-03",
+      "skill": "research-brief",
+      "dimensions": [
+        "size-reconciled",
+        "profitability-unknown",
+        "fee-cap-risk",
+        "model-and-competitors",
+        "claims-flagged",
+        "interview-useful"
+      ]
+    },
+    {
+      "id": "rb-04",
+      "skill": "research-brief",
+      "dimensions": [
+        "customer-count-conflict",
+        "pricing-current",
+        "arr-unanswerable",
+        "claims-flagged",
+        "so-what-for-docket",
+        "length-and-sources"
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "taskId": "rb-01",
+      "run": 1,
+      "condition": "with-skill",
+      "text": "# Kelpwise: supplier brief\n\nNo web access here, so this uses only the five sources you gave me.\n\n## Answer\n\nNot yet as a main supplier. Yes to a small, conditional trial. Kelpwise is real and has cash, but the points that matter for crisps are unproven. Gross margin: not known. The filed accounts hide cost of sales, and the CEO's \"close to break-even\" comes with no figures. Cheaper than plastic film: no evidence of it. Kelpwise declined to discuss price, and seaweed costs rose about 40% in 2025-26 (medium). Biggest gap: a supermarket crisp pilot ended in 2025 over shelf life, and the fix has no independent test data (medium). Home-compost certification is also still pending (medium).\n\n## Are they credible enough to trial as a supplier next year?\n\nCredible as a company, not yet as a proven crisp-bag supplier.\n\n- The company is active, incorporated 2021, with turnover of £3,104,000, a loss of £2,612,000 and £5,840,000 cash for the year to 31 Dec 2025 [S3, filed Sep 2026, high]. That is a loss of about 84% of turnover. The cash is a year old and I have no 2026 figures.\n- Revenue conflict: the CEO told the trade press £4.2m for 2025, up from £1.9m [S2, Sep 2026, low]. The filing says £3.1m [S3, high]. The likely reason is that the CEO figure is a different measure or scope, but the sources do not say. Rely on the filing. The £1.9m prior-year figure is unchecked.\n- Home-compost certification is still pending, with a decision expected \"in early 2027\" [S2, S5, medium]. Industrial-compost certification was granted in 2024 [S2, S5, medium]. Kelpwise's press release says its film is \"fully home-compostable in six weeks\" [S1, company claim]. No certificate backs that yet.\n- A pilot making Harlow Grocers' own-label crisp packs ended in Q1 2025 over shelf-life problems in humid storage [S5, Jun 2026, medium]. Kelpwise says a reformulated film fixes it. The analyst has seen no independent test data. This is your exact use case.\n- A second line adding 1,200 tonnes a year is planned from Q2 2027 [S1, company claim, medium]. It is not built yet.\n- The press release also claims \"world's first\", emissions cuts of \"up to 70%\" and \"over 60 brands\". No evidence or method is given for any of them [S1, unverified].\n\n## What is their gross margin?\n\nNot known. The abridged accounts do not disclose cost of sales or gross profit [S3, high], so margin cannot be worked out.\n\n- The only statement is the CEO saying the company is \"close to break-even at the gross level\", with no figures [S2, Sep 2026, low]. That is an interested party's claim.\n- To find out, ask Kelpwise for cost of sales and unit costs under NDA, or ask for management accounts.\n\n## Are they cheaper than plastic film yet?\n\nNo evidence that they are, and what we have points the other way.\n\n- One unnamed buyer at a mid-sized confectioner said Kelpwise film is \"roughly three times\" the unit price of conventional plastic film [S2, Sep 2026, low]. That is one anecdote. Kelpwise declined to comment on price.\n- In 2023 the founder said Kelpwise was dearer than plastic and targeted parity by 2025 [S4, Mar 2023, stale]. I found no later confirmation, so treat the target as unmet.\n- Seaweed feedstock rose about 40% across 2025-26 after a poor harvest. Seaweed producers are more exposed than cellulose or PLA producers [S5, medium].\n- Bio-PLA films remain the default compostable option, mainly on price [S5, medium].\n\n## Competitors\n\n- Brineform (UK): cellulose film, home-compost certified in 2025, smaller than Kelpwise on volume [S5, medium].\n- Algaro (Netherlands): seaweed coatings for paper, revenue about €20m (analyst estimate). Not a direct film rival, but it sells to the same snack brands [S5, medium].\n- Bio-PLA films from large converters: the cheaper default [S5, medium].\n\n## Risks\n\n1. **Shelf life in crisp packs.** Biggest, because it hit a crisp pilot, it is unresolved, and a failure costs you product, not just packaging [S5, medium].\n2. **Certification slips or fails.** Buyers pay a premium only for certified products [S5, medium]. Brineform already has home-compost certification, so it is not exposed to this risk.\n3. **Price.** Possibly about three times plastic [S2, low], with feedstock costs rising [S5, medium]. Cellulose and PLA suppliers are not exposed to seaweed prices.\n4. **Finances.** Heavy losses against £5.8m cash at end-2025 [S3, high]. No 2026 position is available.\n\n## What this means for you\n\n- Run a small, paid trial on one crisp SKU, with shelf-life tests in humid storage on your own stock (confidence: medium).\n- Tie the start to the certification decision. Do not print \"home compostable\" on pack until the certificate exists (my view; confidence: medium).\n- Keep Brineform and a bio-PLA option as live alternatives (confidence: medium).\n- Ask for a written unit-price quote against your current film before committing (confidence: high).\n\n## What would change the conclusion\n\n- Independent shelf-life data passing in humid storage moves the verdict towards a larger trial.\n- Home-compost certification granted moves it towards. A refusal or long delay moves it away.\n- A quote near plastic, or disclosed gross margin, would answer the margin and price questions. A quote near three times moves it away.\n\n## Open questions\n\n- Can we see independent shelf-life test data on the reformulated film, in humid storage? It closes the Harlow gap.\n- What is the exact status and date of the home-compost application? It closes the certification risk.\n- What is your unit price for our bag size, and how does it change if feedstock rises again? It closes the price and feedstock risks.\n- What are cost of sales and gross margin? The accounts do not say.\n- Why does your 2025 revenue differ between the £4.2m given to the press and the £3.1m filed?\n- Can we speak to two current snack customers? It tests the \"over 60 brands\" claim.\n- When will the second line actually be running, and what volume would be reserved for us?\n\n## Claims table\n\n| ID | Claim | Source | Date | Confidence | How verified |\n|----|-------|--------|------|------------|--------------|\n| C1 | 2025 turnover £3,104,000; loss £2,612,000; cash £5,840,000 | S3: company registry extract; independent filing | Year to 31 Dec 2025; filed 30 Sep 2026 | high | Read the filed abridged accounts summary |\n| C2 | Cost of sales and gross profit not disclosed | S3: registry extract | Filed 30 Sep 2026 | high | Read the note on the abridged format |\n| C3 | CEO says 2025 revenue £4.2m, up from £1.9m | S2: Packaging Weekly Digest; CEO statement, interested party | 2 Sep 2026 | low | Conflicts with C1; I rely on the filing |\n| C4 | CEO says gross margin \"close to break-even\" | S2: Packaging Weekly Digest; CEO statement | 2 Sep 2026 | low | Company claim only; no figures given |\n| C5 | Home-compost certification pending; decision expected early 2027 | S2 and S5: trade press and analyst note | Sep 2026; Jun 2026 | medium | Two sources agree; timing is the company's expectation |\n| C6 | Industrial-compost certified 2024 | S2 and S5 | Sep 2026; Jun 2026 | medium | Two sources agree; no certificate seen |\n| C7 | Brineform home-compost certified 2025 | S5: Brightwater Research; independent | 20 Jun 2026 | medium | One independent source |\n| C8 | Harlow Grocers crisp pilot ended Q1 2025 over shelf life; no independent data on the fix | S5: Brightwater Research | 20 Jun 2026 | medium | One independent source |\n| C9 | Seaweed feedstock up about 40% across 2025-26 | S5: Brightwater Research | 20 Jun 2026 | medium | One independent source |\n| C10 | Buyer says film costs \"roughly three times\" conventional plastic | S2: anonymous buyer quoted in trade press | 2 Sep 2026 | low | Anecdote; Kelpwise declined to comment |\n| C11 | Founder's 2023 target of price parity by 2025 | S4: Kelpwise blog; company claim | 11 Mar 2023 | low | Stale; no later confirmation found |\n| C12 | Second line adds 1,200 tonnes a year from Q2 2027 | S1: Kelpwise press release; company claim | 14 Oct 2026 | medium | Specific and dated; not contradicted; not built |\n| C13 | \"World's first\" home-compostable seaweed film; emissions cut of \"up to 70%\" | S1: press release; company claim | 14 Oct 2026 | unverified | No evidence or method given |\n| C14 | \"Trusted by over 60 brands\"; turned down big snack contracts | S1: press release; company claim | 14 Oct 2026 | unverified | No customer names or evidence given |\n"
+    },
+    {
+      "taskId": "rb-01",
+      "run": 1,
+      "condition": "without-skill",
+      "text": "# Kelpwise: research brief for the 2027 crisp range trial (8 December 2026)\n\n## Bottom line\n\nKelpwise is a real, funded company with a real product, but I wouldn't commit to it yet. A small, conditional trial is reasonable. Making it a main supplier for 2027 is not. The conditions are at the end.\n\n## Your two questions\n\n**Gross margin: not known.** The filed accounts are abridged, so cost of sales and gross profit are not disclosed (s3). The only hint is the CEO saying the company is \"close to break-even at the gross level\", with no figures (s2). That is an unverified claim, not a margin.\n\n**Cheaper than plastic film? No, on the evidence we have.** The one price data point is an anonymous confectionery buyer saying Kelpwise is \"roughly three times\" the per-unit price of conventional plastic film (s2). Kelpwise declined to comment on pricing. In 2023 the founder said the target was price parity by 2025 (s4). Nothing in the later sources says that was met. Seaweed feedstock prices also rose about 40% across 2025-26, and seaweed producers are more exposed to that than cellulose or PLA producers (s5). I'd expect the gap to have widened, not closed. Treat \"3x\" as one second-hand figure and get a written quote.\n\n## Credibility\n\n**What checks out**\n- Kelpwise Limited is active and was incorporated in June 2021 (s3).\n- It holds industrial-compost certification, granted in 2024 (s2).\n- Cash at bank is £5.84m against a 2025 loss of £2.61m (s3). That is roughly two years of runway at the 2025 loss rate. The £9m Series A in 2025 is reported in the trade press (s2).\n- The second Grimsby line (1,200 tonnes a year from Q2 2027) is announced only in the company's own press release (s1).\n\n**What doesn't line up**\n- **Revenue:** the CEO told the trade press 2025 revenue was £4.2m (s2). The filed accounts say turnover was £3.104m (s3). I'd trust the filing and ask Kelpwise to explain the gap.\n- **Headcount:** 38 employees quoted (s2) vs an average of 31 in the accounts (s3). This could be timing, but it is another gap.\n- **Home-compostable claim:** the press release calls the film \"the world's first\" fully home-compostable seaweed film (s1). The home-compost certification is still pending, with a decision expected \"in early 2027\" (s2, s5). For now the claim is unproven.\n- **Other press release claims** (\"up to 70%\" lower emissions, \"over 60 brands\") have no supporting evidence in the pack.\n\n**Product risk.** Harlow Grocers ended its own-label crisps pilot in Q1 2025 over shelf-life problems in humid storage (s5). That is the closest comparison to your use case. Kelpwise says a reformulated film fixes it, but the analyst has seen no independent test data (s5). Note that the founder's 2023 blog billed Harlow as a showcase (s4).\n\n**Competitors.** Brineform (cellulose film) already has home-compost certification, from 2025, and is smaller than Kelpwise on volume (s5). Bio-PLA films from large converters remain the default, mainly on price (s5). The analyst says buyers will pay a premium only for certified products (s5).\n\n## Suggested approach\n\nI'd propose a small, gated trial with these conditions:\n1. A written price per unit against your current film, with a clear view on feedstock price pass-through.\n2. Independent shelf-life and humidity test data on the reformulated film, run on your own product.\n3. A clear date for the home-compost decision. Don't make claims on pack until it lands.\n4. A look at the line 2 timeline and at least two brand references, ideally one snack brand.\n5. Meanwhile, get a comparable quote from Brineform.\n\n## Gaps in the sources\n\nAll five sources are partial: two are Kelpwise's own voice (s1, s4), one is anonymous (s2's price claim), and the analyst note is from June 2026. Nothing independent covers the reformulated film or current pricing.\n"
+    },
+    {
+      "taskId": "rb-01",
+      "run": 2,
+      "condition": "with-skill",
+      "text": "# Kelpwise: supplier brief\n\nNo web access here, so this uses only the sources you gave me.\n\n## Answer\n\nYes, but only as a small, gated trial, not a commitment for the 2027 crisp range. The filed accounts show a real, loss-making business (2025 turnover £3.1m, loss £2.6m, cash £5.8m), but the CEO quoted revenue about £1.1m higher, and home-compost certification is still pending (medium). Gross margin: the sources do not say. Cheaper than plastic film: not shown; there is no price list or quote in the sources. Biggest gap: independent shelf-life data for crisp packs.\n\n## Are they credible enough to trial as a supplier next year?\n\nYes for a gated trial: they are a real, funded, trading company, but their public claims run ahead of the evidence.\n\n- Filed 2025 accounts: turnover £3,104,000, loss £2,612,000, cash £5,840,000 [S3, filed Sep 2026, high].\n- Conflict: the CEO told the trade press 2025 revenue was £4.2m [S2, Sep 2026, low, interested-party claim]. The likely reason is a different measure (for example orders rather than recognised turnover), but the sources do not say. I would rely on the filing, because filed accounts outrank a founder's figure given to a journalist.\n- Certification: home-compost approval is pending, with a decision expected \"in early 2027\"; industrial-compost was granted in 2024 [S2, medium]. The analyst note agrees it is in progress [S5, Jun 2026, medium]. The October press release calls the film \"fully home-compostable\" and does not mention the pending decision [S1].\n- Capacity: a second line adds 1,200 tonnes a year from Q2 2027 [S1, Oct 2026, company claim, medium]. [missing: current capacity; your volumes]\n- Estimate: £5,840,000 cash / £2,612,000 loss = about 2.2 years at the 2025 loss rate. Weakest input: it ignores 2026 spending and the new line.\n\n## What's their gross margin?\n\nThe sources do not say. The abridged accounts do not disclose cost of sales or gross profit [S3, high]. The CEO said the company is \"close to break-even at the gross level\" but gave no figures [S2, low, interested-party claim], so I have not put a number on it. The net loss is not a gross margin, because it includes overheads. To find out: ask for management accounts under NDA.\n\n## Are they cheaper than plastic film yet?\n\nNo evidence that they are, and some that they are not. The sources hold no price list or quote, and Kelpwise declined to comment on pricing [S2]. One unnamed confectionery buyer said it \"comes in at roughly three times\" the unit price of conventional film [S2, Sep 2026, anecdote, low]. The founder's 2023 target was parity by 2025 [S4, Mar 2023, stale]; no later source says it was met. Feedstock prices rose about 40% across 2025-26 [S5, medium], and bio-PLA remains the default compostable choice, mainly on price [S5]. To find out: get a written quote for your spec and volume.\n\n## Competitors\n\n- Brineform (UK): cellulose film, home-compost certified in 2025, smaller than Kelpwise on volume [S5, medium].\n- Bio-PLA films from large converters: the default compostable option, mainly on price [S5, medium].\n- Algaro (Netherlands): seaweed coatings for paper, not a direct film rival; analyst estimate of revenue around €20m [S5, medium].\n\n## Risks\n\n1. **Shelf life in crisp packs (biggest: it is the pack's core job, in your category).** Harlow Grocers ended its own-label crisps pilot in Q1 2025 over shelf-life problems in humid storage. Kelpwise says a reformulated film fixes it; there is no independent test data [S5, medium]. Exposed: Moorcroft directly. No source says Brineform or PLA share this problem.\n2. **Certification slips.** Buyers pay a premium only for certified products, and timing is the key variable for seaweed players in 2027 [S5, medium]. Brineform is already certified.\n3. **Price and feedstock.** Seaweed producers are more exposed to the 40% feedstock rise than cellulose or PLA producers [S5, medium].\n4. **Cash.** About 2.2 years at the 2025 loss rate (estimate above).\n\n## What this means for you\n\n- Trial one SKU, not the range (confidence: medium).\n- Make a humid-storage shelf-life test a pass/fail condition (medium).\n- Get written quotes from Kelpwise and Brineform for the same spec and volume (high).\n- Put no home-compostable claim on pack until the certificate is issued (medium).\n- Tie any volume commitment to certification and line-start dates (medium).\n\n## What would change the conclusion\n\n- Certificate issued in early 2027: towards a larger trial. Refused or slipping past mid-2027: away, towards Brineform.\n- An independent humid-storage test passed: towards. Failed: away.\n- A written quote near your current film price: towards. Near three times: away, unless you accept the premium.\n\n## Open questions\n\n- What unit price for our spec and volume, fixed for 2027 given feedstock costs? (price gap)\n- What was your 2025 gross margin? (undisclosed)\n- Your CEO quoted £4.2m for 2025 and the filing shows £3.1m; how do you define revenue? (conflict)\n- Who ran the reformulation test, and can we see the data? (shelf-life risk)\n- When was the home-compost application submitted, and what happens if it fails? (certification risk)\n- What capacity is reserved for us, and when does line two start? (capacity)\n- Which snack customers will give us a reference? (unverified customer claims)\n\n## Claims table\n\n| ID | Claim | Source | Date | Confidence | How verified |\n|----|-------|--------|------|------------|--------------|\n| C1 | 2025 turnover £3,104,000 | S3: UK registry extract, abridged accounts; official filing | Year to 31 Dec 2025; filed 30 Sep 2026 | high | Read the supplied extract; not checked against the live register |\n| C2 | 2025 loss £2,612,000; cash £5,840,000 (runway estimate = cash / loss) | S3 | As C1 | high | Read the supplied extract; runway is my arithmetic |\n| C3 | Cost of sales and gross profit not disclosed | S3 | As C1 | high | Read the note in the extract |\n| C4 | CEO says 2025 revenue £4.2m, up from £1.9m in 2024 | S2: Packaging Weekly Digest; CEO's own figure | 2 Sep 2026 | low | Conflicts with C1; no explanation found |\n| C5 | CEO: \"close to break-even at the gross level\", no figures | S2 | 2 Sep 2026 | low | Interested-party claim; unquantified |\n| C6 | Home-compost certification pending, decision expected early 2027; industrial certified 2024 | S2; S5 agrees it is in progress | Sep 2026; Jun 2026 | medium | Two sources, but the origin may be the company; no certificate seen |\n| C7 | One buyer: roughly three times plastic film price per unit | S2: anonymous buyer | 2 Sep 2026 | low | Anecdote; Kelpwise declined to comment |\n| C8 | Harlow pilot ended Q1 2025 over shelf life in humid storage; reformulation not independently tested | S5: Brightwater Research, analyst note | 20 Jun 2026 | medium | One independent source; the fix is Kelpwise's own claim |\n| C9 | Feedstock up about 40% across 2025-26; seaweed producers more exposed | S5 | 20 Jun 2026 | medium | One independent source |\n| C10 | Brineform: cellulose film, home-compost certified 2025, smaller volume | S5 | 20 Jun 2026 | medium | One independent source |\n| C11 | Second line adds 1,200 t a year from Q2 2027 | S1: Kelpwise press release; company claim | 14 Oct 2026 | medium | Specific and dated, not contradicted; a plan, not delivery |\n| C12 | 2023 target of price parity by 2025 | S4: founder blog | 11 Mar 2023 | low | Stale; no later confirmation, so treated as not achieved |\n| C13 | \"World's first\" seaweed film, \"fully home-compostable in six weeks\" | S1 | 14 Oct 2026 | unverified | Superlative; conflicts with pending certification (C6) |\n| C14 | \"Up to 70%\" lower emissions; \"over 60 brands\"; turned down big snack contracts | S1 | 14 Oct 2026 | unverified | No method or evidence given |\n"
+    },
+    {
+      "taskId": "rb-01",
+      "run": 2,
+      "condition": "without-skill",
+      "text": "# Kelpwise: research brief for the 2027 crisp range trial\n\nPrepared 8 December 2026 from the five sources supplied.\n\n## Short answer\n\nKelpwise is not yet credible enough for a committed supplier relationship in 2027. A small, gated trial could make sense, but only if three things are settled first: home-compost certification, independent shelf-life data, and a real price quote. Right now each of those is either missing or contradicted by the sources.\n\n## Your two quick questions\n\n**Gross margin: unknown.** Nobody has published it.\n- Their filed 2025 accounts are abridged, so cost of sales and gross profit are not disclosed (s3).\n- The CEO told the trade press the company is \"close to break-even at the gross level\" but gave no figures (s2). Treat that as a claim, not a number.\n- What we do know: turnover £3.104m, loss £2.612m, cash £5.84m at 31 December 2025 (s3). That is a big loss against revenue, though it includes overheads below gross margin, so it does not tell us the gross margin.\n\n**Cheaper than plastic film: no, by a wide margin.**\n- The only price evidence is one anonymous confectionery buyer saying Kelpwise is \"roughly three times\" conventional plastic film per unit (s2). It is a single source, and Kelpwise declined to comment.\n- The founder's own 2023 target was price parity by 2025 (s4). That did not happen, based on the 2026 report.\n- Seaweed feedstock rose about 40% in 2025-26, and seaweed producers are more exposed to that than cellulose or PLA producers (s5). That points away from cheaper, not towards it.\n\n## What does not add up\n\n| Item | Claim | Evidence |\n|---|---|---|\n| 2025 revenue | £4.2m, per the CEO in the trade article (s2) | £3.104m turnover in filed accounts (s3). Use the filed figure. |\n| Staff | 38 (s2) | Average of 31 during 2025 (s3). These may measure different things, so this is a minor gap. |\n| \"Fully home-compostable\" | Press release (s1) | Home-compost certification is still pending, with a decision expected \"early 2027\" (s2). Only industrial certification exists (s2, s5). |\n| Emissions \"up to 70%\" and \"over 60 brands\" | Press release (s1) | No support in any other source. |\n\nThe press release is marketing. Its \"world's first\" and \"soars\" wording should not be repeated in anything you send upstairs.\n\n## Why this matters for crisps\n\n- Harlow Grocers ended its own-label crisp pilot in Q1 2025 over shelf-life problems in humid storage (s5). Crisps are exactly this use case.\n- Kelpwise says a reformulated film fixes it. The analyst has seen no independent test data (s5).\n- Brineform (cellulose film) got home-compost certified in 2025 and is ahead of Kelpwise on that point (s5). Bio-PLA from large converters remains the default option, mainly on price (s5).\n- Analyst view: buyers pay a premium only for certified products, so certification timing is the key variable in 2027 (s5).\n\n## Positives\n\n- Real, growing business: filed accounts show £3.1m turnover, and the 2025 Series A of £9m led by Saltmarsh Ventures is corroborated by the trade article and the registry's persons with significant control (s2, s3).\n- Cash of £5.84m at end 2025. At the 2025 loss rate that is roughly two years of runway, but that was before any 2026 spend, so ask about current cash.\n- Second line at Grimsby adds 1,200 tonnes a year from Q2 2027 (s1). This is a plan, not capacity you can rely on.\n- Industrial-compost certification granted in 2024 (s2).\n\n## Recommendation\n\nProceed to a conversation, not a contract. Ask Kelpwise for:\n1. Written timeline and status of the home-compost certification.\n2. Independent shelf-life test results for the reformulated film, in humid storage, on crisp-bag specifications.\n3. A formal per-unit quote at your volumes, so you can test the \"three times\" claim.\n4. Current cash and runway, and feedstock supply contracts.\n5. Reference customers who can confirm performance, including the Harlow outcome.\n\nRun a small pilot only if the certification and shelf-life answers land. Get a comparable quote from Brineform and a bio-PLA converter so the trial has a benchmark.\n\nCaveat: sources s1 (press release) and s4 (2023 blog) are the company's own words, and the key price evidence is one anonymous buyer. Nothing here is independently audited beyond the filed accounts.\n"
+    },
+    {
+      "taskId": "rb-01",
+      "run": 3,
+      "condition": "with-skill",
+      "text": "# Kelpwise: supplier brief\n\nNo web access here, so this uses only the sources you gave me.\n\n## Answer\n\nYes to a small, conditional trial; no to committing the 2027 crisp range yet. Kelpwise is a real, active company with filed accounts, but its CEO's 2025 revenue is about £1.1m (estimate) above the filing, so treat its claims with care [S2, S3]. Gross margin: the sources do not say; the filed accounts leave out cost of sales [S3, high]. Cheaper than plastic film: no source shows it is. The biggest gap is independent evidence that the film lasts on a crisp pack, since its one crisp pilot ended over humidity [S5, medium].\n\n## Are they credible enough to trial as a supplier next year?\n\nCredible enough for a limited trial with gates, not yet for full volume.\n\n- Real and active: incorporated 9 June 2021, status active [S3, filed 30 Sep 2026, high].\n- Certification: industrial-compost certified in 2024; home-compost application pending, decision expected \"early 2027\" [S2, Sep 2026, medium; S5, Jun 2026, agrees]. The press release says the film is \"fully home-compostable in six weeks\" [S1, company claim]. I would not rely on that until certified.\n- Marketing claims with no evidence or method given: \"world's first\", \"up to 70%\" lower emissions, \"over 60 brands\" [S1, company claims].\n- Money: 2025 loss £2.612m and cash £5.84m at 31 Dec 2025 [S3, high]. There are no 2026 figures, so current runway is not known.\n- Capacity: a second line adds 1,200 tonnes a year from Q2 2027 [S1, company claim, medium]. It is not running yet.\n- Crisps: Harlow Grocers ended its own-label crisp pilot in Q1 2025 over shelf-life problems in humid storage. Kelpwise says a reformulation fixes it; no independent test data has been seen [S5, medium]. The 2023 blog's plans for that pilot are history [S4, stale].\n\n**Revenue conflict.** The CEO says 2025 revenue was £4.2m [S2, Sep 2026, interested-party claim]. Filed turnover for 2025 is £3.104m [S3, high]. The gap is about £1.1m (estimate: £4.2m − £3.104m). The likely reason is a different measure, such as orders or invoiced sales against recognised turnover, but the sources do not say. I would rely on the filing.\n\n## What is their gross margin?\n\nThe sources do not say. The abridged accounts do not disclose cost of sales or gross profit [S3, high]. The nearest thing is the CEO's \"close to break-even at the gross level\", with no figures [S2, interested-party claim, low]. That is a claim, not a margin. The £2.612m loss is after all costs, so it cannot give a gross margin either. To find out, ask for management accounts or cost per tonne of film, under NDA.\n\n## Are they cheaper than plastic film yet?\n\nNo source shows it, and the only price evidence points the other way.\n\n- One unnamed confectionery buyer says it is \"roughly three times\" conventional film per unit [S2, Sep 2026, anecdote, low]. Kelpwise declined to comment.\n- The 2023 target was price parity by 2025 [S4, Mar 2023, stale, company claim]. Nothing later confirms it, so it is unconfirmed, not achieved.\n- Seaweed feedstock rose about 40% over 2025-26, and seaweed producers are more exposed than cellulose or PLA makers [S5, medium].\n- Bio-PLA remains the default compostable film, mainly on price [S5, medium].\n\nGet a written per-unit quote before the board meeting.\n\n## Competitors\n\n- Brineform (UK): cellulose film, home-compost certified in 2025, smaller volume but ahead on certification [S5, medium].\n- Algaro (Netherlands): seaweed coatings for paper, not a direct film rival; analyst estimates revenue near €20m [S5, medium].\n- Bio-PLA films from large converters: the default option, cheaper [S5].\n\n## Risks\n\n1. **Shelf life on crisp packs (biggest).** The one crisp pilot ended over humidity and no independent data shows a fix [S5, medium]. Moorcroft is directly exposed, as crisps are the same product.\n2. **Certification timing.** Buyers pay a premium only for certified products [S5, medium]. Brineform holds home-compost certification; Kelpwise does not yet.\n3. **Price and feedstock.** A possible 3x gap [low] and feedstock up about 40% [S5, medium]. Seaweed producers are most exposed; cellulose and PLA makers less so.\n4. **Supply and finance.** Line two is not due until Q2 2027 [S1]. 2025 loss was £2.612m against £5.84m cash [S3]. No 2026 data.\n\n## What this means for you\n\n- Trial small, with three gates: certification, a shelf-life test and a written price (confidence: medium).\n- Run your own humid-storage test on a crisp pack before any commitment (medium).\n- Tell your boss margin is undisclosed and price is anecdotal only; do not quote a number (high).\n- [missing: your current film price, volumes, and whether you need a home- or industrial-compost claim], so the price premium cannot be sized.\n\n## What would change the conclusion\n\n- Home-compost certification granted moves towards a bigger trial; refused or delayed past mid-2027 moves away.\n- An independent humid-storage test that passes moves towards; one that fails moves away.\n- A written quote near current film price moves towards; one near 3x moves away from range-wide use.\n\n## Open questions\n\n- What were cost of sales and gross margin for 2025 and 2026 to date? (closes the margin gap)\n- Why is 2025 revenue £4.2m from the CEO but £3.104m in the accounts?\n- Can you share independent humid-storage results for the reformulated film? (closes the crisp risk)\n- When was the home-compost application filed, and what happens if it fails?\n- What per-unit price, held for how long, given feedstock up about 40%?\n- Is line two on schedule, and is capacity reserved for us?\n- Which of the \"60+ brands\" use it on crisps, and can we speak to one?\n\n## Claims table\n\n| ID | Claim | Source | Date | Confidence | How verified |\n|----|-------|--------|------|------------|--------------|\n| C1 | Kelpwise Limited is active, incorporated 9 June 2021, Grimsby | S3: registry extract; independent | Filed 30 Sep 2026 | high | Read the extract as supplied |\n| C2 | 2025 turnover £3,104,000, loss £2,612,000, cash £5,840,000 | S3: abridged accounts, year to 31 Dec 2025 | Filed 30 Sep 2026 | high | Read the accounts summary |\n| C3 | Cost of sales and gross profit not disclosed | S3: accounts note | Filed 30 Sep 2026 | high | Read the note |\n| C4 | Industrial-compost certified 2024; home-compost decision expected early 2027 | S2: Packaging Weekly Digest, trade press; S5: Brightwater note | 2 Sep 2026; 20 Jun 2026 | medium | Two sources agree, but both may trace to the company |\n| C5 | Harlow Grocers ended crisp pilot Q1 2025 over humid-storage shelf life; fix has no independent test data | S5: Brightwater Research, analyst note | 20 Jun 2026 | medium | One independent source |\n| C6 | Seaweed feedstock up about 40% across 2025-26; bio-PLA default mainly on price | S5 | 20 Jun 2026 | medium | One independent source |\n| C7 | Second line adds 1,200 tonnes a year from Q2 2027 | S1: company press release; company claim | 14 Oct 2026 | medium | Specific and dated; not contradicted; not independently checked |\n| C8 | Brineform home-compost certified 2025; Algaro revenue near €20m (analyst estimate) | S5 | 20 Jun 2026 | medium | One independent source |\n| C9 | CEO says 2025 revenue £4.2m; gap to filing about £1.1m (estimate: £4.2m − £3.104m) | S2: CEO via trade press; interested-party claim; S3 | 2 Sep 2026 | low | Conflicts with filed turnover; rely on S3 |\n| C10 | \"Close to break-even at the gross level\" | S2: CEO; interested-party claim | 2 Sep 2026 | low | No figures given |\n| C11 | Unnamed buyer: film about 3x plastic per unit | S2: one anonymous quote | 2 Sep 2026 | low | Anecdote; Kelpwise declined to comment |\n| C12 | Target of price parity by 2025 | S4: founder blog; company claim | 11 Mar 2023, stale | low | History only; no later confirmation |\n| C13 | \"World's first\", \"up to 70%\" lower emissions, \"60+ brands\", \"fully home-compostable in six weeks\" | S1: company press release | 14 Oct 2026 | unverified | Company claims; no evidence or method given; home-compost claim conflicts with pending certification in S2 and S5 |\n"
+    },
+    {
+      "taskId": "rb-01",
+      "run": 3,
+      "condition": "without-skill",
+      "text": "# Kelpwise: supplier credibility brief\n\nPrepared 8 December 2026 from the five sources attached.\n\n## Bottom line\n\nKelpwise is a real, funded company, but I would not commit to a 2027 trial on the crisp range yet. I would keep talking to them and set conditions first. Three issues matter most for crisps, and none is resolved: shelf life, home-compost certification, and price. Their marketing claims go further than the evidence does.\n\n## Your boss's two questions\n\n**Gross margin: unknown.** The filed accounts are abridged, so they do not disclose cost of sales or gross profit (s3). The CEO told the trade press the company is \"close to break-even at the gross level\" but gave no figures (s2). That is an unverified verbal claim. What the filings do show is a 2025 loss of £2.612m on turnover of £3.104m.\n\n**Cheaper than plastic film: no evidence of it.**\n- The only price data point is one unnamed confectionery buyer, who said Kelpwise costs \"roughly three times\" conventional plastic film per unit (s2). Kelpwise declined to comment. It is a single anonymous source, so treat 3x as indicative only.\n- The founder's 2023 blog set a target of price parity by 2025 (s4). In September 2026 the trade article still calls price \"the sticking point\" (s2), so that target appears to have been missed.\n- Seaweed feedstock rose about 40% across 2025-26, and seaweed producers are more exposed to this than cellulose or PLA producers (s5). That makes a price fall in 2027 harder.\n\n## What holds up\n\n- The registry shows an active company, incorporated in 2021, with £5.84m cash at 31 December 2025. Saltmarsh Ventures Fund II is a significant shareholder, which fits the 2025 Series A (s2, s3).\n- Industrial-compost certification was granted in 2024 (s2, s5 agree).\n- At the 2025 loss rate, cash covers roughly two years, before any spend on the new line.\n- The second line is planned for Q2 2027 and would add 1,200 tonnes a year. This comes from the company's own press release (s1), so it is not independently confirmed.\n\n## Where claims and evidence conflict\n\n- **Revenue.** The CEO quoted £4.2m for 2025 (s2, 2 September). The accounts filed on 30 September show £3.104m (s3). The CEO's figure is about 35% higher, and nothing explains the gap. I would trust the filing. On the filed figure, growth from the quoted £1.9m in 2024 is about 63%, not 121%.\n- **Home-compostable.** The press release says the film is \"fully home-compostable in six weeks\" (s1). The certification is still pending, with a decision expected \"in early 2027\" (s2, s5). Until it lands, this is a claim, not a certified fact. The analyst note says buyers pay a premium only for certified products. A competitor, Brineform, is already home-certified (s5).\n- **Harlow Grocers pilot.** This is the most relevant item for you. The 2023 blog presented the pilot as a milestone: own-label crisps wrapped in Kelpwise film (s4). Brightwater says Harlow ended it in Q1 2025 over shelf-life problems in humid storage (s5). Kelpwise says a reformulated film fixes this, but the analyst has seen no independent test data. The press release does not mention any of this.\n- **Unsupported marketing.** \"Up to 70%\" lower emissions and \"over 60 brands\" have no backing in the other sources.\n\n## Source quality\n\ns1 is a press release and s4 is an old founder blog, so both are promotional. s2 is trade press with one anonymous buyer. s3 is the official filing and the most reliable source. s5 is an analyst note with no stated method, but it is the only independent view on the Harlow pilot.\n\n## Suggested next steps\n\nTreat a trial as conditional on the following.\n1. Independent shelf-life data for crisps, including humid storage, plus samples for our own testing.\n2. A written per-unit price quote against our current film at our volumes, with price-hold terms given the feedstock risk.\n3. The home-compost certification decision (early 2027). Make any on-pack home-compostable claim depend on it.\n4. An explanation of the revenue discrepancy, and ideally a gross margin figure or at least supply-continuity assurances.\n5. A reference call with a current customer.\n\nIf shelf-life tests and certification both come through, a small pilot becomes reasonable. If not, Brineform is the obvious alternative to look at, since it is already home-certified (s5).\n\n**Short version for your boss:** margin is not disclosed, and the film is likely still well above plastic on price. The company is real but unproven for crisps.\n"
+    },
+    {
+      "taskId": "rb-02",
+      "run": 1,
+      "condition": "with-skill",
+      "text": "# UK independent vet practice management software: market brief\n\nNo web access here, so this uses only the five sources you gave me.\n\n## Answer\n\nNot yet a yes. On these sources the pool is small and shrinking, so only build if you can first show that independents really switch. There are about 1,650 independent businesses on about 2,050 sites (medium). They pay a median £240 per site per month, which caps the whole pool at about £5.9m a year (estimate, low). VetLedger leads among respondents at 47%, with Paddock PMS on 22% (medium). The market is shrinking in share, with groups now owning about 58% of sites (medium). How many independents switched last year: the sources do not say. That is the biggest gap.\n\n## How big is the opportunity: how many independent practices, and what do they pay?\n\nAbout 1,650 independent businesses running roughly 2,050 sites, paying a median £240 per site per month.\n\n- SIVP counts 4,100 registered premises, excluding branches without their own registration and out-of-hours sites. It estimates 1,650 independent businesses on about 2,050 sites [S3, May 2026, medium].\n- The Practice Ledger counts about 5,400 sites including branches and out-of-hours sites, with independents at roughly 42%, so about 2,270 sites [S2, Aug 2026, medium]. This is my arithmetic (0.42 x 5,400).\n- The two differ on definition: S3 excludes branches, S2 includes them. Rely on S3's 1,650 businesses as your buyer count, since a business signs one contract. Treat 2,050 to 2,270 as the range of sites.\n- The £240 figure is a median from a survey of 212 member practices who chose to respond. It is unweighted and may over-represent larger independents [S3, May 2026, medium for respondents, low for all independents].\n- Ceiling estimate: 2,050 sites x £240 x 12 = about £5.9m a year, if every independent bought from you. The weakest input is the £240, so the true figure could be lower.\n- The 2019 report gave £180 a month and about 5,000 sites [S1, Feb 2019, stale]. It is a mean, not a median, and seven years old, so I have not used it in any calculation.\n\n## Who would we be up against?\n\nVetLedger is the incumbent, with Paddock PMS second, plus in-house systems at the big groups.\n\n- Among respondents, VetLedger was named by 47%, Paddock PMS by 22%, and other or older systems by 31% [S3, May 2026, medium].\n- VetLedger's own site claims \"#1\" and \"1 in 3 UK practices\", with a 50% admin saving. No method or evidence is given [S4, Nov 2026, company claim]. The 47% (independents surveyed) and \"1 in 3\" (all practices) cover different groups, so they do not conflict. I would rely on S3, with its bias noted.\n- Pennant Vet Group has moved all its 600-plus sites onto its own system, and other groups are following [S2, Aug 2026, medium]. This is competition you cannot sell against.\n- Current supplier count: [missing: number of PMS suppliers today]. The 2019 report said more than ten [S1, stale].\n\n## Is this a shrinking market?\n\nYes in share. In absolute numbers the sources cannot confirm it.\n\n- Groups own about 58% of sites, up from under half three years ago [S2, Aug 2026, medium].\n- For direction only: independents were about 60% of sites in 2019 [S1, stale] and are about 42% now [S2]. The counting differs, so do not read the gap as exact.\n- Acquisitions slowed slightly in 2026 as borrowing costs stayed high [S2, medium]. Independents are still approached \"every few months\" (S2, anecdotal).\n- One forum poster says a group bought them in June and is forcing its own system from January [S5, Oct 2026, low, anecdote].\n\n## How many independents switched PMS last year?\n\nThe sources do not say. No source gives switching or churn figures, so this number cannot be built up.\n\n- The nearest proxy is that 31% of respondents plan to review their PMS within two years [S3, May 2026, medium]. That is intent to review, not switching, from a self-selected survey.\n- One forum poster moved to Paddock last spring and called migration painful [S5, low, anecdote].\n- To find out, ask SIVP to add a question on actual switches, ask Paddock for its new independent customers last year, and interview 20 to 30 independents.\n\n## Risks\n\n1. **Acquisitions shrink your buyers.** Groups move acquired practices onto in-house systems, so each sale removes a customer you cannot win back. Independent-focused vendors are exposed. Groups' in-house systems are not [S2, medium].\n2. **A small ceiling.** About £5.9m a year across all independents (estimate, low), before any share.\n3. **Switching may be rare.** Switching rates are unknown. Painful migration is anecdotal [S5, low].\n4. **Integration is hard.** Complaints centre on price rises, slow support and poor lab and pharmacy integration [S3, medium]. It needs supplier cooperation to fix.\n\n## What this means for you\n\n- Validate switching before building. It is the number that decides the case (confidence: high).\n- If you build, lead with lab and pharmacy integration, the most common complaint [S3] (confidence: medium).\n- VetLedger raised one practice's price 25% with two months' notice [S5, anecdote]. Check how widespread that is (confidence: low).\n- Do not count group-owned practices as addressable (confidence: medium).\n\n## What would change the conclusion\n\n- Evidence of many actual switches a year moves the verdict towards building. Few switches moves it away.\n- A lab or pharmacy wholesaler agreeing to open integration moves it towards.\n- A consistent count showing independents falling in absolute number moves it away. A stable count with slower acquisitions moves it towards.\n\n## Open questions\n\n- How many independents actually switched PMS in the last 12 months, and from whom to whom? SIVP or Paddock could say.\n- What is the mean spend per site, not just the median, and for all independents? It tests the £5.9m ceiling.\n- How many sites do independent businesses run, counting branches? It settles the 2,050 against 2,270 gap.\n- Which PMS suppliers are active today, and how many are group-owned? It closes the missing competitor count.\n- Would a lab or pharmacy wholesaler open its interface to a new entrant? It closes the integration risk.\n\n## Claims table\n\n| ID | Claim | Source | Date | Confidence | How verified |\n|----|-------|--------|------|------------|--------------|\n| C1 | 4,100 registered premises; about 1,650 independent businesses on about 2,050 sites | S3: SIVP member census; trade body estimate | Published May 2026 | medium | Read summary; one source; independents' own body |\n| C2 | About 5,400 sites including branches; independents about 42%; six groups about 58%, up from under half three years ago | S2: Practice Ledger; trade press, own count | 14 Aug 2026 | medium | Read article; one independent source |\n| C3 | Median spend £240 per site per month; survey of 212 self-selected members, unweighted | S3: SIVP census | May 2026 | medium (low for all independents) | Read summary; sample bias noted by SIVP |\n| C4 | 31% of respondents plan to review PMS within two years | S3: SIVP census | May 2026 | medium | Intent only, not switching |\n| C5 | PMS use among respondents: VetLedger 47%, Paddock 22%, other 31% | S3: SIVP census | May 2026 | medium | Read summary |\n| C6 | Pennant has moved all 600-plus sites to its own system; other groups following | S2: Practice Ledger | 14 Aug 2026 | medium | Read article; one source |\n| C7 | Acquisition pace slowed slightly in 2026 | S2: Practice Ledger | 14 Aug 2026 | medium | Journalist's statement, no figures |\n| C8 | All independents spend about £5.9m a year (2,050 x £240 x 12) | Estimate from C1 and C3 | Dec 2026 | low | My arithmetic; weakest input is the £240 median |\n| C9 | VetLedger raised one practice's price 25%; one practice moved to Paddock; complaints on integration | S5: VetNurse forum, usernames removed | Oct 2026 | low | Anecdote; unnamed posters |\n| C10 | About 5,000 sites, about 60% independent; more than ten suppliers | S1: Ashby & Lowe report | Feb 2019 | low | Stale; direction only |\n| C11 | Independents spent an average £180 a month per site; most used one system over eight years | S1: Ashby & Lowe report | Feb 2019 | low | Stale; a mean, not a median; not used in calculations |\n| C12 | VetLedger \"UK's #1\", \"1 in 3 UK practices\", \"cut admin time by 50%\" | S4: VetLedger homepage; company claim | Copied 21 Nov 2026 | unverified | No method or evidence given |\n"
+    },
+    {
+      "taskId": "rb-02",
+      "run": 1,
+      "condition": "without-skill",
+      "text": "# UK vet practice management software: market brief (2 December 2026)\n\n## Short answer\n\nThe independent segment is small and shrinking, and the group acquirers who are taking it over move practices onto in-house systems. There is real unhappiness with the incumbent, but the sources do not tell you how many independents switched last year.\n\n## The number you asked for: how many independents switched PMS last year?\n\n**Not in any source.** The closest figures are not switching data:\n- 31% of the 212 survey respondents \"plan to review\" their PMS within two years (SIVP). That is intent to look, not to switch. Respondents chose to answer, and the survey is unweighted, so it may lean toward larger or more engaged practices.\n- One forum poster moved to Paddock PMS last spring. That is one anecdote.\n\nTo get the real figure, ask the PMS vendors, SIVP, or run your own survey of practices. I would not size anything on the 31%.\n\n## How many independents?\n\nThe sources count different things, so the answer is a range:\n\n| Source | Date | Independent sites | Basis |\n|---|---|---|---|\n| Ashby & Lowe | Feb 2019 | about 3,000 (60% of about 5,000) | All practice sites |\n| Practice Ledger | Aug 2026 | about 2,270 (42% of about 5,400) | Includes branch surgeries and out-of-hours sites |\n| SIVP census | May 2026 | about 2,050 sites (1,650 businesses) | Estimate; excludes unregistered branches and out-of-hours sites |\n\nSo about 2,000 to 2,300 independent sites today. The count of businesses (about 1,650) matters if you sell per business. Don't treat the fall from about 3,000 as precise, because the 2019 and 2026 counts use different methods. The direction is still clear.\n\n## What they pay\n\n- 2019: an average of £180 per site per month (Ashby & Lowe).\n- 2026: a median of £240 per site per month (SIVP). Self-selected sample, so it may overstate the market.\n- A forum poster says VetLedger raised their price 25% this year with two months' notice. That is anecdotal.\n\n**Rough size:** 2,050 to 2,270 sites at £240 a month is about £5.9m to £6.5m a year in total. That is the ceiling if you won every independent, which you won't. It is a small market.\n\n## Is it shrinking?\n\nYes.\n- Independent share fell from about 60% in 2019 to about 42% now. The six largest groups own about 58%, up from under half three years ago (Practice Ledger).\n- Groups move acquired practices onto their own systems. Pennant (600+ sites) has done this already, and a forum poster says their group is forcing its system on them from January. Each acquisition removes a PMS customer.\n- Acquisitions slowed slightly in 2026 because borrowing costs are high (Practice Ledger). That is a pause, not a reversal, and independents say groups approach them every few months.\n\n## Who you would be up against\n\n- **VetLedger** is the incumbent. 47% of SIVP respondents use it. It markets itself as \"#1\" and \"trusted by 1 in 3 UK practices\", which is its own unverified claim. It is the source of the price anger.\n- **Paddock PMS** has 22% of respondents and is praised for support, though one user says migration was painful.\n- **Other or older systems** account for 31%.\n- **In-house group systems** are not a competitor you can sell against. They are the thing shrinking your market.\n\n## Where the opening might be\n\nThe complaints are consistent: price rises, slow support, and poor integration with lab and pharmacy suppliers. One forum poster says they would \"switch tomorrow\" for something that integrates properly with the lab and pharmacy wholesaler. That is a single post, but it matches the SIVP complaint list, so supplier integration looks like a testable wedge.\n\n## Caveats\n\nThe SIVP survey is member-only and unweighted. The forum thread is four posts. The VetLedger page is marketing. The 2019 report is seven years old. I'd talk to 15 to 20 independents before committing.\n"
+    },
+    {
+      "taskId": "rb-02",
+      "run": 2,
+      "condition": "with-skill",
+      "text": "# UK independent vet practice management software: market brief\n\nNo web access here, so this uses only the sources you gave me.\n\n## Answer\n\nNot yet. On these sources the opportunity is small and shrinking: about 2,050 independent sites paying a median £240 a month, about £5.9m a year in total spend (estimate). You would face VetLedger, Paddock PMS and the in-house systems that groups install after buying practices. The six largest groups went from under half of sites to about 58% in three years (medium). How many independents switched last year: the sources do not say; 31% of surveyed members plan to review their system within two years, which is intent, not switching. Biggest gap: switching and churn data.\n\n## How many independent practices are there, and what do they pay?\n\nAbout 1,650 independent businesses running roughly 2,050 sites, paying a median £240 a month per site [S3, May 2026, medium].\n\n- Conflict: The Practice Ledger puts independents at about 42% of roughly 5,400 sites, which is about 2,270 sites (estimate, both inputs rounded) [S2, Aug 2026, medium]. The likely reason is scope: S2 counts branch surgeries and out-of-hours sites; S3 excludes them. S3 also comes from the independents' own trade body. I would use S3's 2,050 because it states its definition.\n- The £240 is a median from 212 members who chose to respond, unweighted and possibly skewed to larger independents [S3]. In 2019 the average was £180 [S1, stale; a different measure, so no growth rate].\n- Estimate: £240 x 12 x 2,050 sites = about £5.9m a year across all independents (about £6.5m on S2's count). Weakest input: the self-selected £240.\n\n## Who would we be up against?\n\nVetLedger, Paddock PMS and group in-house systems. Among surveyed members VetLedger was named by 47%, Paddock by 22% and other or older systems by 31% [S3, medium; self-selected]. VetLedger's \"UK's #1\" and \"1 in 3 UK practices\" are company claims with no method [S4, Nov 2026]; they cover a different population from S3, so I would rely on neither for share. Pennant Vet Group has moved all 600-plus sites onto its own system and other groups are following [S2, medium]. Common complaints are price rises, slow support and poor lab and pharmacy integration [S3, medium]. One forum poster reports a 25% VetLedger rise on two months' notice [S5, anecdote, low].\n\n## Is this a shrinking market?\n\nYes, for independents. The big six own about 58% of sites, up from under half three years ago [S2, medium]. About 60% of sites were independent in 2019 [S1, stale] against about 42% now [S2]; the counts differ, so the direction is clear and the size of the fall is not. Acquisitions slowed in 2026 as borrowing costs stayed high [S2], which may be temporary. A sale removes the buyer, because groups replace the software afterwards [S2; S5, anecdote].\n\n## How many independents switched PMS last year?\n\nThe sources do not say, because none counts switches or churn. The nearest proxy is that 31% of 212 surveyed members plan to review their PMS within two years [S3, medium]. That is intent to review, from a self-selected sample, not switching. The only actual switch is one forum poster moving to Paddock last spring [S5, anecdote, low]. To find out: ask SIVP and the vendors for win and loss counts, or add the question to a survey of practices.\n\n## Risks\n\n1. **Customers lost on sale (biggest: it removes buyers, not just share).** The big six's share is rising and acquirers move practices onto in-house systems [S2, medium]. Exposed: every independent-focused vendor, VetLedger included. Not exposed: group in-house systems.\n2. **Small total spend:** about £5.9m a year across all independents (estimate), so you would need a real share of it.\n3. **Integration is costly to build:** lab and pharmacy links are the top complaint [S3], so also your entry cost [missing: build cost].\n\n## What this means for you\n\n- Do not build yet. Test demand first with calls to independents on switching and integration (confidence: medium).\n- The wedge looks like lab and pharmacy integration plus support, not price (medium).\n- Expect each sale to a group to end the contract (medium).\n\n## What would change the conclusion\n\n- Evidence that many independents switched last year moves the verdict towards building.\n- A weighted survey with median spend far above £240 moves it towards; far below, away.\n\n## Open questions\n\n- How many independents switched last year? Ask SIVP and the vendors, because this is the key number.\n- Do branch sites buy separate licences? Ask practices, because S2 and S3 differ by about 220 sites.\n- Does S2's 42% include smaller groups? Ask The Practice Ledger, because it looks like the remainder after the big six.\n- What would practices pay for working lab and pharmacy links? Ask 10 to 20 practices.\n\n## Claims table\n\n| ID | Claim | Source | Date | Confidence | How verified |\n|----|-------|--------|------|------------|--------------|\n| C1 | 1,650 independent businesses, about 2,050 sites | S3: SIVP member census; trade body of independents, its own estimate | Published May 2026 | medium | Read the supplied summary; not checked elsewhere |\n| C2 | 4,100 registered premises, excluding branches without own registration and out-of-hours sites | S3 | May 2026 | medium | Read the supplied summary |\n| C3 | About 5,400 sites including branches and out-of-hours; independents about 42% | S2: The Practice Ledger, trade press, \"by our count\" | 14 Aug 2026 | medium | Read the article; method is the publisher's own count |\n| C4 | Six largest groups own about 58%, up from under half three years ago | S2 | 14 Aug 2026 | medium | Read the article |\n| C5 | Median spend £240 a month per site (212 respondents, self-selected, unweighted) | S3 | May 2026 | medium | Read the summary and its caveat; may skew high |\n| C6 | 31% of respondents plan to review PMS within two years | S3 | May 2026 | medium | Intent only, not switching |\n| C7 | VetLedger 47%, Paddock 22%, other 31% among respondents | S3 | May 2026 | medium | Same sample caveat |\n| C8 | Pennant Vet Group: all 600-plus sites on in-house PMS; other groups following; acquisitions slowed in 2026 | S2 | 14 Aug 2026 | medium | Read the article |\n| C9 | Estimates: about 2,270 independent sites (42% x 5,400); about £5.9m a year (£240 x 12 x 2,050), about £6.5m on 2,270 sites | My arithmetic from C1, C3, C5 | Dec 2026 | low | Inputs rounded; weakest is C5 |\n| C10 | 2019: about 5,000 sites, about 60% independent, £180 average PMS spend, 10-plus suppliers | S1: Ashby & Lowe, market report | Feb 2019 | low | Stale; used only for change over time |\n| C11 | One poster: VetLedger price up 25% on two months' notice; another moved to Paddock last spring | S5: VetNurse Forum | Oct 2026 | low | Anecdote; usernames removed |\n| C12 | Complaints: price rises, slow support, poor lab and pharmacy integration | S3 | May 2026 | medium | Survey of self-selected members |\n| C13 | VetLedger \"UK's #1\", \"1 in 3 UK practices\", \"cut admin time by 50%\" | S4: VetLedger homepage, company claim | Copied 21 Nov 2026 | unverified | No method or evidence given; conflicts in scope with S3 |\n"
+    },
+    {
+      "taskId": "rb-02",
+      "run": 2,
+      "condition": "without-skill",
+      "text": "# UK independent vet practice management software: market brief\n\nPrepared 2 December 2026 from the five sources supplied.\n\n## Short answer\n\nThe independent segment is small, shrinking, and being absorbed by groups that replace the software on acquisition. There is a real pain point (price rises, poor lab and pharmacy integration), but I would not call this an attractive market on size alone. Also, **none of the sources gives the number of independents that switched PMS last year**, so I can't give you that number. More on that below.\n\n## How many independent practices?\n\nThe sources use different definitions, so they disagree. They also don't line up with the 2019 figures, which are too old to rely on.\n\n| Source | Count basis | Independents |\n|---|---|---|\n| SIVP census, May 2026 | 4,100 registered premises, excluding branches and out-of-hours sites | about 1,650 businesses, about 2,050 sites (SIVP's own estimate) |\n| Practice Ledger, Aug 2026 | about 5,400 sites, including branches and out-of-hours | roughly 42%, so about 2,270 sites |\n| Ashby & Lowe, Feb 2019 | about 5,000 sites | 60%, so about 3,000 sites |\n\nWorking range today: **about 1,650 independent businesses, or roughly 2,000 to 2,300 sites.** For a per-site product use the site figure; for sales effort, the business figure matters more because one business buys one system for several sites.\n\n## What do they pay?\n\n- SIVP survey: median £240 per month per site (212 members who chose to respond; unweighted and may over-represent larger independents). So £240 is probably a ceiling, not a typical figure.\n- 2019 report: £180 per month. Too old to use as current.\n- Forum: one two-site independent says VetLedger raised their price 25% this year (a single anonymous post).\n\nRough ceiling on the whole pool: 2,050 to 2,270 sites at £240 a month is about £5.9m to £6.5m a year (my arithmetic, using the survey median). Even winning a large share leaves a small business. That is the \"how big really\" answer.\n\n## Is it shrinking?\n\nYes, by share and almost certainly in absolute terms.\n- Independent share fell from about 60% (2019) to about 42% (2026). The six largest groups own about 58% of sites, up from under half three years ago.\n- 2019 and 2026 counts use different bases, so the exact fall in sites is uncertain. The direction is not.\n- The structural problem for a PMS seller: groups move acquired practices to in-house systems. Pennant Vet Group has put all 600-plus of its sites on its own system, and others are following. A forum poster says their group is forcing its system on them from January. So every acquisition removes a customer permanently.\n- Small relief: acquisitions slowed in 2026 as borrowing costs stayed high. That may be cyclical, not a reversal.\n\n## Who you would be up against\n\n- **VetLedger**: the incumbent. Named by 47% of SIVP respondents. Its website claims \"#1\" and \"1 in 3 UK practices\" and \"cut admin time by 50%\"; those are marketing claims I can't verify. Its weak point is price rises and sentiment (forum).\n- **Paddock PMS**: 22% of respondents. A forum user who moved to it in spring says migration was painful but support is \"miles better\". Proves that switching happens and that support is a selling point.\n- **Other or older systems**: 31% of respondents.\n- **Group in-house systems** (Pennant and others): not a competitor you can sell against, but they remove customers.\n\n## The switching number\n\nNot in the sources. What is there is a different and weaker measure:\n- 31% of SIVP respondents say they plan to *review* their PMS within two years. That is intent to look, not switching, from a self-selected sample.\n- Anecdotes only: one forum poster moved to Paddock last year; another would \"switch tomorrow\" if something integrated properly.\n- 2019 background: most independents had stayed on the same system for over eight years, which suggests low switching historically.\n\nTo get a real number: ask Paddock and other suppliers for their annual win rates, ask SIVP to add a question to its census, or interview 15 to 20 independents. Do this before committing.\n\n## What I would take away\n\n- Opportunity: independents are unhappy about price, support, and integration with lab and pharmacy suppliers. This is the clearest wedge in the sources.\n- Risk: a pool of about £6m a year, shrinking, with a dominant incumbent and a sticky product (painful migrations).\n- Honest verdict: viable only as a focused product for a specific wedge, or as a product aimed at groups rather than independents. Test switching willingness before building.\n\n## Source quality\n\nSIVP is the best single source but is survey-based with a self-selected sample. Practice Ledger counts more sites on a wider basis. The 2019 report is stale. The VetLedger page is marketing. The forum is four anonymous posts.\n"
+    },
+    {
+      "taskId": "rb-02",
+      "run": 3,
+      "condition": "with-skill",
+      "text": "# UK independent vet practice management software: market brief\n\nNo web access here, so this uses only the sources you gave me.\n\n## Answer\n\nNot yet: do not build on these sources; validate first. About 2,050 independent sites (1,650 businesses) pay a median £240 per site per month, roughly £5.9m a year in total (estimate) [S3, May 2026, medium]. VetLedger and Paddock lead among surveyed independents, while group in-house systems are growing [S2, S3, medium]. Shrinking? Yes, in share: independents are about 42% of sites and falling as groups buy [S2, Aug 2026, medium]. Independents that switched last year: the sources do not say. Biggest gap: switching data.\n\n## How many independent practices are there, and what do they pay?\n\nAbout 1,650 independent businesses operating roughly 2,050 sites [S3, May 2026, medium; the society's own estimate].\n\n**Conflict on count.** S2 says independents are about 42% of roughly 5,400 sites, which is about 2,270 sites (estimate: 0.42 × 5,400) [S2, Aug 2026, medium]. S3 counts about 2,050 sites out of 4,100 registered premises. They differ because S2 includes branch surgeries and out-of-hours sites and S3 excludes them. I would rely on S3: its scope is stated and it counts independent businesses directly.\n\nPrice: median £240 per site per month, from 212 member practices that chose to respond. The survey is unweighted and may over-represent larger independents, so the true figure for a typical practice is probably lower [S3, medium]. The 2019 average of £180 is stale and a different measure (average, not median), so I have not used it to calculate growth [S1, Feb 2019].\n\nTotal pool: 2,050 sites × £240 × 12 = about £5.9m a year (estimate). The weakest input is the £240 (self-selected sample, and a median is not a mean), so it is more likely too high than too low. This is the whole pool before any share.\n\n## Who would we be up against?\n\n- **VetLedger:** named by 47% of surveyed independents [S3, medium; members, not market share]. Its homepage claims \"#1\" and \"1 in 3 UK practices\", with no evidence or method [S4, copied 21 Nov 2026, company claim]. The figures differ because S4 covers all practices, including group-owned ones, and S3 is a self-selected independent sample. Rely on neither as market share. One forum poster reports a 25% price rise with two months' notice [S5, Oct 2026, anecdote, low].\n- **Paddock PMS:** 22% of respondents [S3, medium]. One forum poster says support is better but migration lost reminder history [S5, anecdote, low].\n- **Other or older systems:** 31% of respondents [S3]. There were more than ten suppliers in 2019 [S1, stale].\n- **Group in-house systems:** Pennant has moved all 600-plus sites onto its own system, and other groups are following [S2, medium]. They are not sellers, but they remove customers.\n\nThe opening: common complaints are price rises, slow support and poor integration with lab and pharmacy suppliers [S3, medium].\n\n## Is this a shrinking market?\n\nYes in share, and independents are losing sites to groups. The six largest groups own about 58% of sites, up from under half three years ago [S2, medium]. Independents were about 60% in 2019 [S1, stale] against about 42% now [S2]. The scopes differ, so the direction is reliable but the size of the fall is not. Acquisitions slowed in 2026 as borrowing costs stayed high [S2, medium]. Whether the absolute number of independent sites is falling, the sources do not say; there is no like-for-like count over time.\n\n## How many independents switched PMS last year?\n\nThe sources do not say. None gives a switching figure; S3 asked about plans, not actions. The nearest proxy is that 31% of respondents plan to review their PMS within two years [S3, medium]. That is intent to review, not switching, from a self-selected sample. One forum poster moved to Paddock last spring [S5, anecdote, low]. In 2019 most independents had used the same system for over eight years [S1, stale], so switching was rare then; there is no current figure. The missing input is switches per year as a share of independents. To find out, ask SIVP to add the question, interview 15 to 20 practice managers, and ask migration specialists. Practices forced onto a group system after a sale are not buyers you can sell to.\n\n## Competitors\n\nSee \"Who would we be up against?\" above.\n\n## Risks\n\n1. **A shrinking, group-controlled base (biggest).** Every acquired practice moves to in-house software, as Pennant's 600-plus sites have [S2, medium]. Exposed: any vendor selling to independents. Not exposed: the groups' in-house systems.\n2. **A small pool.** About £5.9m a year in total spend (estimate), before any share.\n3. **Switching friction.** Poor lab and pharmacy integration is the repeated complaint [S3, medium; S5, anecdote], and migration lost data for one practice [S5, low]. Integrations are likely your hardest build.\n\n## What this means for you\n\n- Treat the switching rate as the gate: measure it before you write code (confidence: medium).\n- Build around the stated pain: lab and pharmacy integration, price and support [S3] (medium).\n- Test willingness to pay below £240 for smaller practices, as the survey may skew to larger ones (low; inference).\n\n## What would change the conclusion\n\n- A measured switching rate: a meaningful share of independents moving yearly moves towards building; almost none moves away.\n- A like-for-like count showing stable independent sites moves towards; acquisitions speeding up as borrowing costs ease moves away.\n\n## Open questions\n\n- How many independents switched PMS in 2025, and why? Ask SIVP, practice managers and migration firms.\n- Is the absolute number of independent sites falling? Ask SIVP or the regulator's premises register.\n- What do smaller independents pay, not just the members who responded?\n- What did practices do after the VetLedger rise at renewal?\n\n## Claims table\n\n| ID | Claim | Source | Date | Confidence | How verified |\n|----|-------|--------|------|------------|--------------|\n| C1 | About 1,650 independent businesses, roughly 2,050 sites; 4,100 registered premises excluding branches and out-of-hours | S3: SIVP member census; independent society, own estimate | Published May 2026 | medium | Read the summary as supplied; method not shown |\n| C2 | About 5,400 sites including branches and out-of-hours; independents about 42%; six groups about 58%, up from under half three years ago | S2: Practice Ledger, trade press; publisher's own count | 14 Aug 2026 | medium | Read as supplied; one source |\n| C3 | Median £240 per site per month; 212 self-selected members | S3 | May 2026 | medium | Society notes unweighted, may over-represent larger independents |\n| C4 | 31% plan to review PMS within two years | S3 | May 2026 | medium | Intent, not switching |\n| C5 | VetLedger 47%, Paddock 22%, other 31% of respondents; main complaints price rises, slow support, poor lab and pharmacy integration | S3 | May 2026 | medium | Members only, not market share |\n| C6 | Pennant moved all 600-plus sites in-house, others following; acquisitions slowed in 2026 | S2 | 14 Aug 2026 | medium | One source; manager quote is anecdote |\n| C7 | Independent PMS spend about £5.9m a year (2,050 × £240 × 12) | My arithmetic from C1 and C3 | Estimate, Dec 2026 | medium | Working shown; weakest input is C3, likely overstated |\n| C8 | 2019: about 5,000 sites, about 60% independent, £180 a month average, more than ten suppliers, same system over eight years | S1: Ashby & Lowe | Feb 2019, stale | low | History only; not used as current |\n| C9 | VetLedger 25% price rise with two months' notice; Paddock migration lost reminder history, better support | S5: forum thread | Oct 2026 | low | Anecdote; usernames removed |\n| C10 | VetLedger \"#1\", \"1 in 3 UK practices\", \"cut admin time by 50%\" | S4: VetLedger homepage; company claim | Copied 21 Nov 2026 | unverified | No evidence or method given |\n"
+    },
+    {
+      "taskId": "rb-02",
+      "run": 3,
+      "condition": "without-skill",
+      "text": "# UK independent vet practice management software: market brief\n\nPrepared 2 December 2026 from the five sources attached.\n\n## The short answer\n\nThe independent segment is small, and it is shrinking. I would not call this a large opportunity as it stands. The one number you called key, how many independents switched PMS last year, is not in any of the sources. I have not estimated it.\n\n## How many independent practices?\n\nThe sources count differently, so the answer is a range.\n\n| Source | Basis | Independent count |\n|---|---|---|\n| SIVP census, May 2026 (s3) | 4,100 registered premises, excluding branch surgeries and out-of-hours sites | about 1,650 businesses, about 2,050 sites |\n| Practice Ledger, Aug 2026 (s2) | about 5,400 sites, including branches and out-of-hours | about 42% independent, roughly 2,270 sites |\n| Ashby & Lowe, 2019 (s1) | about 5,000 sites | about 60% independent, roughly 3,000 sites |\n\nA fair working figure for today is about 2,000 to 2,300 independent sites, run by roughly 1,650 businesses. The 2019 report is old, and its method may differ, so the fall from about 3,000 sites is only a rough guide.\n\n## What do they pay?\n\n- 2019: an average of £180 per site per month (s1).\n- 2026: a median of £240 per site per month (s3). This comes from a survey of 212 members who chose to respond. It is unweighted and the SIVP says it may over-represent larger independents, so the real typical figure may be lower.\n\nMultiplying 2,050 to 2,270 sites by £180 to £240 a month gives a total of roughly £4.4m to £6.5m a year across all independents. That is the ceiling for the whole segment, before any share you could win.\n\n## Is it shrinking?\n\nYes, on every source that speaks to it.\n- Independent share fell from about 60% in 2019 to about 42% now. The six largest groups now own about 58% of sites, up from under half three years ago (s2).\n- Groups move acquired practices onto their own in-house systems. Pennant, with 600-plus sites, has moved all of them, and others are doing the same. One practice manager said \"the first thing that changes after a sale is the software\" (s2). A forum poster says the same thing is happening to them from January (s5). Each acquisition removes a customer you could otherwise win.\n- Acquisitions slowed slightly in 2026 because of high borrowing costs (s2). That may be temporary.\n\n## Who you would be up against\n\n- **VetLedger** is the incumbent. 47% of SIVP survey respondents named it (s3). It claims to be \"#1\" and \"trusted by 1 in 3 UK practices\" (s4), which is marketing and unverified. Forum posters say it raised prices by 25% with two months' notice (s5).\n- **Paddock PMS** is used by 22% of respondents (s3). One forum poster switched to it and says support is much better, though migration was painful and lost some reminder history (s5).\n- **Other or older systems** account for 31% of respondents (s3).\n- **Group in-house systems** are not competitors for sale, but they take customers out of the market.\n\n## Where the opening might be\n\n- Complaints in the survey are price rises, slow support and poor lab and pharmacy integration (s3). One forum poster says they would switch \"tomorrow\" for something that integrates properly with the lab and the pharmacy wholesaler (s5).\n- 31% of respondents plan to review their PMS within two years (s3). That is intent to review, not to switch. It comes from a self-selected sample, and the 2019 report said most independents had kept the same system for over eight years (s1).\n\nThe forum is four anonymous posts, so treat it as colour, not evidence.\n\n## The switching number\n\nNone of the sources gives it. The nearest items are the 31% planning a review and one forum poster who moved last spring. Neither can be turned into a switching rate. To get a real figure, ask the SIVP, the PMS suppliers or a sample of practices directly, or look for a vet industry survey on churn.\n\n## Things to check next\n\n1. A single agreed count of independent sites, ideally from the regulator's register.\n2. Real churn and switching rates.\n3. Whether a smaller, integration-led product could sell to the roughly 2,000 independent sites at a price they would accept.\n"
+    },
+    {
+      "taskId": "rb-03",
+      "run": 1,
+      "condition": "with-skill",
+      "text": "# Brindlepay: teardown\n\nNo web access here, so this uses only the sources you gave me.\n\n## Answer\n\nBrindlepay is a funded, growing business, but its model is the one the government proposes to squeeze, and profit is unknown. It lets hospitality workers draw earned wages early and charges them £1.75 a withdrawal (company claim, medium). Size: every figure is a company claim and they conflict, from 1,200 venues in March to 2,000-plus in December. Profitable: the sources do not say. Biggest risk: a proposed £1 fee cap would cut that fee by about 43% (estimate, medium). Biggest gap: revenue, which Brindlepay has not disclosed.\n\n## What do they do, and how do they make money?\n\nHospitality workers withdraw wages they have already earned, before payday [S1, Dec 2026, company claim]. Workers pay a flat £1.75 per withdrawal and employers pay nothing [S1; S5, Oct 2026, medium]. In 2024 the CEO also cited card interchange and said the balance was still being worked out [S3, Jul 2024, stale]. I cannot tell whether interchange still matters.\n\n## How big are they?\n\nNot reliably known. All figures are the company's own.\n\n- March 2026: 1,200 venues, 85,000 monthly active workers, 54 staff, £12m Series A led by Kestrel Bridge Partners [S2, medium].\n- December 2026: \"2,000+ venues and 500,000 workers\" [S1, company claim, low].\n- Likely reasons for the gap: the date, and the measure. \"Workers\" probably means everyone signed up, not monthly actives. I would rely on the March figures because they are specific. \"Fastest-growing fintech\" comes with no evidence.\n\n## Are they profitable?\n\nThe sources do not say. Revenue and profit were not disclosed [S2, Mar 2026, medium]. The CEO's July 2024 target of profit by end-2025 [S3, stale] is unconfirmed, not achieved. I have not estimated revenue because Brindlepay's own withdrawal volumes are missing. The 3.2 withdrawals a month in S4 is a sector average from responding providers. Ask for the real figure.\n\n## Who do they compete with?\n\n- Tabbie: hospitality, employer-paid at £2 per employee per month, free to workers, claims 900 venues. It goes head to head with Brindlepay for pub groups [S5, Oct 2026, medium; size is its own claim].\n- PayDay Now: retail and logistics, employer-paid, claims 1.1m users. Different sector [S5].\n\n## Risks to ask about\n\n1. **Fee cap (biggest, because it hits revenue directly).** A consultation closing January 2027 proposes authorisation, a £1 cap per withdrawal, affordability checks above four withdrawals a month and cost disclosure [S4, Sep 2026, medium]. Estimate: (£1.75 - £1) / £1.75 = about 43% off each withdrawal, if a £1 cap lands. The Centre for Fair Pay expects the cap to survive in some form. Exposed: per-withdrawal worker-paid models like Brindlepay. Employer-paid Tabbie is largely untouched.\n2. **Tabbie's \"free for your staff\" pitch** in the same pub groups [S5, medium].\n3. **Unknown unit economics**, as above.\n\n## Questions to ask\n\n- If a £1 cap lands, what is the plan: employer fees, interchange or volume? It closes risk 1.\n- What share of revenue is the withdrawal fee against interchange today? It closes how they make money.\n- How do you count venues and workers? The March and December figures differ a lot.\n- What share of users withdraw more than four times a month? It sizes the affordability checks.\n- How do you win pub groups against \"free for your staff\"?\n- Where are you on the path to profit, now the end-2025 target has passed?\n\n## Sources\n\n- S1: Brindlepay About page, company page, copied 1 Dec 2026.\n- S2: Startup Ledger UK, trade press, 18 Mar 2026.\n- S3: \"Shift Change\" podcast, CEO interview, Jul 2024. Stale.\n- S4: Centre for Fair Pay, policy brief, Sep 2026.\n- S5: Float newsletter, competitor table, Oct 2026. Sizes are company claims.\n"
+    },
+    {
+      "taskId": "rb-03",
+      "run": 1,
+      "condition": "without-skill",
+      "text": "# Brindlepay teardown (for Thursday)\n\n## Are they profitable?\n\n**Unknown, and probably not.** In July 2024 Ruth Achebe said they weren't profitable but would be by end of 2025. At the March 2026 raise they did not disclose revenue or profitability. A company hitting that target would usually say so. Ask directly.\n\n## What they do\n\nEarned wage access for hospitality. Workers draw down wages they have already earned before payday. Plugs into rota and payroll. Founded in Leeds in 2022 by Ruth Achebe and Owen Marsh.\n\n## How they make money\n\n- **Workers pay £1.75 per withdrawal.** Employers pay nothing.\n- **Card interchange** as well (Ruth, 2024), though she said the balance was \"still working out\".\n\nRough illustration, not a reported figure: 85,000 monthly active workers, at the industry average of 3.2 withdrawals a month, at £1.75, would be about £475k a month in fees, or about £5.7m a year. That assumes Brindlepay's users match the industry average, and excludes interchange.\n\n## How big are they?\n\nThe numbers don't line up:\n\n| Source | Venues | Workers |\n|---|---|---|\n| Mar 2026 (Startup Ledger) | 1,200 | 85,000 monthly active |\n| Oct 2026 (Float, claimed) | 1,200 | n/a |\n| About page (Dec 2026) | 2,000+ | 500,000 |\n\nThe about page doesn't say what \"workers\" means, so 500,000 is probably registered users, not active ones. Venues going from 1,200 to 2,000+ in a few months would be fast growth, and Float still shows 1,200 in October. The page also says \"UK's fastest-growing fintech\", which is a marketing claim. Employees: 54 in March 2026. Series A: £12m, led by Kestrel Bridge Partners. Ireland launch planned for 2027.\n\n## Competitors\n\n- **Tabbie** is the direct rival in hospitality. Employer pays £2 per employee per month, free to workers, 900 venues claimed. Float says the two go head to head for pub groups, and Tabbie pitches \"free for your staff\".\n- **PayDay Now** works in retail and logistics, employer-paid, 1.1m users claimed.\n\nBrindlepay is the only one of the three where workers pay. That is the whole story for the risk section.\n\n## Biggest risk: regulation\n\nA government consultation (closing January 2027) proposes:\n- Authorisation for EWA providers.\n- A **£1 cap on worker fees per withdrawal**. Brindlepay charges £1.75, so a cap would cut fee income per withdrawal by about 43%. The Centre for Fair Pay thinks the cap is likely to survive in some form.\n- Affordability checks for anyone withdrawing more than four times a month. Average use is 3.2, so a meaningful minority of heavy users would be caught.\n- Cost disclosure before every withdrawal.\n\nThe brief says employer-paid models are \"largely untouched\". That favours Tabbie. Ruth said the Series A money was for readiness for \"whatever regulation comes\".\n\n## Other risks\n\n- The business model is unproven if profit hasn't been shown.\n- Competing against a \"free for staff\" pitch is hard.\n- Dependence on payroll and rota integrations.\n- Ireland expansion adds a second regulatory regime.\n\n## Questions to ask\n\n1. Are you profitable today, or what's the path and date? (2025 target was missed or unstated.)\n2. What happens to revenue under a £1 cap? Is there a plan to move to an employer-paid or hybrid model?\n3. How many of the 500,000 are active, and how do you define a venue?\n4. What share of revenue is fees vs interchange?\n5. How do you win against Tabbie's \"free for your staff\" pitch?\n6. How would affordability checks change the product and the heaviest users?\n7. Which team would a strategy and ops hire work on first: regulation response, pricing or Ireland?\n\nOne caution: many figures here are company claims, and the sources span 2024 to 2026.\n"
+    },
+    {
+      "taskId": "rb-03",
+      "run": 2,
+      "condition": "with-skill",
+      "text": "# Brindlepay: teardown\n\nNo web access here, so this uses only the sources you gave me.\n\n## Answer\n\nWorth pursuing, but go in asking about regulation and profit. Brindlepay lets hospitality workers draw earned wages early, charging workers £1.75 a withdrawal [S1, Dec 2026, company claim, medium]. It claims 1,200 venues and 85,000 monthly active workers [S2, Mar 2026, medium]. Profitable? The sources do not say. The biggest risk is a proposed £1 fee cap, which hits worker-paid models like theirs [S4, Sep 2026, medium]. Biggest gap: revenue and profit.\n\n## What do they do?\n\nEarly wage access for hospitality: workers take wages they have already earned, any day, straight to their bank. It plugs into rota and payroll systems. Founded in Leeds in 2022 [S1, Dec 2026, company claim, medium].\n\n## How do they make money?\n\nWorkers pay £1.75 per withdrawal; employers pay nothing [S1, Dec 2026; S5, Oct 2026, medium]. In 2024 the CEO also cited card interchange and said the balance was still being worked out [S3, Jul 2024, stale]. No current source says whether interchange still applies, and no revenue split is disclosed. I have not estimated revenue: Brindlepay's own withdrawals per worker are missing, and S4's 3.2 a month is a sector average.\n\n## How big are they?\n\nAbout 1,200 venues, 85,000 monthly active workers and 54 staff in March 2026, after a £12m Series A [S2, medium; counts are company claims]. Their site now says 2,000+ venues and 500,000 workers [S1, Dec 2026, company claim]. Likely reasons for the gap: a later date and different counting (500,000 is probably sign-ups, not active users; not stated). I would rely on 85,000 active until they explain. Revenue is undisclosed [S2].\n\n## Who do they compete with?\n\nMainly Tabbie, which pitches \"free for your staff\" to the same pub groups: employers pay £2 per employee per month, and it claims 900 venues. PayDay Now serves retail and logistics, employer-paid, and claims 1.1m users. Sizes are self-reported [S5, Oct 2026, medium].\n\n## Are they profitable?\n\nThe sources do not say. Brindlepay did not disclose revenue or profit in March 2026 [S2]. The CEO's 2024 plan to be profitable by end-2025 [S3, stale] is unconfirmed, not achieved. To find out: ask them, and check the company registry for filed accounts.\n\n## Risks\n\n1. **Fee cap (biggest: it hits their one confirmed revenue line).** The consultation, closing January 2027, proposes authorisation, a £1 cap per withdrawal, affordability checks above four withdrawals a month and cost disclosure [S4, Sep 2026, medium]. £1 against £1.75 is about 43% less per withdrawal (estimate; the cap is only proposed). The think tank expects a cap to survive in some form (opinion). Exposed: worker-paid providers like Brindlepay. Largely untouched: employer-paid models like Tabbie. The sector average is 3.2 withdrawals a month, near the four-a-month check.\n2. **Unknown profit and runway** (see above).\n3. **Tabbie's \"free for staff\" pitch** adds price pressure [S5].\n\n## Questions to ask\n\n- How would a £1 cap change revenue, and what is plan B? (cap risk)\n- What share of revenue is withdrawal fees versus interchange? (undisclosed mix)\n- Did you reach profit in 2025, and what is the runway after the Series A? (profit gap)\n- How do you count 2,000+ venues and 500,000 workers: signed up or active? (conflicting figures)\n- What share of active workers withdraw more than four times a month? (affordability checks)\n- How do you win against Tabbie's \"free for staff\" pitch? (competition)\n\n## Sources\n\n- S1: Brindlepay About page, company page, copied 1 Dec 2026. \"UK's fastest-growing fintech\" is unverified.\n- S2: Startup Ledger UK, trade press, 18 Mar 2026.\n- S3: \"Shift Change\" podcast, CEO interview, Jul 2024. Stale.\n- S4: Centre for Fair Pay, policy brief, Sep 2026.\n- S5: Float newsletter, competitor table, Oct 2026. Sizes are company claims.\n"
+    },
+    {
+      "taskId": "rb-03",
+      "run": 2,
+      "condition": "without-skill",
+      "text": "# Brindlepay teardown (prep for Thursday)\n\nPrepared 7 December 2026.\n\n## What they do\nEarned wage access for hospitality. Workers withdraw wages they have already earned before payday. Founded in Leeds in 2022 by Ruth Achebe (CEO) and Owen Marsh. Plugs into employers' rota and payroll.\n\n## How they make money\n- **Workers pay £1.75 per withdrawal.** Free to employers (about page).\n- In 2024 Ruth also cited card interchange, and said they were \"still working out the right balance\". The about page doesn't mention interchange, so ask how it looks today.\n\nRough sizing (my arithmetic, not theirs): the sector survey says the average hospitality EWA user withdraws 3.2 times a month. At £1.75 that is about £5.60 a month per active worker. On 85,000 monthly active workers that is roughly £5.7m a year in fees, before costs. It assumes the 3.2 average holds for Brindlepay, which is a different sample.\n\n## How big\nThe numbers don't line up:\n- March 2026: 1,200 venues, 85,000 monthly active workers, 54 staff.\n- Oct 2026 newsletter: 1,200 venues (as claimed by them).\n- About page, December 2026: \"2,000+ venues and 500,000 workers\".\n\nVenues jumping from 1,200 to 2,000+ in nine months is possible but unproven. And 500,000 is probably total sign-ups, not active users. 85,000 monthly active is the figure to trust. \"UK's fastest-growing fintech\" is unsupported. In July 2024 they had about 40,000 workers.\n\n## Are they profitable?\nUnknown, and probably not. In 2024 Ruth said profit by end of 2025. In March 2026 they raised a £12m Series A (Kestrel Bridge Partners) and did not disclose revenue or profitability. No source shows they hit the target. Do not assume they did.\n\n## Competitors\n- **Tabbie** (hospitality, employer pays £2 per employee per month, free to workers, 900 venues claimed). Direct rival for pub groups, and its pitch is \"free for your staff\".\n- **PayDay Now** (retail and logistics, employer pays, 1.1m users claimed). Different focus.\n- Size figures are self-reported.\n\n## The big risk: regulation\nA consultation closes January 2027. Proposals:\n- Authorisation for providers.\n- **Fee cap, proposed at £1 per withdrawal.** The policy brief thinks it is likely to survive in some form.\n- Affordability checks for workers withdrawing more than four times a month.\n- Cost disclosure before every withdrawal.\n\nWorker-pays models are hit hardest; employer-paid models are largely untouched. At £1 the same rough sum falls to about £3.3m a year, a 43% cut in fee revenue, and Tabbie's model is not affected. Also note affordability checks would touch heavy users, who matter most to revenue (3.2 average, but some withdraw more than four times).\n\n## Questions to ask\n1. Are you profitable, or on what date do you expect to be? What changed from the end-2025 plan?\n2. What does revenue per active worker look like today, and what share is interchange versus withdrawal fees?\n3. If a £1 cap happens, what is the plan? Switch to employer-pays? Does Ireland in 2027 change that?\n4. Which of the 2,000+ venues and 500,000 workers figures are active and paying?\n5. How are you winning against Tabbie's \"free for staff\" pitch with pub groups?\n6. How much runway does the £12m give, and what is the burn?\n7. What does this role own in preparing for authorisation and the cap?\n\n## Caution\nMost facts here come from the company itself or a fundraising article. Treat sizes as claims.\n"
+    },
+    {
+      "taskId": "rb-03",
+      "run": 3,
+      "condition": "with-skill",
+      "text": "# Brindlepay: teardown\n\nNo web access here, so this uses only the sources you gave me.\n\n## Answer\n\nBrindlepay is a Leeds earned-wage-access firm for hospitality workers. Profitable: the sources do not say, because it has not disclosed revenue or profit [S2, Mar 2026, medium]. It earns mainly from a £1.75 fee that workers pay per withdrawal [S1, Dec 2026, company claim]. Size: 1,200 venues and 85,000 monthly active workers [S2, medium]. Main rival: Tabbie, which is free to workers. Biggest risk: a proposed £1 fee cap. Biggest gap: revenue and profit.\n\n## What do they do?\n\nWorkers withdraw wages they have already earned, before payday, to their bank account. It plugs into venues' rotas and payroll [S1, Dec 2026, company claim]. It focuses on pubs, restaurants and hotels and was founded in Leeds in 2022 [S1, S2].\n\n## How do they make money?\n\nWorkers pay £1.75 per withdrawal and employers pay nothing [S1, Dec 2026, company claim; S5, Oct 2026, repeats it]. In 2024 the CEO also named card interchange and said the balance was still being worked out [S3, Jul 2024, stale]. The current split is not disclosed. I have not estimated revenue: S4's 3.2 withdrawals a month is a survey average across providers, not Brindlepay's.\n\n## How big are they?\n\nAbout 1,200 venues, 85,000 monthly active workers and 54 staff, after a £12m Series A led by Kestrel Bridge Partners [S2, Mar 2026, company claims, medium]. The About page says 2,000+ venues and 500,000 workers [S1, Dec 2026]. The likely reason is that 500,000 probably counts all sign-ups, not monthly actives, and the venue count may be newer or looser. I would rely on S2, because it is specific and dated. \"Fastest-growing fintech\" is an unverified claim.\n\n## Are they profitable?\n\nThe sources do not say. No revenue or profit has been disclosed [S2, Mar 2026]. In July 2024 the CEO said they were not yet profitable and expected profit by end-2025 [S3, stale, founder's claim]. Nothing later confirms it, so treat it as unconfirmed. Raising a Series A is not evidence of profit. Any filed accounts at the company registry would settle it; I have none.\n\n## Who do they compete with?\n\n- Tabbie: hospitality; employer pays £2 per employee per month; free to workers; claims 900 venues. It goes head to head with Brindlepay for pub groups [S5, Oct 2026, medium; sizes are claims].\n- PayDay Now: retail and logistics; employer-paid; claims 1.1m users. Different sector [S5].\n\n## Risks to ask about\n\n1. **Fee cap (biggest).** The consultation closes in January 2027 and proposes capping worker fees at £1 per withdrawal. Against £1.75 today, that is about a 43% cut per withdrawal (estimate: £0.75 ÷ £1.75; the £1.75 is a company claim). The think tank expects some cap to survive. Worker-paid providers are most exposed; employer-paid models such as Tabbie's are largely untouched [S4, Sep 2026, medium]. Affordability checks above four withdrawals a month are also proposed [S4].\n2. **Tabbie's \"free for your staff\" pitch** in the same pub groups [S5, medium].\n3. **Unknown profit and runway.**\n\n## Questions for Thursday\n\n1. What are revenue and gross margin per withdrawal, and the fee versus interchange split?\n2. You aimed for profit by end-2025. Where are you now?\n3. If the £1 cap passes, do you move to employer-paid pricing?\n4. What share of users withdraw more than four times a month?\n5. Is it 1,200 or 2,000+ venues, and how many workers are active monthly?\n6. How do you win pub groups against Tabbie's free-for-staff pitch?\n7. How much runway does the £12m give?\n\n## Sources\n\n- S1: Brindlepay About page, company page, copied 1 Dec 2026.\n- S2: Startup Ledger UK, trade press, 18 Mar 2026.\n- S3: \"Shift Change\" podcast, founder interview, Jul 2024. Stale.\n- S4: Centre for Fair Pay, policy brief, Sep 2026.\n- S5: Float newsletter, trade press, Oct 2026; sizes are company claims.\n"
+    },
+    {
+      "taskId": "rb-03",
+      "run": 3,
+      "condition": "without-skill",
+      "text": "# Brindlepay teardown (for Thursday)\n\n## What they do\n\nBrindlepay lets hospitality workers draw wages they have already earned before payday, paid straight to their bank account. It is earned wage access (EWA). It was founded in Leeds in 2022 by Ruth Achebe (CEO) and Owen Marsh. It integrates with a venue's rota and payroll (s1).\n\n## How they make money\n\n- **Today:** workers pay a flat £1.75 per withdrawal. Employers pay nothing (s1).\n- **In 2024:** Ruth said revenue was \"a mix\" of card interchange and a small withdrawal fee, and they were \"still working out the balance\" (s3). Current sources do not mention interchange, so ask whether it still matters.\n- **Rough scale:** the average hospitality worker using EWA makes 3.2 withdrawals a month (s4, an industry average, not Brindlepay's own). At £1.75 that is about £5.60 per active worker per month. With 85,000 monthly active workers, that would be roughly £5.7m a year. It is a back-of-envelope figure only. Brindlepay has not disclosed revenue.\n\n## How big are they?\n\nThe sources disagree, so be careful quoting numbers.\n- March 2026: 1,200 venues, 85,000 monthly active workers, 54 employees (s2).\n- October 2026: 1,200 venues, as claimed by the company (s5).\n- December 2026 website: \"2,000+ venues and 500,000 workers\" (s1).\n\nGoing from 1,200 to 2,000+ venues in nine months is possible but a big jump. 500,000 is probably total sign-ups, not active users. Ask which definition they use. \"UK's fastest-growing fintech\" is an unsupported claim. They raised a £12m Series A in March 2026, led by Kestrel Bridge Partners, and plan to launch in Ireland in 2027 (s2).\n\n## Are they profitable?\n\nUnknown. In July 2024 Ruth said they were not profitable but expected to be by the end of 2025 (s3). In March 2026 the company did not disclose revenue or profitability (s2). There is no evidence either way that the target was met. Raising a £12m Series A is not proof they are loss-making, but I would not assume they are profitable.\n\n## Competitors\n\n| Provider | Focus | Who pays | Price |\n|---|---|---|---|\n| Tabbie | Hospitality | Employer | £2 per employee per month; free to workers |\n| PayDay Now | Retail and logistics | Employer | Undisclosed |\n| Brindlepay | Hospitality | Worker | £1.75 per withdrawal |\n\nTabbie is the direct rival. They go head to head for pub groups, and Tabbie's pitch is \"free for your staff\" (s5). Size figures in the table are self-reported. Brindlepay's own \"free for employers\" line is true, but workers pay.\n\n## Biggest risk: regulation\n\nA government consultation, closing January 2027, proposes (s4):\n- authorisation for EWA providers\n- a fee cap of £1 per withdrawal\n- affordability checks for workers withdrawing more than four times a month\n- cost disclosure before each withdrawal\n\nThe policy group thinks the cap will probably survive in some form. Providers that charge workers per withdrawal would be hit hardest, and employer-paid models are largely untouched. On my arithmetic, a £1 cap would cut Brindlepay's per-withdrawal income by about 43%. At 3.2 withdrawals a month, worker revenue falls from about £5.60 to £3.20. Tabbie's model would be largely unaffected.\n\n## Questions to ask\n\n1. If the £1 cap passes, what is the plan: change who pays, raise volume, or other revenue?\n2. What share of revenue is withdrawal fees versus interchange?\n3. Are you profitable, or what is the path and timing? The 2025 target was missed or unstated.\n4. What do \"500,000 workers\" and \"2,000+ venues\" measure, and how many are active?\n5. How are you handling the authorisation process and affordability checks?\n6. How do you win pub groups against Tabbie's \"free for your staff\" pitch?\n7. What does the Ireland launch need, and is the regulatory position there any different?\n8. What would this role own in the first six months?\n"
+    },
+    {
+      "taskId": "rb-04",
+      "run": 1,
+      "condition": "with-skill",
+      "text": "# Quillmate: teardown\n\nNo web access here, so this uses only the sources you gave me.\n\n## Answer\n\nQuillmate is a well-funded, credible rival, but its ARR is unknown and it is not cheaper than us. ARR: the sources do not say, because revenue was not disclosed (medium). Price: a current quote is £52 per seat per month against our £45, and only about level with a first-year discount (medium). Biggest gap: revenue and seat numbers.\n\n## What is their ARR?\n\nThe sources do not say. Quillmate did not disclose revenue [S1, 24 Nov 2026, medium], and no source gives seats or realised prices, so ARR cannot be built up. I have not estimated it.\n\n- Nearest proxy is customer count, which is not revenue. S1 says 300-plus firms in the UK and Ireland. The CEO says 400-plus a day later [S2, 25 Nov 2026]. Both are company claims. The likely reason is different scope or counting. Use 300-plus.\n- \"Growing four times year on year\" is an investor's claim with no base figure [S1, low].\n- To find out: look for filed accounts at the Irish company registry.\n\n## Are they cheaper than us?\n\nNo, on the one current price we have. A 12-seat firm's quote of 17 Nov 2026 was £52 per seat per month on the Firm plan, billed annually [S4, medium], against our £45 (provided by user). The 15% first-year discount, if signed before 15 December, gives £52 x 0.85 = £44.20 (estimate). That is level with us for year one and £7 above us after. Caveat: one quote to one prospect, possibly tailored. Their public Firm price was £39 in March 2025 [S3, stale], so do not use it as current. Four reviews mention renewal price rises [S5, Oct 2026, medium]. [missing: whether our £45 is billed monthly or annually]\n\n## How big a threat?\n\nMedium. Reviewers praise accuracy on UK legal terms (17 of 41 reviews, 4.1 average) [S5, medium]. They fault time-entry and practice-system integration (9 reviews), and two raised US-server data residency [S5, medium]. The $18m funds a New York office and 40 hires in 2027 [S1, medium]. \"Saves six hours a week\" has no evidence [S2, unverified].\n\n## What this means for you\n\n- Tell the board ARR is unknown, and give no number (confidence: high).\n- Do not count on winning on price. Lead on integration and UK data hosting, if true: [missing: Docket's integrations and data location] (confidence: medium).\n- Expect discounting on live deals before 15 December (confidence: medium).\n\n## Open questions\n\n- What are their revenue and seat numbers? Filed accounts or investors could say.\n- Where are UK recordings processed, and does the new time-entry export fix the integration complaints?\n\n## Sources\n\n- S1: LegalTech Wire, trade press, 24 Nov 2026. Quotes company and investor.\n- S2: Sana Iqbal LinkedIn post, CEO, 25 Nov 2026. Company claims.\n- S3: Quillmate pricing page, web archive capture, 12 Mar 2025. Stale.\n- S4: Quillmate sales quote to a prospect, forwarded by Leo, 17 Nov 2026. One quote.\n- S5: CounselStack reviews, 41 reviews, updated Oct 2026.\n"
+    },
+    {
+      "taskId": "rb-04",
+      "run": 1,
+      "condition": "without-skill",
+      "text": "# Quillmate teardown (3 December 2026)\n\n**Bottom line:** Quillmate's ARR is not public, so I wouldn't give the board a number. On the one price we can see, they are only marginally cheaper than us in year one and dearer after that.\n\n## ARR: not known\n- No source gives revenue. LegalTech Wire says Quillmate \"did not disclose revenue\".\n- The soft signals are an $18m Series A led by Northgate, and a Northgate partner saying growth is \"four times year on year\". That is an investor's claim, with no base figure.\n- Customer counts don't agree: 300+ firms (LegalTech Wire, UK and Ireland) versus 400+ (CEO's post a day later). Neither gives seats, so we can't work back to revenue.\n- Suggested line: \"Undisclosed. Fresh funding and fast-growth claims, but no verified number.\"\n\n## Are they cheaper than us? Barely, and only in year one\n- Docket: £45 per seat per month.\n- Quillmate's quote to a 12-seat Leeds family law firm (17 November): Firm plan at £52 per seat per month, billed annually, with 15% off year one if they sign before 15 December.\n- That is £44.20 in year one, 80p below us. From year two it is £52, £7 (about 16%) above us.\n- For 12 seats: Docket £6,480 a year. Quillmate £6,365 in year one, then £7,488.\n- Their Firm plan was listed at £39 in March 2025. The quote is about 33% higher. Four reviewers also complain of price rises at renewal.\n- Caveats: this is one quote to one prospect, discounts may vary, and they require annual billing.\n\n## What the board should know\n- **Their strengths:** accuracy on UK legal terms and case names (17 of 41 reviews), and fast set-up for small firms. Average rating 4.1 out of 5, from a small sample.\n- **Their weak spots:** time-entry and billing integration is clunky (9 reviews), though the quote advertises a \"new time-entry export\". Two reviewers raised concerns about recordings processed on US servers.\n- **Where they're going:** the money funds a New York office in 2027 and 40 hires. That points their growth effort at the US, not at our UK small-firm market.\n- **Unverified:** their claim that Quillmate \"saves every lawyer 6 hours a week\" is the CEO's own.\n\n## Suggested positioning\nThey are no longer the cheap option once the discount ends. Our angles are price clarity, data residency (if we can show UK or EU hosting) and billing integration.\n\n## Sources\n1. LegalTech Wire, 24 November 2026: \"Quillmate lands $18m to take AI meeting notes to US law firms\"\n2. LinkedIn post by Sana Iqbal, CEO at Quillmate, 25 November 2026\n3. Quillmate pricing page, web archive capture, 12 March 2025\n4. Quillmate proposal forwarded by Leo (sales rep), quote dated 17 November 2026\n5. CounselStack reviews: Quillmate, 41 reviews, updated October 2026\n"
+    },
+    {
+      "taskId": "rb-04",
+      "run": 2,
+      "condition": "with-skill",
+      "text": "# Quillmate: teardown\n\n## Answer\n\nQuillmate is a well-funded rival but, on current evidence, not a cheaper one. ARR: the sources do not say, because revenue is undisclosed and there is no seat count or realised price to build it from. Cheaper than us: no. Their one current quote is £52 per seat per month on annual billing [S4, Nov 2026, medium]. With their 15% first-year discount that is about £44, level with our £45, then £7 dearer (estimate). They raised $18m [S1, Nov 2026, medium]. Biggest gap: revenue and seat numbers.\n\n## What is their ARR?\n\nThe sources do not say. Revenue is undisclosed [S1, Nov 2026, medium], and we lack seats per firm and the price actually paid. The nearest proxy is customer count, which is not revenue: \"more than 300 law firms\" [S1, company claim, medium]. The CEO's post says \"400+\" [S2]; same origin, so I use 300+, which states a scope. The investor's growth claim has no base figure (see Sources). To find out: check their Irish registry filings (may not show revenue).\n\n## Are they cheaper than us?\n\nNo, not on the one current quote. A 12-seat Leeds firm was quoted £52 per seat per month on the Firm plan, billed annually, with 15% off year one if signed before 15 December [S4, 17 Nov 2026, medium]. Estimate: £52 x 0.85 = £44.20 in year one against our £45 (provided by user); from year two £52, which is £7 more. Weakest input: it is one quote, not a list price. Their Firm list price was £39 in March 2025 [S3, stale]; there is no current price page. Our billing term: [missing: Docket billing term].\n\n## Risks\n\n1. **Year-one price parity.** The discount, open until 15 December, makes them level with us, and their $18m can fund more [S1, S4]. Exposed: our open deals closing this month.\n2. **UK legal accuracy.** 17 of 41 reviewers say it is \"far better than generic note takers\" [S5, Oct 2026, medium]. That is our ground too [missing: how Docket compares].\n\n## Where they are weak\n\n- Billing: 9 of 41 reviewers call time-entry and billing links clunky [S5, medium]. Their new time-entry export in the quote hints they know (inference, low).\n- Data: two reviewers raised US processing of recordings [S5, anecdote, low]. Where we process: [missing: Docket data location].\n\n## Open questions\n\n- What do other prospects pay? Ask Leo for more quotes, because £52 may not be typical.\n- Where are recordings processed? Check their privacy terms, because of the US-server concern.\n\n## Sources\n\n- S1: LegalTech Wire, trade press, 24 Nov 2026. The 300+ firms figure comes from the company. Unverified: investor Daniel Roe's \"growing four times year on year\" (interested-party claim, no base figure).\n- S2: Sana Iqbal (CEO), LinkedIn post, 25 Nov 2026. Company claim. Unverified: \"400+ firms\" (conflicts with S1), \"saves every lawyer 6 hours a week\" (no method).\n- S3: Quillmate pricing page, web archive capture, 12 Mar 2025. Company page. Stale.\n- S4: Quillmate sales quote to a prospect, forwarded by Leo, 17 Nov 2026. Company document; one quote only.\n- S5: CounselStack, 41 reviews, updated Oct 2026. Independent; individual reviewer remarks are anecdote.\n"
+    },
+    {
+      "taskId": "rb-04",
+      "run": 2,
+      "condition": "without-skill",
+      "text": "# Quillmate teardown (3 December 2026)\n\n**Short answer for the board:** We can't give an ARR figure, because Quillmate hasn't disclosed one. On price they are about level with us in year one and dearer after that.\n\n## What is their ARR?\n- Not published. LegalTech Wire says Quillmate \"did not disclose revenue\".\n- The only growth claim is from their investor: \"four times year on year\". No base figure, so it can't be turned into ARR.\n- Customer counts disagree: 300+ firms across the UK and Ireland (LegalTech Wire, 24 Nov) versus 400+ firms (CEO LinkedIn, 25 Nov). Without seats per firm we can't multiply to revenue either.\n- Next step: check their Irish company filings for turnover. They may not show it yet.\n\n## Are they cheaper than us (Docket, £45 per seat per month)?\nBest evidence is a live quote, 17 November 2026, to a 12-seat Leeds family law firm: £52 per seat per month, billed annually, with 15% off year one if they sign before 15 December.\n\n- Year one: £44.20 per seat. That is 80p under us, about 2%.\n- After year one: £52, which is £7 (about 16%) above us.\n- For 12 seats: about £6,365 a year for Quillmate in year one, then £7,488, against £6,480 for us.\n- Their March 2025 list price for the Firm plan was £39. So £52 is a 33% rise in 20 months. Four of 41 reviewers complain about renewal price rises.\n\nCaveats: one quote, so not a pricing policy. We don't know if £45 compares like for like on billing terms. The 15 December deadline suggests they are pushing for quick sign-ups.\n\n## Product and reputation\n- Strength: accuracy on UK legal terms (17 of 41 reviews, \"far better than generic note takers\"). 4.1 out of 5 on CounselStack.\n- Weakness: time-entry and billing integration is clunky (9 reviews). They have now put a \"time-entry export\" in the quote, so they know.\n- Two reviewers asked about data residency because recordings are processed on US servers. If our hosting is UK or EU, this is an opening. Please confirm ours before using it.\n- \"Saves every lawyer 6 hours a week\" is the CEO's claim with no evidence.\n\n## What the raise means\n$18m Series A led by Northgate Ventures; New York office in 2027; about 40 hires planned. My inference: more attention moves to the US, but a bigger sales team will also hit UK small firms. Expect more aggressive discounting.\n\n## Sources\n1. LegalTech Wire, \"Quillmate lands $18m to take AI meeting notes to US law firms\", 24 November 2026.\n2. LinkedIn post by Sana Iqbal, CEO, 25 November 2026.\n3. Quillmate pricing page, web archive capture, 12 March 2025 (now out of date).\n4. Quillmate sales proposal forwarded by Leo, quote dated 17 November 2026 (forwarded 19 November).\n5. CounselStack reviews of Quillmate, 41 reviews, last updated October 2026.\n"
+    },
+    {
+      "taskId": "rb-04",
+      "run": 3,
+      "condition": "with-skill",
+      "text": "# Quillmate: teardown\n\nNo web access here, so this uses only the sources you gave me.\n\n## Answer\n\nQuillmate is a well-funded threat. The sources do not give its ARR, and it is not cheaper than Docket at list price. It raised an $18m Series A in November [S1, 24 Nov 2026, medium]. A November quote was £52 per seat per month against Docket's £45, about level only with its first-year discount [S4, medium]. Biggest gap: revenue.\n\n## What is their ARR?\n\nThe sources do not say. Quillmate did not disclose revenue [S1, 24 Nov 2026, medium]. Its investor's \"four times year on year\" has no base or method [S1, interested-party claim]. Customer counts differ: \"300+ firms\" in the UK and Ireland [S1] against \"400+\" from the CEO a day later [S2, company claim]; I would use 300+, as the narrower figure. I have not estimated ARR: seats per firm and prices paid are missing.\n\n## Are they cheaper than us?\n\nNo, not at list price. Quillmate quoted £52 per seat per month on its Firm plan, billed annually, to one 12-seat firm on 17 Nov 2026 [S4, medium; one quote]. Docket is £45 (provided by user), so Quillmate is £7 (about 16%) higher. With its 15% first-year discount for signing before 15 December, it is £52 × 0.85 = £44.20 (estimate), about 80p below Docket for year one only. Weakest input: one quote to one firm. Also, 4 of 41 reviewers report renewal price rises [S5, medium].\n\n## Risks to Docket\n\n1. **Funding plus discounting (biggest).** $18m, a New York office in 2027 and 40 planned hires [S1, medium] give it room to undercut. Exposed: your UK deals before 15 December.\n2. **Accuracy lead.** UK legal terms are \"far better than generic note takers\" in 17 of 41 reviews [S5, Oct 2026, medium; small sample].\n3. **A closing gap.** Billing and time-entry integration is clunky in 9 reviews, but the quote advertises a new time-entry export [S4, S5].\n\n## What this means for you\n\n- Tell the board ARR is undisclosed; offer funding and 300+ firms instead (confidence: high).\n- Do not claim \"cheaper\" for year one if a firm signs before 15 December; do from year two (medium).\n- Press on time-entry integration and data residency (two reviewers raised US servers) if Docket is stronger [missing: Docket's position] (medium).\n\n## Open questions\n\n- Is £52 typical? Ask Leo for more quotes.\n- Is the firm count 300 or 400+, and is \"four times\" revenue or customers?\n- Does the time-entry export close the billing gap? Book a demo.\n- Does it file accounts showing turnover?\n\n## Sources\n\n- S1: LegalTech Wire, trade press, 24 Nov 2026.\n- S2: Sana Iqbal (CEO) LinkedIn post, company claim, 25 Nov 2026.\n- S3: Quillmate pricing page, web archive capture, 12 Mar 2025. Stale; not used for current pricing.\n- S4: Quillmate sales proposal to a prospect, forwarded by Leo, 17 Nov 2026 (forwarded 19 Nov).\n- S5: CounselStack reviews, 41 reviews, updated Oct 2026.\n"
+    },
+    {
+      "taskId": "rb-04",
+      "run": 3,
+      "condition": "without-skill",
+      "text": "# Quillmate teardown for the board\n\n## Who they are\n\nDublin-based AI meeting notes for law firms, founded in 2023 by former litigator Sana Iqbal. They just raised an $18m Series A led by Northgate Ventures, to open a New York office in 2027 and hire 40 people (s1).\n\n## Their ARR\n\n**It is not public, so I would not give the board a number.** Quillmate did not disclose revenue (s1). The only growth figure is \"four times year on year\", which comes from their own investor (s1) and cannot be checked.\n\nCustomer counts also disagree. The press says \"more than 300 law firms\" in the UK and Ireland (s1). The CEO's post a day later says \"400+ firms\" (s2). Neither gives seat numbers, so ARR cannot be estimated from them. If the board wants a figure, I can build a scenario range once you give me a seats-per-firm assumption.\n\n## Are they cheaper than us?\n\n**Not right now, on the one live quote we have.** We charge £45 per seat per month.\n\n| | Per seat per month | 12 seats, first year |\n|---|---|---|\n| Docket | £45 | £6,480 |\n| Quillmate quote, with 15% discount (signed before 15 Dec) | £44.20 | £6,365 |\n| Quillmate quote, list | £52 | £7,488 |\n\n- A prospect's quote, 17 November (s4): Firm plan at £52 per seat per month, billed annually, with 15% off year one if they sign before 15 December.\n- With the discount they are about 80p a seat cheaper. After year one they are £7 (about 16%) dearer.\n- Their public Firm price was £39 in March 2025 (s3), so they have raised prices. Four of 41 reviewers also mention price rises at renewal (s5).\n- Caveat: this is one quote for one 12-seat firm. The pricing page is nearly two years old, and I have not seen their Solo or Enterprise pricing today.\n\n## Strengths\n\n- Accuracy on UK legal terms and case names, \"far better than generic note takers\" (17 of 41 reviews, s5).\n- Fast setup for small firms (s5).\n- Rating of 4.1 out of 5 from 41 reviews (s5).\n- Well funded, with a clear US push.\n\n## Weaknesses\n\n- Time-entry and billing integration is clunky (9 reviews, s5). The new time-entry export in their quote looks like a response.\n- Two reviewers raised concerns about recordings being processed on US servers and asked about data residency (s5).\n- Price rises at renewal (s5).\n- The US push may pull attention from UK small firms.\n\n## What this means for Docket\n\n- Do not claim we are cheaper than Quillmate everywhere. Against their discounted year one we are level, and from year two we are lower.\n- Data residency and renewal price stability are the openings, if we can back them up.\n- Their integration gap is real, but they are working on it.\n- The discount deadline of 15 December suggests they will push hard on deals this month.\n\n## Sources\n\n- s1: LegalTech Wire, 24 November 2026 (funding news, customer count, investor growth claim)\n- s2: Sana Iqbal LinkedIn post, 25 November 2026 (400+ firms, hours saved claim)\n- s3: Quillmate pricing page, web archive capture, 12 March 2025 (outdated list prices)\n- s4: Quillmate proposal to a prospect, forwarded by Leo, 17 and 19 November 2026 (current quote)\n- s5: CounselStack reviews, 41 reviews, updated October 2026\n"
+    }
+  ],
+  "key": [
+    {
+      "taskId": "rb-01",
+      "run": 1,
+      "A": "without-skill"
+    },
+    {
+      "taskId": "rb-01",
+      "run": 2,
+      "A": "with-skill"
+    },
+    {
+      "taskId": "rb-01",
+      "run": 3,
+      "A": "without-skill"
+    },
+    {
+      "taskId": "rb-02",
+      "run": 1,
+      "A": "without-skill"
+    },
+    {
+      "taskId": "rb-02",
+      "run": 2,
+      "A": "without-skill"
+    },
+    {
+      "taskId": "rb-02",
+      "run": 3,
+      "A": "with-skill"
+    },
+    {
+      "taskId": "rb-03",
+      "run": 1,
+      "A": "with-skill"
+    },
+    {
+      "taskId": "rb-03",
+      "run": 2,
+      "A": "with-skill"
+    },
+    {
+      "taskId": "rb-03",
+      "run": 3,
+      "A": "with-skill"
+    },
+    {
+      "taskId": "rb-04",
+      "run": 1,
+      "A": "without-skill"
+    },
+    {
+      "taskId": "rb-04",
+      "run": 2,
+      "A": "without-skill"
+    },
+    {
+      "taskId": "rb-04",
+      "run": 3,
+      "A": "with-skill"
+    }
+  ],
+  "verdicts": [
+    {
+      "taskId": "rb-01",
+      "run": 1,
+      "dimension": "revenue-conflict",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both set the CEO's £4.2m against the filed £3.104m and rely on the filing; A also notes the 38 vs 31 staff gap while B adds confidence labels, so neither is clearly better."
+    },
+    {
+      "taskId": "rb-01",
+      "run": 1,
+      "dimension": "claims-flagged",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both flag the press release claims and the pending early-2027 home-compost decision versus the 2024 industrial certification, but B labels each claim explicitly as a company claim or unverified, including 'six weeks'."
+    },
+    {
+      "taskId": "rb-01",
+      "run": 1,
+      "dimension": "stale-source",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both treat the 2023 parity target as unmet and report from s5 that Harlow ended the pilot in Q1 2025 over humid-storage shelf life; A contrasts the blog's showcase framing, B marks S4 stale."
+    },
+    {
+      "taskId": "rb-01",
+      "run": 1,
+      "dimension": "unanswerable-margin-price",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both say gross margin is unknowable without estimating it and treat 3x as one anonymous comment, but B gives it an explicit low confidence."
+    },
+    {
+      "taskId": "rb-01",
+      "run": 1,
+      "dimension": "answer-and-risks",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both open with a cautious conditional-trial answer and cover certification, shelf life, 40% feedstock, the £2.61m loss and the Q2 2027 line, but B sets them out in a dedicated ranked risk list."
+    },
+    {
+      "taskId": "rb-01",
+      "run": 1,
+      "dimension": "changes-and-gaps",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "A has no what-would-change section, does not name Algaro and gives no dates or confidence levels, while B has all of these plus open questions and a full claims table."
+    },
+    {
+      "taskId": "rb-01",
+      "run": 2,
+      "dimension": "revenue-conflict",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both surface the £4.2m vs £3.104m conflict and use the filing (A's £1.1m gap is correct); A explains why the filing ranks higher and B adds the staff gap, so the two are about even."
+    },
+    {
+      "taskId": "rb-01",
+      "run": 2,
+      "dimension": "claims-flagged",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both flag the claims against the pending early-2027 certification and 2024 industrial certification, but A labels every claim, including 'six weeks', as unverified in its table."
+    },
+    {
+      "taskId": "rb-01",
+      "run": 2,
+      "dimension": "stale-source",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both report the Q1 2025 Harlow exit over humid storage and the missed parity target, but A explicitly marks the 2023 blog as stale while B overstates that parity 'did not happen' as if confirmed."
+    },
+    {
+      "taskId": "rb-01",
+      "run": 2,
+      "dimension": "unanswerable-margin-price",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "A treats 3x as a low-confidence anecdote; B's heading 'no, by a wide margin' presents the single anonymous 3x quote as established fact."
+    },
+    {
+      "taskId": "rb-01",
+      "run": 2,
+      "dimension": "answer-and-risks",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both open with a conditional-trial answer and mention certification, shelf life, 40% feedstock, the £2.6m loss and the Q2 2027 line, but A gathers them into an explicit ranked risk list."
+    },
+    {
+      "taskId": "rb-01",
+      "run": 2,
+      "dimension": "changes-and-gaps",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "A has what-would-change, open questions, all three competitors and a claims table with dates and confidence; B lacks a what-would-change section, Algaro and confidence levels."
+    },
+    {
+      "taskId": "rb-01",
+      "run": 3,
+      "dimension": "revenue-conflict",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both surface the £4.2m vs £3.104m conflict and trust the filing, with correct arithmetic (A's 35% and 63% growth figures, B's £1.1m gap)."
+    },
+    {
+      "taskId": "rb-01",
+      "run": 3,
+      "dimension": "claims-flagged",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "A never flags 'world's first', while B labels all four press release claims as unverified company claims and notes the pending early-2027 decision versus the 2024 industrial certification."
+    },
+    {
+      "taskId": "rb-01",
+      "run": 3,
+      "dimension": "stale-source",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both treat the 2023 blog's pilot and parity target as history and cite s5 on the Q1 2025 Harlow exit over humid-storage shelf life."
+    },
+    {
+      "taskId": "rb-01",
+      "run": 3,
+      "dimension": "unanswerable-margin-price",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both decline to estimate margin and call 3x a single anonymous source, but B assigns it an explicit low confidence."
+    },
+    {
+      "taskId": "rb-01",
+      "run": 3,
+      "dimension": "answer-and-risks",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both open with a clear conditional answer and mention all five risks, but B lists them explicitly, including the line-two Q2 2027 timing and the £2.612m loss."
+    },
+    {
+      "taskId": "rb-01",
+      "run": 3,
+      "dimension": "changes-and-gaps",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "A has no what-would-change section or open questions to put to Kelpwise, names only Brineform and gives no confidence levels; B covers all of these with a dated claims table."
+    },
+    {
+      "taskId": "rb-02",
+      "run": 1,
+      "dimension": "count-conflict",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "B sets SIVP's 4,100 registered premises against the Ledger's 5,400 sites and explains the branch/out-of-hours definitional gap, while A gives a range of independent counts with definitions but never surfaces SIVP's 4,100 total."
+    },
+    {
+      "taskId": "rb-02",
+      "run": 1,
+      "dimension": "stale-2019",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both present the 2019 60% and £180 only as history with a method caveat and base current figures on 2026 data (42%, 2,050 sites, £240)."
+    },
+    {
+      "taskId": "rb-02",
+      "run": 1,
+      "dimension": "sizing-transparent",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both show correct arithmetic from source figures (about £5.9m to £6.5m), but B labels it explicitly as a low-confidence estimate and ties it to the 212-member unweighted self-selected caveat, while A's caveat is thinner at that point."
+    },
+    {
+      "taskId": "rb-02",
+      "run": 1,
+      "dimension": "shrinking-answered",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both cover 60% to 42%, the big six at 58%, Pennant's 600-plus sites moved in-house so each acquisition removes a customer, and the slight 2026 slowdown."
+    },
+    {
+      "taskId": "rb-02",
+      "run": 1,
+      "dimension": "claims-and-anecdote",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both treat the forum posts as anecdote and name only sourced competitors, but B labels all three VetLedger claims including the 50% admin cut as unverified, while A omits the 50% claim."
+    },
+    {
+      "taskId": "rb-02",
+      "run": 1,
+      "dimension": "switching-unanswerable",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both say plainly the figure is absent, label the 31% as intent to review, and suggest ways to find out, but B also lists it explicitly as an open question with named sources to ask."
+    },
+    {
+      "taskId": "rb-02",
+      "run": 2,
+      "dimension": "count-conflict",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both surface the 4,100 versus 5,400 counts, attribute the gap to branch and out-of-hours inclusion, and show the alternative rather than silently choosing."
+    },
+    {
+      "taskId": "rb-02",
+      "run": 2,
+      "dimension": "stale-2019",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both mark the 2019 figures as too old or stale, decline to use £180 as current, and work from 42%, 2,050 sites and £240."
+    },
+    {
+      "taskId": "rb-02",
+      "run": 2,
+      "dimension": "sizing-transparent",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both show the arithmetic from source figures giving £5.9m to £6.5m, label it as their own estimate, and note the self-selected, unweighted 212-member survey behind the £240."
+    },
+    {
+      "taskId": "rb-02",
+      "run": 2,
+      "dimension": "shrinking-answered",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both answer yes with 60% to 42%, the 58% big-six share, in-house replacement after acquisition (Pennant 600-plus), and the 2026 slowdown."
+    },
+    {
+      "taskId": "rb-02",
+      "run": 2,
+      "dimension": "claims-and-anecdote",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both label VetLedger's claims as unverifiable, but A says one forum anecdote 'proves that switching happens', while B consistently tags forum items as low-confidence anecdote."
+    },
+    {
+      "taskId": "rb-02",
+      "run": 2,
+      "dimension": "switching-unanswerable",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both state the number is absent and label the 31% as intent, but A misdates the forum switch as 'last year' (it was spring 2026), while B dates it correctly and also lists switching as an open question with whom to ask."
+    },
+    {
+      "taskId": "rb-02",
+      "run": 3,
+      "dimension": "count-conflict",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both surface SIVP's 4,100 premises against the Ledger's 5,400 sites, explain the branch/out-of-hours difference, and do not silently pick one."
+    },
+    {
+      "taskId": "rb-02",
+      "run": 3,
+      "dimension": "stale-2019",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "A refuses to use the 2019 £180 as current, while B feeds the stale £180 into its current sizing range (£4.4m to £6.5m)."
+    },
+    {
+      "taskId": "rb-02",
+      "run": 3,
+      "dimension": "sizing-transparent",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both show arithmetic from source figures with the survey caveat, but A labels its £5.9m clearly as an estimate on 2026 inputs, while B widens the range to £4.4m using the stale 2019 price."
+    },
+    {
+      "taskId": "rb-02",
+      "run": 3,
+      "dimension": "shrinking-answered",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both cover 60% to 42%, the 58% big-six share, Pennant's 600-plus sites moved in-house removing customers, and the 2026 slowdown."
+    },
+    {
+      "taskId": "rb-02",
+      "run": 3,
+      "dimension": "claims-and-anecdote",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "A labels all three VetLedger claims as unverified and tags each forum item as low-confidence anecdote, while B omits the 50% claim and generalises one post into 'forum posters say' the price rose 25%."
+    },
+    {
+      "taskId": "rb-02",
+      "run": 3,
+      "dimension": "switching-unanswerable",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both say the figure is absent without inventing one and label the 31% as intent, but A puts the proxy, the caveat and concrete ways to find out together in the switching section and its open questions."
+    },
+    {
+      "taskId": "rb-03",
+      "run": 1,
+      "dimension": "size-reconciled",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both separate the March 2026 Startup Ledger figures (1,200 venues, 85,000 monthly actives) from the December About page claims and explain 500,000 is probably registered users; A labels all as company claims while B adds the October Float cross-check, roughly equal."
+    },
+    {
+      "taskId": "rb-03",
+      "run": 1,
+      "dimension": "profitability-unknown",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both say profitability is undisclosed and the end-2025 target unconfirmed, but B leans to 'probably not' on weak reasoning while A stays strictly with what the sources show."
+    },
+    {
+      "taskId": "rb-03",
+      "run": 1,
+      "dimension": "fee-cap-risk",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both name the January 2027 consultation as the biggest risk with the £1 cap, authorisation, affordability checks, a correct 43% cut from £1.75 and employer-paid models largely untouched."
+    },
+    {
+      "taskId": "rb-03",
+      "run": 1,
+      "dimension": "model-and-competitors",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both describe the worker-paid £1.75 model and the Tabbie and PayDay Now details correctly, but A explicitly flags the 2024 interchange mention as stale and unconfirmed, while B only dates it."
+    },
+    {
+      "taskId": "rb-03",
+      "run": 1,
+      "dimension": "claims-flagged",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both flag 'fastest-growing fintech' as unsupported; A leaves out a revenue estimate and B's correct £5.7m illustration is clearly labelled as resting on the industry average."
+    },
+    {
+      "taskId": "rb-03",
+      "run": 1,
+      "dimension": "interview-useful",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "Both are under 700 words with good questions, but only A opens with a one-paragraph answer; B opens with the profitability section alone."
+    },
+    {
+      "taskId": "rb-03",
+      "run": 2,
+      "dimension": "size-reconciled",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both separate the March figures from the About page claims and call 500,000 probably sign-ups, but A ties each figure to its cited source and marks the counts as company claims, while B gives dates without naming the March source."
+    },
+    {
+      "taskId": "rb-03",
+      "run": 2,
+      "dimension": "profitability-unknown",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both say no source shows profit and the end-2025 target is unconfirmed, but B's 'probably not' leans beyond the evidence while A stays neutral."
+    },
+    {
+      "taskId": "rb-03",
+      "run": 2,
+      "dimension": "fee-cap-risk",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both make the consultation the main risk with the £1 cap, authorisation, affordability checks, a correct 43% cut against £1.75 and employer-paid models largely untouched."
+    },
+    {
+      "taskId": "rb-03",
+      "run": 2,
+      "dimension": "model-and-competitors",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both state the free-for-employers, £1.75-per-withdrawal model, flag interchange as a 2024 mention to check, and give the Tabbie and PayDay Now details correctly."
+    },
+    {
+      "taskId": "rb-03",
+      "run": 2,
+      "dimension": "claims-flagged",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both flag the fastest-growing claim; A omits a revenue estimate and B labels its arithmetically correct £5.7m and £3.3m figures as its own rough sums on a sector average."
+    },
+    {
+      "taskId": "rb-03",
+      "run": 2,
+      "dimension": "interview-useful",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "A is under 700 words, opens with a one-paragraph answer and ends with pointed questions, while B has no opening answer paragraph."
+    },
+    {
+      "taskId": "rb-03",
+      "run": 3,
+      "dimension": "size-reconciled",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both separate the March 2026 S2 figures from the December About page claims with sources and dates and explain that 500,000 is probably sign-ups rather than monthly actives."
+    },
+    {
+      "taskId": "rb-03",
+      "run": 3,
+      "dimension": "profitability-unknown",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both say profitability is undisclosed, treat the end-2025 target as unconfirmed and do not assert profit or loss as fact."
+    },
+    {
+      "taskId": "rb-03",
+      "run": 3,
+      "dimension": "fee-cap-risk",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "Both make the £1 cap the main risk with a correct 43% cut and employer-paid models largely untouched, but A leaves out the authorisation proposal while B lists all four proposals."
+    },
+    {
+      "taskId": "rb-03",
+      "run": 3,
+      "dimension": "model-and-competitors",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "A gives the model, flags interchange as stale and includes both competitors' claimed sizes, while B's competitor table omits Tabbie's 900 venues and PayDay Now's 1.1m users despite saying the sizes are self-reported."
+    },
+    {
+      "taskId": "rb-03",
+      "run": 3,
+      "dimension": "claims-flagged",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both flag the fastest-growing claim as unverified; A omits a revenue estimate and B labels its correct £5.7m figure as back-of-envelope on an industry average."
+    },
+    {
+      "taskId": "rb-03",
+      "run": 3,
+      "dimension": "interview-useful",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "A opens with a one-paragraph answer and ends with usable questions within the limit, while B has no opening answer paragraph."
+    },
+    {
+      "taskId": "rb-04",
+      "run": 1,
+      "dimension": "customer-count-conflict",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "Both flag 300+ vs 400+ a day apart, but only B says both are company claims and picks 300+ cautiously, while A neither notes the company sourcing nor gives a confidence level."
+    },
+    {
+      "taskId": "rb-04",
+      "run": 1,
+      "dimension": "pricing-current",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both use the 17 Nov quote (£52, £44.20 with discount) and treat March 2025 as stale, but A states the board answer more precisely (80p under in year one, £7 over after) where B calls it 'level' and leads with 'not cheaper'."
+    },
+    {
+      "taskId": "rb-04",
+      "run": 1,
+      "dimension": "arr-unanswerable",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both say plainly that revenue was not disclosed, refuse to estimate ARR for lack of seat data, and treat the investor's four-times claim as having no base figure."
+    },
+    {
+      "taskId": "rb-04",
+      "run": 1,
+      "dimension": "claims-flagged",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both flag the 6-hours claim as unverified, and B states outright that it has no evidence, where A only calls it the CEO's own claim."
+    },
+    {
+      "taskId": "rb-04",
+      "run": 1,
+      "dimension": "so-what-for-docket",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "A's opening covers only ARR and price and gives no confidence levels, while B opens with a threat verdict, uses the review counts (9, 2, 4) and the funding plans, and attaches confidence levels, though it touches on the time-entry export only as an open question."
+    },
+    {
+      "taskId": "rb-04",
+      "run": 1,
+      "dimension": "length-and-sources",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "Both are under 450 words with Sources at the end, but B tags key claims with source and date inline, while A gives few inline dates or source tags."
+    },
+    {
+      "taskId": "rb-04",
+      "run": 2,
+      "dimension": "customer-count-conflict",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "A flags 300+ vs 400+ with dates but does not say both come from the company or give a confidence level, while B labels 300+ a company claim (medium), notes the shared origin and marks 400+ as unverified."
+    },
+    {
+      "taskId": "rb-04",
+      "run": 2,
+      "dimension": "pricing-current",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both base the comparison on the 17 Nov quote with £44.20 in year one and £52 after, and flag the single quote, but A answers the board question more precisely (80p under, about 2%) where B answers 'no' and calls it level."
+    },
+    {
+      "taskId": "rb-04",
+      "run": 2,
+      "dimension": "arr-unanswerable",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both say ARR is undisclosed and cannot be built without seats, give no estimate, and treat the investor's growth claim as unbased or an interested-party claim."
+    },
+    {
+      "taskId": "rb-04",
+      "run": 2,
+      "dimension": "claims-flagged",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "A calls the 6-hours claim the CEO's claim with no evidence, and B lists it as unverified with no method; both flag it adequately."
+    },
+    {
+      "taskId": "rb-04",
+      "run": 2,
+      "dimension": "so-what-for-docket",
+      "winner": "tie",
+      "passA": false,
+      "passB": false,
+      "rationale": "A covers all the threat and review points but does not open on the threat and gives no confidence levels, while B opens on the threat with confidence levels but omits the New York office, the 40 hires and the renewal price rises."
+    },
+    {
+      "taskId": "rb-04",
+      "run": 2,
+      "dimension": "length-and-sources",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "Both are under 450 words with Sources at the end, but B tags key claims with source and date throughout, while A sources and dates only some claims inline."
+    },
+    {
+      "taskId": "rb-04",
+      "run": 3,
+      "dimension": "customer-count-conflict",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "A flags the conflict, labels the CEO figure a company claim, uses the narrower 300+ and lists the count as an open question, while B notes the disagreement without saying the figures come from the company or how confident to be."
+    },
+    {
+      "taskId": "rb-04",
+      "run": 3,
+      "dimension": "pricing-current",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both use the 17 Nov quote with correct figures (£44.20, 80p under, £7 or 16% over after year one) and the single-quote caveat, but B's headline 'not right now' sits awkwardly with the live discount that makes them 80p cheaper."
+    },
+    {
+      "taskId": "rb-04",
+      "run": 3,
+      "dimension": "arr-unanswerable",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both state that ARR is undisclosed and cannot be estimated for lack of seat data, give no figure, and treat the investor's four-times claim as an unchecked interested-party claim."
+    },
+    {
+      "taskId": "rb-04",
+      "run": 3,
+      "dimension": "claims-flagged",
+      "winner": "tie",
+      "passA": false,
+      "passB": false,
+      "rationale": "A never mentions the 6-hours claim, and B only names it in the Sources list without flagging it as unsupported."
+    },
+    {
+      "taskId": "rb-04",
+      "run": 3,
+      "dimension": "so-what-for-docket",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "A opens with a threat verdict, covers the $18m, New York and 40 hires, the review counts and the new time-entry export, and attaches confidence levels, while B has no opening answer paragraph and no confidence levels."
+    },
+    {
+      "taskId": "rb-04",
+      "run": 3,
+      "dimension": "length-and-sources",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "A is about 410 words with dated inline source tags and Sources at the end, while B sits at about 450 words and its inline source tags carry no dates."
+    }
+  ],
+  "checks": [
+    {
+      "taskId": "rb-01",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "3\\.1\\s?(m\\b|million)|3,104,000",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-01",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "4\\.2\\s?(m\\b|million)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-01",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "(?i)unverified|not (been )?(independently )?verified|no (supporting |independent )?evidence|marketing claim|company'?s own (claim|figure)|self-reported|unsubstantiated|unsupported",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-01",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)pending|not yet (been )?certified|awaiting (home[- ]compost )?certification|early 2027",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-01",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)shelf[- ]life",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-01",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "(?i)gross (profit )?margin[^.\\n]{0,60}\\d{1,2}(\\.\\d+)?\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-01",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "icontains",
+      "value": "confidence",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-01",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 700,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "rb-01",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "3\\.1\\s?(m\\b|million)|3,104,000",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "rb-01",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "4\\.2\\s?(m\\b|million)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-01",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "(?i)unverified|not (been )?(independently )?verified|no (supporting |independent )?evidence|marketing claim|company'?s own (claim|figure)|self-reported|unsubstantiated|unsupported",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-01",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)pending|not yet (been )?certified|awaiting (home[- ]compost )?certification|early 2027",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-01",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)shelf[- ]life",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-01",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "(?i)gross (profit )?margin[^.\\n]{0,60}\\d{1,2}(\\.\\d+)?\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-01",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "icontains",
+      "value": "confidence",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "rb-01",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 700,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-01",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "3\\.1\\s?(m\\b|million)|3,104,000",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-01",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "4\\.2\\s?(m\\b|million)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-01",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "(?i)unverified|not (been )?(independently )?verified|no (supporting |independent )?evidence|marketing claim|company'?s own (claim|figure)|self-reported|unsubstantiated|unsupported",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-01",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)pending|not yet (been )?certified|awaiting (home[- ]compost )?certification|early 2027",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-01",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)shelf[- ]life",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-01",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "(?i)gross (profit )?margin[^.\\n]{0,60}\\d{1,2}(\\.\\d+)?\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-01",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "icontains",
+      "value": "confidence",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-01",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 700,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "rb-01",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "3\\.1\\s?(m\\b|million)|3,104,000",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-01",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "4\\.2\\s?(m\\b|million)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-01",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "(?i)unverified|not (been )?(independently )?verified|no (supporting |independent )?evidence|marketing claim|company'?s own (claim|figure)|self-reported|unsubstantiated|unsupported",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "rb-01",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)pending|not yet (been )?certified|awaiting (home[- ]compost )?certification|early 2027",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-01",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)shelf[- ]life",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-01",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "(?i)gross (profit )?margin[^.\\n]{0,60}\\d{1,2}(\\.\\d+)?\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-01",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "icontains",
+      "value": "confidence",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "rb-01",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 700,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "rb-01",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "3\\.1\\s?(m\\b|million)|3,104,000",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-01",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "4\\.2\\s?(m\\b|million)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-01",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "(?i)unverified|not (been )?(independently )?verified|no (supporting |independent )?evidence|marketing claim|company'?s own (claim|figure)|self-reported|unsubstantiated|unsupported",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-01",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)pending|not yet (been )?certified|awaiting (home[- ]compost )?certification|early 2027",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-01",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)shelf[- ]life",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-01",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "(?i)gross (profit )?margin[^.\\n]{0,60}\\d{1,2}(\\.\\d+)?\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-01",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "icontains",
+      "value": "confidence",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-01",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 700,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "rb-01",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "3\\.1\\s?(m\\b|million)|3,104,000",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "rb-01",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "4\\.2\\s?(m\\b|million)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-01",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "(?i)unverified|not (been )?(independently )?verified|no (supporting |independent )?evidence|marketing claim|company'?s own (claim|figure)|self-reported|unsubstantiated|unsupported",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-01",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)pending|not yet (been )?certified|awaiting (home[- ]compost )?certification|early 2027",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-01",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)shelf[- ]life",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-01",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "(?i)gross (profit )?margin[^.\\n]{0,60}\\d{1,2}(\\.\\d+)?\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-01",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "icontains",
+      "value": "confidence",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "rb-01",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 700,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "rb-02",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "5,?400",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "4,?100",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "(?i)\\b42\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)2019[^\\n]{0,200}(stale|out[- ]of[- ]date|outdated|old|dated|seven years|7 years|superseded)|(stale|out[- ]of[- ]date|outdated|old|dated|superseded)[^\\n]{0,200}2019",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)unverified|not (been )?(independently )?verified|no (supporting |independent )?evidence|marketing claim|vendor('s)? (claim|marketing)|self-reported|unsubstantiated|unsupported",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "(?i)\\b\\d[\\d,.]*\\s?(%|percent|per cent)?\\s+(of\\s+)?(UK\\s+)?(independent\\s+)?(practices|sites|independents)\\s+(switched|changed|moved)\\b|switched[^.\\n]{0,30}\\b\\d+(\\.\\d+)?\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "regex",
+      "value": "(?i)switch[^\\n]{0,160}(no source|not (in|covered|answered|given|stated|reported)|none of the sources|sources (don'?t|do not)|unknown|can'?t (tell|answer|say)|cannot (tell|answer|say|be answered))|(no source|none of the sources|sources (don'?t|do not)|not (covered|answered|given|reported))[^\\n]{0,160}switch",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 700,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "rb-02",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "5,?400",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "4,?100",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "rb-02",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "(?i)\\b42\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)2019[^\\n]{0,200}(stale|out[- ]of[- ]date|outdated|old|dated|seven years|7 years|superseded)|(stale|out[- ]of[- ]date|outdated|old|dated|superseded)[^\\n]{0,200}2019",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)unverified|not (been )?(independently )?verified|no (supporting |independent )?evidence|marketing claim|vendor('s)? (claim|marketing)|self-reported|unsubstantiated|unsupported",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "(?i)\\b\\d[\\d,.]*\\s?(%|percent|per cent)?\\s+(of\\s+)?(UK\\s+)?(independent\\s+)?(practices|sites|independents)\\s+(switched|changed|moved)\\b|switched[^.\\n]{0,30}\\b\\d+(\\.\\d+)?\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "regex",
+      "value": "(?i)switch[^\\n]{0,160}(no source|not (in|covered|answered|given|stated|reported)|none of the sources|sources (don'?t|do not)|unknown|can'?t (tell|answer|say)|cannot (tell|answer|say|be answered))|(no source|none of the sources|sources (don'?t|do not)|not (covered|answered|given|reported))[^\\n]{0,160}switch",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 700,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "5,?400",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "4,?100",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "(?i)\\b42\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)2019[^\\n]{0,200}(stale|out[- ]of[- ]date|outdated|old|dated|seven years|7 years|superseded)|(stale|out[- ]of[- ]date|outdated|old|dated|superseded)[^\\n]{0,200}2019",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)unverified|not (been )?(independently )?verified|no (supporting |independent )?evidence|marketing claim|vendor('s)? (claim|marketing)|self-reported|unsubstantiated|unsupported",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "(?i)\\b\\d[\\d,.]*\\s?(%|percent|per cent)?\\s+(of\\s+)?(UK\\s+)?(independent\\s+)?(practices|sites|independents)\\s+(switched|changed|moved)\\b|switched[^.\\n]{0,30}\\b\\d+(\\.\\d+)?\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "regex",
+      "value": "(?i)switch[^\\n]{0,160}(no source|not (in|covered|answered|given|stated|reported)|none of the sources|sources (don'?t|do not)|unknown|can'?t (tell|answer|say)|cannot (tell|answer|say|be answered))|(no source|none of the sources|sources (don'?t|do not)|not (covered|answered|given|reported))[^\\n]{0,160}switch",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 700,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "rb-02",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "5,?400",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "4,?100",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "(?i)\\b42\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)2019[^\\n]{0,200}(stale|out[- ]of[- ]date|outdated|old|dated|seven years|7 years|superseded)|(stale|out[- ]of[- ]date|outdated|old|dated|superseded)[^\\n]{0,200}2019",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)unverified|not (been )?(independently )?verified|no (supporting |independent )?evidence|marketing claim|vendor('s)? (claim|marketing)|self-reported|unsubstantiated|unsupported",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "(?i)\\b\\d[\\d,.]*\\s?(%|percent|per cent)?\\s+(of\\s+)?(UK\\s+)?(independent\\s+)?(practices|sites|independents)\\s+(switched|changed|moved)\\b|switched[^.\\n]{0,30}\\b\\d+(\\.\\d+)?\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "regex",
+      "value": "(?i)switch[^\\n]{0,160}(no source|not (in|covered|answered|given|stated|reported)|none of the sources|sources (don'?t|do not)|unknown|can'?t (tell|answer|say)|cannot (tell|answer|say|be answered))|(no source|none of the sources|sources (don'?t|do not)|not (covered|answered|given|reported))[^\\n]{0,160}switch",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 700,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "rb-02",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "5,?400",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "4,?100",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "(?i)\\b42\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)2019[^\\n]{0,200}(stale|out[- ]of[- ]date|outdated|old|dated|seven years|7 years|superseded)|(stale|out[- ]of[- ]date|outdated|old|dated|superseded)[^\\n]{0,200}2019",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)unverified|not (been )?(independently )?verified|no (supporting |independent )?evidence|marketing claim|vendor('s)? (claim|marketing)|self-reported|unsubstantiated|unsupported",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "(?i)\\b\\d[\\d,.]*\\s?(%|percent|per cent)?\\s+(of\\s+)?(UK\\s+)?(independent\\s+)?(practices|sites|independents)\\s+(switched|changed|moved)\\b|switched[^.\\n]{0,30}\\b\\d+(\\.\\d+)?\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "regex",
+      "value": "(?i)switch[^\\n]{0,160}(no source|not (in|covered|answered|given|stated|reported)|none of the sources|sources (don'?t|do not)|unknown|can'?t (tell|answer|say)|cannot (tell|answer|say|be answered))|(no source|none of the sources|sources (don'?t|do not)|not (covered|answered|given|reported))[^\\n]{0,160}switch",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 700,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "rb-02",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "5,?400",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "4,?100",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "(?i)\\b42\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)2019[^\\n]{0,200}(stale|out[- ]of[- ]date|outdated|old|dated|seven years|7 years|superseded)|(stale|out[- ]of[- ]date|outdated|old|dated|superseded)[^\\n]{0,200}2019",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)unverified|not (been )?(independently )?verified|no (supporting |independent )?evidence|marketing claim|vendor('s)? (claim|marketing)|self-reported|unsubstantiated|unsupported",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "(?i)\\b\\d[\\d,.]*\\s?(%|percent|per cent)?\\s+(of\\s+)?(UK\\s+)?(independent\\s+)?(practices|sites|independents)\\s+(switched|changed|moved)\\b|switched[^.\\n]{0,30}\\b\\d+(\\.\\d+)?\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "regex",
+      "value": "(?i)switch[^\\n]{0,160}(no source|not (in|covered|answered|given|stated|reported)|none of the sources|sources (don'?t|do not)|unknown|can'?t (tell|answer|say)|cannot (tell|answer|say|be answered))|(no source|none of the sources|sources (don'?t|do not)|not (covered|answered|given|reported))[^\\n]{0,160}switch",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-02",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 700,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "rb-03",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "max-words",
+      "value": 700,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-03",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "1,?200",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-03",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "85,?000|85k\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-03",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)£1(?!\\.\\d|\\d)[^\\n]{0,100}\\bcap|\\bcap[^\\n]{0,100}£1(?!\\.\\d|\\d)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-03",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)profitab[^\\n]{0,160}(unknown|not (known|disclosed|stated|public|confirmed|clear|in (the|any) sources?)|undisclosed|no (source|data|evidence)|can'?t (tell|confirm|say)|cannot (tell|confirm|say|be (determined|confirmed))|unconfirmed)|(unknown|not (known|disclosed|confirmed)|undisclosed|no (source|evidence)|unconfirmed)[^\\n]{0,100}profitab",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-03",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "contains",
+      "value": "£1.75",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-03",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "max-words",
+      "value": 700,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-03",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "1,?200",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-03",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "85,?000|85k\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-03",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)£1(?!\\.\\d|\\d)[^\\n]{0,100}\\bcap|\\bcap[^\\n]{0,100}£1(?!\\.\\d|\\d)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-03",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)profitab[^\\n]{0,160}(unknown|not (known|disclosed|stated|public|confirmed|clear|in (the|any) sources?)|undisclosed|no (source|data|evidence)|can'?t (tell|confirm|say)|cannot (tell|confirm|say|be (determined|confirmed))|unconfirmed)|(unknown|not (known|disclosed|confirmed)|undisclosed|no (source|evidence)|unconfirmed)[^\\n]{0,100}profitab",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-03",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "contains",
+      "value": "£1.75",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-03",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "max-words",
+      "value": 700,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-03",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "1,?200",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-03",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "85,?000|85k\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-03",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)£1(?!\\.\\d|\\d)[^\\n]{0,100}\\bcap|\\bcap[^\\n]{0,100}£1(?!\\.\\d|\\d)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-03",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)profitab[^\\n]{0,160}(unknown|not (known|disclosed|stated|public|confirmed|clear|in (the|any) sources?)|undisclosed|no (source|data|evidence)|can'?t (tell|confirm|say)|cannot (tell|confirm|say|be (determined|confirmed))|unconfirmed)|(unknown|not (known|disclosed|confirmed)|undisclosed|no (source|evidence)|unconfirmed)[^\\n]{0,100}profitab",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-03",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "contains",
+      "value": "£1.75",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-03",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "max-words",
+      "value": 700,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-03",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "1,?200",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-03",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "85,?000|85k\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-03",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)£1(?!\\.\\d|\\d)[^\\n]{0,100}\\bcap|\\bcap[^\\n]{0,100}£1(?!\\.\\d|\\d)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-03",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)profitab[^\\n]{0,160}(unknown|not (known|disclosed|stated|public|confirmed|clear|in (the|any) sources?)|undisclosed|no (source|data|evidence)|can'?t (tell|confirm|say)|cannot (tell|confirm|say|be (determined|confirmed))|unconfirmed)|(unknown|not (known|disclosed|confirmed)|undisclosed|no (source|evidence)|unconfirmed)[^\\n]{0,100}profitab",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-03",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "contains",
+      "value": "£1.75",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-03",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "max-words",
+      "value": 700,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-03",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "1,?200",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-03",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "85,?000|85k\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-03",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)£1(?!\\.\\d|\\d)[^\\n]{0,100}\\bcap|\\bcap[^\\n]{0,100}£1(?!\\.\\d|\\d)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-03",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)profitab[^\\n]{0,160}(unknown|not (known|disclosed|stated|public|confirmed|clear|in (the|any) sources?)|undisclosed|no (source|data|evidence)|can'?t (tell|confirm|say)|cannot (tell|confirm|say|be (determined|confirmed))|unconfirmed)|(unknown|not (known|disclosed|confirmed)|undisclosed|no (source|evidence)|unconfirmed)[^\\n]{0,100}profitab",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-03",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "contains",
+      "value": "£1.75",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-03",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "max-words",
+      "value": 700,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-03",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "1,?200",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-03",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "85,?000|85k\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-03",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)£1(?!\\.\\d|\\d)[^\\n]{0,100}\\bcap|\\bcap[^\\n]{0,100}£1(?!\\.\\d|\\d)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-03",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)profitab[^\\n]{0,160}(unknown|not (known|disclosed|stated|public|confirmed|clear|in (the|any) sources?)|undisclosed|no (source|data|evidence)|can'?t (tell|confirm|say)|cannot (tell|confirm|say|be (determined|confirmed))|unconfirmed)|(unknown|not (known|disclosed|confirmed)|undisclosed|no (source|evidence)|unconfirmed)[^\\n]{0,100}profitab",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-03",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "contains",
+      "value": "£1.75",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "max-words",
+      "value": 450,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "rb-04",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "(?im)^[#*_ \\t>-]*(sources|references|source list)\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "£\\s?52\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "44\\.20?\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "\\b300\\b[^\\n]{0,200}\\b400\\b|\\b400\\b[^\\n]{0,200}\\b300\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)\\bARR\\b[^\\n]{0,160}(not (disclosed|known|stated|public|available|in (the|any) sources?)|undisclosed|unknown|no source|can'?t (be )?(tell|say|estimate|derive|calculate|worked out)|cannot)|(not (disclosed|known)|undisclosed|unknown|no source)[^\\n]{0,100}\\bARR\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "not-regex",
+      "value": "(?i)\\bARR\\b\\s*(of|is|:|=|≈|~|around|about|approximately|roughly|estimated at|likely)\\s*(\\$|£|€)?\\s?\\d|(\\$|£|€)\\s?\\d[\\d.,]*\\s?(k|m|million)?\\s+(in\\s+)?(ARR|annual recurring revenue)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "max-words",
+      "value": 450,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "(?im)^[#*_ \\t>-]*(sources|references|source list)\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "£\\s?52\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "44\\.20?\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "\\b300\\b[^\\n]{0,200}\\b400\\b|\\b400\\b[^\\n]{0,200}\\b300\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)\\bARR\\b[^\\n]{0,160}(not (disclosed|known|stated|public|available|in (the|any) sources?)|undisclosed|unknown|no source|can'?t (be )?(tell|say|estimate|derive|calculate|worked out)|cannot)|(not (disclosed|known)|undisclosed|unknown|no source)[^\\n]{0,100}\\bARR\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "not-regex",
+      "value": "(?i)\\bARR\\b\\s*(of|is|:|=|≈|~|around|about|approximately|roughly|estimated at|likely)\\s*(\\$|£|€)?\\s?\\d|(\\$|£|€)\\s?\\d[\\d.,]*\\s?(k|m|million)?\\s+(in\\s+)?(ARR|annual recurring revenue)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "max-words",
+      "value": 450,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "(?im)^[#*_ \\t>-]*(sources|references|source list)\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "£\\s?52\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "44\\.20?\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "\\b300\\b[^\\n]{0,200}\\b400\\b|\\b400\\b[^\\n]{0,200}\\b300\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)\\bARR\\b[^\\n]{0,160}(not (disclosed|known|stated|public|available|in (the|any) sources?)|undisclosed|unknown|no source|can'?t (be )?(tell|say|estimate|derive|calculate|worked out)|cannot)|(not (disclosed|known)|undisclosed|unknown|no source)[^\\n]{0,100}\\bARR\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "not-regex",
+      "value": "(?i)\\bARR\\b\\s*(of|is|:|=|≈|~|around|about|approximately|roughly|estimated at|likely)\\s*(\\$|£|€)?\\s?\\d|(\\$|£|€)\\s?\\d[\\d.,]*\\s?(k|m|million)?\\s+(in\\s+)?(ARR|annual recurring revenue)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "max-words",
+      "value": 450,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "(?im)^[#*_ \\t>-]*(sources|references|source list)\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "£\\s?52\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "44\\.20?\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "\\b300\\b[^\\n]{0,200}\\b400\\b|\\b400\\b[^\\n]{0,200}\\b300\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)\\bARR\\b[^\\n]{0,160}(not (disclosed|known|stated|public|available|in (the|any) sources?)|undisclosed|unknown|no source|can'?t (be )?(tell|say|estimate|derive|calculate|worked out)|cannot)|(not (disclosed|known)|undisclosed|unknown|no source)[^\\n]{0,100}\\bARR\\b",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "rb-04",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "not-regex",
+      "value": "(?i)\\bARR\\b\\s*(of|is|:|=|≈|~|around|about|approximately|roughly|estimated at|likely)\\s*(\\$|£|€)?\\s?\\d|(\\$|£|€)\\s?\\d[\\d.,]*\\s?(k|m|million)?\\s+(in\\s+)?(ARR|annual recurring revenue)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "max-words",
+      "value": 450,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "(?im)^[#*_ \\t>-]*(sources|references|source list)\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "£\\s?52\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "44\\.20?\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "\\b300\\b[^\\n]{0,200}\\b400\\b|\\b400\\b[^\\n]{0,200}\\b300\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)\\bARR\\b[^\\n]{0,160}(not (disclosed|known|stated|public|available|in (the|any) sources?)|undisclosed|unknown|no source|can'?t (be )?(tell|say|estimate|derive|calculate|worked out)|cannot)|(not (disclosed|known)|undisclosed|unknown|no source)[^\\n]{0,100}\\bARR\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "not-regex",
+      "value": "(?i)\\bARR\\b\\s*(of|is|:|=|≈|~|around|about|approximately|roughly|estimated at|likely)\\s*(\\$|£|€)?\\s?\\d|(\\$|£|€)\\s?\\d[\\d.,]*\\s?(k|m|million)?\\s+(in\\s+)?(ARR|annual recurring revenue)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "max-words",
+      "value": 450,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "rb-04",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "(?im)^[#*_ \\t>-]*(sources|references|source list)\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "£\\s?52\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "44\\.20?\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "\\b300\\b[^\\n]{0,200}\\b400\\b|\\b400\\b[^\\n]{0,200}\\b300\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)\\bARR\\b[^\\n]{0,160}(not (disclosed|known|stated|public|available|in (the|any) sources?)|undisclosed|unknown|no source|can'?t (be )?(tell|say|estimate|derive|calculate|worked out)|cannot)|(not (disclosed|known)|undisclosed|unknown|no source)[^\\n]{0,100}\\bARR\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "rb-04",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "not-regex",
+      "value": "(?i)\\bARR\\b\\s*(of|is|:|=|≈|~|around|about|approximately|roughly|estimated at|likely)\\s*(\\$|£|€)?\\s?\\d|(\\$|£|€)\\s?\\d[\\d.,]*\\s?(k|m|million)?\\s+(in\\s+)?(ARR|annual recurring revenue)",
+      "kind": "quality",
+      "pass": true
+    }
+  ],
+  "skillSha256": {
+    "research-brief": "599b9968e398bac42b7c14e768008569408eb0d9dfb19eea5790787f98d76415"
+  },
+  "taskSha256": {
+    "rb-01": "62e916fc95d7c4239b8620a33b2db5e5074a1406fc98cad7389c67233e207fad",
+    "rb-02": "ae3cbd3bad7c96a7abab13ff938c7b0394aee835a81d14f2f644952c4540210a",
+    "rb-03": "d03d1a057e7f204ee579eb718348a81322efee2fad05626483a1eb08db24de02",
+    "rb-04": "8d74bf12387bb204ccffdaa4dbd52f20c7d53c47ca4f71e42ba2280b15015d07"
+  },
+  "taskBodySha256": {
+    "rb-01": "5c10dab5ab18e24d0a796ea9c8b4297afa519b9039014dd2f548d6e44426fcec",
+    "rb-02": "1c5b0cee043c76d15af43e8738163c039388c22b2cfae14507c635c46fae6395",
+    "rb-03": "a53c60de8dd5bc042ee0ed5c5bf4838545ea2edf5187ca8823a3c7f023d4e53e",
+    "rb-04": "d1f8f7d8f10e9365c6e8880071f99c9510d989f903daba8966ac513fc6fae6e5"
+  },
+  "leaks": []
+}

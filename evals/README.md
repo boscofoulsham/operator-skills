@@ -46,7 +46,14 @@ The harness makes one judge call per (task, run) pair; the judge returns a separ
 - **pass^k**: the fraction of tasks where the condition passes every dimension and every quality check in all k runs. **Mean pass@1**: the fraction of all (task, run) attempts that pass every dimension and every quality check. Format checks are left out of both.
 - **Blinding leaks** per skill: how many outputs could reveal their condition (see below).
 
-Checks in `task.yml`: `contains` (case sensitive), `icontains`, `regex`, `not-regex` and `max-words`. `max-words` may carry `before: <regex>`: only the words before the first (multiline) match are counted, so a trailing "Appendix: working" or "Questions" list is excluded. Each check may carry `kind: quality` (the default) or `kind: format`. The test is "would a competent analyst without this skill be expected to write this?". If yes, the check is quality: content a reader needs (a figure, a flagged gap, a hedge). If not, it is format: it only tests the skill's own method or house conventions (the literal word "unassigned", `[missing` markers, dash bans, tag formats, and z-score values, which only the skill's own script method produces). Every task also has one quality length check at the skill's stated target plus 20 percent: meeting-to-actions 720 words (target 400 to 600 for a typical meeting), weekly-metrics-review 420 excluding the working appendix (target about 350; the "keep it short" task allows 150), investor-update 600 excluding the questions list (target about 500). A length overshoot therefore shows up in the quality pass rates and pass^k. Quality and format pass rates are reported separately, and only quality checks count towards pass^k and pass@1. Numeric checks accept equivalent figures: a regex such as `13[34](\.\d+)?\s*%` matches 133.93%, 133.9% and 134%. A regex may be written `/pattern/flags`, with a leading `(?i)` style group (translated to flags, since JavaScript lacks it) or as a bare pattern. An invalid regex stops loading with the file name.
+Checks in `task.yml`: `contains` (case sensitive), `icontains`, `regex`, `not-regex` and `max-words`. `max-words` may carry `before: <regex>`: only the words before the first (multiline) match are counted, so a trailing "Appendix: working" or "Questions" list is excluded. Each check may carry `kind: quality` (the default) or `kind: format`. The test is "would a competent analyst without this skill be expected to write this?". If yes, the check is quality: content a reader needs (a figure, a flagged gap, a hedge). If not, it is format: it only tests the skill's own method or house conventions (the literal word "unassigned", `[missing` markers, dash bans, tag formats, and z-score values, which only the skill's own script method produces). Most tasks also have one quality length check, but not all. The caps, by set:
+
+- Original or dev tasks: meeting-to-actions 720 words (target 400 to 600 for a typical meeting); weekly-metrics-review 420 excluding the appendix (target about 350), and 150 for the "keep it short" task (wmr-03); investor-update 600 excluding the questions list (target about 500); research-brief 700 (rb-01 to rb-03) and 450 excluding the source list (rb-04); founder-outreach 400 on fo-03, and on fo-01, fo-02 and fo-04 a regex that bounds the first code block (at most 300 characters, 160 words and 80 words).
+- Held-out set 1: meeting-to-actions 720 and weekly-metrics-review 420, each excluding a working or appendix section. The investor-update tasks (ho-iu-01 to 03) have no length check.
+- Held-out set 2: the weekly-metrics-review tasks (ho2-wmr-01 to 03) have no length check.
+- Blind set: research-brief 700, meeting-to-actions 700, weekly-metrics-review 600 (whole reply, appendix included), founder-outreach 350, 450 and 550 (ho3-fo-01 to 03). The investor-update tasks (ho3-iu-01 to 03) have no length check.
+
+Where there is a cap, a length overshoot shows up in the quality pass rates and pass^k. Quality and format pass rates are reported separately, and only quality checks count towards pass^k and pass@1. Numeric checks accept equivalent figures: a regex such as `13[34](\.\d+)?\s*%` matches 133.93%, 133.9% and 134%. A regex may be written `/pattern/flags`, with a leading `(?i)` style group (translated to flags, since JavaScript lacks it) or as a bare pattern. An invalid regex stops loading with the file name.
 
 ## Blinding leaks
 
@@ -82,7 +89,7 @@ The original outcome tasks were written alongside the first three skills, and th
 - `evals/outcome/tasks-heldout2/weekly-metrics-review/`: 3 more, written after the first weekly-metrics-review rewrite was briefed, by an agent that never saw the skill.
 - `evals/outcome/tasks-heldout3/<skill>/`: the blind set, 3 tasks for each of the five skills (15 in all). Written for the skills-v2 round; the rewrite agents never saw it. It is not free of overlap: 7 tokens in 6 of its tasks (ho3-fo-01 to 03, ho3-mta-01 to 03) match the skills' public descriptions (for example "built around one specific ask"), one stock opener and one number by chance (a staff count of 120 against "about 120 words"). None is an answer figure, and each is listed with a note in `evals/contamination.yml`. The brief its writer was given was not saved.
 
-The agents that rewrote skills in the skills-v2 round read the earlier results on held-out sets 1 and 2. So for the new versions those two sets are dev sets, not held-out. Only the blind set is a fair test of this round's versions, and it was then used once to choose between versions of investor-update and meeting-to-actions, so for those two it is no longer fully untouched. The research-brief and founder-outreach tasks in `evals/outcome/tasks` are new this round, written blind from the public descriptions; v1 of both was measured on them before the rewrites, so they are dev tasks too.
+The agents that rewrote skills in the skills-v2 round read the earlier results on held-out sets 1 and 2. So for the new versions those two sets are dev sets, not held-out. Only the blind set is a fair test of this round's versions, and it was then used once to choose between versions of investor-update and meeting-to-actions, so for those two it is no longer fully untouched. research-brief v2.1.0 was also run on it (rejected on its dev result; the blind result agreed), and research-brief 2.0.1 and weekly-metrics-review 2.1.1 were re-run on it after small consistency fixes that were kept whatever the results. The research-brief and founder-outreach tasks in `evals/outcome/tasks` are new this round, written blind from the public descriptions; v1 of both was measured on them before the rewrites, so they are dev tasks too.
 
 - The contamination test covers every folder. In a held-out set it allows only listed overlaps that are not answer figures (`answer: true` fails); any unlisted overlap fails CI.
 - Run files for held-out sets live in `evals/runs/heldout/` (`heldout-...`, `heldout2-...` and `heldout3-...`). Superseded and rejected ones are in `evals/runs/heldout/archive/`.
@@ -92,14 +99,14 @@ Current results (with skill against without; wins, losses and ties are per-dimen
 
 | Skill and set | Won / lost / tied | Interval | Quality checks, with / without |
 |---|---|---|---|
-| research-brief 2.0.0, blind set | 28 / 4 / 22 | 0.73 to 1.00 | 85% / 85% |
-| research-brief 2.0.0, dev tasks | 40 / 4 / 28 | 0.81 to 1.00 | 91% / 85% (it overshoots the 700-word cap on open-ended briefs) |
+| research-brief 2.0.1, blind set | 22 / 2 / 30 | 0.80 to 1.00 | 85% / 85% |
+| research-brief 2.0.1, dev tasks | 41 / 3 / 28 | 0.86 to 1.00 | 92% / 85% (it overshoots the 700-word cap on open-ended briefs) |
 | founder-outreach 2.0.0, blind set | 22 / 2 / 27 | 0.83 to 1.00 | 100% / 94% |
 | founder-outreach 2.0.0, dev tasks | 28 / 2 / 36 | 0.81 to 1.00 | 96% / 84% |
-| weekly-metrics-review 2.1.0, blind set | 16 / 3 / 26 | 0.50 to 1.00 | 78% / 78% (over the 600-word cap in 9 of 9 runs, 8 of 9 without) |
-| weekly-metrics-review 2.1.0, original tasks | 23 / 10 / 27 | 0.28 to 0.89 | 88% / 50% |
-| weekly-metrics-review 2.1.0, held-out set 1 (dev) | 12 / 2 / 31 | 0.67 to 1.00 | 79% / 67% |
-| weekly-metrics-review 2.1.0, held-out set 2 (dev) | 11 / 3 / 31 | 0.63 to 1.00 | 100% / 100% |
+| weekly-metrics-review 2.1.1, blind set | 19 / 5 / 21 | 0.43 to 1.00 | 78% / 78% (over the 600-word cap in 9 of 9 runs, 8 of 9 without) |
+| weekly-metrics-review 2.1.1, original tasks | 24 / 6 / 30 | 0.44 to 1.00 | 86% / 50% |
+| weekly-metrics-review 2.1.1, held-out set 1 (dev) | 12 / 1 / 32 | 0.88 to 1.00 | 79% / 67% |
+| weekly-metrics-review 2.1.1, held-out set 2 (dev) | 13 / 1 / 31 | 0.75 to 1.00 | 100% / 100% |
 | meeting-to-actions 1.0.0, blind set | 7 / 4 / 43 | 0 to 1.00 | 100% / 97% |
 | meeting-to-actions 1.0.0, original tasks | 23 / 2 / 35 | 0.73 to 1.00 | 82% / 80% |
 | meeting-to-actions 1.0.0, held-out set 1 | 11 / 2 / 32 | 0.60 to 1.00 | 100% / 100% |
@@ -107,14 +114,14 @@ Current results (with skill against without; wins, losses and ties are per-dimen
 | investor-update 2.0.0, original tasks | 25 / 1 / 34 | 0.88 to 1.00 | 92% / 83% |
 | investor-update 2.0.0, held-out set 1 (dev) | 20 / 1 / 24 | 0.50 to 1.00 | 98% / 88% |
 
-Rejected and replaced versions, archived: meeting-to-actions v2 (original 17 / 4 / 39, held-out set 1 10 / 1 / 34, blind 7 / 10 / 37; rejected, v1 kept); investor-update v1 on the blind set (11 / 3 / 31, level with v2 within noise; v2 kept for its dev-set results); founder-outreach v1 and research-brief v1 on their dev tasks (18 / 15 / 33 and 31 / 15 / 26); research-brief v2.1.0, a shorter-by-default attempt (dev 32 / 12 / 28, blind 23 / 11 / 20; rejected, v2.0.0 kept); weekly-metrics-review v1 on held-out set 1 (7 / 16 / 22, worse than no skill) and v2.0 (caught the Easter holiday in 0 of 3 runs of ho2-wmr-01; v2.1 in 3 of 3; no skill in 3 of 3, so v2.1 removes a v2.0 regression and is not a gain over no skill).
+Rejected and replaced versions, archived: meeting-to-actions v2 (original 17 / 4 / 39, held-out set 1 10 / 1 / 34, blind 7 / 10 / 37; rejected, v1 kept); investor-update v1 on the blind set (11 / 3 / 31, level with v2 within noise; v2 kept for its dev-set results); founder-outreach v1 and research-brief v1 on their dev tasks (18 / 15 / 33 and 31 / 15 / 26); research-brief v2.1.0, a shorter-by-default attempt (dev 32 / 12 / 28, blind 23 / 11 / 20; rejected, v2.0.0 kept); weekly-metrics-review v1 on held-out set 1 (7 / 16 / 22, worse than no skill) and v2.0 (caught the Easter holiday in 0 of 3 runs of ho2-wmr-01; v2.1.0 and v2.1.1 in 3 of 3; no skill in 3 of 3, so v2.1 removes a v2.0 regression and is not a gain over no skill). research-brief 2.0.0 (dev 40 / 4 / 28, blind 28 / 4 / 22) and weekly-metrics-review 2.1.0 (original 23 / 10 / 27, held-out set 1 12 / 2 / 31, set 2 11 / 3 / 31, blind 16 / 3 / 26) were replaced by small consistency fixes, 2.0.1 and 2.1.1, which were kept whatever the results.
 
 Disclosures (PROVENANCE.md has the details):
 
 - Three blind-set checks were narrowed after the blind run and re-scored without a model. The before-fix file is archived. The fix moved investor-update's blind-set quality checks from 89% / 95% to 100% / 98%.
 - Where a prompt was byte-identical, without-skill answers from earlier runs, some from the previous round, were reused. `evals/runs/PROVENANCE.md` lists each file and its source.
-- 9 of research-brief's 28 blind-set wins are on `claims-cited`, which asks for confidence levels, the skill's own convention (9 of 9 with, 0 of 9 without). With that dimension's verdicts removed it is 19 / 4 / 22, 0.83 (0.63 to 1.00).
-- weekly-metrics-review missed its own main-text target of about 350 words in all 9 blind-set runs.
+- 9 of research-brief's 22 blind-set wins are on `claims-cited`, which asks for confidence levels, the skill's own convention (9 of 9 with, 0 of 9 without). With that dimension's verdicts removed it is 13 / 2 / 30, 0.87 (0.71 to 1.00).
+- weekly-metrics-review missed its own main-text target of about 350 words in all 9 blind-set runs (about 450 to 620 words, appendix left out).
 - The first weekly-metrics-review v2.0 runs had copied outputs and were re-run with one generator per run.
 - A few judges read the rules file with a shell `cat`.
 

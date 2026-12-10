@@ -1,6 +1,6 @@
 # Brief template
 
-Replace bracketed text. Keep the order. Use source tags (S1, S2...) that match the claims table or source list. If the user asked for other headings, a word limit or a place for sources, follow them instead.
+Replace bracketed text. Keep the order. Use source tags (S1, S2...) in the text and in the claims table's Source column; claims get their own IDs (C1, C2...). If the user asked for other headings, a word limit or a place for sources, follow them instead.
 
 ```
 # [Company or market]: [teardown / brief]
@@ -46,8 +46,8 @@ Replace bracketed text. Keep the order. Use source tags (S1, S2...) that match t
 
 | ID | Claim | Source | Date | Confidence | How verified |
 |----|-------|--------|------|------------|--------------|
-| S1 | [Narrow claim] | [Description, publisher; company claim or independent] | [as at date; published date; "stale" if old] | high | [What you did] |
-| S9 | [Claim seen but not checked] | [Source] | [Date] | unverified | [Why] |
+| C1 | [Narrow claim] | S1: [Description, publisher; company claim or independent] | [as at date; published date; "stale" if old] | high | [What you did] |
+| C9 | [Claim seen but not checked] | S4: [Source] | [Date] | unverified | [Why] |
 ```
 
 ## Under a tight word limit

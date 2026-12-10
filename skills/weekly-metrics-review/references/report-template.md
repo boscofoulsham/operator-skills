@@ -87,6 +87,6 @@ This example puts the weeks on a calendar without being told, compares the week 
 
 ## Style
 
-- Main text under about 350 words; a short request gets about 120 words, but never at the cost of an explicitly asked question or a claim check.
+- Main text under about 350 words; a short request gets about 150 words, but never at the cost of an explicitly asked question or a claim check.
 - Use the metric names from the file; add a plain gloss the first time if the name is cryptic ("act_rt, activation rate").
 - Figures from the script output or the appendix working only. No new arithmetic in prose.

@@ -56,7 +56,7 @@ describe("README outcome commands", () => {
 
   it("the quick-start code block's outcome commands reproduce the counts item 4 promises", () => {
     expect(blockLines.length).toBe(2);
-    expect(item4Counts).toEqual(["28 wins, 4 losses, 22 ties", "28 wins, 2 losses, 36 ties"]);
+    expect(item4Counts).toEqual(["22 wins, 2 losses, 30 ties", "28 wins, 2 losses, 36 ties"]);
     blockLines.forEach((line, i) => {
       const r = run(line.replace(/^node src\/cli\.ts /, "").split(/\s+/));
       expect(r.code, r.out).toBe(0);

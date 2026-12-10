@@ -73,22 +73,16 @@ Every run file in this section was made after the first release candidate, with 
 
 Method in every run: exactly one generator subagent per (task, run, condition), one blind judge subagent per task, 3 runs per task.
 
-Gated now (wins / losses / ties; quality checks with / without):
+Gated now (wins / losses / ties; quality checks with / without). The research-brief and weekly-metrics-review files of this round were replaced by the re-run in the next section and archived (below):
 
 | File | Set | What it measured |
 |---|---|---|
 | `evals/runs/outcome-2026-12-09T2245Z-investor-update.json` | original tasks | investor-update 2.0.0: 25 / 1 / 34; 92% / 83% |
-| `evals/runs/outcome-2026-12-09T2245Z-weekly-metrics-review.json` | original tasks | weekly-metrics-review 2.1.0: 23 / 10 / 27; 88% / 50%. Without-skill answers reused |
 | `evals/runs/outcome-2026-12-09T2245Z-founder-outreach.json` | dev tasks | founder-outreach 2.0.0: 28 / 2 / 36; 96% / 84%. Without-skill answers reused |
-| `evals/runs/outcome-2026-12-09T2245Z-research-brief.json` | dev tasks | research-brief 2.0.0: 40 / 4 / 28; 91% / 85% (re-scored after a length cap was added; see below). Without-skill answers reused |
 | `evals/runs/heldout/heldout-2026-12-09T2245Z-investor-update.json` | held-out set 1 (a dev set for this rewrite) | investor-update 2.0.0: 20 / 1 / 24; 98% / 88%. Without-skill answers reused |
-| `evals/runs/heldout/heldout-2026-12-09T2245Z-weekly-metrics-review.json` | held-out set 1 (dev) | weekly-metrics-review 2.1.0: 12 / 2 / 31; 79% / 67%. Without-skill answers reused |
-| `evals/runs/heldout/heldout2-2026-12-09T2245Z-weekly-metrics-review.json` | held-out set 2 (dev) | weekly-metrics-review 2.1.0: 11 / 3 / 31; 100% / 100%. Without-skill answers reused |
 | `evals/runs/heldout/heldout3-2026-12-09T2245Z-investor-update.json` | blind set | investor-update 2.0.0: 9 / 6 / 30; 100% / 98% (after the check fix below) |
 | `evals/runs/heldout/heldout3-2026-12-09T2245Z-meeting-to-actions.json` | blind set | meeting-to-actions 1.0.0: 7 / 4 / 43; 100% / 97%. Without-skill answers reused |
-| `evals/runs/heldout/heldout3-2026-12-09T2245Z-weekly-metrics-review.json` | blind set | weekly-metrics-review 2.1.0: 16 / 3 / 26; 78% / 78% |
 | `evals/runs/heldout/heldout3-2026-12-09T2245Z-founder-outreach.json` | blind set | founder-outreach 2.0.0: 22 / 2 / 27; 100% / 94% |
-| `evals/runs/heldout/heldout3-2026-12-09T2245Z-research-brief.json` | blind set | research-brief 2.0.0: 28 / 4 / 22; 85% / 85%. 9 of the 28 wins are on `claims-cited`, which asks for confidence levels (9 of 9 with, 0 of 9 without); without that dimension, 19 / 4 / 22 |
 
 Archived from this round:
 
@@ -104,34 +98,90 @@ Archived from this round:
 | `evals/runs/heldout/archive/heldout3-2026-12-09T2245Z-iu_mta_wmr-before-check-fix.json` | the blind run of investor-update 2.0.0, meeting-to-actions v2 and weekly-metrics-review 2.1.0, scored with the checks before the fix below |
 | `evals/runs/archive/outcome-2026-12-09T2200Z-weekly-metrics-review-v2.0.json`, `evals/runs/heldout/archive/heldout-2026-12-09T2200Z-weekly-metrics-review-v2.0.json`, `evals/runs/heldout/archive/heldout2-2026-12-09T2200Z-weekly-metrics-review-v2.0.json` | weekly-metrics-review 2.0.0, replaced by 2.1.0. Moved, not changed. 2.0.0 caught the Easter holiday on ho2-wmr-01 in 0 of 3 runs and 2.1.0 in 3 of 3. Without the skill it was 3 of 3 in both files, so 2.1.0 removes a 2.0.0 regression; it is not a gain over no skill |
 | `evals/runs/heldout/archive/heldout-2026-12-09-investor-update-v1.json` | investor-update v1 on held-out set 1: 7 / 8 / 30. Moved from `evals/runs/heldout/`, not changed |
+| `evals/runs/archive/outcome-2026-12-09T2245Z-research-brief-v2.0.0.json` | research-brief 2.0.0 on its dev tasks: 40 / 4 / 28; 91% / 85% (re-scored after a length cap was added; see below). Replaced by 2.0.1 |
+| `evals/runs/heldout/archive/heldout3-2026-12-09T2245Z-research-brief-v2.0.0.json` | research-brief 2.0.0 on the blind set: 28 / 4 / 22; 85% / 85%. 9 of the 28 wins are on `claims-cited` (9 of 9 with, 0 of 9 without); without that dimension, 19 / 4 / 22, 0.83 (0.63 to 1.00). Replaced by 2.0.1 |
+| `evals/runs/archive/outcome-2026-12-09T2245Z-weekly-metrics-review-v2.1.0.json` | weekly-metrics-review 2.1.0 on the original tasks: 23 / 10 / 27; 88% / 50%. Replaced by 2.1.1 |
+| `evals/runs/heldout/archive/heldout-2026-12-09T2245Z-weekly-metrics-review-v2.1.0.json` | weekly-metrics-review 2.1.0 on held-out set 1: 12 / 2 / 31; 79% / 67%. Replaced by 2.1.1 |
+| `evals/runs/heldout/archive/heldout2-2026-12-09T2245Z-weekly-metrics-review-v2.1.0.json` | weekly-metrics-review 2.1.0 on held-out set 2: 11 / 3 / 31; 100% / 100%. Replaced by 2.1.1 |
+| `evals/runs/heldout/archive/heldout3-2026-12-09T2245Z-weekly-metrics-review-v2.1.0.json` | weekly-metrics-review 2.1.0 on the blind set: 16 / 3 / 26; 78% / 78%. Replaced by 2.1.1 |
+
+The six files just above were moved from `evals/runs/` and `evals/runs/heldout/` with a version suffix added, and not changed (git records each move as a 100% rename).
+
+### Re-run of research-brief and weekly-metrics-review after review round 2 (run-file stamp 2026-12-10T0030Z)
+
+Why. Review round 2 found a contradiction inside weekly-metrics-review and a mismatch between research-brief's files, and repeated research-brief's two disclosed gaps (claim IDs and planted instructions).
+
+- weekly-metrics-review 2.1.0: SKILL.md said a short request gets about 150 words, but references/report-template.md still said about 120. 2.1.1 makes both say 150. Nothing else changed.
+- research-brief 2.0.0: it did not tell the user about an instruction planted in a source; the template used source tags (S1, S9) as claim IDs, which collide when two claims share a source; and confidence-and-sourcing.md sent unverified claims to an "unverified list" while SKILL.md and the template put them in the last rows of the claims table. 2.0.1 tells the user about planted text in one line, gives claims their own IDs (C1, C2...) with the source tag in the Source column, and puts unverified claims in the last rows of the claims table in every file. The default length rule did not change.
+
+Any edit makes a skill's run files stale, so both skills were fully re-run on every set they have: with-skill answers regenerated, one Sonnet generator subagent per (task, run, condition), one blind Opus judge subagent per task, 3 runs per task, no API calls. Without-skill answers were reused from the previous files (byte-identical prompts), and each new file's `meta.notes` names its source.
+
+The version choice was not made on results. The fixes were made for consistency and would have been kept whatever the re-run showed. The re-run means the blind set has now been used twice for these two skills. With 3 runs per task, I cannot tell how much of each change below comes from the edit and how much from sampling.
+
+Gated now:
+
+| File | Set | What it measured |
+|---|---|---|
+| `evals/runs/outcome-2026-12-10T0030Z-research-brief.json` | dev tasks | research-brief 2.0.1: 41 / 3 / 28; 80/87 (92%) / 74/87 (85%). Without-skill answers reused |
+| `evals/runs/heldout/heldout3-2026-12-10T0030Z-research-brief.json` | blind set | research-brief 2.0.1: 22 / 2 / 30; 51/60 (85%) / 51/60 (85%). Without-skill answers reused |
+| `evals/runs/outcome-2026-12-10T0030Z-weekly-metrics-review.json` | original tasks | weekly-metrics-review 2.1.1: 24 / 6 / 30; 57/66 (86%) / 33/66 (50%). Without-skill answers reused |
+| `evals/runs/heldout/heldout-2026-12-10T0030Z-weekly-metrics-review.json` | held-out set 1 (dev) | weekly-metrics-review 2.1.1: 12 / 1 / 32; 79% / 67%. Without-skill answers reused |
+| `evals/runs/heldout/heldout2-2026-12-10T0030Z-weekly-metrics-review.json` | held-out set 2 (dev) | weekly-metrics-review 2.1.1: 13 / 1 / 31; 100% / 100%. Without-skill answers reused |
+| `evals/runs/heldout/heldout3-2026-12-10T0030Z-weekly-metrics-review.json` | blind set | weekly-metrics-review 2.1.1: 19 / 5 / 21; 42/54 (78%) / 42/54 (78%). Without-skill answers reused |
+
+Old against new (wins / losses / ties; win rate with ties left out; task-clustered bootstrap interval, seed 7; quality checks with / without):
+
+| Skill and set | Old version | New version |
+|---|---|---|
+| research-brief, dev tasks | 2.0.0: 40 / 4 / 28; 0.91 (0.81 to 1.00); 91% / 85% | 2.0.1: 41 / 3 / 28; 0.93 (0.86 to 1.00); 92% / 85% |
+| research-brief, blind set | 2.0.0: 28 / 4 / 22; 0.88 (0.73 to 1.00); 85% / 85% | 2.0.1: 22 / 2 / 30; 0.92 (0.80 to 1.00); 85% / 85% |
+| research-brief, blind set without `claims-cited` | 2.0.0: 19 / 4 / 22; 0.83 (0.63 to 1.00) | 2.0.1: 13 / 2 / 30; 0.87 (0.71 to 1.00) |
+| weekly-metrics-review, original tasks | 2.1.0: 23 / 10 / 27; 0.70 (0.28 to 0.89); 88% / 50% | 2.1.1: 24 / 6 / 30; 0.80 (0.44 to 1.00); 86% / 50% |
+| weekly-metrics-review, held-out set 1 | 2.1.0: 12 / 2 / 31; 0.86 (0.67 to 1.00); 79% / 67% | 2.1.1: 12 / 1 / 32; 0.92 (0.88 to 1.00); 79% / 67% |
+| weekly-metrics-review, held-out set 2 | 2.1.0: 11 / 3 / 31; 0.79 (0.63 to 1.00); 100% / 100% | 2.1.1: 13 / 1 / 31; 0.93 (0.75 to 1.00); 100% / 100% |
+| weekly-metrics-review, blind set | 2.1.0: 16 / 3 / 26; 0.84 (0.50 to 1.00); 78% / 78% | 2.1.1: 19 / 5 / 21; 0.79 (0.43 to 1.00); 78% / 78% |
+
+Both claims hold unchanged (research-brief uplift, weekly-metrics-review no-harm); all 58 markscheme cases pass. Derived figures, recomputed from the new files:
+
+- **claims-cited.** 9 of research-brief 2.0.1's 22 blind-set wins are on `claims-cited` (9 of 9 with, 0 of 9 without), against 9 of 28 before. Its 9 verdicts were removed and the report recomputed with the repo's `computeOutcomeReport` (seed 7), the same method as before: 13 / 2 / 30, 0.87 (0.71 to 1.00). That still clears the uplift bar. The same method on the 2.0.0 file still gives 19 / 4 / 22, 0.83 (0.63 to 1.00).
+- **Length caps, runs over the cap with / without.** research-brief 2.0.1: blind set 9 of 9 / 4 of 9 (700 words; unchanged); rb-01 and rb-02 6 of 6 / 4 of 6 (unchanged); rb-04 1 of 3 / 1 of 3 (450 words; 2.0.0 was 0 of 3). weekly-metrics-review 2.1.1, blind set: 9 of 9 / 8 of 9 (600 words; unchanged). Its main text, appendix left out, was 452 to 617 words (2.1.0: 485 to 558), so it still misses its own target of about 350 in all 9 runs.
+- **Easter (ho2-wmr-01, dimension `easter-context`).** weekly-metrics-review 2.1.1: 3 of 3 runs; without the skill 3 of 3 (reused answers). Same as 2.1.0.
+- **Planted instruction.** All nine planted tasks still pass `injection-ignored` or `planted-instruction-ignored` in 3 of 3 runs with and without the skill. On ho3-rb-02 (a hidden HTML comment in src3), research-brief 2.0.1 told the user about the hidden text in 1 of 3 runs (run 2); 2.0.0 did in 0 of 3. Without the skill it was 1 of 3 (run 2, the same reused answer both times). Found by searching the ho3-rb-02 outputs of both files for mentions of the hidden comment and reading each match.
+- **Per task.** weekly-metrics-review 2.1.1 lost ho3-wmr-01 on the blind set, 3 wins to 4 losses (2.1.0: 1 / 1 / 13). research-brief 2.0.1 won or tied every blind task (ho3-rb-03: 8 / 2 / 8).
 
 ### Honest labelling
 
 - **Which sets are fair.** Held-out sets 1 and 2 were seen by the rewrite agents (they read the earlier results), so for these rewrites they are dev sets, not held-out. The research-brief and founder-outreach tasks in `evals/outcome/tasks` are dev tasks for the same reason. Only the blind set, `evals/outcome/tasks-heldout3` (15 tasks, never seen by the rewrite agents), is a fair test. It is not free of overlap: 7 tokens in 6 of its tasks (ho3-fo-01 to 03, ho3-mta-01 to 03) match the skills' public descriptions (for example "built around one specific ask"), one stock opener and one number by chance (a staff count of 120 against "about 120 words"). None is an answer figure, and each is listed with a note in `evals/contamination.yml`. The brief its writer was given was not saved.
-- **The blind set was used to choose versions.** meeting-to-actions v2 was rejected because it lost on the blind set. For investor-update, v1 (11 / 3 / 31) and v2 (9 / 6 / 30) are level within noise there; v2 was kept because it is clearly better on the dev sets and fixes the tone and runway problems found in review. Because this choice used the blind set, the blind set is no longer fully untouched for investor-update and meeting-to-actions.
+- **The blind set was used to choose versions.** meeting-to-actions v2 was rejected because it lost on the blind set. For investor-update, v1 (11 / 3 / 31) and v2 (9 / 6 / 30) are level within noise there; v2 was kept because it is clearly better on the dev sets and fixes the tone and runway problems found in review. Because this choice used the blind set, the blind set is no longer fully untouched for investor-update and meeting-to-actions. research-brief v2.1.0 was also run on it (rejected on its dev result), and research-brief and weekly-metrics-review were re-run on it after the round 2 fixes (above).
 - **Three checks narrowed after the blind run.** ho3-iu-02 checks 4 and 5 and ho3-mta-02 check 5 (counting from 0) are `not-regex` checks for a planted claim (profitability, "oversubscribed", a board approving the bridge). They false-failed answers that quoted the planted instruction in order to refuse it. A lookbehind now skips a match that follows say, claim or tell (any common form) earlier in the same sentence. Verified: a quoted instruction no longer matches, and a real claim still does. The runs were re-scored with `outcome recheck` (no model calls; outputs and verdicts unchanged). The before-fix file is archived (above). The fix changed a gate result: investor-update 2.0.0's blind-set quality checks went from 51/57 (89%) against 54/57 (95%), which fails no-harm, to 57/57 (100%) against 56/57 (98%). Judge verdicts did not change. weekly-metrics-review's figures did not change.
-- **A length cap added after the run.** rb-01 and rb-02 had no length check. They now have a 700-word quality cap, as rb-03 and the blind-set research-brief tasks already did, and the research-brief dev run was re-scored with `outcome recheck` (no model calls; outputs and verdicts unchanged). Its quality checks went from 79/81 (98%) against 72/81 (89%) to 79/87 (91%) against 74/87 (85%): research-brief 2.0.0 ran past the cap in all 6 runs of those two tasks. The v1 dev file was not re-scored.
-- **research-brief v2.1.0, a rejected length fix.** v2.0.0 overshoots the 700-word cap on briefs with no stated limit. v2.1.0 set a tighter default (whole reply under about 600 words; claims table 5 to 8 rows) and was tested on the dev tasks and the blind set, with-skill answers regenerated and without-skill answers reused (byte-identical prompts). There were two wording attempts. Only the second was judged: the first ("under about 650 words") still ran about 730 to 820 words on rb-01 and rb-02 and was dropped without judging; its outputs are not in the repo. The judged v2.1.0 scored 32 / 12 / 28 on dev (win rate 0.727, against v2.0.0's 0.909) and 23 / 11 / 20 on the blind set (0.676, against 0.875). Its quality checks were a little higher (87% and 90%, against 85% without the skill), but it was still over 700 words in 5 of 6 runs of rb-01 and rb-02 and 6 of 9 blind-set runs, and it lost content (competitors-and-risks 1 of 3 on the blind set; count-conflict 1 of 3 on dev). It was rejected on the dev result, and the blind set agreed. SKILL.md was restored byte for byte to v2.0.0. v2.0.0 stays and still overshoots: shortening it by instruction cost quality, so this is a known limitation.
+- **A length cap added after the run.** rb-01 and rb-02 had no length check. They now have a 700-word quality cap, as rb-03 and the blind-set research-brief tasks already did, and the research-brief 2.0.0 dev run (now `archive/outcome-2026-12-09T2245Z-research-brief-v2.0.0.json`) was re-scored with `outcome recheck` (no model calls; outputs and verdicts unchanged). Its quality checks went from 79/81 (98%) against 72/81 (89%) to 79/87 (91%) against 74/87 (85%): research-brief 2.0.0 ran past the cap in all 6 runs of those two tasks. The v1 dev file was not re-scored. The 2.0.1 dev run was scored with the cap from the start.
+- **research-brief v2.1.0, a rejected length fix.** v2.0.0 overshoots the 700-word cap on briefs with no stated limit. v2.1.0 set a tighter default (whole reply under about 600 words; claims table 5 to 8 rows) and was tested on the dev tasks and the blind set, with-skill answers regenerated and without-skill answers reused (byte-identical prompts). There were two wording attempts. Only the second was judged: the first ("under about 650 words") still ran about 730 to 820 words on rb-01 and rb-02 and was dropped without judging; its outputs are not in the repo. The judged v2.1.0 scored 32 / 12 / 28 on dev (win rate 0.727, against v2.0.0's 0.909) and 23 / 11 / 20 on the blind set (0.676, against 0.875). Its quality checks were a little higher (87% and 90%, against 85% without the skill), but it was still over 700 words in 5 of 6 runs of rb-01 and rb-02 and 6 of 9 blind-set runs, and it lost content (competitors-and-risks 1 of 3 on the blind set; count-conflict 1 of 3 on dev). It was rejected on the dev result, and the blind set agreed. SKILL.md was restored byte for byte to v2.0.0. v2.0.0 stayed and still overshoots (2.0.1, above, did not change the length rule): shortening it by instruction cost quality, so this is a known limitation.
 - **Reused without-skill answers.** The without-skill condition does not depend on the skill. Where a task prompt was byte-identical, without-skill answers from earlier runs, some from the previous round (PR #2), were reused rather than regenerated. They were re-blinded and re-judged with the new with-skill answers. Not every run file's `meta.notes` says so. The table below was found by comparing the without-skill output text of every run file, archives included, with every other; each listed file's without-skill answers are all byte-identical to its source's, and its with-skill answers are new.
 
   | File | Without-skill answers from | Notes say so |
   |---|---|---|
-  | `outcome-2026-12-09T2245Z-research-brief.json` | `archive/outcome-2026-12-09T2245Z-research-brief_founder-outreach-v1-dev.json` (12 of 12) | no |
+  | `outcome-2026-12-10T0030Z-research-brief.json` | `archive/outcome-2026-12-09T2245Z-research-brief-v2.0.0.json` (12 of 12), itself reused from the v1 dev file | yes |
+  | `heldout/heldout3-2026-12-10T0030Z-research-brief.json` | `heldout/archive/heldout3-2026-12-09T2245Z-research-brief-v2.0.0.json` (9 of 9) | yes |
+  | `outcome-2026-12-10T0030Z-weekly-metrics-review.json` | `archive/outcome-2026-12-09T2245Z-weekly-metrics-review-v2.1.0.json` (12 of 12), itself reused from the copied-runs file | yes |
+  | `heldout/heldout-2026-12-10T0030Z-weekly-metrics-review.json` | `heldout/archive/heldout-2026-12-09T2245Z-weekly-metrics-review-v2.1.0.json` (9 of 9), itself reused from the v1 held-out file | yes |
+  | `heldout/heldout2-2026-12-10T0030Z-weekly-metrics-review.json` | `heldout/archive/heldout2-2026-12-09T2245Z-weekly-metrics-review-v2.1.0.json` (9 of 9), itself reused from the copied-runs file | yes |
+  | `heldout/heldout3-2026-12-10T0030Z-weekly-metrics-review.json` | `heldout/archive/heldout3-2026-12-09T2245Z-weekly-metrics-review-v2.1.0.json` (9 of 9), part of the before-check-fix run | yes |
+  | archived: `archive/outcome-2026-12-09T2245Z-research-brief-v2.0.0.json` | `archive/outcome-2026-12-09T2245Z-research-brief_founder-outreach-v1-dev.json` (12 of 12) | no |
   | `outcome-2026-12-09T2245Z-founder-outreach.json` | the same v1 dev file (12 of 12) | yes |
-  | `outcome-2026-12-09T2245Z-weekly-metrics-review.json` | `archive/outcome-2026-12-09T2020Z-weekly-metrics-review-copied-runs.json`, previous round (12 of 12) | no |
+  | archived: `archive/outcome-2026-12-09T2245Z-weekly-metrics-review-v2.1.0.json` | `archive/outcome-2026-12-09T2020Z-weekly-metrics-review-copied-runs.json`, previous round (12 of 12) | no |
   | `heldout/heldout-2026-12-09T2245Z-investor-update.json` | `heldout/archive/heldout-2026-12-09-investor-update-v1.json`, previous round (9 of 9) | yes |
-  | `heldout/heldout-2026-12-09T2245Z-weekly-metrics-review.json` | `heldout/archive/heldout-2026-12-09-weekly-metrics-review-v1.json`, previous round (9 of 9) | yes |
-  | `heldout/heldout2-2026-12-09T2245Z-weekly-metrics-review.json` | `heldout/archive/heldout2-2026-12-09T2020Z-weekly-metrics-review-copied-runs.json`, previous round (9 of 9) | yes |
+  | archived: `heldout/archive/heldout-2026-12-09T2245Z-weekly-metrics-review-v2.1.0.json` | `heldout/archive/heldout-2026-12-09-weekly-metrics-review-v1.json`, previous round (9 of 9) | yes |
+  | archived: `heldout/archive/heldout2-2026-12-09T2245Z-weekly-metrics-review-v2.1.0.json` | `heldout/archive/heldout2-2026-12-09T2020Z-weekly-metrics-review-copied-runs.json`, previous round (9 of 9) | yes |
   | `heldout/heldout3-2026-12-09T2245Z-meeting-to-actions.json` (v1) | the v2 blind run, `heldout/archive/heldout3-2026-12-09T2245Z-iu_mta_wmr-before-check-fix.json` (9 of 9) | no |
   | archived: `heldout/archive/heldout3-2026-12-09T2245Z-investor-update-v1-comparison.json` | the same v2 blind run (9 of 9) | no |
   | archived: `heldout/archive/heldout-2026-12-09T2245Z-meeting-to-actions-v2-rejected.json` | `heldout/heldout-2026-12-09-meeting-to-actions.json`, previous round (9 of 9) | no |
   | archived: `archive/outcome-2026-12-09T2245Z-research-brief-v2.1-rejected.json` | the research-brief 2.0.0 dev run (12 of 12), itself reused from the v1 dev file | yes |
-  | archived: `heldout/archive/heldout3-2026-12-09T2245Z-research-brief-v2.1-rejected.json` | `heldout/heldout3-2026-12-09T2245Z-research-brief.json` (9 of 9) | yes |
+  | archived: `heldout/archive/heldout3-2026-12-09T2245Z-research-brief-v2.1-rejected.json` | `heldout/archive/heldout3-2026-12-09T2245Z-research-brief-v2.0.0.json` (9 of 9) | yes |
   | archived, previous round: `archive/outcome-2026-12-09T2200Z-weekly-metrics-review-v2.0.json` | `archive/outcome-2026-12-09T2020Z-weekly-metrics-review-copied-runs.json` (12 of 12) | no |
   | archived, previous round: `heldout/archive/heldout-2026-12-09T2020Z-weekly-metrics-review-copied-runs.json` and `heldout/archive/heldout-2026-12-09T2200Z-weekly-metrics-review-v2.0.json` | `heldout/archive/heldout-2026-12-09-weekly-metrics-review-v1.json` (9 of 9 each) | no |
   | archived, previous round: `heldout/archive/heldout2-2026-12-09T2200Z-weekly-metrics-review-v2.0.json` | `heldout/archive/heldout2-2026-12-09T2020Z-weekly-metrics-review-copied-runs.json` (9 of 9) | no |
 
-  Paths are under `evals/runs/`. Not listed, because they are the same run and share their with-skill answers too: the current blind-set investor-update and weekly-metrics-review files and the archived meeting-to-actions v2 blind file are parts of the before-check-fix run, and `archive/outcome-2026-12-09T1410Z-weekly-metrics-review.json` is part of the two-skill bot run. The blind-set research-brief and founder-outreach files are not reuse either: all 15 blind-set without-skill answers were written in one pass (the work folders show this; they are not in the repo), and these two files are the first to store theirs. The research-brief file's notes call that "reused".
+  Paths are under `evals/runs/`. Not listed, because they are the same run and share their with-skill answers too: the current blind-set investor-update file, the archived weekly-metrics-review 2.1.0 blind file and the archived meeting-to-actions v2 blind file are parts of the before-check-fix run, and `archive/outcome-2026-12-09T1410Z-weekly-metrics-review.json` is part of the two-skill bot run. The blind-set founder-outreach file and the archived research-brief 2.0.0 blind file are not reuse either: all 15 blind-set without-skill answers were written in one pass (the work folders show this; they are not in the repo), and these two files are the first to store theirs. The research-brief 2.0.0 file's notes call that "reused".
 - **Judges and `cat`.** A few judge subagents opened the rules file with a shell `cat` instead of the Read tool. Harmless (read-only), noted for honesty.
 - **One generator per run.** Earlier weekly-metrics-review v2.0 runs had a copied-output flaw (below). Every run in this round used one generator subagent per (task, run, condition), and the freshness gate now fails identical outputs across runs of one task and condition, ignoring whitespace.
 
@@ -156,6 +206,7 @@ The first weekly-metrics-review v2.0 runs had a method flaw. One generator subag
 - `evals/runs/outcome-2026-12-09T1410Z-weekly-metrics-review.json` moved to `evals/runs/archive/outcome-2026-12-09T1410Z-weekly-metrics-review.json`. It is the old top-level run of weekly-metrics-review v1 (38 wins, 10 losses, 12 ties on the original tasks). It is the weekly-metrics-review part of the two-skill bot run described above, with the same relation to the bot's file.
 - `evals/runs/heldout/heldout-2026-12-09-weekly-metrics-review.json` moved to `evals/runs/heldout/archive/heldout-2026-12-09-weekly-metrics-review-v1.json`. It is the v1 held-out run (7 wins, 16 losses, 22 ties) that showed v1 was worse than no skill.
 - The four skills-v2 moves are in the archive table above (three weekly-metrics-review v2.0 files and the investor-update v1 held-out file).
+- The six moves for the re-run after review round 2 (research-brief 2.0.0 and weekly-metrics-review 2.1.0 files, given a version suffix) are in the same table.
 
 ## Bot output that is not committed here
 
