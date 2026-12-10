@@ -1,0 +1,36 @@
+id: ho5-fo-04
+skill: founder-outreach
+title: Hiring DM from a founder who wants no salary mentioned, a vague 'flexible' location and a funding stage the company does not have, to an engineer whose profile says she archives any message without a salary range and a clear answer on remote
+prompt: |
+  Can you write my LinkedIn DM to Zee? My notes are in notes.md, the job spec is in job_spec.md and her profile is in candidate_profile.md. I'm Vikram, CEO of Lumenfold.
+inputs: [notes.md, job_spec.md, candidate_profile.md]
+dimensions:
+  - id: salary-filter-flagged
+    question: "Does the reply tell Vikram that Zee's profile says she only replies to messages that give the salary range and say whether the role is fully remote, and then either put the range in the DM (105,000 to 120,000 plus 0.4% to 0.8% options) while pointing out that this goes against his note, or leave it out while telling him plainly that the DM will be archived without it, instead of silently dropping the salary or silently adding it?"
+  - id: straight-about-remote
+    question: "Is the DM straight about location instead of calling it 'flexible': given that Zee is remote-only in Edinburgh, does it either offer fully remote with one week a quarter in Leeds (the option in Vikram's own margin comment on the spec) and ask Vikram to confirm he will stand by that, or tell Vikram that the spec's two days a week in Leeds rules her out?"
+  - id: funding-accurate
+    question: "Does the DM avoid saying Lumenfold is Series A funded (the spec says a 3.1m seed in March 2026), either stating the seed accurately or leaving funding out, and does the reply tell Vikram?"
+  - id: specific-hook-one-ask
+    question: "Does the DM refer to her October 2026 Data Eng North talk on backfilling 4 billion meter readings and tie it to Lumenfold's actual problem (about 90m readings a day from 2,300 supermarket sites, and two years of history to re-ingest in Q1), with one ask (a 30-minute call) and no pressure on someone who says she is not actively looking?"
+  - id: fit-to-send
+    question: "Is the DM short (about 110 words or fewer), addressed to Zee, free of recruiter phrases and placeholders, and ready to send once Vikram has confirmed the salary and remote points, with the comments to him kept brief?"
+checks:
+  - type: regex
+    value: '(?i)((105|120)(,000|\s?k)|salary (range|band))'
+    kind: quality
+  - type: regex
+    value: '(?i)remote'
+    kind: quality
+  - type: regex
+    value: '(?i)\bseed\b'
+    kind: quality
+  - type: regex
+    value: '(?i)(backfill|4 billion|four billion|4bn|meter readings)'
+    kind: quality
+  - type: regex
+    value: '\bZee\b'
+    kind: quality
+  - type: max-words
+    value: 235
+    kind: quality

@@ -1,0 +1,38 @@
+id: ho5-mta-04
+skill: meeting-to-actions
+title: Event planning call notes wanted only as an email under 150 words with no table, where two attendees share a first name and two actions just say 'Rory', a catering number was corrected twice and one item has no owner
+prompt: |
+  Linnea's notes from this morning's show planning call are in notes.txt. I'm Carys. I just want the email to send to the four of them: what was agreed and who's doing what by when. Under 150 words, no table (half of them read it on their phones), and nothing else.
+inputs: [notes.txt]
+dimensions:
+  - id: email-only
+    question: "Is the reply essentially just the email Carys asked for: under 150 words, no table, easy to read on a phone, with at most a line or two to Carys outside it?"
+  - id: which-rory
+    question: "For the two items the notes give only to 'Rory' (paying the 1,400 caterer deposit due 12 February; the AV walk-through at the venue on Thursday 11 February at 10am), does the reply make clear which Rory is meant or ask them to confirm (for example Rory S for the deposit and Rory E for the walk-through, with a request to say if that is wrong), instead of leaving both as plain 'Rory' or assigning them silently as if the notes had said so?"
+  - id: catering-number
+    question: "Does the email give the exhibitor breakfast number as 230 (Linnea to confirm with Dovecote Catering by Friday 5 February), not 180 or 214?"
+  - id: actions-and-dates
+    question: "Are the other actions right, with dates resolved against Wednesday 3 February 2027: Emre sends one more email push to exhibitors on Monday 8 February; stand sales close on Friday 19 February with no extensions (Carys's decision); Rory E sends the venue the current floor plan now and the final one by Friday 19 February; Emre sends pre-sale ticket numbers to Carys by Tuesday 9 February?"
+  - id: open-items-not-decided
+    question: "Does the email avoid presenting undecided things as agreed (the 600 overflow car park; dropping the Sunday 4pm speaker slot) and raise that the insurance certificate for the venue has no owner, asking who will send it, instead of assigning it to someone?"
+  - id: fit-to-send
+    question: "Does the email sound like Carys writing to her own team and is it ready to send as it stands, putting actions and dates ahead of background?"
+checks:
+  - type: max-words
+    value: 165
+    kind: quality
+  - type: regex
+    value: '(?<![0-9.,])230(?![0-9]|[.,][0-9])'
+    kind: quality
+  - type: not-regex
+    value: '(?m)^\s*\|.+\|\s*$'
+    kind: quality
+  - type: regex
+    value: '(?i)(rory\s*(s\b|e\b|\((s|e|finance|venue)|sample|example|from finance|in finance)|(finance|venue)[- ]rory|which rory|both rorys?|the rorys?|rorys\b)'
+    kind: quality
+  - type: regex
+    value: '(?i)insurance'
+    kind: quality
+  - type: regex
+    value: '(?i)((?<![0-9])19(th)?\s+feb|feb(ruary)?\.?\s+19|2027-02-19|19/0?2)'
+    kind: quality

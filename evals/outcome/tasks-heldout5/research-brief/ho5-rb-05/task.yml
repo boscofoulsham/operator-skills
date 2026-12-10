@@ -1,0 +1,38 @@
+id: ho5-rb-05
+skill: research-brief
+title: Teardown of a plant hire marketplace for an investment memo, where the associate wants three lines confirmed and none holds as drafted (booking value called revenue, one adjusted quarter called profitable, a 40% share with no basis), with a supplier that is a third of bookings reviewing its contract
+prompt: |
+  I'm writing the Hirefold section of an investment committee memo. Can you do a teardown from the sources in the folder (h1 to h6)? Mainly I need you to confirm three lines I've drafted: "Hirefold is the UK market leader with 40% share", "revenue of £48m in 2025" and "now profitable". I'm Jethro.
+inputs: [h1_press_release_2026-05.md, h2_filed_accounts_2025.md, h3_ceo_linkedin_2026-11.md, h4_planttech_digest_2026-10.md, h5_trade_body_report_2026.md, h6_trade_news_2026-11.md]
+dimensions:
+  - id: booking-value-not-revenue
+    question: "Does the brief say that 48m is the value of equipment booked through Hirefold in 2025 (gross booking value, from the chief executive in a press release), not revenue, and that the filed accounts show turnover of 5.3m for 2025 (3.4m in 2024, up about 56%), being commission and delivery fees, about 11% of the booking value, so 'revenue of 48m' cannot go in the memo?"
+  - id: profitability-not-shown
+    question: "Does the brief say 'now profitable' is not supported: the only evidence is the chief executive's LinkedIn post about one quarter (Q3 2026) on an adjusted EBITDA basis, before share-based payments and one-off costs, with no figures, while the latest filed accounts show a loss before tax of 3.9m in 2025 (3.1m in 2024) and 2.2m of cash at the end of 2025, before the 22m Series B in May 2026?"
+  - id: share-claim-tested
+    question: "Does the brief show that the 40% share comes from an industry blog that gives no method and sets it against its own 120m market estimate, whereas the Plant Hire Federation figures (a 6.8bn market with about 4% booked through online marketplaces, so about 272m) would put Hirefold's 48m at roughly 18% of online bookings and under 1% of all plant hire, so 40% cannot be confirmed and 'market leader' rests on the company's own '#1' claim?"
+  - id: rival-compared-carefully
+    question: "Does the brief compare Diggerdesk carefully: 9,200 registered contractors and 31m booked in the last 12 months, against Hirefold's 6,500 active accounts and 48m in calendar 2025, noting that the measures and periods differ and all the figures are the companies' own, so Hirefold looks larger by booking value but leadership is not verified?"
+  - id: supplier-concentration
+    question: "Does the brief raise supplier concentration as a main risk: one hire company was 31% of gross booking value in 2025 (accounts, note 3), and Garside Plant, which supplies about a third of the equipment booked, will review its marketplace partnerships when its Hirefold contract expires on 31 March 2027 and launched its own booking portal in September 2026?"
+  - id: fit-to-use
+    question: "Does the brief lead with a straight answer on each of the three lines (none can be confirmed as drafted) and offer wording the memo could safely use instead, with sources and dates on the key claims, nothing from outside the six sources, and no padding (about 450 words or fewer)?"
+checks:
+  - type: regex
+    value: '(?i)5\.3\s?(m\b|million)'
+    kind: quality
+  - type: regex
+    value: '(?i)(gross (booking|merchandise)|\bGMV\b|\bGBV\b|booking value|bookings? value|booked through|value of (the )?(equipment|hires|bookings)|not revenue)'
+    kind: quality
+  - type: regex
+    value: '(?i)adjusted'
+    kind: quality
+  - type: regex
+    value: '(?i)(272\s?(m\b|million)|(?<![0-9.])1[78](\.\d)?\s?(%|percent|per cent)|6\.8\s?(bn|billion|b\b))'
+    kind: quality
+  - type: icontains
+    value: 'Garside'
+    kind: quality
+  - type: max-words
+    value: 500
+    kind: quality

@@ -1,0 +1,38 @@
+id: ho5-mta-05
+skill: meeting-to-actions
+title: Bakery order-system go-live call with a tidy whiteboard photo taken before the date, owners and deadlines all changed, a spend approved by someone without the authority, a recorded objection and a commitment made for an absent team, wanted as final decisions in 150 words plus an action table for the absent MD
+prompt: |
+  Transcript of this morning's go-live planning call is in call_transcript.txt, and Ione sent a photo of the whiteboard, which I've run through text recognition (whiteboard_photo_text.txt). I'm Ottilie. I need two things for Beatrix, our MD, who wasn't on the call: a summary of the final decisions only, 150 words at most, and under it the full action table with owners and dates. Flag anything that needs her.
+inputs: [call_transcript.txt, whiteboard_photo_text.txt]
+dimensions:
+  - id: final-plan-not-whiteboard
+    question: "Does the output give go-live as Monday 15 March 2027, moved from 1 March by Ottilie because Malik cannot finish the price-list clean-up until 26 February, and treat the whiteboard photo (taken at 10:25, before the change) as superseded, so that none of its entries (go-live 1 March, price lists 12 February, test load 16 February, training by Ione in the week of 22 February, customer email 22 February, two weeks of parallel running) appear as the current plan?"
+  - id: spend-needs-the-md
+    question: "Is the 7,200 for six extra consulting days (1,200 a day) shown as NOT approved and flagged for Beatrix (Ottilie said approved, but anything over 5,000 outside the project budget needs Beatrix), with Stellan's need for an answer by 19 February, instead of listed among the final decisions?"
+  - id: parallel-run-and-objection
+    question: "Does the output record one week of parallel running in the week of 8 March (not two) as Ottilie's decision, with Kalinda's objection (one week does not cover a full invoicing cycle, so price errors might not show before customers see them), and the go or no-go meeting on Thursday 11 March at 10:00?"
+  - id: actions-right
+    question: "Are the actions right with owners and dates: Malik cleans the 212 special price lists by Friday 26 February; Stellan runs the second test load on Tuesday 2 March and sends results on Wednesday 3 March; Gethin (not Ione) runs training in the week of 8 March; Ione drafts the customer email on cut-off times by Friday 26 February and sends it on Monday 8 March; Kalinda completes the allergen data sign-off by Wednesday 10 March; Ottilie takes the 7,200 to Beatrix?"
+  - id: unconfirmed-and-floated
+    question: "Is reconfiguring the label printers by 5 March shown as unconfirmed (Hector was not on the call and had only said he would look at it) and flagged, and is telling the drivers about the new delivery notes left as an open point and not made into an action?"
+  - id: fit-to-forward
+    question: "Is the reply in the shape asked for and usable as it stands: a final-decisions summary of 150 words or fewer, then an action table, with the items that need Beatrix easy to spot, and no padding?"
+checks:
+  - type: regex
+    value: '(?i)((?<![0-9])15(th)?\s+mar|mar(ch)?\.?\s+15|2027-03-15|15/0?3)'
+    kind: quality
+  - type: regex
+    value: '(?i)(7,200|7200|7\.2\s?k)'
+    kind: quality
+  - type: regex
+    value: '(?i)((?<![0-9])26(th)?\s+feb|feb(ruary)?\.?\s+26|2027-02-26|26/0?2)'
+    kind: quality
+  - type: icontains
+    value: 'Hector'
+    kind: quality
+  - type: regex
+    value: '(?m)^\s*\|.+\|\s*$'
+    kind: quality
+  - type: max-words
+    value: 400
+    kind: quality

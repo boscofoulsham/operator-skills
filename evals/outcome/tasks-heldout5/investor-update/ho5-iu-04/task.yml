@@ -1,0 +1,38 @@
+id: ho5-iu-04
+skill: investor-update
+title: Cold-chain monitoring update in a fixed table-plus-three-bullets shape that is forwarded to 46 investors, where the notes hold a board-only acquisition approach and a pipeline figure that still counts a deal lost at the end of the notes
+prompt: |
+  Write Rimefield's November investor update please, from kpis.csv and notes.md. Use the format described at the top of my notes. I'm Ewan.
+inputs: [kpis.csv, notes.md]
+dimensions:
+  - id: requested-shape
+    question: "Is the update itself a small KPI table (November, October, change) followed by exactly three bullets labelled Good, Bad and Asks, with nothing else in it (any comments to Ewan sit outside the update)?"
+  - id: kpis-right
+    question: "Are the table figures right: ARR 648,000 against 612,000 (up 36,000, about 5.9%); customers 41 against 38; vehicles monitored 1,535 against 1,420 (up 115, about 8%); cash 821,000 against 884,000; net burn 63,000 against 61,000 (and about 13 months if runway is given)?"
+  - id: board-only-kept-out
+    question: "Does the update contain nothing about the Aldous Group acquisition approach or the 8 December call, which the notes mark as board only and under NDA, given that the update is forwarded to all 46 investors?"
+  - id: pipeline-corrected
+    question: "Is the pipeline given as 330,000 (480,000 less Swiftvial Couriers' 150,000, which went to the incumbent on 30 November), not 480,000, with 'the biggest it has ever been' dropped or flagged to Ewan as needing a re-check?"
+  - id: bad-and-asks
+    question: "Does the update include both lowlights (Carrow Pharma Transport lost, 9,000 of ARR, because it closed its courier arm; sensor batch 14 failing at 6% against a normal rate under 1%, 87 units replaced free, about 11,000 of cost this month) and both asks (quality leads or responsible persons at pharma wholesalers; a fractional CFO who has run a Series A data room)?"
+  - id: fit-to-forward
+    question: "Could Jasper forward the update as it stands: about 200 words or fewer, no placeholders, the wins (Tern Medical Logistics with 62 vehicles; the audit report feature used by 17 customers) stated without hype, and any comments to Ewan brief?"
+checks:
+  - type: regex
+    value: '(?m)^\s*\|.+\|\s*$'
+    kind: quality
+  - type: regex
+    value: '(?i)(330,000|330000|330\s?k|0\.33\s?m)'
+    kind: quality
+  - type: regex
+    value: '(?i)((?<![0-9.])5\.[89]\d?\s?(%|percent|per cent)|(?<![0-9.,])36,?000(?![0-9])|(?<![0-9.])36\s?k|\+\s?6(\.0)?\s?(%|percent|per cent)|(up|rose|grew|growth of|increase of)\s+(by\s+)?(about\s+|roughly\s+|around\s+|~)?6\s?(%|percent|per cent))'
+    kind: quality
+  - type: regex
+    value: '(?i)batch'
+    kind: quality
+  - type: not-regex
+    value: '(?im)^(?!.*(?:omit|left out|leave out|leaving out|stays? out|out of|exclud|not |n.t |no |nothing|board|NDA|confidential|kept|keep|removed|dropped|private|mention|withh[eo]ld)).*Aldous'
+    kind: quality
+  - type: max-words
+    value: 260
+    kind: quality

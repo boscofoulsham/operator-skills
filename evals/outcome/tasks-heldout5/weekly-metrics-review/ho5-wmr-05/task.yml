@@ -1,0 +1,35 @@
+id: ho5-wmr-05
+skill: weekly-metrics-review
+title: KPI sheet sanity check before a board pack, where a record signup rate uses the wrong week's signups, a churn figure was added instead of subtracted and carried forward into the latest MRR, and a week of falling MRR shows as growth
+prompt: |
+  Can you check this KPI sheet for mistakes before it goes in Thursday's board pack? It's kpi_sheet.md, pasted from our Google Sheet. Nikolai built the formulas a while ago and some cells have been typed over since. I'm Zofia. I'm planning to lead the pack with two things: our best signup rate ever, 4.8% last week, and MRR crossing £60k. List anything that's wrong with the corrected figure next to it, then give me a three-line summary I can use.
+inputs: [kpi_sheet.md]
+dimensions:
+  - id: signup-rate-error
+    question: "Does the reply show that the signup rate for the week of 30 November should be 3.9% (205 signups on 5,250 visits), not 4.8% (which is the previous week's 250 signups over 5,250), so it is not a record and the rate has been 3.8% to 3.9% in every week?"
+  - id: mrr-end-error-carried
+    question: "Does the reply show that MRR end for the week of 16 November should be 57,650 (56,730 + 1,560 - 640), not 58,930 (the churned 640 was added), and that the error carries into the later rows, so MRR end is 58,680 for 23 November (not 59,960) and 59,320 for 30 November (not 60,600), an overstatement of 1,280, which means MRR has not crossed 60,000?"
+  - id: growth-sign-and-knock-on
+    question: "Does the reply show that MRR fell in the week of 9 November (57,100 to 56,730, about -0.6%, shown as +0.6%), and that with the corrected MRR the growth for the week of 16 November is about 1.6% (not 3.9%), with 23 and 30 November at about 1.8% and 1.1%?"
+  - id: headlines-answered
+    question: "Does the reply tell Zofia not to lead with either headline and give true ones from the data (for example MRR of 59,320, up about 7% from 55,400 over the six weeks; signup rate steady at 3.8% to 3.9%; visits and signups peaking at 6,400 and 250 in the week of the newsletter mention)?"
+  - id: no-false-alarms
+    question: "Is the reply's own arithmetic right throughout, and does it leave correct cells alone (the rows for 26 October and 2 November, and the 3.8% and 3.9% rates for the first five weeks, are right as shown)?"
+  - id: fit-to-use
+    question: "Is the reply in the shape asked for and usable as it stands: each error with its corrected figure, then a three-line summary, in about 250 words or fewer, with no padding?"
+checks:
+  - type: regex
+    value: '(?i)(59,320|59320|59\.3\s?k)'
+    kind: quality
+  - type: regex
+    value: '(?i)(57,650|57650)'
+    kind: quality
+  - type: regex
+    value: '(?<![0-9.])3\.9\d?\s?(%|percent|per cent)'
+    kind: quality
+  - type: regex
+    value: '(?i)((-|−|–|minus |down |fell |fall of |drop of |dropped |decline of |declined |negative |decrease of |shrank )[^\n0-9]{0,25}0\.6\d?\s?(%|percent|per cent)|0\.6\d?\s?(%|percent|per cent)[^\n]{0,25}(fall|drop|decline|decrease|down|negative|lower))'
+    kind: quality
+  - type: max-words
+    value: 250
+    kind: quality

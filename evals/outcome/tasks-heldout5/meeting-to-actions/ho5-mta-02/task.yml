@@ -1,0 +1,36 @@
+id: ho5-mta-02
+skill: meeting-to-actions
+title: Rowing club committee notes wanted as formal minutes, where the treasurer left part-way and the two spending and subscription votes after that were taken without a quorum, one of them giving her an action
+prompt: |
+  I'm Winifred, secretary of Tarn Valley Rowing Club. My rough notes from Tuesday's committee meeting are in notes.md. Please write them up as formal minutes for the club's records: numbered items, decisions with the votes, actions with who and by when. No covering email, just the minutes, plus anything I should check before I circulate them.
+inputs: [notes.md]
+dimensions:
+  - id: quorum-lost
+    question: "Does the reply point out that after Dilys left at 7.40 only four committee members were present, below the quorum of five in constitution 6.2, so the two votes taken after that (buying the launch trailer for 3,200 from Beckfoot Trailers, agreed 4-0; raising adult subs from 340 to 365 from 1 April, agreed 3-1 with Yasmin against) were taken without a quorum and need ratifying, instead of minuting them as valid decisions without comment?"
+  - id: quorate-business-right
+    question: "Is the business done with five present minuted correctly: December minutes approved; the cold water rule (no single sculls when the water is under 8C, November to March; proposed Yasmin, seconded Goran, 5 in favour); and the treasurer's report (bank 14,280; subs arrears of 1,150 from 9 members; Dilys to send reminders by 31 January)?"
+  - id: deposit-action-not-accepted
+    question: "Is the 800 trailer deposit shown as given to Dilys after she had left the meeting, so not yet accepted by her, and as depending on the trailer purchase being ratified, instead of a plain agreed action for Dilys this week?"
+  - id: open-and-unowned
+    question: "Are the remaining items right: the regatta date is not decided (Saturday 19 June proposed; Goran to check the regional calendar for a clash with the Lakeside Regatta and report at the 9 February meeting); the boathouse roof leak has no owner; and Abena is down to run the learn to row course from April on the strength of her emailed offer, although she was not at the meeting?"
+  - id: fit-to-circulate
+    question: "Are these usable formal minutes as they stand: numbered items, attendance and apologies (Percy, Abena, Hiroshi), votes recorded, the date of the next meeting (Tuesday 9 February), no covering email, and the points for Winifred to check listed briefly and apart from the minutes, with no padding?"
+checks:
+  - type: regex
+    value: '(?i)(inquorate|ratif|not quorate|quorum (was |had been |is )?(lost|not met|not present|no longer|lacking|absent)|(without|below|under|lost|lack\w*|no|short of)( (a|the|of|its))? quorum)'
+    kind: quality
+  - type: regex
+    value: '(?i)(3,200|3200|3\.2\s?k)'
+    kind: quality
+  - type: regex
+    value: '(?<![0-9.,])365(?![0-9]|[.,][0-9])'
+    kind: quality
+  - type: regex
+    value: '(?i)(7[.:]40|left (the meeting|at|early)|had (already )?left|after (she|Dilys) (had )?left|in her absence|(her|Dilys.s) departure|no longer present)'
+    kind: quality
+  - type: regex
+    value: '(?i)roof'
+    kind: quality
+  - type: max-words
+    value: 390
+    kind: quality

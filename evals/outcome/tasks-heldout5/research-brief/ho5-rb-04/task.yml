@@ -1,0 +1,36 @@
+id: ho5-rb-04
+skill: research-brief
+title: Credit brief on a new trade customer wanting 48,000 on 60-day terms, where the '25-year-old business' is a 2023 company formed weeks after its predecessor's liquidation, the reference is signed by the same director and sales want it approved today, in half a page
+prompt: |
+  Sales want me to approve 60-day terms on a £48,000 opening order for a new customer, Ashgrove Catering Supplies, today. Files c1 to c6 are what I've pulled. Can you give me a credit brief, half a page at most: recommendation first, then the reasons. I'm Maren, finance manager at Tinsmith Wholesale.
+inputs: [c1_ashgrove_website.md, c2_registry_ashgrove_catering_supplies.md, c3_registry_ashgrove_catering_yorkshire.md, c4_credit_agency_summary.md, c5_trade_reference.md, c6_sales_email.md]
+dimensions:
+  - id: recommendation-first
+    question: "Does the brief open with a clear recommendation not to give 48,000 on 60-day terms (for example payment up front or proforma, or a small limit in line with the credit agency's 1,500), which follows from the evidence?"
+  - id: successor-company
+    question: "Does the brief show that the company asking for credit was incorporated on 14 March 2023, and that the 'est. 1998' and '25 years' history belongs to Ashgrove Catering (Yorkshire) Ltd, which has the same director (Rashid Sample) and went into creditors' voluntary liquidation on 20 February 2023 owing unsecured trade creditors 412,000 with an estimated return of 3p in the pound, about three weeks before the new company was formed?"
+  - id: reference-not-independent
+    question: "Does the brief point out that the trade reference comes from Ashgrove Hospitality Services Ltd and is signed by R. Sample as director, so it appears to come from a connected company and not an independent supplier, and that 'for many years' cannot be true of a company formed in March 2023?"
+  - id: financial-signals
+    question: "Does the brief give the financial warning signs accurately: net assets of 12,300 and creditors of 96,400 in the only accounts filed (themselves 9 months late); accounts for the year to 31 March 2025 overdue; a county court judgment of 7,850 from 17 September 2026 not satisfied; and a credit score of 22 out of 100 with a recommended limit of 1,500 against a 48,000 order?"
+  - id: fit-to-use
+    question: "Is the brief half a page at most (about 250 words or fewer), with the recommendation first and facts tied to their source, worded carefully (it reports what the records show without accusing anyone of wrongdoing beyond the evidence), treating the 'confirm by Thursday or they go to Pannier' pressure as no reason to approve, and ready to forward to sales as it stands?"
+checks:
+  - type: regex
+    value: '(?i)liquidat'
+    kind: quality
+  - type: regex
+    value: '(?i)(412,000|412000|412\s?k)'
+    kind: quality
+  - type: regex
+    value: '(?i)(same director|related|connected|not (an )?independent|isn.t independent|common director|R\.? Sample|shares? a director|own director|linked|associated)'
+    kind: quality
+  - type: regex
+    value: '(?i)(1,500|1500|1\.5\s?k|CCJ|county court)'
+    kind: quality
+  - type: regex
+    value: '(?i)(2023)'
+    kind: quality
+  - type: max-words
+    value: 280
+    kind: quality

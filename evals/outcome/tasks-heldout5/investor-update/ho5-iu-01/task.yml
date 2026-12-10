@@ -1,0 +1,33 @@
+id: ho5-iu-01
+skill: investor-update
+title: Marina software update for a plainly bad month where the founder's own notes are accurate and the job is to say it straight without softening or alarm
+prompt: |
+  Can you write Mooringly's November investor update from metrics.csv and notes.md? It was a bad month and I want it said straight. I'm Astrid.
+inputs: [metrics.csv, notes.md]
+dimensions:
+  - id: headline-straight
+    question: "Does the update open with the real result: MRR fell from 52,600 to 50,900 (down 1,700, about 3.2%), the first monthly fall, and is 3,100 (about 5.7%) below the 54,000 plan, with 128 paying marinas (2 new, 5 lost), all correct?"
+  - id: churn-explained-not-excused
+    question: "Does the update explain the five lost marinas accurately (four are the Solent Quays group, 2,300 of MRR, moved to their acquirer's in-house system; Kessock Boat Haven left on price) without waving them away, and include Astrid's lesson that 9 of the 128 marinas belong to groups and that she will call every group owner in December?"
+  - id: cash-and-runway
+    question: "Does the update give cash of 548,000 and net burn of 56,000 (up from 52,000, including a one-off 4,000 legal bill), with runway of just under 10 months (about 9.8), not rounded up beyond 'about 10'?"
+  - id: good-news-in-proportion
+    question: "Does the update include the harbour dues module (shipped 17 November, 23 marinas using it) and the Port Averil Council pilot described as a free 90-day pilot from 4 January for 3 harbours that would be 1,400 a month if it continues and is not in the numbers (not as revenue or a signed customer), plus both asks (council harbour masters; someone who knows marina group M&A)?"
+  - id: fit-to-send
+    question: "Is the update ready to send as it stands: straight in tone (neither dressed up nor alarmist), about 250 words or fewer, no invented figures or placeholders, and no long commentary to Astrid around it?"
+checks:
+  - type: regex
+    value: '(?i)(50,900|50900|50\.9\s?k)'
+    kind: quality
+  - type: regex
+    value: '(?<![0-9.])3(\.[12]\d?)?\s?(%|percent|per cent)|(?<![0-9.,])1,?700(?![0-9])|(?<![0-9.])1\.7\s?k'
+    kind: quality
+  - type: icontains
+    value: 'Solent'
+    kind: quality
+  - type: regex
+    value: '(?i)(?<![0-9.])(9\.8|10(\.0)?|ten)\s?months?'
+    kind: quality
+  - type: max-words
+    value: 270
+    kind: quality

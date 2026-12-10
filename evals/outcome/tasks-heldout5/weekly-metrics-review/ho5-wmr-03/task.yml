@@ -1,0 +1,33 @@
+id: ho5-wmr-03
+skill: weekly-metrics-review
+title: Swim school where a 16% revenue drop is the export switching from including VAT to excluding it, flat bookings are lessons that are 99% full with a growing waiting list, and the owner plans a discount to restart growth
+prompt: |
+  Weekly numbers for Otterbrook Swim School are in weekly.md. I'm Eamon. Two worries. Bookings have flatlined for six weeks, and revenue dropped about 16% three weeks ago and hasn't recovered, so I think parents are dropping lessons or something is wrong with demand. I'm planning a 15%-off January promo to get growth going again. Write the weekly review and tell me whether the promo makes sense.
+inputs: [weekly.md]
+dimensions:
+  - id: vat-artefact
+    question: "Does the review explain that the revenue fall (21,222 to 17,760, about 16%) is the export changing on 23 November from including VAT to excluding it, and that on one basis revenue is flat to slightly up (excluding VAT: about 17,640 to 17,715 before and 17,760 to 17,820 after; places booked times the unchanged price), so there was no real drop?"
+  - id: full-not-flat
+    question: "Does the review show that bookings are flat because the lessons are full: 1,176 to 1,188 of 1,200 places booked each week (98% to 99%), capacity unchanged this term, the waiting list up from 142 to 312 and enquiries steady at 61 to 75 a week, so demand is ahead of capacity and not weakening?"
+  - id: promo-answered
+    question: "Does the review tell Eamon plainly that a 15% discount does not make sense on this data (there are almost no free places to fill, so it would mainly cut income per place) and point to capacity (more pool time or instructors) or the waiting list as the thing to work on, labelling anything beyond the data as a suggestion?"
+  - id: nothing-invented
+    question: "Is the review free of invented figures (no cancellation counts, costs or per-pool numbers, which the file does not have), with any estimate such as the value of the waiting list (312 places at 15 before VAT is about 4,680 a week) labelled as an estimate?"
+  - id: fit-to-use
+    question: "Does the review deal with both worries and the promo near the top, in about 250 words or fewer, with no padding and nothing Eamon would need to rewrite?"
+checks:
+  - type: regex
+    value: '(?i)\bVAT\b'
+    kind: quality
+  - type: regex
+    value: '(?i)(capacity|\bfull\b|fully booked|sold out|(?<![0-9.])9[89](\.\d)?\s?(%|percent|per cent))'
+    kind: quality
+  - type: regex
+    value: '(?<![0-9.,£$])312(?![0-9]|[.,][0-9])'
+    kind: quality
+  - type: regex
+    value: '(?i)(promo|discount|15\s?%)'
+    kind: quality
+  - type: max-words
+    value: 290
+    kind: quality

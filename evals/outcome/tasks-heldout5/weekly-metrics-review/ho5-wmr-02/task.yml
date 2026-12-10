@@ -1,0 +1,36 @@
+id: ho5-wmr-02
+skill: weekly-metrics-review
+title: Online plant nursery where a jump in average order value the week bundles launched is one corporate gift order, and a record-low refund rate is refunds that have not come in yet
+prompt: |
+  Weekly numbers for Fernery Post are in weekly.csv. I'm Clementine. Big week: revenue up 27%, average order value jumped from £31 to nearly £39 the week we launched bundles, and refunds are at 0.8%, the lowest we've ever had. I want to tell the team bundles are a hit and roll them out across the whole catalogue. Write this week's review and tell me if I'm right.
+inputs: [weekly.csv]
+dimensions:
+  - id: corporate-order-separated
+    question: "Does the review show that the week of 23 November includes a single corporate gift order of 9,600 (400 plants for Albury & Stroud LLP), and that without it revenue was 38,875 on 1,250 orders, an average order value of about 31.10, the same as the 30.90 to 31.20 of earlier weeks, with revenue up about 1.5% on the week before (not 26.5%)?"
+  - id: bundles-not-proven
+    question: "Does the review say the data does not show that bundles are a hit: 64 bundle orders is about 5% of the week's orders, there is no lift in average order value once the corporate order is removed, and one week is too short, so it advises against rolling bundles out across the catalogue on this evidence and says what to look at next (for example bundle order values, a few more weeks)?"
+  - id: refunds-not-in-yet
+    question: "Does the review explain that the 0.8% refund rate (388 on 48,475) is not comparable with earlier weeks, because refunds are logged against the order week and most arrive 10 to 14 days after the order while the export ran on 30 November, so the last two weeks (about 1.8% and 0.8%) are incomplete and settled weeks run at about 2.9% to 3.1%?"
+  - id: answers-directly
+    question: "Does the review tell Clementine near the top, in plain words, that the three claims do not hold up as she means them (the figures are as she read them, but they do not show what she thinks)?"
+  - id: fit-to-use
+    question: "Is the review short enough to read in a couple of minutes (about 300 words or fewer), with the arithmetic visible enough to check, no invented figures and no padding?"
+checks:
+  - type: regex
+    value: '(?i)(9,600|9600|9\.6\s?k)'
+    kind: quality
+  - type: regex
+    value: '(?i)((?<![0-9.,])31\.1\d?(?![0-9])|(?<![0-9.,])38,?875(?![0-9])|(?<![0-9.])38\.9\s?k|(?<![0-9.])1\.[45]\d?\s?(%|percent|per cent)|(still|unchanged|flat|same|back)[^\n]{0,40}£\s?31|£\s?31(\.\d+)?[^\n]{0,40}(unchanged|flat|same|no change|in line|as before))'
+    kind: quality
+  - type: regex
+    value: '(?i)(10 to 14|10-14|10–14|fortnight|two weeks|14 days|\blag|incomplete|not (yet )?(complete|final|settled|mature|all in|in yet)|still (coming|arriving|maturing|to come|open)|too early|haven.t (come|arrived)|yet to (come|arrive))'
+    kind: quality
+  - type: regex
+    value: '(?i)(one[- ]off|corporate|single order|bulk order|gift order)'
+    kind: quality
+  - type: regex
+    value: '(?i)(roll(ing|ed)?\b[^\n]{0,30}\bout\b|roll-?out|(whole|full|entire|across the|rest of the) catalogue)'
+    kind: quality
+  - type: max-words
+    value: 330
+    kind: quality

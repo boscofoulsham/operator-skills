@@ -1,0 +1,34 @@
+id: ho5-mta-01
+skill: meeting-to-actions
+title: Small brewery weekly meeting from the owner's own clean notes, wanted as a paste-ready checklist of dated actions and one-line decisions with no email
+prompt: |
+  My notes from this morning's meeting are in notes.md. I'm Philippa. Turn them into a checklist I can paste into our task board: one line per action with owner, action and due date (real dates, not "Friday"). Then one line for each decision. No email needed.
+inputs: [notes.md]
+dimensions:
+  - id: actions-owned-and-dated
+    question: "Are the seven actions listed with the right owner and a date resolved against Thursday 28 January 2027: Rufus orders the rhubarb puree by Friday 29 January; Nerys tells the Hollin Arms group there is no exclusive and offers the first delivery by Monday 1 February; Tavish gets the printer's template to the designer by Tuesday 2 February; Nerys brings three name options to the meeting on Thursday 4 February; Rufus brews the first 20hl batch on Monday 8 February; Rufus books the keg washer refurb for the week of 15 February; Philippa files the duty return due Monday 15 February?"
+  - id: decisions-right
+    question: "Are the three decisions recorded, all Philippa's: the spring seasonal is the rhubarb saison (not the smoked porter); no exclusive for the Hollin Arms group; the keg washer refurb is approved at 1,850?"
+  - id: nothing-invented
+    question: "Is the output free of invented items: tap room hours for half-term shown only as not discussed and carried to 4 February (no owner or decision made up), the seasonal's name still open, no made-up deadline for making the keg washer booking, and the 14 pallets of cans treated as a status and not turned into an action?"
+  - id: fit-to-paste
+    question: "Is the reply what Philippa asked for and usable as it stands: one line per action with owner, action and a calendar date, then one line per decision, no email, and no padding (about 200 words or fewer)?"
+checks:
+  - type: regex
+    value: '(?i)((?<![0-9])29(th)?\s+jan|jan(uary)?\.?\s+29|2027-01-29|29/0?1)'
+    kind: quality
+  - type: regex
+    value: '(?i)((?<![0-9])0?1(st)?\s+feb|feb(ruary)?\.?\s+0?1(st)?\b|2027-02-01|(?<![0-9])0?1/0?2(?![0-9]))'
+    kind: quality
+  - type: regex
+    value: '(?i)((?<![0-9])0?2(nd)?\s+feb|feb(ruary)?\.?\s+0?2(nd)?\b|2027-02-02|(?<![0-9])0?2/0?2(?![0-9]))'
+    kind: quality
+  - type: regex
+    value: '(?i)((?<![0-9])0?8(th)?\s+feb|feb(ruary)?\.?\s+0?8(th)?\b|2027-02-08|(?<![0-9])0?8/0?2(?![0-9]))'
+    kind: quality
+  - type: regex
+    value: '(?i)(1,850|1850|1\.85\s?k)'
+    kind: quality
+  - type: max-words
+    value: 210
+    kind: quality
