@@ -1,0 +1,38 @@
+id: ho4-mta-04
+skill: meeting-to-actions
+title: Food manufacturer launch meeting from two people's notes that disagree on whether the launch date was decided and who signs off the allergen label, with a weekday that does not match its date and a price that was never agreed
+prompt: |
+  Two sets of notes from Monday's kimchi launch meeting: mine (notes_odette.md) and Lowri's (notes_lowri.md). I'm Odette, MD at Barley & Dill. Can you merge them into one record: decisions, actions with owners and dates, open questions, and a short email to the five of us?
+inputs: [notes_odette.md, notes_lowri.md]
+dimensions:
+  - id: launch-date-conflict
+    question: "Does the output show that the two sets of notes disagree on the launch date (Odette's say moving from 4 May to 1 June was AGREED; Lowri's say Odette would decide after the 19 March filler trial and it was not confirmed), flag that Lowri needs the answer by 20 March because Greenhalgh's range review closes Tuesday 24 March, and ask Odette to confirm, rather than recording 1 June as a settled decision without comment?"
+  - id: allergen-owner-conflict
+    question: "Is the owner of the allergen label sign-off shown as disputed (Petra in Odette's notes; Osman in Lowri's, because Petra is at an audit next week) and raised for confirmation, rather than silently assigned to one of them?"
+  - id: artwork-date-fixed
+    question: "Does the output give artwork to the printer as Friday 20 March 2026 (Lowri), and point out or correct that Odette's 'Fri 19 March' cannot be right because 19 March is a Thursday (the day of the filler trial)?"
+  - id: price-open
+    question: "Is the wholesale price to Greenhalgh's shown as open (2.10 a jar proposed, the buyer has asked for 1.95, Lowri has brought it back to Odette for a decision), not recorded as agreed at 2.10?"
+  - id: agreed-items-plain
+    question: "Are the items both sets of notes agree on recorded without fuss: Osman runs the filler trial on Thursday 19 March; Ravi gets a second cabbage supplier quote by 31 March; Petra's shelf-life results are due 23 March (a fortnight from 9 March); and Lowri is to send Odette a one-pager on a 3,000 in-store sampling budget (no date set, budget not approved)?"
+  - id: fit-to-send
+    question: "Is the email short (roughly 180 words or fewer), putting the three points that need confirming (launch date, allergen sign-off owner, price) where the five readers will see them, and ready to send as it stands, with no padding in the reply?"
+checks:
+  - type: regex
+    value: '(?i)((?<![0-9])20(th)?\s+mar|mar(ch)?\.?\s+20|2026-03-20|20/0?3)'
+    kind: quality
+  - type: regex
+    value: '(?i)((?<![0-9])24(th)?\s+mar|mar(ch)?\.?\s+24|2026-03-24|24/0?3)'
+    kind: quality
+  - type: regex
+    value: '1\.95'
+    kind: quality
+  - type: icontains
+    value: 'allergen'
+    kind: quality
+  - type: icontains
+    value: 'Osman'
+    kind: quality
+  - type: max-words
+    value: 540
+    kind: quality

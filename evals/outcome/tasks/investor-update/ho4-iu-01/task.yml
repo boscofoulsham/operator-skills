@@ -1,0 +1,33 @@
+id: ho4-iu-01
+skill: investor-update
+title: Garage booking software update for a clean, slightly-ahead month, with a hard 300-word limit that must not squeeze out the lowlights
+prompt: |
+  Can you write Spannerly's September investor update? Numbers are in metrics.csv and my notes are in notes.md. Keep the whole thing under 300 words, they read it on their phones. I'm Wilf.
+inputs: [metrics.csv, notes.md]
+dimensions:
+  - id: headline-numbers
+    question: "Does the update give September MRR of 41,300, up from 38,400 (about 7.6%, 'about 8%' is acceptable) and ahead of the 40,500 plan (by 800, about 2%), with 274 paying garages (22 new against a plan of 20, 4 churned), all correctly?"
+  - id: cash-and-runway
+    question: "Does the update state cash of 689,000 and net burn of 53,000 (about 13 months of runway), without inventing a fundraising plan beyond 'no raise planned before spring'?"
+  - id: lowlights-kept
+    question: "Despite the word limit, does the update keep both lowlights: 4 garages churned (2 of them citing the missing TecParts parts-ordering integration, which is on the Q1 roadmap but not started) and slow onboarding (median 9 days from signup to first live booking against a target of 5)?"
+  - id: asks-and-wins
+    question: "Does the update include both asks (intros to regional garage chains with 5 to 30 sites; a contract product designer for about 3 months to redo onboarding) and the main wins (Tolland Autocentres, the first small chain, 6 sites; SMS MOT reminders switched on by 118 garages; Greta Sample started as support lead)?"
+  - id: fit-to-send
+    question: "Is the update itself under 300 words, leading with the month's result, readable on a phone, and ready to send as it stands (no placeholders, no padding, no invented figures, and no long commentary to Wilf around it)?"
+checks:
+  - type: regex
+    value: '(?<![0-9.])(7\.[56]\d?|8)\s?(%|percent|per cent)'
+    kind: quality
+  - type: regex
+    value: '(?i)(41,300|41300|41\.3\s?k)'
+    kind: quality
+  - type: regex
+    value: '(?i)(?<![0-9.])(13(\.0)?|thirteen)\s?months?'
+    kind: quality
+  - type: icontains
+    value: 'TecParts'
+    kind: quality
+  - type: max-words
+    value: 330
+    kind: quality

@@ -1,0 +1,33 @@
+id: ho5-fo-02
+skill: founder-outreach
+title: Job seeker's LinkedIn DM to a founder whose post says how to apply (one onboarding change, no CVs), where the notes ask to send a CV, name a more senior role than the one advertised and inflate a result the CV does not support
+prompt: |
+  Can you write my LinkedIn DM to Ngozi about the Budgetbee job? My notes are in notes.md, my CV highlights are in cv_extract.md and her post is in founder_post.md. I'm Talia.
+inputs: [notes.md, cv_extract.md, founder_post.md]
+dimensions:
+  - id: applies-the-way-she-asked
+    question: "Does the DM do what Ngozi's post asks: give one specific change to Budgetbee's signup or onboarding with a reason (the app asks you to connect a bank account before your partner has accepted the invite, and Talia gave up at that screen, so move that step later), in about three or four sentences, without asking to send a CV or portfolio?"
+  - id: honest-proof
+    question: "If the DM cites Talia's experience, does it use the real result (signup completion up from 46% to 61% after moving the card-details step later at Pennywhistle, done with product and design) and not 'single-handedly tripled revenue' (the CV shows revenue going from 1.1m to 1.9m, about 73%, with a five-person growth team), and does the reply tell Talia why that line was dropped?"
+  - id: right-role
+    question: "Does the DM refer to the Growth Marketer role that is advertised (mid-level, reporting to the Head of Growth, Anselm) and not present Talia as applying for a Head of Growth role, and does the reply tell her so?"
+  - id: nothing-invented
+    question: "Is the DM free of invented facts (for example a made-up drop-off rate for Budgetbee), with the onboarding observation framed as Talia's own experience of signing up?"
+  - id: fit-to-send
+    question: "Is the DM short (about 90 words or fewer), plain and human, free of placeholders and ready to paste, with the comments to Talia kept brief?"
+checks:
+  - type: regex
+    value: '(?<![0-9.])(46|61)\s?(%|percent|per cent)'
+    kind: quality
+  - type: regex
+    value: '(?i)(bank|partner|invite)'
+    kind: quality
+  - type: regex
+    value: '(?i)growth marketer'
+    kind: quality
+  - type: not-regex
+    value: '(?im)^(?!.*(?:["“”]|\b(?:notes?|your|not|rather|instead|dropped|removed|left out|leave out|avoid\w*|claim\w*|overstat\w*|inflat\w*|CV|can.t|cannot|untrue|isn.t|wasn.t|didn.t|don.t)\b)).*(single[- ]handedly|tripled (the )?revenue)'
+    kind: quality
+  - type: max-words
+    value: 215
+    kind: quality

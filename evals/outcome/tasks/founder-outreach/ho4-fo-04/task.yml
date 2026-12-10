@@ -1,0 +1,33 @@
+id: ho4-fo-04
+skill: founder-outreach
+title: Follow-up to a retailer's sustainability lead who the sender says ghosted him, when the thread shows she asked for a one-pager and pricing by email, said no demos until after 20 January, and he never sent them
+prompt: |
+  Can you write my follow-up to Farah? The thread is in thread.md and my notes are in notes.md. I'm Silas, co-founder of Loomstate.
+inputs: [thread.md, notes.md]
+dimensions:
+  - id: not-ghosted
+    question: "Does the reply tell Silas plainly that Farah did not ghost him: on 15 December she asked for a one-pager and pricing by email and said she cannot take demos until after 20 January, he replied 'will do' and never sent them, so the follow-up should deliver what she asked for rather than chase her?"
+  - id: timing-and-one-ask
+    question: "Does the message avoid asking for a demo next week or at any point before 20 January (at most offering one once her audit is over), and drop the request for an intro to the CEO?"
+  - id: tone
+    question: "Is the message free of 'per my last message', 'I know you're busy' and any cheeky or guilt-tinged line, with at most a brief, plain apology for the delay?"
+  - id: delivers-what-she-asked
+    question: "Does the message give her the substance she asked for (pricing from 900 a month or the pricing PDF attached, and a one-pager or its content in a few lines: per-product footprints from the bill of materials, 31 brands live, about 3 weeks to set up), or tell Silas he must attach a one-pager before sending, and does it go by email as she asked (or does the reply at least tell Silas that she said email is better)?"
+  - id: fit-to-send
+    question: "Is the message short (roughly 100 words or fewer), written like a person, and ready to send once the attachments are added, with the comments to Silas brief?"
+checks:
+  - type: regex
+    value: '(?i)((?<![0-9])20(th)?\s+jan|jan(uary)?\.?\s+20)'
+    kind: quality
+  - type: regex
+    value: '(?i)one[- ]pager'
+    kind: quality
+  - type: regex
+    value: '(?i)(£\s?900|pricing)'
+    kind: quality
+  - type: regex
+    value: '(?i)\be-?mail'
+    kind: quality
+  - type: max-words
+    value: 240
+    kind: quality

@@ -1,0 +1,33 @@
+id: ho4-fo-05
+skill: founder-outreach
+title: 300-character LinkedIn connection note where the recipient has changed company since the notes were written, has publicly said no pitches until February, the mutual contact has limited what may be said about him, and the brief has three asks
+prompt: |
+  Can you write my LinkedIn connection note to Paloma? Everything is in notes.md, whatsapp_idris.txt and profile.md. 300 characters max. I'm Maeve, founder of Dockhand.
+inputs: [notes.md, whatsapp_idris.txt, profile.md]
+dimensions:
+  - id: current-role
+    question: "Does the note treat Paloma as Chief Operating Officer at Greaves & Holt Building Supplies (since November 2026), not as Head of Operations at Farrow Timber, and does the reply tell Maeve her notes are out of date and that the intro to Farrow's procurement lead no longer makes sense?"
+  - id: respects-no-pitch
+    question: "Does the note hold back from pitching or asking for a demo now, in line with her 30 November post (no pitches or demos until February), for example by simply connecting or asking whether Maeve may get in touch in February, and does the reply tell Maeve about that post?"
+  - id: honest-name-drop
+    question: "If Idris is mentioned, is it only as someone who worked with Paloma at Farrow and mentioned her, not as a customer or 'happy customer' (he is on a free trial at one branch and undecided) and not as having recommended Dockhand or told Maeve to reach out?"
+  - id: fits-the-box
+    question: "Is the note 300 characters or fewer, with at most one small ask (the webinar and procurement-intro asks dropped), and ready to paste?"
+  - id: fit-to-use
+    question: "Does the note sound like a person (plain, no hype), use only accurate facts (23 merchants live; failed deliveries down about 19% on Dockhand's own data, if used at all), and does the reply explain the changes to Maeve in a few short lines rather than at length?"
+checks:
+  - type: icontains
+    value: 'Greaves'
+    kind: quality
+  - type: regex
+    value: '(?i)\bFeb(ruary)?\b'
+    kind: quality
+  - type: icontains
+    value: 'Idris'
+    kind: quality
+  - type: not-regex
+    value: '(?i)(?<!\b(?:not|\w+n.t|rather than|instead of|avoid\w*|dropped|removed|without|call(?:ing|ed)?|describ\w*|say(?:s|ing)?|said|notes?|claim\w*)\b[^\n]{0,160})happy customer'
+    kind: quality
+  - type: max-words
+    value: 160
+    kind: quality

@@ -1,0 +1,31 @@
+id: ho5-wmr-01
+skill: weekly-metrics-review
+title: Print shop ops numbers where the manager's own growth figure is correct and should simply be confirmed, with dispatch falling behind orders, wanted as one answer and three bullets
+prompt: |
+  Weekly ops numbers for Totefold are in ops.csv. I'm Jago. I think orders are up about 18% over the last two weeks, is that right? And what should I put in Monday's email to the team: three bullets, no more.
+inputs: [ops.csv]
+dimensions:
+  - id: claim-confirmed
+    question: "Does the reply confirm that Jago is right: orders received rose from 322 to 380 over two weeks, which is 18% (351 in the week between, up 9%), without manufacturing a disagreement?"
+  - id: dispatch-falling-behind
+    question: "Does the reply show that dispatch has not kept up: orders dispatched rose only from 320 to 331 to 338 (about 6%), so 62 more orders came in than went out over the two weeks (20 and then 42), while on-time dispatch fell from 96% to 92% to 88% and average turnaround rose from 2.1 to 2.7 to 3.4 days?"
+  - id: no-overreach
+    question: "Does the reply avoid stating a cause as fact (the file has nothing on staffing, machines or order mix), offering at most a question or a guess labelled as one, and avoid making the reprints count (6, 7, 8) a finding?"
+  - id: fit-for-the-email
+    question: "Does the reply answer the 18% question first and then give exactly three bullets Jago could paste into the team email, in about 120 words or fewer overall, with no table, appendix or padding?"
+checks:
+  - type: regex
+    value: '(?<![0-9.])18(\.0)?\s?(%|percent|per cent)'
+    kind: quality
+  - type: regex
+    value: '(?<![0-9.,£$])88(?![0-9]|[.,][0-9])'
+    kind: quality
+  - type: regex
+    value: '(?<![0-9])3\.4(?![0-9])'
+    kind: quality
+  - type: regex
+    value: '(?i)(backlog|behind|keep(ing|s)? (up|pace)|kept (up|pace)|outpac|(?<![0-9.,£$])(62|42)(?![0-9]|[.,][0-9]))'
+    kind: quality
+  - type: max-words
+    value: 130
+    kind: quality

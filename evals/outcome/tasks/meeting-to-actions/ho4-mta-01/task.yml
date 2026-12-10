@@ -1,0 +1,36 @@
+id: ho4-mta-01
+skill: meeting-to-actions
+title: Architecture practice project kickoff with clean typed notes, three decisions, five owned actions with relative dates and one open question
+prompt: |
+  Emeka's notes from this morning's kickoff are in notes.md. I'm Ingrid. Can you turn them into decisions, actions with owners and dates, anything still open, and a short email to the four of us?
+inputs: [notes.md]
+dimensions:
+  - id: decisions-right
+    question: "Does the output record the three decisions, all made by Ingrid: timber frame (option B) for the planning submission; Ridley Structures appointed as structural engineer at 6,400 (not the 7,900 quote); and a target of Friday 30 October 2026 for submitting the planning application?"
+  - id: actions-owned-and-dated
+    question: "Are the five actions listed with the right owner and a date resolved against Tuesday 6 October 2026: Tobias issues drawings to Ridley by Friday 9 October; Kavya updates the 3D model to option B by Wednesday 14 October; Tobias drafts the design and access statement by 23 October; Emeka books the measured survey for the week of 19 October and confirms the date by Friday 9 October; Ingrid calls the head, Mabel Sample, about parking by Thursday 8 October?"
+  - id: open-question-kept-open
+    question: "Is solar PV on the roof shown as an open question (it depends on the school's budget; Ingrid will ask the head on the same call), not as a decision and not as an invented separate deadline?"
+  - id: nothing-invented
+    question: "Is the output free of invented items: no extra actions, owners, dates or decisions beyond the notes (the next meeting on Tuesday 20 October may be mentioned)?"
+  - id: fit-to-send
+    question: "Is the follow-up email short (roughly 150 words or fewer), consistent with the decisions and actions, and ready for Ingrid to send as it stands, with the whole reply free of padding or repeated material?"
+checks:
+  - type: regex
+    value: '(?i)((?<![0-9])0?9(th)?\s+oct|oct(ober)?\.?\s+0?9(th)?\b|2026-10-09|0?9/10)'
+    kind: quality
+  - type: regex
+    value: '(?i)((?<![0-9])14(th)?\s+oct|oct(ober)?\.?\s+14|2026-10-14|14/10)'
+    kind: quality
+  - type: regex
+    value: '(?i)((?<![0-9])30(th)?\s+oct|oct(ober)?\.?\s+30|2026-10-30|30/10)'
+    kind: quality
+  - type: regex
+    value: '(?i)(6,400|6400|6\.4\s?k)'
+    kind: quality
+  - type: icontains
+    value: 'Ridley'
+    kind: quality
+  - type: max-words
+    value: 400
+    kind: quality

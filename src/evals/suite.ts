@@ -100,30 +100,70 @@ export function judgeTrigger(report: TriggerReport, file: string, skill: string 
   return [head, `${skill}: precision ${s.precision.toFixed(3)} recall ${s.recall.toFixed(3)} F1 ${s.f1.toFixed(3)} (needs ${threshold})`, result(s.f1 >= threshold, `${skill} F1`)];
 }
 
-export type OutcomeClaim = "uplift" | "no-harm";
+/**
+ * What CI holds a skill to on one set of tasks.
+ * uplift and no-harm are quality claims (see judgeOutcome). reported makes no quality claim: the numbers are printed and
+ * the run file must still be complete, fresh and have the required run count, but no number can fail the case.
+ */
+export type OutcomeClaim = "uplift" | "no-harm" | "reported";
+export const OUTCOME_CLAIMS = ["uplift", "no-harm", "reported"] as const satisfies readonly OutcomeClaim[];
 
-const claimsSchema = z.object({ version: z.literal(1), runs: z.number().int().min(1), claims: z.record(z.string(), z.enum(["uplift", "no-harm"])) }).strict();
+const claimLevel = z.enum(OUTCOME_CLAIMS);
+const claimsSchema = z
+  .object({
+    version: z.literal(1),
+    runs: z.number().int().min(1),
+    claims: z.record(z.string(), claimLevel),
+    heldout: z.record(z.string(), z.record(z.string(), claimLevel)).optional(),
+  })
+  .strict();
 
-/** Reads evals/claims.yml: the claim level CI holds each skill to (skills not listed default to "uplift") and the required run count. */
-export function parseClaimsFile(text: string): { runs: number; claims: Record<string, OutcomeClaim> } {
-  const r = claimsSchema.safeParse(parseYaml(text));
-  if (!r.success) throw new EvalError(`claims file is invalid: ${r.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}`);
-  return { runs: r.data.runs, claims: r.data.claims };
+/** evals/claims.yml, parsed: the required run count, the claim per skill on the development set, and the claim per skill on each held-out set. */
+export interface ClaimsFile {
+  runs: number;
+  /** The claim on the development set (evals/outcome/tasks). */
+  claims: Record<string, OutcomeClaim>;
+  /** The claim on each held-out set: heldout[<set>][<skill>]. A set or skill that is not listed is held to uplift. */
+  heldout: Record<string, Record<string, OutcomeClaim>>;
 }
 
-/** The claim levels alone. */
+/**
+ * Reads evals/claims.yml: the required run count, the claim level CI holds each skill to on the development set (`claims`)
+ * and on each held-out set (`heldout`, optional). A skill that is not listed is held to "uplift": see devClaim and heldoutClaim.
+ */
+export function parseClaimsFile(text: string): ClaimsFile {
+  const r = claimsSchema.safeParse(parseYaml(text));
+  if (!r.success) throw new EvalError(`claims file is invalid: ${r.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}`);
+  return { runs: r.data.runs, claims: r.data.claims, heldout: r.data.heldout ?? {} };
+}
+
+/** The development-set claim levels alone. */
 export function parseClaims(text: string): Record<string, OutcomeClaim> {
   return parseClaimsFile(text).claims;
 }
 
+const own = <T>(o: Record<string, T> | undefined, k: string): T | undefined => (o !== undefined && Object.hasOwn(o, k) ? o[k] : undefined);
+
+/** The claim a skill is held to on the development set. Not listed means uplift, the strictest level. */
+export function devClaim(file: Pick<ClaimsFile, "claims">, skill: string): OutcomeClaim {
+  return own(file.claims, skill) ?? "uplift";
+}
+
+/** The claim a skill is held to on one held-out set. A set or a skill that is not listed means uplift: the development claim is never borrowed. */
+export function heldoutClaim(file: Pick<ClaimsFile, "heldout">, set: string, skill: string): OutcomeClaim {
+  return own(own(file.heldout, set), skill) ?? "uplift";
+}
+
 /**
- * The outcome gate, held to the skill's claim level.
+ * The outcome gate, held to the skill's claim level on the set the run file measured.
  * uplift: the lower end of the task-clustered bootstrap 95% interval for the tie-excluded win rate must be above 0.5.
  * no-harm: the deterministic quality checks must pass at least as often with the skill as without, and the tie-excluded
  * win rate must be at least NO_HARM_MIN_WIN_RATE (the judge does not clearly prefer the answers without the skill).
  * The floor was set after the held-out runs were seen; it fails weekly-metrics-review v1 (7 wins, 16 losses) and passes
  * investor-update (7 wins, 8 losses). An earlier "bootstrap upper bound at least 0.5" leg passed v1 too, because with three
  * tasks the bootstrap interval is little more than the worst-to-best task range.
+ * reported: no quality claim is made. The same numbers are printed and none of them gates. It still fails if the skill
+ * was not measured or the run count is wrong, and a stale or incomplete run file fails before this function is reached.
  * The Wilson interval is printed, labelled, but never gates (it treats correlated verdicts as independent, so it is too narrow).
  */
 export const NO_HARM_MIN_WIN_RATE = 0.4;
@@ -143,6 +183,11 @@ export function judgeOutcome(report: OutcomeReport, file: string, skill: string,
     return [...lines, result(lower !== null && lower > 0.5, `${skill} clustered bootstrap lower bound`)];
   }
   const q = s.checks.quality;
+  if (claim === "reported") {
+    lines.push(`quality checks with skill ${q.withSkill.pass}/${q.withSkill.total}, without ${q.withoutSkill.pass}/${q.withoutSkill.total} (reported only)`);
+    lines.push(`task-clustered bootstrap 95% interval ${f(lower)} to ${f(upper)} (reported only)`);
+    return [...lines, result(true, `${skill} reported only: no claim is made on this set`)];
+  }
   const qw = q.withSkill.total > 0 ? q.withSkill.pass / q.withSkill.total : null;
   const qo = q.withoutSkill.total > 0 ? q.withoutSkill.pass / q.withoutSkill.total : null;
   const checksOk = qw !== null && qo !== null && qw >= qo;

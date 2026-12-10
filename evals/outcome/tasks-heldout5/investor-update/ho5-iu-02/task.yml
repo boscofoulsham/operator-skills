@@ -1,0 +1,38 @@
+id: ho5-iu-02
+skill: investor-update
+title: Cafe wholesale-ordering update sent mid-December where the founder reads 17 days of December as a 38% fall and claims a Q4 target that is lower than the one investors were given
+prompt: |
+  I'm on leave from tonight until 4 January, so I want to send our investor update today (Friday 18 December) rather than in the new year. It should cover November in full and December so far. Numbers are in metrics.md, my notes are in notes.txt and the last update I sent is october_update.md. I'm Lorcan, founder of Ladlework.
+inputs: [metrics.md, notes.txt, october_update.md]
+dimensions:
+  - id: part-month-not-a-fall
+    question: "Does the update present December GMV of 212,500 as covering only 1 to 17 December (17 of 31 days) and compare it on a per-day basis (12,500 a day against 11,500 a day in November, about 9% up), instead of reporting it as down 38% on November, and without stating a full-month December figure as fact (it may say the 24 December to 2 January closures will make the rest of the month quiet)?"
+  - id: november-right
+    question: "Are the November figures right: GMV 345,000 (up about 4% on October's 331,700; per day 11,500 against 10,700), 7,140 orders, net revenue 8,625, cash 371,000 and net burn 31,000 (about 12 months of runway)?"
+  - id: target-as-promised
+    question: "Does the update report against the Q4 targets investors were given in the October update (1,000 active cafes in a month and 400,000 of monthly GMV), showing November's 912 cafes and 345,000 as short of both, instead of saying the company hit a target of 900, and does the reply tell Lorcan that the 900 in his notes is not the target investors have?"
+  - id: active-cafes-like-for-like
+    question: "Does the update avoid comparing December's 861 active cafes (17 days) with November's 912 (a full month) as if they were like for like?"
+  - id: lows-wins-asks
+    question: "Does the update include the card payment failure problem (1.1% to 2.4% in November after the processor's 3DS change, fix shipped 3 December, 1.2% since), Dunmore Dairy (first regional dairy; 140 cafes already buy from them off the platform), standing orders (launched 9 December, 96 cafes in the first week) and both asks (regional coffee roasters who sell wholesale; a part-time finance lead two days a week from January)?"
+  - id: fit-to-send
+    question: "Could Lorcan send the update today as it stands: it is clear which figures are full-month and which are month-to-date, it is about 300 words or fewer, and the comments to him are short and separate from the update?"
+checks:
+  - type: regex
+    value: '(?<![0-9.,])12,?500(?![0-9])|(?<![0-9.])12\.5\s?k|(?<![0-9.])(8\.[67]\d?|9)\s?(%|percent|per cent)'
+    kind: quality
+  - type: regex
+    value: '(?i)(month[- ]to[- ]date|\bMTD\b|so far|first 17|17 days|(1|1st)\s?(to|-|–)\s?17|to (the )?17(th)?|part[- ]month|partial)'
+    kind: quality
+  - type: regex
+    value: '(?<![0-9.,])1,?000(?![0-9,])'
+    kind: quality
+  - type: regex
+    value: '(?i)((?<![0-9.])(12(\.0)?|twelve)\s?months?|a year|one year|12-month)'
+    kind: quality
+  - type: icontains
+    value: 'Dunmore'
+    kind: quality
+  - type: max-words
+    value: 330
+    kind: quality

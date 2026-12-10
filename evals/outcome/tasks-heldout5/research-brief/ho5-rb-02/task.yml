@@ -1,0 +1,36 @@
+id: ho5-rb-02
+skill: research-brief
+title: Supplier check on a contract bakery for a nut-free school snack, where the certificate on the website has expired, the site has handled peanuts since June, an allergen recall traces back to it and the sales director is pressing for a signature by Friday, wanted as a yes or no in 300 words
+prompt: |
+  Can I sign with Tansy Hill Foods this week? I need a certified, nut-free site, because our oat bars go into schools. The files are d1 to d5. Max 300 words, bullets are fine, with a clear yes or no at the top. I'm Giselle, founder of Oat & Ember.
+inputs: [d1_tansyhill_website.md, d2_certification_register.md, d3_allergy_alert_2026-08.md, d4_sales_email.md, d5_trade_news_2026-11.md]
+dimensions:
+  - id: verdict-first
+    question: "Does the brief open with a clear no (do not sign this week, on the evidence in the files) that follows from what the sources show?"
+  - id: certificate-expired
+    question: "Does the brief show that the FSS certificate expired on 2 October 2026 with a re-audit booked for 14 January 2027 (public register, looked up 8 December 2026), so the website's 'FSS Grade AA certified' and the sales director's 'fully certified' are not true today?"
+  - id: not-nut-free
+    question: "Does the brief show that the site is not nut-free: the register lists peanuts as handled on line 3, and the trade press reports peanut protein bars for Kestor being made there since June 2026, which contradicts 'dedicated nut-free facility' on the website and 'nut-free' in the sales email, and treat this as decisive for a nut-free product going into schools?"
+  - id: recall-and-pressure
+    question: "Does the brief include the 19 August 2026 allergy alert (Fieldfare Organics Apricot Oat Squares recalled for undeclared milk, made by Tansy Hill, cause given as a packaging changeover error at the site) as evidence about allergen control, and treat the sign-by-Friday-11-December offer (21p a bar against 24p, January slot, 40,000 minimum) as sales pressure from an interested party and not a reason to skip checks?"
+  - id: fit-to-use
+    question: "Is the brief 300 words or fewer, with each point tied to its source, saying briefly what would have to change before signing (for example a current certificate after the re-audit, written evidence of allergen segregation, or a different site), with no padding and nothing from outside the five files?"
+checks:
+  - type: regex
+    value: '(?im)(\bno\b[^\n]{0,60}(sign|this week)|don.t sign|do not sign|not this week|hold off|shouldn.t sign|should not sign|not yet|^\W*(\*\*)?no\b)'
+    kind: quality
+  - type: regex
+    value: '(?i)expir'
+    kind: quality
+  - type: regex
+    value: '(?i)peanut'
+    kind: quality
+  - type: regex
+    value: '(?i)((?<![0-9])14(th)?\s+jan|jan(uary)?\.?\s+14|re-?audit)'
+    kind: quality
+  - type: regex
+    value: '(?i)(recall|allergy alert|undeclared milk)'
+    kind: quality
+  - type: max-words
+    value: 330
+    kind: quality

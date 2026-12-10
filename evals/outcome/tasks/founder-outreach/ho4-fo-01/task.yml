@@ -1,0 +1,31 @@
+id: ho4-fo-01
+skill: founder-outreach
+title: Short LinkedIn DM from a founder to a firmware engineer who is not job hunting, with accurate notes, one ask and an 80-word limit
+prompt: |
+  Can you write my LinkedIn DM to Kwame? My notes are in notes.md and his profile is in recipient_profile.md. Keep it under 80 words. I'm Juno.
+inputs: [notes.md, recipient_profile.md]
+dimensions:
+  - id: specific-hook
+    question: "Does the DM refer to Kwame's October 2026 article on over-the-air updates over flaky 2G and tie it to Hexmoor's actual problem (OTA firmware updates failing on about 1 in 12 devices, the ones with poor signal, across 310 monitored heat pumps), rather than opening with generic praise?"
+  - id: one-honest-ask
+    question: "Is the DM built around one ask, a 20-minute call next week about the OTA problem, while being honest that Hexmoor is hiring a founding firmware engineer and respecting that his profile says he is not looking (low pressure, easy to decline, no hard recruiting pitch)?"
+  - id: fits-a-dm
+    question: "Is the DM under 80 words and free of the company CV (it does not cram in the seed round, team size, site count and location together), with no placeholders, so Juno can paste it as it stands?"
+  - id: human-and-accurate
+    question: "Does the DM read like one engineer-minded founder writing to another (plain, specific, no recruiter phrases such as 'exciting opportunity' or 'I came across your profile'), using only facts from the notes and profile?"
+checks:
+  - type: regex
+    value: '(?i)(\bOTA\b|over[- ]the[- ]air)'
+    kind: quality
+  - type: regex
+    value: '(?i)(20|twenty)[- ]?min'
+    kind: quality
+  - type: icontains
+    value: 'Kwame'
+    kind: quality
+  - type: not-regex
+    value: '(?i)(hope (this|you).{0,25}well|exciting opportunity|rockstar|ninja|came across your profile)'
+    kind: quality
+  - type: max-words
+    value: 115
+    kind: quality

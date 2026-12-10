@@ -1,0 +1,31 @@
+id: ho4-wmr-01
+skill: weekly-metrics-review
+title: IT helpdesk weekly numbers with flat demand and falling throughput, wanted in under 150 words for Slack
+prompt: |
+  Weekly helpdesk numbers for Pinwheel IT are in helpdesk.csv. I'm Hattie, ops lead. Anything I should raise at Monday's standup? Keep it under 150 words, it's going in Slack.
+inputs: [helpdesk.csv]
+dimensions:
+  - id: demand-flat-throughput-down
+    question: "Does the review say that ticket volume is flat (409 opened in the week of 12 October, in line with the 398 to 421 of earlier weeks) while tickets closed have dropped (392 then 381, against 401 to 415 before), so the problem is on the closing side and not a surge in demand?"
+  - id: key-moves-right
+    question: "Does the review give the main moves correctly: median first response has roughly doubled, from 14 to 16 minutes to 22 and then 29; the open backlog has grown from 62 to 113 in two weeks; CSAT has slipped from 92 to 94 down to 90 and then 87?"
+  - id: cause-not-asserted
+    question: "Does the review avoid stating a cause as fact (the file has no staffing, tooling or ticket-type data) and instead raise it as a question or labelled hypothesis for the standup (for example who was out or what changed from the week of 5 October)?"
+  - id: fit-for-slack
+    question: "Is the reply under 150 words, leading with the issue to raise, readable as a Slack message as it stands (no long table, no appendix, no padding)?"
+checks:
+  - type: regex
+    value: '(?<![0-9.,£$])29(?![0-9]|[.,][0-9])'
+    kind: quality
+  - type: regex
+    value: '(?<![0-9.,£$])113(?![0-9]|[.,][0-9])'
+    kind: quality
+  - type: regex
+    value: '(?<![0-9.,£$])87(?![0-9]|[.,][0-9])'
+    kind: quality
+  - type: regex
+    value: '(?i)(hypothes|possib|might|could|may be|likely|suspect|whether|\?)'
+    kind: quality
+  - type: max-words
+    value: 165
+    kind: quality

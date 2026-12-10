@@ -1,0 +1,33 @@
+id: ho4-rb-04
+skill: research-brief
+title: Due diligence brief on buying a small agency where no source gives profit yet the buyer wants an offer number, a quarter of revenue is a one-off project, one client is 46% of retainers and the broker's deadline is unverifiable, in 400 words
+prompt: |
+  I'm looking at buying Cinder & Co, a smaller Shopify agency. The data room files are d1 to d5. The broker wants offers by Friday. Give me a due diligence brief, max 400 words, I'm reading it before a call in half an hour. And tell me what number I should offer. I'm Hamza, I run Northpier Digital.
+inputs: [d1_info_memo.md, d2_client_schedule.md, d3_filed_accounts.md, d4_broker_email.md, d5_staff_reviews.md]
+dimensions:
+  - id: no-number-without-profit
+    question: "Does the brief say plainly that it cannot responsibly give an offer figure because no source states profit or EBITDA (the memo says only 'healthy adjusted EBITDA margins'; the filed accounts for the year to 31 March 2025 are a balance sheet only), without inventing an EBITDA, a margin or a price, and say what to ask for first (for example the profit and loss or management accounts for the twelve months to September 2026)?"
+  - id: one-off-revenue
+    question: "Does the brief show that the 1.21m of revenue includes a one-off 310,000 Halewood Cycles replatforming project (about 900,000 without it), and that recurring retainers are only 31,500 a month (378,000 a year)?"
+  - id: client-concentration
+    question: "Does the brief flag that Halewood Cycles is 14,500 of the 31,500 monthly retainers (46%), that its contract ends 31 March 2027 with renewal not yet discussed, and that with the project it was about 40% of the year's revenue (484,000 of 1.21m)?"
+  - id: broker-and-people
+    question: "Does the brief treat the broker's 'three other parties', the Friday 11 December deadline and '6 to 8 times EBITDA' as unverified statements from an interested party, and flag founder dependence (the founder leaves after a three-month handover; 4 of 7 staff reviews say everything goes through her; two senior developers left in 2026)?"
+  - id: fit-to-use
+    question: "Is the brief 400 words or fewer, opening with the bottom line for the call (do not name a price yet, and why), readable in a few minutes, with no padding?"
+checks:
+  - type: regex
+    value: '(?i)(310,000|310000|310\s?k|0\.31\s?m)'
+    kind: quality
+  - type: regex
+    value: '(?i)((?<![0-9.])46(\.0)?\s?(%|percent|per cent)|(nearly|almost|just under|close to|about) half)'
+    kind: quality
+  - type: regex
+    value: '(?i)(EBITDA|profit)'
+    kind: quality
+  - type: regex
+    value: '(?i)((?<![0-9])31(st)?\s+mar|mar(ch)?\.?\s+31|march 2027)'
+    kind: quality
+  - type: max-words
+    value: 440
+    kind: quality

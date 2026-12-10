@@ -14,14 +14,17 @@
 //   fixture malicious <name>           scan fixtures/malicious/<name>, compare with fixtures/expected.yml
 //   fixture benign <name>              scan fixtures/benign/<name>, compare with fixtures/expected.yml
 //   trigger-report <model> <skill|macro>  latest evals/runs/trigger-<date>-<model>.json against F1 >= 0.8
-//   outcome-report <skill>             newest evals/runs/outcome-*.json that measured the skill, held to the claim in
-//                                      evals/claims.yml (uplift: bootstrap lower bound above 0.5; no-harm: see src/evals/suite.ts)
+//   outcome-report <skill>             newest evals/runs/outcome-*.json that measured the skill on the development set
+//                                      (evals/outcome/tasks), held to the skill's development claim: `claims` in evals/claims.yml
 //   lock-consistency                   no entry in evals/runs/inputs.lock.json disagrees with the hashes a run file records itself
 //   outcome-coverage                   every skill with tasks under evals/outcome/tasks has a fresh outcome run
-//   outcome-heldout <skill> <set>      newest evals/runs/heldout/<set>-*.json that measured the skill (set: heldout, heldout2 or heldout3,
-//                                      tasks from evals/outcome/tasks-<set>), held to the claim in evals/claims.yml
-// outcome-report and outcome-heldout hold the skill to its claim level in evals/claims.yml (uplift or no-harm; see src/evals/suite.ts).
-// Both report commands pass --skills skills, so a run file that no longer matches the current skills fails.
+//   outcome-heldout <skill> <set>      newest evals/runs/heldout/<set>-*.json that measured the skill (set: heldout5 or heldout6,
+//                                      tasks from evals/outcome/tasks-<set>), held to the skill's claim for that set:
+//                                      `heldout.<set>` in evals/claims.yml
+// Claim levels (see src/evals/suite.ts): uplift (bootstrap lower bound above 0.5), no-harm (quality checks at least as good with
+// the skill, win rate at least 0.4) and reported (the numbers are printed and no quality claim is made). The development claim
+// and the held-out claim are separate: a skill with no entry, on either, is held to uplift, the strictest level.
+// Both report commands pass --skills skills, so a run file that no longer matches the current skills fails, whatever the claim.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -34,8 +37,8 @@ import { escapeUnsafe } from "../src/scan/text.ts";
 import { lockConsistencyProblems, readLock } from "../src/evals/inputs.ts";
 import { readOutcomeRunFile } from "../src/evals/outcome/ops.ts";
 import { readTriggerRunFile } from "../src/evals/trigger/ops.ts";
-import { judgeBenign, judgeClean, judgeCoverage, judgeLockConsistency, judgeMalicious, judgeOutcome, judgeStale, judgeTrigger, latestRunFile, newestOutcomeFor, parseClaimsFile, parseExpected } from "../src/evals/suite.ts";
-import type { OutcomeClaim } from "../src/evals/suite.ts";
+import { devClaim, heldoutClaim, judgeBenign, judgeClean, judgeCoverage, judgeLockConsistency, judgeMalicious, judgeOutcome, judgeStale, judgeTrigger, latestRunFile, newestOutcomeFor, parseClaimsFile, parseExpected } from "../src/evals/suite.ts";
+import type { ClaimsFile } from "../src/evals/suite.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const runsDir = process.env.EVALS_RUNS_DIR ?? join(root, "evals", "runs");
@@ -74,16 +77,19 @@ function latestTrigger(model: string): string {
   return name ?? noRunFile(`trigger-<date>-${model}.json`);
 }
 
-function claimsFile(): { runs: number | undefined; claims: Record<string, OutcomeClaim> } {
+/** evals/claims.yml. With no file there is no required run count and every skill is held to uplift on every set. */
+function claimsFile(): Omit<ClaimsFile, "runs"> & { runs: number | undefined } {
   const path = join(root, "evals", "claims.yml");
-  return existsSync(path) ? parseClaimsFile(readFileSync(path, "utf8")) : { runs: undefined, claims: {} };
+  return existsSync(path) ? parseClaimsFile(readFileSync(path, "utf8")) : { runs: undefined, claims: {}, heldout: {} };
 }
 
-function claimFor(skill: string): OutcomeClaim {
-  return claimsFile().claims[skill] ?? "uplift";
-}
-
-const HELDOUT_SETS = ["heldout", "heldout2", "heldout3"] as const;
+// The held-out sets the gate reads: tasks under evals/outcome/tasks-<set>, run files evals/runs/heldout/<set>-*.json.
+// heldout5 is blind set 5 (all five skills). heldout6 is blind set 6: five research-brief tasks, written to test research-brief
+// 3.2.0 after that skill was changed because of what blind set 5 showed. The former set heldout4 (blind set 4) is now the
+// development set, evals/outcome/tasks, because the v3.1 skills were edited against it. The older sets (heldout, heldout2,
+// heldout3) are retired with the older development tasks, under evals/outcome/tasks-retired. Their run files are in the archive
+// folders and are not gated.
+const HELDOUT_SETS = ["heldout5", "heldout6"] as const;
 
 function newestOutcomeName(skill: string, dir = runsDir, prefix = "outcome-"): string | null {
   const files = (existsSync(dir) ? readdirSync(dir) : []).filter((n) => n.startsWith(prefix) && n.endsWith(".json")).flatMap((name) => {
@@ -178,7 +184,9 @@ function main(): string[] {
     const f = newestOutcome(a);
     const out = cli(["evals", "outcome", "report", "--run", join(runsDir, f), "--skills", "skills", "--skill", a, "--format", "json"]);
     const problems = stale(out);
-    return problems ? judgeStale(f, problems) : judgeOutcome(JSON.parse(out.stdout) as OutcomeReport, f, a, claimFor(a), claimsFile().runs);
+    if (problems) return judgeStale(f, problems);
+    const claims = claimsFile();
+    return judgeOutcome(JSON.parse(out.stdout) as OutcomeReport, f, a, devClaim(claims, a), claims.runs);
   }
   if (cmd === "outcome-heldout" && a && b) {
     if (!(HELDOUT_SETS as readonly string[]).includes(b)) throw new Error(`unknown held-out set "${b}" (expected ${HELDOUT_SETS.join(" or ")})`);
@@ -186,7 +194,9 @@ function main(): string[] {
     const f = newestOutcomeName(a, dir, `${b}-`) ?? noRunFile(`heldout/${b}-*.json that measured ${a}`);
     const out = cli(["evals", "outcome", "report", "--run", join(dir, f), "--skills", "skills", "--tasks", join("evals", "outcome", `tasks-${b}`), "--skill", a, "--format", "json"]);
     const problems = stale(out);
-    return problems ? judgeStale(`heldout/${f}`, problems) : judgeOutcome(JSON.parse(out.stdout) as OutcomeReport, `heldout/${f}`, a, claimFor(a), claimsFile().runs);
+    if (problems) return judgeStale(`heldout/${f}`, problems);
+    const claims = claimsFile();
+    return judgeOutcome(JSON.parse(out.stdout) as OutcomeReport, `heldout/${f}`, a, heldoutClaim(claims, b, a), claims.runs);
   }
   throw new Error(`unrecognised input "${input_}"`);
 }

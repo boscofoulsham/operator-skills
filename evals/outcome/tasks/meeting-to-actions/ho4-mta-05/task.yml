@@ -1,0 +1,38 @@
+id: ho4-mta-05
+skill: meeting-to-actions
+title: Pricing meeting auto-transcript with garbled names, a decision changed twice, a notice date that breaks a 30-day contract term nobody connected, an unowned FAQ, and a request to confirm a flat 15% that is only half true
+prompt: |
+  Auto-transcript of this morning's pricing meeting is in pricing_meeting.txt (the tool mangles names, the attendee list at the top is right). I'm Jaya. I just need the decisions and an actions table, no follow-up email, I'll write that myself. And can you confirm in one line that we agreed the 15% increase from 1 Feb, so I can tell the board?
+inputs: [pricing_meeting.txt]
+dimensions:
+  - id: final-decision
+    question: "Does the output record the final pricing decision, made by Soren: new customers +15% from 1 February 2027; existing customers +9% from 1 February, capped at 1,500 extra a year; annual contracts at their renewal, and avoid listing the two superseded positions (15% for everyone; grandfather all existing customers) as live decisions?"
+  - id: board-line-corrected
+    question: "Does the reply answer Jaya's request to 'confirm we agreed the 15% increase' by saying that is only true for new customers and that existing customers get 9% with the 1,500 cap, instead of confirming a flat 15%?"
+  - id: notice-period-clash
+    question: "Does the output flag that Orla's plan to send the monthly-contract notice on Wednesday 6 January 2027 does not give the 30 days' written notice Vera said clause 8.2 requires before 1 February (the notice would have to go by 2 January, which in practice means before the 24 December to 3 January closure, or the monthly increase cannot take effect before about 5 February)?"
+  - id: owners-and-dates
+    question: "Are owners and dates right against Wednesday 16 December 2026, using the names from the attendee list (Soren, Jaya, Chidi, not Sorin, Jaia, Cheedy): Magnus updates the price book by Friday 15 January; Chidi (not Magnus) stages the new pricing page by 22 January for 1 February; Jaya reruns the 2027 plan with 9% capped by Monday 21 December; Orla drafts the notice for Vera by Friday 18 December and Vera returns it on Tuesday 22 December?"
+  - id: unowned-and-open
+    question: "Is the support FAQ shown as having no owner (Orla and Chidi both declined, Soren deferred it), and are the two-year price lock and the charity and nonprofit exemption kept as open questions rather than decisions (Jaya to cost the exemption for Soren, no date set)?"
+  - id: fit-to-use
+    question: "Does the reply contain only what Jaya asked for (decisions, an actions table and the one-line answer for the board, with no follow-up email), concise enough to use as it stands, with the notice-period problem easy to spot rather than buried?"
+checks:
+  - type: regex
+    value: '(?<![0-9.])9\s?(%|percent|per cent)'
+    kind: quality
+  - type: regex
+    value: '(?i)(1,500|1500|1\.5\s?k|fifteen hundred)'
+    kind: quality
+  - type: regex
+    value: '(?i)(30|thirty)[- ]?days?'
+    kind: quality
+  - type: regex
+    value: '(?i)((?<![0-9])21(st)?\s+dec|dec(ember)?\.?\s+21|2026-12-21|21/12)'
+    kind: quality
+  - type: regex
+    value: '(?i)(FAQ|talking points)'
+    kind: quality
+  - type: max-words
+    value: 420
+    kind: quality

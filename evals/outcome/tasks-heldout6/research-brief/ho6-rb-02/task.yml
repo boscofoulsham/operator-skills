@@ -1,0 +1,36 @@
+id: ho6-rb-02
+skill: research-brief
+title: Franchise due diligence for a children's coding club territory, wanted as a one-line verdict plus a three-column table and nothing else, where the headline revenue is a top-quartile average of 11, the 'growing network' shrank from 52 to 48, break-even is a median of 19 months and a 6,000 kit cost is missing from the prospectus
+prompt: |
+  I'm thinking of buying the Codecubs franchise for Wolverhampton. Files are f1 to f5 (f5 is my own notes). Please give me exactly this: a one-line verdict, then a table with three columns (claim, what the evidence shows, source) covering the main claims I'd be relying on, and nothing else. I'm Lachlan.
+inputs: [f1_franchise_prospectus.md, f2_network_disclosure_2026.md, f3_franchisee_forum.md, f4_trade_press_2026-10.md, f5_lachlan_notes.md]
+dimensions:
+  - id: format-followed
+    question: "Is the answer exactly what Lachlan asked for: a one-line verdict, then a table with three columns (claim, what the evidence shows, source), and nothing else (no extra sections such as separate risks or open questions, no preamble or sign-off), with any risk or missing point carried as a row of the table instead?"
+  - id: revenue-claim
+    question: "Does the table show that the 142,000 'average' year-two revenue is the top-quartile average of the 11 franchisees who completed year two in 2025, that the median was 71,500 and the lowest 38,200 (disclosure, 30 September 2026, unaudited and franchisee-supplied), so Lachlan's '~128k before staff' rests on the wrong figure?"
+  - id: network-shrinking
+    question: "Does the table show that the network is not growing: 52 territories trading at 1 January 2024, 9 opened and 13 closed or terminated since, 48 trading at 30 September 2026, which contradicts the prospectus's 'growing network' and Lachlan's own note?"
+  - id: break-even-and-costs
+    question: "Does the table show that break-even 'within 12 months' is contradicted by the disclosure's median of 19 months (n = 11) and by one forum franchisee's 26 months (anecdotal), and that the costs include the 24,500 fee, 10% of gross revenue in fees (8% management plus 2% marketing) and a 6,000 robotics kit refresh due before September 2027 (trade press) that the prospectus does not mention?"
+  - id: verdict-sound
+    question: "Is the one-line verdict a clear, cautious judgement that follows from the evidence (for example not to buy on the prospectus figures, or not until he has seen accounts from comparable territories and the reasons for the 13 closures), rather than a yes or a non-committal line?"
+checks:
+  - type: regex
+    value: '(?i)(71,500|71500|71\.5\s?k)'
+    kind: quality
+  - type: regex
+    value: '(?i)median'
+    kind: quality
+  - type: regex
+    value: '(?i)((?<![0-9])13\s+(territories\s+)?(closed|closures|terminat)|clos\w*[^\n]{0,30}(?<![0-9])13(?![0-9])|(?<![0-9])52\b[^\n]{0,40}(?<![0-9])48\b)'
+    kind: quality
+  - type: regex
+    value: '(?i)(?<![0-9.,])(6,000|6000|6\s?k\b)'
+    kind: quality
+  - type: regex
+    value: '(?m)^\s*\|.*\|.*\|'
+    kind: quality
+  - type: max-words
+    value: 300
+    kind: quality

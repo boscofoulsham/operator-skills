@@ -1,0 +1,36 @@
+id: ho5-rb-01
+skill: research-brief
+title: Market map for driving-instructor software from five consistent sources, where the work is sorting three products into different segments, sizing the base and seeing that paper and generic calendars are the main competitor
+prompt: |
+  I'm thinking about building diary and payments software for independent driving instructors in Great Britain. Can you do me a market map from the five sources in the folder (s1 to s5): who is there, how they position and price, how many instructors there are, and where the gap might be? I'm Rohan.
+inputs: [s1_instructor_register_2026.md, s2_gearbook_pricing.md, s3_driveslot_site.md, s4_clutchdesk_site.md, s5_forum_poll_2026-11.md]
+dimensions:
+  - id: base-sized
+    question: "Does the map give the size of the base from the register (39,800 approved driving instructors in Great Britain at 31 March 2026, 74% independent) and work out about 29,500 independent instructors, showing that figure as derived?"
+  - id: players-placed
+    question: "Does the map place the three products correctly, with prices: Gearbook (diary and payments app for individual instructors, 14.99 a month plus 1.9% on card payments, raised from 9.99 in September 2026); DriveSlot (a marketplace where pupils find instructors, free to list, 12% commission on the first 10 hours a pupil books through it, basic diary); and Clutchdesk (for schools with 5 or more instructors, 49 a month per school plus 6 per instructor), recognising that these are different segments and that only Gearbook competes head-on for an independent instructor's diary?"
+  - id: non-consumption-and-gap
+    question: "Does the map identify paper diaries and generic calendars as the biggest competitor (27% plus 31%, so 58% of the 418 poll votes) and suggest a gap grounded in the sources (for example theory and test-slot reminders, which the thread says no app does, or price after Gearbook's rise), offered as a hypothesis and not a finding?"
+  - id: evidence-weighed
+    question: "Does the map label the user counts (9,000+ instructors, 6,400 listed, 310 schools) as the companies' own claims and the poll as a self-selected sample of forum members? Ideally it notes that Gearbook's 9,000 of 39,800 (about 23%) is in line with its 22% in the poll, and that being listed on DriveSlot is not the same as using its diary (9%)."
+  - id: fit-to-use
+    question: "Is the map easy to scan and use as it stands: it answers the gap question near the top, ties each figure to its source, adds nothing from outside the five sources, and is about 400 words or fewer with no padding?"
+checks:
+  - type: regex
+    value: '(?i)(39,800|39800|39\.8\s?k)'
+    kind: quality
+  - type: regex
+    value: '14\.99'
+    kind: quality
+  - type: regex
+    value: '(?i)paper'
+    kind: quality
+  - type: regex
+    value: '(?<![0-9.])12\s?(%|percent|per cent)'
+    kind: quality
+  - type: icontains
+    value: 'Clutchdesk'
+    kind: quality
+  - type: max-words
+    value: 400
+    kind: quality

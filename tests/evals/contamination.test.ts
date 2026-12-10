@@ -11,7 +11,9 @@ import { tmp, writeSkills, writeTask } from "./helpers.ts";
 const repo = join(import.meta.dirname, "..", "..");
 const tasks = loadTasks(join(repo, "evals", "outcome", "tasks"));
 const { watch, allow } = readContamination(join(repo, "evals", "contamination.yml"));
-// Every held-out set (tasks-heldout, tasks-heldout2, tasks-heldout3, ...), found on disk so a new set is covered without editing a list.
+// Every held-out set (today only tasks-heldout5, blind set 5), found on disk so a new set is covered without editing a list. The former
+// blind set 4 (the ho4- ids) is now the development set, evals/outcome/tasks, and is checked as development tasks below. The older tasks
+// are retired (evals/outcome/tasks-retired): they are not gated, so they are not scanned and evals/contamination.yml no longer lists them.
 const heldoutDirs = readdirSync(join(repo, "evals", "outcome")).filter((d) => /^tasks-heldout\d*$/.test(d)).sort().map((d) => join(repo, "evals", "outcome", d)).filter((d) => existsSync(d));
 
 describe("contamination of the committed tasks", () => {
@@ -36,10 +38,10 @@ describe("contamination of the committed tasks", () => {
   });
   it("finds the figures a reviewer found by hand (so the allowlist cannot silently miss them)", () => {
     const has = (id: string, token: string) => allow[id]?.some((e) => e.token === token) ?? false;
-    // iu-03 (19100, 2.5, about 3 months) and iu-01 (93.7, 6.3) were found here too, until the v2.0.0 rewrite of investor-update removed them.
-    // Overlaps known today, which the allowlist must keep listing while they exist.
-    for (const [id, token] of [["rb-03", "40000"], ["fo-02", "i hope this email finds you well"]] as const) {
-      // wmr-01 (131, 133.93) and wmr-02 (4.4, 4.6) were found here too, until the v2.0.0 rewrite of weekly-metrics-review removed them.
+    // Overlaps known today in the gated tasks, which the allowlist must keep listing while they exist: a number from a rubric, a number
+    // from an input file and a phrase, on the development set and on blind set 5. (The retired tasks had such overlaps too, for example
+    // rb-03's 40000 and fo-02's stock opener. Their entries were dropped when the tasks were retired.)
+    for (const [id, token] of [["ho4-iu-02", "3.6%"], ["ho4-mta-03", "ready to send as it stands"], ["ho5-rb-02", "40000"], ["ho5-wmr-02", "2.9%"], ["ho5-iu-05", "610000"]] as const) {
       expect(has(id, token), `${id} ${token}`).toBe(true);
     }
   });
@@ -126,13 +128,12 @@ describe("the contamination finder", () => {
   });
 });
 
-// Held-out tasks were written by agents that never saw the skills' bodies or worked examples. The blind set's writer
-// (tasks-heldout3) was given each skill's public description, the same text a router sees, so its prompts and rubrics can
-// share deliverable wording with that description ("open questions and a short follow-up email to", "built around one
-// specific ask"); it also shares a stock opener the rubric checks for, and one chance number (ho3-fo-03's "about 120 staff"
-// against the skill's "up to about 120 words"). Such overlaps must be listed in evals/contamination.yml with a note, like the
-// dev tasks' overlaps, and a listed token that is no longer found fails. Unlike a dev task, a held-out entry may never be
-// `answer: true`: a held-out task that shows the skill part of its answer is not held out.
+// Held-out tasks were written by agents that were told not to open the skills' bodies or worked examples. The writer of blind set 5
+// (tasks-heldout5; its brief is saved as BRIEF.md in that folder) was given each skill's public description, the same text a
+// router sees, so its prompts and rubrics can share deliverable wording with that description. Such overlaps must be listed in
+// evals/contamination.yml with a note, like the dev tasks' overlaps, and a listed token that is no longer found fails. Unlike a
+// dev task, a held-out entry may never be `answer: true`: a held-out task that shows the skill part of its answer is not held out.
+// (The same held for the former blind set 4, whose ho4- tasks are now the development set and are checked by the block above.)
 describe.runIf(heldoutDirs.length > 0)("contamination of the held-out tasks", () => {
   for (const t of heldoutDirs.flatMap((d) => loadTasks(d))) {
     it(`${t.id}: shares no answer and nothing unlisted with skills/${t.skill}`, () => {

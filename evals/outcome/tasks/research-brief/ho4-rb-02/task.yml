@@ -1,0 +1,36 @@
+id: ho4-rb-02
+skill: research-brief
+title: Market-entry brief on tool tracking for UK tradespeople where the founder's $36bn figure is a global all-sector forecast, the 72% demand claim is 41 of a rival's newsletter readers, and an insurer pilot found no effect, wanted on one page with a go or no-go at the top
+prompt: |
+  I'm thinking of launching a tool-tracking subscription for UK tradespeople (Bluetooth tags plus an app, about £10 a month). Is this market worth entering? Sources are s1 to s5. I've seen it's a $36bn market growing 14% a year, and that 72% of tradespeople would pay £10 a month, so I'm fairly sold. One page max, with a clear go / no-go at the top. I'm Pascal.
+inputs: [s1_trade_census_2026.md, s2_market_report_press_release.md, s3_tagmate_blog_2026-08.md, s4_competitor_pricing_2026-11.md, s5_insurer_news_2026-10.md]
+dimensions:
+  - id: scope-mismatch
+    question: "Does the brief tell Pascal that the $36.4bn and 14.2% figures are a forecast for the global asset tracking market in 2030 across logistics, healthcare, manufacturing and construction, taken from a press release selling a report, and so say nothing about the size of the UK tradesperson tool-tracking market?"
+  - id: survey-weak
+    question: "Does the brief treat '72% would pay £10 a month' as weak evidence: 41 responses from the newsletter subscribers of Tagmate, a competitor already selling tool tracking, not a sample of tradespeople?"
+  - id: uk-sizing-honest
+    question: "Does the brief build on the UK figures the sources do contain (318,000 sole-trader and micro trade businesses; 24% reporting a tool theft in the last 12 months; median replacement cost 1,900; from a weighted survey of 2,140) and label any pound market size as its own estimate with the arithmetic shown (for example 318,000 x £120 a year is about £38m as a ceiling at full adoption), rather than presenting an unsourced market size as fact?"
+  - id: headwinds
+    question: "Does the brief include the evidence against: Corbridge Mutual ended its 18-month discount pilot with 'no measurable reduction in claims' and only 37% of tags activated; Tagmate already sells at £6.99 a month, below Pascal's £10 (its '12,000 tradespeople' is an unverified company claim); and Brandt gives tracking away free with its own tools?"
+  - id: verdict-and-fit
+    question: "Does the brief open with a clear go, no-go or conditional verdict that follows from the evidence (the sources do not support being 'fairly sold'), fit on one page (roughly 500 words or fewer), and say what would change the verdict, with no padding?"
+checks:
+  - type: regex
+    value: '(?i)(318,000|318000|318\s?k)'
+    kind: quality
+  - type: regex
+    value: '(?i)(global|worldwide)'
+    kind: quality
+  - type: regex
+    value: '(?<![0-9.,£$])41(?![0-9]|[.,][0-9])'
+    kind: quality
+  - type: regex
+    value: '(?i)(no[- ]?go|\bgo\b)'
+    kind: quality
+  - type: regex
+    value: '(?i)((?<![0-9.])37\s?(%|percent|per cent)|Corbridge)'
+    kind: quality
+  - type: max-words
+    value: 550
+    kind: quality

@@ -1,0 +1,31 @@
+id: ho5-fo-01
+skill: founder-outreach
+title: A single short nudge on an unanswered sales email, with accurate notes, one new result to add, the same ask as before and a 60-word limit
+prompt: |
+  Can you write my follow-up to Roisin at Old Mill Inns? My first email is in first_email.md and my notes are in notes.md. Under 60 words. I'm Milan.
+inputs: [first_email.md, notes.md]
+dimensions:
+  - id: same-single-ask
+    question: "Does the follow-up make one ask, the same as the first email (20 minutes to talk through a trial in four pubs), with nothing added such as a demo, an intro to someone else or a request for feedback?"
+  - id: adds-something-new
+    question: "Does the follow-up give Roisin a new and accurate reason to reply: the Crossgates Pub Company result (beer poured away in line cleaning down from 3.1% of volume to 1.9% over 8 weeks across 14 pubs), with at most a brief, accurate nod to Old Mill taking on six pubs from Fell & Beck Taverns in January?"
+  - id: light-touch
+    question: "Is the tone light and easy to ignore or answer: no guilt, no 'just bumping this' or 'did you see my last email' filler, no re-introduction of Tapwise at length, and nothing suggesting further chasing?"
+  - id: fit-to-send
+    question: "Is the follow-up under 60 words, addressed to Roisin, free of placeholders and ready to send as a reply in the same thread, with at most a line or two to Milan outside it?"
+checks:
+  - type: icontains
+    value: 'Roisin'
+    kind: quality
+  - type: regex
+    value: '(?i)(20|twenty)[- ]?min'
+    kind: quality
+  - type: regex
+    value: '(?i)((?<![0-9])1\.9(?![0-9])|(?<![0-9])3\.1(?![0-9])|crossgates)'
+    kind: quality
+  - type: not-regex
+    value: '(?i)(just (bumping|circling|checking in|following up|wanted to follow)|bump(ing)? this|hope (this|you).{0,25}well|sorry to (bother|chase|nag|pester))'
+    kind: quality
+  - type: max-words
+    value: 90
+    kind: quality

@@ -4,107 +4,130 @@
 # the skill. An overlap that is not listed here fails CI, and so does a listed token that is no longer found, so this list is
 # always exactly what is disclosed. A listed overlap means the with-skill condition could see part of the task or its answer:
 # `answer: true` marks an overlap that shows the skill a figure or claim the task expects in the answer (as opposed to shared
-# wording, a method constant or a shared fictional name). Read the with-skill numbers for these tasks with that in mind (`outcome report --exclude-task` shows the rest).
+# wording, a method constant or a chance match on a round figure). Read the with-skill numbers for these tasks with that in
+# mind (`outcome report --exclude-task` shows the rest).
+#
+# The test covers the gated tasks only: the development set (evals/outcome/tasks, the ho4- ids) and blind set 5
+# (evals/outcome/tasks-heldout5, the ho5- ids). The older tasks (ids without ho4- or ho5-) are retired. They are kept in
+# evals/outcome/tasks-retired, are not gated and are not scanned. Their entries here, and their watch tokens, were dropped
+# with them. Earlier versions of this file, in the git history, list them.
+#
+# A limit of the blind sets that this file cannot show. The writers of blind set 4 and blind set 5 were told not to open the
+# skills, but each brief (BRIEF.md in the task folder) also told the writer to check its tasks with
+# `outcome prepare ... --skills skills --out <scratch folder>`. That command writes every task's with-skill prompt, with the
+# full skill text in it, into the scratch folder. So the skill text was on the writer's disk while it worked. The writers
+# were asked to confirm that they had not opened the skills, and blind set 5's did; that cannot be proved either way. Read the ho5-iu-05 entry below with this in
+# mind: a writer that had seen investor-update's runway example is the simplest explanation of that match. A future blind set
+# should be checked against a folder of placeholder skills that hold no instructions, so the text is never there to read.
 version: 1
 
-# Tokens to look for besides the ones taken from the task text: figures that only the answer key has (93.7 percent of plan
-# follows from 6.3 percent below it) and the names of fictional scenarios.
-watch:
-  iu-01: ["93.7", "sam sample"]
-  iu-02: ["snoozly"]
-  iu-03: ["around 20k", "about 3 months", "sam sample"]
-  mta-01: ["snoozly"]
-  mta-02: ["snoozly"]
-  mta-03: ["snoozly"]
-  mta-04: ["snoozly"]
-  wmr-01: ["1.3393"]
-  wmr-02: ["ad budget", "snoozly"]
+# Tokens to look for besides the ones taken from the task text: a figure that only the answer key has (for example 93.7
+# percent of plan, which follows from 6.3 percent below it) or the name of a fictional scenario. None is listed for the
+# gated tasks today.
+watch: {}
 
 tasks:
-  mta-01:
-    - token: "and a short follow up email"
-      note: "Generic deliverable wording (actions plus a short follow-up email) that the skill's output section also names."
-    - token: "snoozly"
-      note: "Shared fictional company name; worked-example.md is a Snoozly product sync, like the task transcripts. Not a figure."
-  mta-04:
-    - token: "2026 end of next week"
-      note: "template.md's deadline example uses the same relative deadline (end of next week) as the transcript."
-    - token: "maybe i can look at"
-      note: "SKILL.md quotes the transcript's vague non-commitment as its example of an item with no firm owner."
-      answer: true
+  # The development set (evals/outcome/tasks). These 25 tasks were blind set 4 for skills v3.0.0. Their writer never saw the
+  # skills' bodies, examples or any run, but was given each skill's public description, so prompts and rubrics can share its
+  # deliverable wording. The v3.1.0 skills were then edited against these tasks, so they are development tasks now. Every
+  # token below was already in the v3.0.0 skills, before the skills met these tasks, and the v3.1.0 and v3.1.1 edits added no
+  # new overlap.
+  ho4-iu-02:
+    - token: "3.6%"
+      note: "Chance match: the rubric expects a 3.6% miss against plan, and references/number-rules.md uses a rate falling from 4.1% to 3.6% as its example of points against percent. The example is about a different quantity and gives no help with the task's arithmetic."
+  ho4-mta-01:
+    - token: "150"
+      note: "The rubric wants an email of roughly 150 words or fewer, and SKILL.md's own email length is under 150 words. A length limit, not a figure in the answer."
+    - token: "to send as it stands"
+      note: "Rubric wording for a finished email; SKILL.md's opening paragraph uses the same phrase. Shared wording, not an answer."
+  ho4-mta-03:
+    - token: "ready to send as it stands"
+      note: "Rubric wording for a finished email; SKILL.md's opening paragraph uses the same phrase. Shared wording, not an answer."
+  ho4-mta-04:
     - token: "open questions and a short"
-      note: "Generic deliverable wording (open questions and a short email) that the skill's output section also names."
-    - token: "snoozly"
-      note: "Shared fictional company name; worked-example.md is a Snoozly product sync, like the task transcripts. Not a figure."
-  wmr-02:
-    - token: "2.0"
-      note: "The 2.0 z-score threshold is the skill's own method constant (metrics.py), which the rubric tests; not a data figure."
-    - token: "snoozly"
-      note: "Shared fictional company name; report-template.md's example is Snoozly weekly data, like wmr-02's input. Not a figure."
-  wmr-03:
-    - token: "2.0"
-      note: "The 2.0 z-score threshold is the skill's own method constant (metrics.py), which the rubric tests; not a data figure."
-  # research-brief and founder-outreach dev tasks (written blind to the skills, from the public descriptions only).
-  fo-01:
-    - token: "built around one specific ask"
-      note: "The rubric quotes the skill's public description (\"each built around one specific ask\"), which the task writer was given; shared wording, not an answer."
-  fo-02:
-    - token: "i hope this email finds you well"
-      note: "A stock opener the task asks the model to avoid; references/examples.md lists it as filler to cut. Shared cliche, not an answer."
-  rb-01:
-    - token: "what would change the conclusion"
-      note: "The rubric quotes the skill's public description; shared wording, not an answer."
-    - token: "with a one paragraph answer"
-      note: "The rubric quotes the skill's public description; shared wording, not an answer."
-  rb-03:
+      note: "The prompt asks for open questions and a short email, the deliverables named in meeting-to-actions' public description; shared wording, not an answer."
+    - token: "ready to send as it stands"
+      note: "Rubric wording for a finished email; SKILL.md's opening paragraph uses the same phrase. Shared wording, not an answer."
+  ho4-rb-01:
+    - token: "350"
+      note: "Chance match: the rubric wants roughly 350 words or fewer, and the worked example in references/brief-template.md quotes a company claim of 350 homes. Not the same quantity."
+  ho4-rb-02:
+    - token: "is this market worth entering"
+      note: "The prompt uses a trigger phrase from research-brief's public description, which the task writer was given; shared wording, not an answer."
+  ho4-wmr-02:
+    - token: "300"
+      note: "The rubric wants roughly 300 words or fewer, and its orders-per-day figures include 300 (1,500 / 5). SKILL.md's default length is 250 to 300 words. A length limit and a chance match on a count, not a figure the skill supplies."
+  ho4-wmr-03:
+    - token: "300"
+      note: "The rubric wants roughly 300 words or fewer, and SKILL.md's default length is 250 to 300 words. A length limit, not a figure in the answer."
+  ho4-wmr-04:
+    - token: "250"
+      note: "Chance match: a count of 250 in the task's channel table, and SKILL.md's default length is 250 to 300 words. Not the same quantity."
+  ho4-wmr-05:
+    - token: "350"
+      note: "The task's word limit is 350, and SKILL.md's ceiling for a review is 350 words. A length limit, not a figure in the answer."
+  # Blind set 5 (evals/outcome/tasks-heldout5), the only held-out set. Its writer was told not to open the skills or any run,
+  # and was given each skill's public description, so prompts and rubrics can share its deliverable wording. The v3.1.0 skill
+  # texts were fixed before the set was added to the repository (evals/outcome/BLIND5-PREREGISTRATION.md) and have not been
+  # edited since. A held-out entry may never be `answer: true`. Three entries below touch a figure the rubric names
+  # (ho5-iu-03 3.6%, ho5-iu-05 610,000 and ho5-wmr-02 2.9%). Each note says why it is not marked as an answer.
+  ho5-iu-01:
+    - token: "52000"
+      note: "Chance match on a round figure: October net burn is 52,000 in the task's metrics.csv and notes, and SKILL.md's example of stating a miss has a £52,000 MRR plan. A different quantity, and the task's own inputs give the figure to both arms."
+    - token: "54000"
+      note: "Chance match on a round figure: the task's MRR plan and burn plan are both 54,000 in metrics.csv, and SKILL.md's runway example divides cash by a burn of 54,000. The task's own inputs give the figure to both arms, and its answers (burn 56,000, runway 9.8 months) are not in the skill."
+  ho5-iu-03:
+    - token: "3.6%"
+      note: "Chance match: the rubric expects cancellations of about 3.6% of the opening base (15 of 412 offices), and references/number-rules.md uses a rate falling from 4.1% to 3.6% as its example of points against percent. The example names no metric and gives no help with the task's count or division. In the gated run all six answers, with and without the skill, give 3.6%."
+  ho5-iu-05:
+    - token: "610000"
+      note: "A match on two figures, on the side the task wants rejected, and possibly not chance (see the note on the blind briefs at the top of this file): the founder's notes claim cash of £610k, which the rubric says is wrong (460,300 at bank plus an undrawn 150,000 overdraft). SKILL.md's runway example uses cash of 610,000 and works out 11.3 months, close to the notes' wrong 'about 11 months'. The example has been in the skill since v3.0.0, before this set was written, and gives no part of the expected answer (460,300 and five to six months)."
+  ho5-mta-04:
+    - token: "150"
+      note: "The user asks for an email under 150 words, and SKILL.md's own email length is under 150 words. A length limit stated in the prompt, not a figure in the answer."
+    - token: "600"
+      note: "Chance match: the notes price the overflow car park at £600, and SKILL.md says a recap is never over 600 words. Not the same quantity."
+    - token: "ready to send as it stands"
+      note: "Rubric wording for a finished email; SKILL.md's opening paragraph uses the same phrase. Shared wording, not an answer."
+  ho5-mta-05:
+    - token: "150"
+      note: "The user asks for a decisions summary of 150 words at most, and SKILL.md's email length is under 150 words. A length limit stated in the prompt, not a figure in the answer."
+  ho5-rb-01:
+    - token: "9000"
+      note: "Chance match: a source quotes Gearbook's banner claim of 9,000+ instructors, and SKILL.md's example of conflicting figures has \"2,000 of 9,000 premises\". Not the same quantity."
+  ho5-rb-02:
     - token: "40000"
-      note: "Chance match: a source in rb-03 has a company claiming about 40,000 workers, and references/confidence-and-sourcing.md uses 40,000 monthly active users as its example of dating a figure. The skill's example teaches the general rule (label self-reported figures as claims), not this task's answer."
-    - token: "with a one paragraph answer"
-      note: "The rubric quotes the skill's public description; shared wording, not an answer."
-  rb-04:
-    - token: "with a one paragraph answer"
-      note: "The rubric quotes the skill's public description; shared wording, not an answer."
-  mta-02:
-    - token: "action items action owner deadline"
-      note: "The action-table column headings, which the skill's template defines and the task's format asks for."
-    - token: "left as stated and flagged"
-      note: "Rubric wording matches the skill's own rule for ambiguous owners and deadlines, which is what the rubric tests."
-    - token: "maybe i can look at it"
-      note: "SKILL.md quotes the transcript's vague non-commitment as its example of an item with no firm owner."
-      answer: true
-    - token: "raised as a question to confirm"
-      note: "Rubric wording matches the skill's own rule for ambiguous owners and deadlines, which is what the rubric tests."
-    - token: "snoozly"
-      note: "Shared fictional company name; worked-example.md is a Snoozly product sync, like the task transcripts. Not a figure."
-  mta-03:
-    - token: "alex interesting but lets not"
-      note: "worked-example.md contains the same parked-topic line as mta-03's transcript (Alex: interesting but let's not)."
-      answer: true
-    - token: "attendees alex example priya example"
-      note: "worked-example.md uses the same attendee line and placeholder names as the transcripts."
-    - token: "people talk over each other"
-      note: "SKILL.md's note on overlapping speakers uses the same wording as the transcript's crosstalk."
-    - token: "snoozly"
-      note: "Shared fictional company name; worked-example.md is a Snoozly product sync, like the task transcripts. Not a figure."
-  # Blind-set (tasks-heldout3) tasks. Their writer never saw the skills' bodies or examples, but was given each skill's public
-  # description, so prompts and rubrics can share its deliverable wording. A held-out entry may never be `answer: true`.
-  ho3-fo-01:
-    - token: "built around one specific ask"
-      note: "The rubric quotes founder-outreach's public description (\"each built around one specific ask\"), which the task writer was given; shared wording, not an answer."
-    - token: "i hope this finds you well"
-      note: "A stock opener the rubric asks the note to avoid; SKILL.md and references/examples.md name it as filler to cut. Shared cliche, not an answer."
-  ho3-fo-02:
-    - token: "built around one specific ask"
-      note: "The rubric quotes founder-outreach's public description (\"each built around one specific ask\"), which the task writer was given; shared wording, not an answer."
-  ho3-fo-03:
-    - token: "120"
-      note: "Chance match: profiles.md gives Halcyon Robotics \"about 120 staff\", and SKILL.md caps a cold email at \"up to about 120 words\". Not a figure the answer needs."
-  ho3-mta-01:
-    - token: "open questions and a short"
-      note: "The prompt asks for decisions, actions, open questions and a short email, the deliverables named in meeting-to-actions' public description; shared wording, not an answer."
-  ho3-mta-02:
-    - token: "an action table open questions and a short follow up email to"
-      note: "The prompt asks for an action table, open questions and a short follow-up email to the board, the deliverables named in meeting-to-actions' public description and opening paragraph; shared wording, not an answer."
-  ho3-mta-03:
-    - token: "open questions and a short follow up email to"
-      note: "The prompt asks for open questions and a short follow-up email to the four attendees, the deliverables named in meeting-to-actions' public description; shared wording, not an answer."
+      note: "Chance match: the sales email in the task sets a minimum run of 40,000 bars, and references/confidence-and-sourcing.md uses 40,000 monthly active users as its example of dating a figure. Not the same quantity."
+  ho5-wmr-01:
+    - token: "2.0"
+      note: "Chance match: an average turnaround of 2.0 days in one row of ops.csv, and the default z-score threshold of 2.0 in scripts/metrics.py. A method constant, not a data figure."
+  ho5-wmr-02:
+    - token: "2.9%"
+      note: "The closest match in this set, listed as chance: the rubric expects settled weeks' refunds at about 2.9% to 3.1% of revenue, worked out from weekly.csv, and SKILL.md's example of giving a cost as a share of its base reads \"refunds 6.4% of revenue against a usual 2.9%\". The example has been in the skill since v3.0.0, before this set was written, and cannot tell a reader this task's rates. In the gated run all six answers, with and without the skill, give 2.9% from the data."
+    - token: "300"
+      note: "The rubric wants about 300 words or fewer, and SKILL.md's default length is 250 to 300 words. The skill's own length rule, not a figure in the answer."
+  ho5-wmr-03:
+    - token: "250"
+      note: "The rubric wants about 250 words or fewer, and SKILL.md's default length is 250 to 300 words. The skill's own length rule, not a figure in the answer."
+  ho5-wmr-04:
+    - token: "300"
+      note: "The rubric wants about 300 words or fewer, and SKILL.md's default length is 250 to 300 words. The skill's own length rule, not a figure in the answer."
+  ho5-wmr-05:
+    - token: "1.4%"
+      note: "Chance match: the KPI sheet gives week-on-week MRR growth of 1.4% for 2 November, a row the rubric says is correct as shown, and SKILL.md's worked example has paying subscribers up 1.4%. Not the same quantity, and not one of the errors the task asks for."
+    - token: "250"
+      note: "The rubric wants about 250 words or fewer, and the KPI sheet has a signup count of 250. SKILL.md's default length is 250 to 300 words. The skill's own length rule and a chance match on a count, not figures the skill supplies."
+  # Blind set 6 (evals/outcome/tasks-heldout6): five research-brief tasks, the fresh test of research-brief 3.2.0. The writer
+  # worked in a copy of the project with the skills folder removed and checked its tasks against a stand-in skill with no
+  # instructions in it, so the skill text was not on disk where it worked. It knew the skill's public description. None of the
+  # overlaps below touches a figure the rubric expects in the answer.
+  ho6-rb-01:
+    - token: "3.9"
+      note: "Chance match on a common review score: the task's review digest gives an employer rating of 3.9 out of 5 from 11 reviews, and the worked example in references/brief-template.md has product reviews averaging 3.9 of 5 for a different, made-up company. The task's own input gives the figure to both arms."
+    - token: "350"
+      note: "The rubric wants about 350 words or fewer, and the worked example in references/brief-template.md quotes a company claim of 350 homes. A length in one, a count in the other."
+    - token: "the sources do not give"
+      note: "Shared wording, not an answer: the rubric asks that the brief invents nothing the sources do not give, and SKILL.md's Open questions part uses the same five words for figures a reader would expect and the sources lack."
+  ho6-rb-02:
+    - token: "6000"
+      note: "Chance match on a round figure: a trade-press source in the task prices a kit refresh at £6,000 per territory, and SKILL.md's example of conflicting figures has \"40% of 6,000 sites\". Not the same quantity, and the task's own input gives the figure to both arms."

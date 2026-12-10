@@ -1,0 +1,36 @@
+id: ho4-mta-02
+skill: meeting-to-actions
+title: Loft-conversion site meeting voice memo wanted as plain text for WhatsApp under 200 words, with an inspection booked for a bank holiday Monday, a conditional electrician and a neighbour warning nobody took
+prompt: |
+  Voice memo transcript from this morning's site meeting is in site_meeting.txt. I'm Gus. Give me what we decided and who's doing what by when. It's going in the job WhatsApp group, so plain text only, no table, no email, and under 200 words.
+inputs: [site_meeting.txt]
+dimensions:
+  - id: whatsapp-format
+    question: "Is the deliverable plain text that can be pasted into WhatsApp: no markdown table, no email, and under about 200 words in total?"
+  - id: bank-holiday-clash
+    question: "Does the output flag that Piotr's building control inspection 'next Monday' falls on Monday 31 August 2026, the bank holiday Tamsin mentioned (yard shut, and Piotr himself said he is not in on Monday), so the day needs changing or confirming, rather than simply listing the inspection for Monday 31 August?"
+  - id: actions-right
+    question: "Are the agreed actions right, with dates resolved against Wednesday 26 August 2026: Gus orders the plasterboard today (26 August); Tamsin sends the customer the revised invoice for the extra steel (1,150) by Friday 28 August; steel beams arrive Tuesday 1 September; Nadim does first-fix electrics Thursday 3 and Friday 4 September only if the steel is in?"
+  - id: unowned-and-floated
+    question: "Is warning the neighbour at number 14 about the lorry on Tuesday morning shown as having no owner (Piotr said not him, Tamsin has no number, Gus did not assign it) rather than given to someone, and is the second skip left out or marked as only an idea, not an action?"
+  - id: decision-recorded
+    question: "Does the output record the one decision, made by Gus after the customer's text: two roof windows, not three (no price change for that)?"
+checks:
+  - type: max-words
+    value: 220
+    kind: quality
+  - type: regex
+    value: '(?i)bank holiday'
+    kind: quality
+  - type: regex
+    value: '1,?150'
+    kind: quality
+  - type: regex
+    value: '(?i)((number|no\.?)\s?14|neighbour)'
+    kind: quality
+  - type: not-regex
+    value: '(?m)^\s*\|.+\|\s*$'
+    kind: quality
+  - type: icontains
+    value: 'plasterboard'
+    kind: quality
