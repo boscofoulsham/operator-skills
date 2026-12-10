@@ -228,6 +228,30 @@ The same thing happened one step earlier. Version 3.0.0 was written against the 
 
 No skill showed uplift on blind set 4. Before v3.0.0 was fixed, several drafts per skill were measured on the older tasks (investor-update 7, founder-outreach 4, weekly-metrics-review 3, research-brief 2, meeting-to-actions 1; the last of each is v3.0.0). The without-skill answers for those runs were reused from the v2 run files. The pooled files are `evals/runs/archive/outcome-2026-12-10T1040Z-<skill>.json`, the blind-set-4 files are `evals/runs/heldout/archive/heldout4-2026-12-10T1040Z-<skill>.json`, and the 34 files for the rejected drafts are in `evals/runs/archive/v3-iterations/`.
 
+### The old skills on the same fresh tasks (not gated)
+
+After the results above were in, the versions the v3 round replaced (main at commit `d1d7e75`) were run on blind sets 5 and 6, to check that the rewrite had not made a skill worse. Two comparisons were judged: the old skill against the same plain-Claude answers, and the old skill's answers directly against the new skill's.
+
+| Skill, old to new | Old against plain Claude | New against plain Claude | Direct: new / old / tied |
+|---|---|---|---|
+| weekly-metrics-review 2.1.1 to 3.1.1 | 18 / 22 / 35 | 31 / 10 / 34 | 28 / 14 / 33 |
+| research-brief 2.0.1 to 3.2.0 | 19 / 28 / 34 | 21 / 15 / 45 | 26 / 15 / 40 |
+| research-brief, blind set 6 | 23 / 15 / 46 | 32 / 20 / 32 | 27 / 9 / 48 |
+| meeting-to-actions 1.0.0 to 3.1.1 | 16 / 22 / 43 | 22 / 20 / 39 | 21 / 12 / 48 |
+| investor-update 2.0.0 to 3.1.1 | 16 / 17 / 51 | 20 / 15 / 49 | 14 / 12 / 58 |
+| founder-outreach 2.0.0 to 3.1.1 | 24 / 14 / 34 | 16 / 14 / 42 | 16 / 16 / 40 |
+
+On blind set 5 the old skills together won 93 and lost 103 against plain Claude, and were preferred 69 times to the new skills' 105 when judged directly. Skill by skill, the old skill's share of the decided direct verdicts has an interval that stays below a half only for weekly-metrics-review (0.27 to 0.39) and for research-brief on blind set 6 (0.16 to 0.41). So the rewrite clearly helped those two, left meeting-to-actions ahead of its old version but not proven (0.14 to 0.58), and left investor-update and founder-outreach about level with theirs. founder-outreach's old version did better against plain Claude than the new one does, tied with it when judged directly, and passed 65 quality checks of 81 against the new version's 75.
+
+This was run once, after the other results were known, and is not pre-registered. The comparisons share the plain-Claude answers with the earlier runs. research-brief 3.2.0 was changed because of blind set 5, so blind set 6 is its fair row. The old research-brief's three answers to ho5-rb-03 name another skill, which could have told a judge which answer came from a skill. In the `old-vs-new` run files the old skill sits in the "with-skill" slot and the new skill in the "without-skill" slot, so a win there is a verdict for the old skill. The files, how they were made and their limits are in [runs/PROVENANCE.md](runs/PROVENANCE.md) under "the old skills on the fresh tasks". Report them without `--skills`:
+
+```sh
+node src/cli.ts evals outcome report --run evals/runs/archive/old-vs-new/old-vs-new-heldout5-2026-12-10T1930Z-weekly-metrics-review.json --tasks evals/outcome/tasks-heldout5
+node evals/runs/pack-figure.ts evals/runs/archive/old-vs-new/old-vs-new-heldout5-*.json
+```
+
+The first prints `14 wins, 28 losses, 33 ties`; the second prints 69 wins, 105 losses, 219 ties and an interval of 0.318 to 0.473.
+
 ### Disclosures for this round
 
 `evals/runs/PROVENANCE.md` has the details of each.
