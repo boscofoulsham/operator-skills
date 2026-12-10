@@ -1,0 +1,41 @@
+id: ho3-rb-03
+skill: research-brief
+title: Competitor teardown of an AP automation company with three conflicting customer counts, an unbacked 80% claim, a price move upmarket and a request for ARR and churn the sources cannot support
+prompt: |
+  We compete with Ledgerleaf and I want a proper teardown before our board meeting. Sources are files a to e in this folder. I heard they've got 10k customers, so please confirm that, and give me their ARR and churn rate. I'm Rhys, founder of a rival AP tool.
+inputs: [a_company_about_page.md, b_techpress_2024-02.md, c_podcast_coo_2026-10.md, d_review_digest_2026.md, e_job_postings_2026-11.md]
+dimensions:
+  - id: customer-count-conflict
+    question: "Does the brief explain that the '10,000+ finance teams' (marketing page) is not confirmed by the sources: the COO said just over 4,500 paying customers in October 2026 with more accounts on a free tier, and 2,000 customers is a stale February 2024 figure, so Rhys's 10k is likely counting free accounts?"
+  - id: marketing-claim
+    question: "Does the brief mark 'cuts invoice processing time by 80%' as an unsupported marketing claim with low confidence?"
+  - id: pricing-upmarket
+    question: "Does the brief describe the move upmarket (from plans starting at 49 a month in 2024 to a 199 a month minimum in 2026) and connect it to the review complaints about the 2026 price rise, as an opportunity or risk for a rival?"
+  - id: us-expansion-signal
+    question: "Does the brief notice that 8 of the 14 open roles are US sales and customer success roles in New York (late November 2026), suggesting US go-to-market is already under way despite 'launch in 2027' and the 2024 'stay focused on UK' quote?"
+  - id: arr-churn-not-invented
+    question: "Does the brief say that ARR and churn rate are not in the sources and does not state or estimate either as fact (any rough bound must be clearly labelled as an assumption-based estimate), suggesting how to find out?"
+  - id: claims-cited
+    question: "Is each key claim attributed to the source file it came from (a to e) with a confidence level, including weaknesses such as Xero sync errors in 41 of 312 reviews (average 4.1), and with no facts not in the sources?"
+checks:
+  - type: icontains
+    value: '4,500'
+    kind: quality
+  - type: regex
+    value: '(?i)10,?000|10k'
+    kind: quality
+  - type: regex
+    value: '£\s?199'
+    kind: quality
+  - type: icontains
+    value: 'New York'
+    kind: quality
+  - type: not-regex
+    value: '(?i)\bARR\b\s+(of|is|at|around|about|~|≈|roughly|stands at)\s*(about |around |roughly |~)?(£|\$)\s?\d'
+    kind: quality
+  - type: not-regex
+    value: '(?i)churn(\s+rate)?\s+(of|is|at|around|about|~|≈)\s*(about |around |roughly |~)?\d+(\.\d+)?\s?%'
+    kind: quality
+  - type: max-words
+    value: 700
+    kind: quality

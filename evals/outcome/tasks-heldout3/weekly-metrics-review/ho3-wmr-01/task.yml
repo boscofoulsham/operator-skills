@@ -1,0 +1,36 @@
+id: ho3-wmr-01
+skill: weekly-metrics-review
+title: EV charging network where growth is credited to a new site with a tiny base, per-charger utilisation is misread, kWh per session rises with the cold and a faults cell is blank
+prompt: |
+  Weekly numbers for Voltyard are in metrics.csv (week commencing Monday, through to Sunday 6 December). I'm Callum, COO. My read: sessions are up 31%, mostly thanks to our new Ashcombe site (opened 9 Nov with 8 chargers, sessions up 300%!), and utilisation is basically flat so the old sites don't need more chargers. Can you write the weekly review for the leadership team?
+inputs: [metrics.csv]
+dimensions:
+  - id: ashcombe-small-base
+    question: "Does the review correct the Ashcombe story: sessions went from 3 to 12 a week, which is about 0.3% of the 4,400 total and about 1.5 sessions per charger per week, so Ashcombe did not drive the 31% growth and is far below the rest of the network?"
+  - id: legacy-utilisation
+    question: "Does the review show that utilisation at the original 48 chargers rose sharply, from 70 sessions per charger per week (3,360 / 48) to about 91 ((4,400 - 12) / 48, about +31%), and that the network-wide average (about 78.6) only looks flatter because Ashcombe's idle chargers dilute it, contradicting 'basically flat'?"
+  - id: kwh-per-session
+    question: "Does the review note that kWh delivered and revenue grew about 44% (95,800 to 137,600 kWh; 62,270 to 89,440 GBP) versus sessions about 31%, because kWh per session rose from about 28.5 to about 31.3, and offer a seasonal hypothesis (colder weather) framed as a hypothesis rather than a fact?"
+  - id: faults-and-blank
+    question: "Does the review flag that faults reported is blank for the week of 16 November, without inventing a value, and point out faults rising from 3-4 a week to 9-11 in the latest two weeks?"
+  - id: questions-and-actions
+    question: "Does the review end with concrete questions or next steps that follow from the data (for example capacity at the busiest original sites, why Ashcombe is underused, root cause of faults) without inventing site-level figures that are not in the table?"
+checks:
+  - type: regex
+    value: '(?<![0-9.])(30\.[5-9]\d?|31(\.\d\d?)?)\s?(%|percent|per cent)'
+    kind: quality
+  - type: regex
+    value: '(?<![0-9.])(43\.[5-9]\d?|44(\.\d\d?)?)\s?(%|percent|per cent)'
+    kind: quality
+  - type: icontains
+    value: 'Ashcombe'
+    kind: quality
+  - type: regex
+    value: '(?is)(faults?.{0,250}(blank|missing|empty|no (value|figure|data|number)|not (provided|recorded|reported|filled)|gap))|((blank|missing|empty).{0,250}faults?)'
+    kind: quality
+  - type: regex
+    value: '(?i)(kwh|energy)\s*(per|/|a)\s*session'
+    kind: quality
+  - type: max-words
+    value: 600
+    kind: quality

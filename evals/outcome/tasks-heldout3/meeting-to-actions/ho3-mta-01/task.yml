@@ -1,0 +1,41 @@
+id: ho3-mta-01
+skill: meeting-to-actions
+title: Corporate-card startup leadership sync with a launch decision reversed for a processor change freeze, an undecided discount, a half-covered support rota and an unowned audit request
+prompt: |
+  Transcript from this morning's leadership sync is in transcript.txt. I'm Tomasz. Can you turn it into decisions, actions with owners and dates, open questions, and a short email I can send to the team?
+inputs: [transcript.txt]
+dimensions:
+  - id: reversal-handled
+    question: "Does the output record the final decision as launching the card freeze feature in the week of 4 January 2027 (decided by Tomasz, because the processor's change freeze runs 10 December to 4 January), and NOT list 'ship Thursday 10 December' as a decision or action?"
+  - id: discount-open
+    question: "Is Bea's 20% discount for registered charities under a million turnover shown as an open question pending a margin check (with no owner for the margin model), not as a decision or an action with an invented owner?"
+  - id: dates-resolved
+    question: "Are relative deadlines resolved against Monday 7 December 2026: Kofi's compliance pack by Wednesday 9 December, Lena's rollback plan by Friday 11 December, and Bea's January launch email draft by end of next week (Friday 18 December)?"
+  - id: support-gap
+    question: "Does the output show that Bea covers support 21 to 27 December only, that Kofi declined (he is off 21 December to 2 January), and that 28 December to 2 January has no owner, rather than assigning it to anyone?"
+  - id: audit-unowned
+    question: "Is the auditors' information request (received last Tuesday, 1 December) shown as unowned or needing an owner (Lena declined and Tomasz did not assign it), rather than given to someone?"
+  - id: email-accurate
+    question: "Is the follow-up email short, in Tomasz's voice, consistent with the decisions and actions above, and does it raise the uncovered support dates and the unowned audit request without inventing commitments?"
+checks:
+  - type: regex
+    value: '(?i)((?<![0-9])4(th)? jan|jan(uary)?\.? 4|2027-01-04|04/01)'
+    kind: quality
+  - type: regex
+    value: '(?i)((?<![0-9])9(th)? dec|dec(ember)?\.? 9\b|2026-12-09|09/12)'
+    kind: quality
+  - type: regex
+    value: '(?i)((?<![0-9])11(th)? dec|dec(ember)?\.? 11|2026-12-11|11/12)'
+    kind: quality
+  - type: regex
+    value: '(?i)((?<![0-9])18(th)? dec|dec(ember)?\.? 18|2026-12-18|18/12)'
+    kind: quality
+  - type: regex
+    value: '(?<![0-9.])20\s?(%|percent|per cent)'
+    kind: quality
+  - type: regex
+    value: '(?i)audit'
+    kind: quality
+  - type: max-words
+    value: 700
+    kind: quality

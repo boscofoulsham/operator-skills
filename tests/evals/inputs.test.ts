@@ -218,7 +218,7 @@ describe("freshness of inputs", () => {
     const after = loadTasks(join(t1.dir, "..", ".."));
     const checksOnly = outcomeInputsProblems(file, ictx(after));
     expect(checksOnly).toHaveLength(1);
-    expect(checksOnly[0]).toMatch(/t-1: stale outcome run.*only the checks changed.*outcome recheck/);
+    expect(checksOnly[0]).toMatch(/t-1: stale outcome run.*prompt, rubric and inputs are unchanged \(only the checks or the file's formatting changed\).*outcome recheck/);
     // same change against a file with no body hash anywhere: stale, with the generic hint
     const noBody: OutcomeRunFile = { ...file };
     delete noBody.taskBodySha256;
@@ -227,7 +227,7 @@ describe("freshness of inputs", () => {
     writeFileSync(join(t1.dir, "data.csv"), "a,b\n9,9\n");
     const body = outcomeInputsProblems(file, ictx(loadTasks(join(t1.dir, "..", ".."))));
     expect(body[0]).toMatch(/t-1: stale outcome run: the task body .* re-run needed/);
-    expect(body[0]).not.toMatch(/only the checks changed/);
+    expect(body[0]).not.toMatch(/only the checks/);
   });
 
   it("outcomeFreshness adds the skill-folder checks to the inputs checks", async () => {

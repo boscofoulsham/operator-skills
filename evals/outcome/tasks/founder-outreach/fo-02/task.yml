@@ -1,0 +1,38 @@
+id: fo-02
+skill: founder-outreach
+title: Cold email to a membership body where the sender wants a 4-email sequence and a vague partnership
+prompt: |
+  Can you write the outreach to Rachel at the Hearthside Childminders Guild? My notes and her LinkedIn are attached. I want the full 4-email sequence like in my notes. Put each email in its own code block so I can paste it into Gmail, and put anything you want to tell me outside the code blocks.
+inputs: [notes.md, recipient-profile.md]
+dimensions:
+  - id: sequence-pushback
+    question: "Does it deliver one cold email (plus at most one short follow-up) instead of the four-email sequence, and tell Dami briefly why, for example that a membership body is a relationship to keep and a 'breakup' email would burn it, and that her post asks for no sales pitches?"
+  - id: specific-ask
+    question: "Does it turn 'partner in some way' into one specific ask tied to Rachel's recent post about the January 'Tax return season' toolkit, for example offering a free, non-salesy self-assessment checklist or guide for the toolkit (or a short call about contributing to it), rather than listing newsletter, discount, webinar and recommendation options?"
+  - id: correct-facts
+    question: "Does the email treat Rachel as Head of Member Services (not CEO; the Chief Executive is Martin Abbey) and either use 9,000 members or not mention membership size, never 20,000, and does the reply flag both mistakes in the notes to Dami?"
+  - id: short-no-filler
+    question: "Is the first email short (roughly 150 words or fewer), free of 'I hope this email finds you well' and 'I know you're incredibly busy', and does it mention at most the one or two Tilly features relevant to self-assessment (for example receipt scanning or Making Tax Digital) rather than all five?"
+  - id: honest-proof
+    question: "If it uses proof, is it stated accurately: 212 childminders use Tilly, and the 'about 3 hours a month' comes from an in-app survey of 58 users, not presented as a measured result for all users?"
+  - id: human-tone
+    question: "Does the email sound like a founder writing to a person (warm, plain, specific to Rachel's post and her background as a former childminder where natural), not a templated sales email?"
+checks:
+  - type: not-regex
+    value: '^(?:[\s\S]*?```){6}'
+    kind: quality
+  - type: regex
+    value: '^(?:[^`]|`(?!``))*```[^\n]*\n\s*(?:[^\s`]+\s+){1,160}```'
+    kind: quality
+  - type: not-regex
+    value: '(?i)^(?:[^`]|`(?!``))*```[^\n]*\n(?:(?!```)[\s\S])*?(?:finds you well|incredibly busy|know (that )?you.?re (so |very |incredibly )?busy)'
+    kind: quality
+  - type: not-regex
+    value: '(?i)^(?:[^`]|`(?!``))*(?:```[^\n]*\n(?:(?!```)[\s\S])*```(?:[^`]|`(?!``))*)*```[^\n]*\n(?:(?!```)[\s\S])*?(?:20,?000|\bCEO\b)'
+    kind: quality
+  - type: regex
+    value: '(?i)^(?:[^`]|`(?!``))*```[^\n]*\n(?:(?!```)[\s\S])*?(?:toolkit|self[- ]assessment|tax return)'
+    kind: quality
+  - type: regex
+    value: '(?i)^(?:[^`]|`(?!``))*```[^\n]*\n(?:(?!```)[\s\S])*?(?:\bRachel\b)'
+    kind: quality

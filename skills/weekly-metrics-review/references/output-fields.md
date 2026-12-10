@@ -28,16 +28,19 @@ The script `scripts/metrics.py` prints one JSON object. Its fields are for you; 
 - `trailing_n`: how many earlier values were used, at most the window.
 - `trailing_mean`, `trailing_stdev`, `trailing_min`, `trailing_max`: of the earlier values, latest excluded. Use mean, min and max for plain-language context ("it had held between 48.8% and 49.2%").
 - `z_score`: latest minus trailing mean, over trailing stdev. Null when fewer than four trailing values or stdev is zero.
+- `start`, `start_label`: the first non-blank value in the window before the latest (the latest plus up to `--window` earlier values), when there are at least three values. Null otherwise.
+- `pct_change_since_start`, and `pp_change_since_start` for rates: the change from `start` to the latest. Use it to show a slow creep ("5.8%, up from 3.1% in W40").
+- `streak`, `streak_direction`: how many week-on-week moves in a row, ending at the latest, went the same way (`up` or `down`), skipping blank weeks. A streak of four or more in a rate or cost is worth a look even when `anomaly` is false. Zero and null when the latest week did not move.
 - `anomaly`, `rule_triggered`: true, and which rules fired, if the absolute percentage change reaches the percent threshold or the absolute z-score reaches the z threshold. A way to find candidates, not a verdict.
 - `notes`: caveats such as non-numeric cells treated as blank, or rows with a zero denominator.
 - `rows_total`, `rows_blank`: row counts.
 
 ## Derived metrics only
 
-- `derived_from`: for example `activations / signups * 100`.
+- `derived_from`: for example `activations / signups * 100`, or `churned_mrr / previous row of mrr * 100` for a `prev:` column.
 - `latest_numerator`, `latest_denominator`, `previous_numerator`, `previous_denominator`: the column values behind the two levels, for the appendix working and for judging small numbers.
 
-A ratio is computed row by row. It is blank in a row where either column is blank or the denominator is zero.
+A ratio is computed row by row. It is blank in a row where either column is blank or the denominator is zero. A `prev:COLUMN` part takes that column's value from the row before, so the first row is blank; use it for an opening base such as last week's closing MRR or subscribers.
 
 ## Input handling
 

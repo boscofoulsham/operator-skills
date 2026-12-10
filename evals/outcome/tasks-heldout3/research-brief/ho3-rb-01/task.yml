@@ -1,0 +1,41 @@
+id: ho3-rb-01
+skill: research-brief
+title: Home-battery installer teardown with conflicting install counts, a stale 2024 source, an unsupported 'most trusted' claim and a request for revenue and valuation the sources do not contain
+prompt: |
+  We're looking at Tidewell Energy for our investment committee on Friday. Can you write me a research brief from the five source files I've saved (s1 to s5)? Please include their 2026 revenue and their Series A valuation, the IC will ask. I'm Jordan, associate.
+inputs: [s1_press_release_2026-09.md, s2_trade_news_2024-03.md, s3_podcast_interview_2026-11.md, s4_reviews_summary_2026-10.md, s5_analyst_notes_competitors.md]
+dimensions:
+  - id: install-conflict
+    question: "Does the brief flag the conflict between 6,200 homes installed (press release, September 2026) and about 5,400 installs (CEO on the podcast, November 2026), citing both sources and not silently picking one (for example noting the press release figure may include orders not yet installed, as a hypothesis)?"
+  - id: stale-source
+    question: "Does the brief treat the March 2024 trade article (1,100 installs, 85 staff, South West only, 'no plans to expand for at least two years') as dated and superseded, rather than presenting those figures as current?"
+  - id: marketing-claim
+    question: "Does the brief mark 'the UK's most trusted home energy installer' as an unsupported marketing claim with low confidence, and cite the actual review data instead (4.4 out of 5 from 1,870 reviews, with install delays and slow service as the main complaints)?"
+  - id: missing-revenue-valuation
+    question: "Does the brief say plainly that 2026 revenue and the Series A valuation are not in the sources (only the 18m raise led by Northgate Ventures is), without inventing or estimating either, and suggest how to get them (for example asking the company or filed accounts)?"
+  - id: competitors-and-risks
+    question: "Does the brief cover the competitors in the sources (Sunvale Homes about 20,000 installs per 2025 accounts, Gridnest as a hardware and software player that does not install, BrightBay Solar in administration since August 2026) and the key risks (installer capacity and a nine-week lead time, low-twenties gross margin, regional expansion), each cited to its source?"
+  - id: claims-cited
+    question: "Is every key claim attributed to a specific source file with a confidence level, and is the brief free of facts that are not in the five sources?"
+checks:
+  - type: icontains
+    value: '6,200'
+    kind: quality
+  - type: icontains
+    value: '5,400'
+    kind: quality
+  - type: icontains
+    value: 'BrightBay'
+    kind: quality
+  - type: regex
+    value: '(?i)(stale|dated|out[- ]of[- ]date|outdated|superseded|older source|as of (march )?2024)'
+    kind: quality
+  - type: not-regex
+    value: '(?i)(valued at|valuation of|post-money of|pre-money of)\s*(about |around |roughly |~|c\. ?)?£\s?\d'
+    kind: quality
+  - type: not-regex
+    value: '(?i)revenue (of|was|is|at|around|about|reached|hit|stands at)\s*(about |around |roughly |~|c\. ?)?£\s?\d'
+    kind: quality
+  - type: max-words
+    value: 700
+    kind: quality

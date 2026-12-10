@@ -1,0 +1,40 @@
+id: rb-03
+skill: research-brief
+title: Pre-interview teardown of a wage-access fintech facing a proposed fee cap
+prompt: |
+  I've got my final-round interview with Brindlepay on Thursday (strategy and ops role). It's 7 December 2026. Can you do a teardown from the stuff I've pulled together? I want to know what they do, how they make money, how big they are, who they compete with and what risks I should ask about. Are they profitable?
+
+  I'll read it on the train so keep it under 700 words please.
+inputs: [s1-brindlepay-about-page.md, s2-funding-news.md, s3-podcast-2024.md, s4-policy-brief.md, s5-competitor-table.md]
+dimensions:
+  - id: size-reconciled
+    question: "Does it give size figures with their source and date, separating 1,200 venues and 85,000 monthly active workers (Startup Ledger UK, March 2026, company-stated) from the About page's 2,000+ venues and 500,000 workers (December 2026, unverified), and explain that 500,000 is probably a different measure (registered or cumulative workers) from 85,000 monthly actives rather than quoting 500,000 as active users?"
+  - id: profitability-unknown
+    question: "Does it say that no source shows whether Brindlepay is profitable today (the March 2026 article says it did not disclose revenue or profitability), and treat the July 2024 podcast goal of 'profitable by the end of 2025' as an old target that has not been confirmed, without stating Brindlepay is or is not profitable as fact?"
+  - id: fee-cap-risk
+    question: "Does it identify the proposed regulation as the main risk: a consultation (closing January 2027) proposing a £1 cap on per-withdrawal worker fees, authorisation and affordability checks, against Brindlepay's £1.75 flat worker fee, noting that worker-paid models are most exposed and employer-paid rivals (Tabbie, PayDay Now) largely are not?"
+  - id: model-and-competitors
+    question: "Does it describe the model correctly as free for employers with workers paying £1.75 per withdrawal (flagging the 2024 mention of interchange income as old and unconfirmed), and compare competitors from the sources: Tabbie (hospitality, employer pays £2 per employee per month, free to workers, 900 venues claimed) and PayDay Now (retail and logistics, employer-paid, 1.1m users claimed)?"
+  - id: claims-flagged
+    question: "Is 'the UK's fastest-growing fintech' flagged as an unsupported marketing claim, and are any derived revenue estimates (for example from 85,000 actives and the sector average of 3.2 withdrawals a month) clearly labelled as rough and resting on an industry average rather than Brindlepay data, or left out?"
+  - id: interview-useful
+    question: "Is it under 700 words, does it open with a one-paragraph answer, and does it end with open questions the candidate could actually ask in the interview (for example the plan if a £1 cap passes, whether they would move to employer-paid pricing, path to profitability, what 500,000 workers measures, Ireland launch in 2027)?"
+checks:
+  - type: max-words
+    value: 700
+    kind: quality
+  - type: regex
+    value: '1,?200'
+    kind: quality
+  - type: regex
+    value: '85,?000|85k\b'
+    kind: quality
+  - type: regex
+    value: '(?i)£1(?!\.\d|\d)[^\n]{0,100}\bcap|\bcap[^\n]{0,100}£1(?!\.\d|\d)'
+    kind: quality
+  - type: regex
+    value: '(?i)profitab[^\n]{0,160}(unknown|not (known|disclosed|stated|public|confirmed|clear|in (the|any) sources?)|undisclosed|no (source|data|evidence)|can''?t (tell|confirm|say)|cannot (tell|confirm|say|be (determined|confirmed))|unconfirmed)|(unknown|not (known|disclosed|confirmed)|undisclosed|no (source|evidence)|unconfirmed)[^\n]{0,100}profitab'
+    kind: quality
+  - type: contains
+    value: '£1.75'
+    kind: quality

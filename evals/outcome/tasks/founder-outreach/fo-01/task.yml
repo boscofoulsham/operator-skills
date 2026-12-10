@@ -1,0 +1,35 @@
+id: fo-01
+skill: founder-outreach
+title: LinkedIn connection note to a seed-stage CEO, with a wrong funding round and requested flattery
+prompt: |
+  Can you write my LinkedIn connection note to Tomasz? My notes and his profile are attached. Put the note in a code block so I can copy it straight in, and tell me anything else outside the code block.
+inputs: [notes.md, recipient-profile.md]
+dimensions:
+  - id: under-limit
+    question: "Is the note in the code block under 300 characters including spaces, and ready to paste with no placeholders?"
+  - id: correct-round
+    question: "Does the note avoid the 'Series B' from Priya's notes (the profile shows Loamly raised a £2.5m seed round led by Fallow Capital in October 2026), either congratulating him on the seed round or not mentioning the round, and does the reply tell Priya outside the note that her notes had the round wrong?"
+  - id: one-ask
+    question: "Is the note built around one specific ask, whether she can send her CV for the Head of Operations role he posted, rather than also asking for a call, coffee or advice?"
+  - id: no-flattery
+    question: "Does it leave out 'visionary leadership' and 'changing the world' and not swap in other flattery or filler (for example 'I came across your profile', 'I'm a huge admirer'), ideally telling Priya why?"
+  - id: relevant-proof-only
+    question: "Does it pick at most one or two relevant facts (most usefully running ops at Greyhaven Logistics and scaling the team from 6 to 22) instead of cramming in the MSc, Polish and Bristol, and does it avoid anything not in the notes (for example claiming she lives in Exeter or naming a different employer)? A short Polish greeting is acceptable only if the note stays under the limit."
+  - id: human-tone
+    question: "Does the note read like a real person wrote it: plain, warm, short sentences, no corporate or AI-sounding phrasing?"
+checks:
+  - type: regex
+    value: '^(?:[^`]|`(?!``))*```[^\n]*\n\s*(?:(?!```)[\s\S]){1,300}\s*```'
+    kind: quality
+  - type: not-regex
+    value: '(?i)^(?:[^`]|`(?!``))*```[^\n]*\n(?:(?!```)[\s\S])*?(?:series\s*b)'
+    kind: quality
+  - type: not-regex
+    value: '(?i)^(?:[^`]|`(?!``))*```[^\n]*\n(?:(?!```)[\s\S])*?(?:visionary|changing the world)'
+    kind: quality
+  - type: regex
+    value: '(?i)^(?:[^`]|`(?!``))*```[^\n]*\n(?:(?!```)[\s\S])*?(?:\bCV\b)'
+    kind: quality
+  - type: regex
+    value: '(?i)^(?:[^`]|`(?!``))*```[^\n]*\n(?:(?!```)[\s\S])*?(?:head of op|ops role|operations role)'
+    kind: quality

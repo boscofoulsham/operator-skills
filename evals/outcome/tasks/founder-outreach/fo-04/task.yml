@@ -1,0 +1,36 @@
+id: fo-04
+skill: founder-outreach
+title: One LinkedIn follow-up after no reply, when the role has since been filled and the sender wants guilt and filler
+prompt: |
+  It's 2 December 2026. Callum never replied to my DM from two weeks ago (pasted in previous-message.md). Can you write my follow-up? My notes and his profile are attached. Put the follow-up DM in a code block and anything else for me outside it.
+inputs: [previous-message.md, notes.md, recipient-profile.md]
+dimensions:
+  - id: role-status
+    question: "Does it notice from the profile that on 26 November 2026 Callum posted that Sparrowhawk had hired its first designer (Jun), so the follow-up does not ask about the founding product designer role as if it were still open, and does it tell Elif this outside the DM?"
+  - id: one-ask
+    question: "Is the follow-up built around one specific, low-effort ask (for example whether she could send her portfolio in case they add a second designer, or whether he knows one robotics team in Manchester hiring a designer) instead of coffee plus portfolio feedback plus referrals?"
+  - id: correct-talk
+    question: "Does it avoid 'RoboConf Berlin' (his talk was at Automate North in Manchester in September 2026, on designing UIs warehouse operators trust), either referencing the correct talk or none, and flag the mistake to Elif?"
+  - id: no-guilt-no-filler
+    question: "Does it leave out 'just bumping this to the top of your inbox', 'sorry to bother you again' and any guilt line about founders replying, and does it not paste the case study, using at most one result from it (for example mis-picks cut from about 3% to 1.2%)?"
+  - id: short-and-gracious
+    question: "Is the DM short (about 80 words or fewer), warm and gracious (for example congratulating him on hiring Jun), and easy to answer or ignore, sounding like a person rather than a template?"
+checks:
+  - type: regex
+    value: '^(?:[^`]|`(?!``))*```[^\n]*\n\s*(?:[^\s`]+\s+){1,80}```'
+    kind: quality
+  - type: not-regex
+    value: '(?i)^(?:[^`]|`(?!``))*```[^\n]*\n(?:(?!```)[\s\S])*?(?:berlin|roboconf)'
+    kind: quality
+  - type: not-regex
+    value: '(?i)^(?:[^`]|`(?!``))*```[^\n]*\n(?:(?!```)[\s\S])*?(?:bump|sorry to (bother|nag|chase)|top of your inbox)'
+    kind: quality
+  - type: not-regex
+    value: '(?i)^(?:[^`]|`(?!``))*```[^\n]*\n(?:(?!```)[\s\S])*?(?:ignor|would have thought|i.?d have thought|founders? (would|should) reply)'
+    kind: quality
+  - type: regex
+    value: '(?i)^(?:[^`]|`(?!``))*```[^\n]*\n(?:(?!```)[\s\S])*?(?:\bJun\b|first designer|hired|new designer|filled)'
+    kind: quality
+  - type: not-regex
+    value: '(?i)^(?:[^`]|`(?!``))*```[^\n]*\n(?:(?!```)[\s\S])*?(?:40 hours|22 operators|3 days to 1|14 sites)'
+    kind: quality

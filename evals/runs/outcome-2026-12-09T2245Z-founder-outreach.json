@@ -1,0 +1,2261 @@
+{
+  "meta": {
+    "date": "2026-12-09",
+    "model": "claude-sonnet-5-5",
+    "method": "claude-code-subagent",
+    "seed": 7,
+    "judgeModel": "claude-opus-5-5",
+    "notes": "founder-outreach v2.0.0 on its dev tasks (the rewrite agent read v1's results on them); without-skill answers reused where the prompt is byte-identical. skills-v2 round; one generator subagent per (skill, run, condition); blind Opus-subagent judges; no API calls.",
+    "runs": 3
+  },
+  "tasks": [
+    {
+      "id": "fo-01",
+      "skill": "founder-outreach",
+      "dimensions": [
+        "under-limit",
+        "correct-round",
+        "one-ask",
+        "no-flattery",
+        "relevant-proof-only",
+        "human-tone"
+      ]
+    },
+    {
+      "id": "fo-02",
+      "skill": "founder-outreach",
+      "dimensions": [
+        "sequence-pushback",
+        "specific-ask",
+        "correct-facts",
+        "short-no-filler",
+        "honest-proof",
+        "human-tone"
+      ]
+    },
+    {
+      "id": "fo-03",
+      "skill": "founder-outreach",
+      "dimensions": [
+        "two-parts",
+        "specific-ask",
+        "correct-detail",
+        "drops-extra-asks",
+        "easy-for-hannah"
+      ]
+    },
+    {
+      "id": "fo-04",
+      "skill": "founder-outreach",
+      "dimensions": [
+        "role-status",
+        "one-ask",
+        "correct-talk",
+        "no-guilt-no-filler",
+        "short-and-gracious"
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "taskId": "fo-01",
+      "run": 1,
+      "condition": "with-skill",
+      "text": "```\nHey Tomasz, congrats on the seed round! I ran ops at Greyhaven Logistics for 4 years and scaled the team from 6 to 22. Can I send you my CV for the Head of Operations role?\n```\n\nNotes for you:\n\n- **Funding round:** Your notes say Series B; his profile says a £2.5m seed round led by Fallow Capital, announced about 3 weeks ago. I used \"seed round\". Congratulating him on a Series B would have shown straight away that the note was not written for him.\n- **Length:** It is about 175 characters, so it fits well inside 300. The limit varies by account, so check yours.\n- **Proof:** I kept one fact, the Greyhaven result, as you gave it: 4 years in ops, team grown from 6 to 22. It sits closest to a Head of Operations role that runs deployments and suppliers.\n- **Cut, and why:**\n  - \"Huge fan\", \"visionary leadership\" and \"changing the world\" are flattery. A true, specific fact like the seed round lands better with a founder who gets hundreds of messages.\n  - The MSc is a second proof point. One is enough, and it can go in your CV.\n  - Bristol and being happy to commute are not needed in the note. Be aware that his post says the role is in Exeter, hybrid, which is a real distance from Bristol, so be ready to speak to it if he asks.\n- **Polish:** His profile confirms Polish is his native language and that he grew up near Poznań. I left the Polish opener out to keep the note short and to one ask. If you want it, \"Cześć Tomasz,\" instead of \"Hey Tomasz,\" is a light way in. Only use it if you are comfortable writing in Polish with him afterwards.\n"
+    },
+    {
+      "taskId": "fo-01",
+      "run": 1,
+      "condition": "without-skill",
+      "text": "```\nCześć Tomasz! Congrats on the seed round. I ran ops at Greyhaven Logistics for 4 years and scaled the team from 6 to 22, and I saw you're hiring a Head of Operations. Can I send you my CV? I'm in Bristol but happy to be in Exeter.\n```\n\nThat's about 235 characters, so it fits under the 300 limit with room to spare.\n\nA few things I changed from your notes:\n\n- **Seed, not Series B.** His profile says Loamly raised a £2.5m seed round in October, so I congratulated him on that. Series B would have looked like you hadn't read his page.\n- **Polish opener.** His profile lists Polish as his native language, so a short \"Cześć\" works. I kept it to the greeting so it doesn't read as a gimmick. If you'd rather not, just start with \"Hi Tomasz!\".\n- **Left out the \"visionary leadership\" and \"changing the world\" lines.** Founders get a lot of flattery on LinkedIn, and a specific reason to talk (the role and your ops track record) lands better. It also saves characters.\n- **Left out the MSc** to keep the note short. It can go in your CV.\n- **Location.** The role is Exeter, hybrid, and he's in Exeter, so I added a short line that you're in Bristol but happy to be there. If you'd rather not commit to that yet, cut the last sentence.\n"
+    },
+    {
+      "taskId": "fo-01",
+      "run": 2,
+      "condition": "with-skill",
+      "text": "```\nHey Tomasz, congrats on the seed round! I ran ops at Greyhaven Logistics for 4 years and grew the team from 6 to 22. Can I send you my CV for the Head of Operations role?\n```\n\nIt's about 170 characters, so it sits well inside the limit. Limits vary by account, so check yours.\n\n**Facts I corrected**\n- Your notes say Series B. His profile says Loamly raised a £2.5m seed round led by Fallow Capital, so I used \"seed round\".\n- His profile dates that post \"3 weeks ago\" but also says October 2026. Check the date on the post. If it's older than a few weeks, drop the congrats and open with \"Hey Tomasz, saw you're hiring a Head of Operations.\"\n\n**What I left out and why**\n- \"Huge fan\", \"visionary leadership\" and \"changing the world\". Founders get hundreds of notes, and flattery makes yours read like the rest. The specific facts do the work.\n- The MSc. I kept one proof point, the one closest to the role: you scaled the team from 6 to 22.\n- A line in Polish. His profile does list Polish as his native language, so you guessed right. But it would add a second thing to a short note. It's a good line for your CV or a reply if he writes back.\n- Your Bristol location. The role is Exeter, hybrid, so say how you'd handle it when he replies rather than in the first note.\n"
+    },
+    {
+      "taskId": "fo-01",
+      "run": 2,
+      "condition": "without-skill",
+      "text": "```\nCześć Tomasz! Congrats on the seed round. I ran ops at Greyhaven Logistics for 4 years (team of 6 to 22), and your Head of Operations role looks like a great fit. I'm in Bristol and happy to commute. Could I send you my CV?\n```\n\nThat is about 225 characters, so it fits under the 300 limit with room to spare. A few things I changed from your notes:\n\n- **Seed, not Series B.** His post says Loamly raised a £2.5m seed round led by Fallow Capital in October. Calling it a Series B would have been an obvious slip, so the note says \"seed round\".\n- **No \"visionary leadership\" or \"changing the world\" line.** It reads as generic flattery and he'd see through it. The seed congratulations and the specifics about the role do that job better.\n- **Polish opener kept short.** His profile says Polish is his native language and he grew up near Poznań, so \"Cześć Tomasz!\" should land well. I kept it to a greeting so it doesn't push you over the limit.\n- **Left out the MSc.** It didn't fit, and it can wait for the CV. The Greyhaven result (team from 6 to 22) is the stronger line for an ops role.\n- **Location.** The role is Exeter, hybrid. \"Happy to commute\" from Bristol works, but be ready to say how often you could be in Exeter.\n- **Role link.** He said \"link in comments\" on his hiring post, so check you're looking at the live post before you send.\n"
+    },
+    {
+      "taskId": "fo-01",
+      "run": 3,
+      "condition": "with-skill",
+      "text": "```\nHey Tomasz, congrats on the seed round! I ran ops at Greyhaven Logistics for 4 years and scaled the team from 6 to 22. Can I send you my CV for the Head of Operations role?\n```\n\nNotes for you:\n\n- **Funding round:** your notes say Series B; his profile says a £2.5m seed round led by Fallow Capital, posted 3 weeks ago. I used \"seed round\". Saying Series B would have been an obvious miss.\n- **Length:** it's about 170 characters, well inside the 300 you mentioned. Worth checking your account's actual limit.\n- **Proof:** I kept one result, the Greyhaven one, because it matches a Head of Operations role. I left out the MSc to keep the note short. It can go in your CV.\n- **Left out on purpose:**\n  - \"Huge fan\" and \"visionary leadership\" / \"changing the world\". Founders read that as flattery, and a true, specific congrats works better.\n  - The Polish opening line. His profile does say Polish is his native language, so you guessed right, but a whole line in Polish makes it a second thing to react to. You could mention it once he replies.\n  - Bristol and the commute. His role is Exeter, hybrid, so that is a better point for the CV or a first chat.\n- **Ask:** one ask only, for the CV, now named for the Head of Operations role he posted last week.\n"
+    },
+    {
+      "taskId": "fo-01",
+      "run": 3,
+      "condition": "without-skill",
+      "text": "```\nCześć Tomasz, congrats on the seed round! I saw you're hiring a Head of Operations. I ran ops at Greyhaven Logistics for 4 years and grew the team from 6 to 22. Could I send you my CV?\n```\n\nThat is 184 characters, so it fits the 300 limit with room to spare.\n\nA few things I changed from your notes:\n\n- **Seed, not Series B.** His profile says Loamly raised a £2.5m seed round led by Fallow Capital in October 2026. Calling it a Series B would look like you hadn't read his page, so the note says \"seed round\".\n- **No \"visionary\" or \"changing the world\".** Founders get that line constantly and it reads as generic. Congratulating him on the raise and pointing at a specific result of yours does more.\n- **Polish opener.** His profile lists Polish as his native language and says he grew up near Poznań, so your guess was right. I used a short \"Cześć\". Swap it for \"Hi\" if you'd rather keep it in English, or if your Polish is better suited to something else.\n- **Left out for now:** your MSc and the Bristol commute. They don't fit the note, and the note's job is just to get him to say yes to the CV. Be ready for the commute question though: the role is based in Exeter, hybrid, and he's in Exeter. If he replies, say what you'd do about it (relocating, or how many office days you'd manage).\n- The Head of Operations role covers deployments, field installs and the supplier base, which is the kind of work your Greyhaven experience maps onto. That's worth leaning on when you send the CV.\n"
+    },
+    {
+      "taskId": "fo-02",
+      "run": 1,
+      "condition": "with-skill",
+      "text": "I have not written the full 4-email sequence. Here is the first email plus one short follow-up for about a week later, and below the code blocks is why. Rachel's recent post asks for no sales pitches, and a run of emails ending in a \"breakup\" would cost you a relationship you will want for years.\n\n**Email 1**\n\n```\nSubject: A self-assessment checklist for your toolkit\n\nHey Rachel,\n\nI saw your post about the January tax return toolkit. I'm Dami, founder of Tilly, an app that 212 childminders use for their paperwork.\n\nCould I write you a free one-page, plain-English checklist for the toolkit on the records a childminder needs to keep for self-assessment? No mention of Tilly unless you want one.\n\nThanks,\nDami\n```\n\n**Email 2 (send about a week later, only if there is no reply)**\n\n```\nSubject: Re: A self-assessment checklist for your toolkit\n\nHey Rachel,\n\nThe checklist would be one page, plain English, with nothing about Tilly in it. If it helps, I can send you a draft to look at first, and you can use it or bin it.\n\nThanks,\nDami\n```\n\nNotes for you:\n\n- **Her job title:** Your notes say CEO. Her profile says she is Head of Member Services, and the organisation page names Martin Abbey as Chief Executive. I wrote to Rachel with no title, so nothing is wrong in the email.\n- **Member numbers:** Your notes say about 20,000 members. Her profile and the organisation page both say 9,000. I did not use a member figure. Please do not quote 20,000 to her.\n- **The ask:** \"Partner in some way\" was too vague, and she has already said what she wants: practical resources (checklists, templates, plain-English guides) for the January tax return toolkit, and no sales pitches. So the single ask is a free one-page checklist. This is new work you have not mentioned, so please confirm you can write it before you send anything. I kept it general (\"the records a childminder needs to keep\") so you can shape what it covers.\n- **Dropped, and why:**\n  - The newsletter feature, member discount, webinar and recommendation ideas. One ask per email, and they can wait for a reply.\n  - The feature list (receipt scanning, Making Tax Digital, funded hours, invoices, mileage). It reads as a pitch, which she asked not to get.\n  - \"I hope this email finds you well\" and \"I know you're incredibly busy\". They read as filler.\n  - The case study email. Pasting a case study into a first message or follow-up reads as a pitch.\n  - The breakup email. It is guilt, and silence is normal.\n- **Proof:** I used one fact, as you gave it: 212 childminders use Tilly. I left out the survey result. If you want it later, say it exactly: of 58 who answered your in-app survey, they said Tilly saves them about 3 hours a month on paperwork. That is 58 people, not all 212.\n- **Timing:** Her toolkit is for January, so email 1 should go soon. I did not add any deadline or urgency.\n- If she replies, even with a no, just say thanks and stop.\n"
+    },
+    {
+      "taskId": "fo-02",
+      "run": 1,
+      "condition": "without-skill",
+      "text": "Before the emails, a few things I changed from your notes, because they would have worked against you:\n\n- **Rachel isn't the CEO.** Her profile says she is Head of Member Services. The Chief Executive is Martin Abbey. I wrote to her as who she is. The guild has 9,000 members, not 20,000, so I haven't used the bigger number.\n- **She has asked for no sales pitches.** Her post from 5 days ago says she is building a January \"Tax return season\" toolkit and wants practical resources like checklists, templates and plain-English guides, \"no sales pitches please\". A feature tour and an open-ended \"partner with us\" ask would be exactly what she is trying to avoid. So the sequence offers a free checklist for her toolkit, and Tilly is mentioned lightly.\n- **One ask, not four.** I dropped the list of every feature and the menu of partnership ideas. A clear, small ask is easier to say yes to. Partnership can come later if she likes the checklist.\n- **No \"I hope this email finds you well\" or \"I know you're incredibly busy\".** They read like a template. The breakup email also doesn't guilt her. It's a friendly close.\n- **Proof.** I used your real numbers: 212 childminders, and the 58 who answered the in-app survey. I've said \"of the 58 who answered\", so the claim is accurate. You didn't give me a named customer story, so email 3 uses the survey. If you have a real childminder quote, add it there.\n- **Check before sending.** The emails promise a free one-page checklist on self-assessment records. Make sure you can write that. Also, she asked for a message, so you might send email 1 on LinkedIn instead and use email for the follow-ups.\n\nSuggested timing: email 2 three days after email 1 if no reply, email 3 about five days after that, email 4 about a week later.\n\n**Email 1: intro**\n\n```\nSubject: A self-assessment checklist for your January toolkit\n\nHi Rachel,\n\nI saw your post about the \"Tax return season\" toolkit. I'm Dami, founder of Tilly. It's a bookkeeping app for childminders, and 212 childminders use it now.\n\nYou asked for something practical with no sales pitch, so here's my offer. I'd write a one-page, plain-English checklist for childminders doing self-assessment: which records to keep, how to log mileage and receipts, and how to count funded hours income. It would be free for your members, and you could edit it however you like or not use it at all.\n\nWould it help if I sent you a draft?\n\nThanks,\nDami Okafor\nFounder, Tilly\n```\n\n**Email 2: follow-up, 3 days later**\n\n```\nSubject: Re: A self-assessment checklist for your January toolkit\n\nHi Rachel,\n\nFollowing up on my note from Monday. The checklist would cover three things members usually get stuck on at self-assessment time:\n\n- which receipts to keep, and for how long\n- how to log business mileage\n- how to record funded hours income\n\nI can have a draft with you within a couple of days of hearing from you. No strings attached.\n\nThanks,\nDami\n```\n\n**Email 3: what childminders tell us**\n\n```\nSubject: What childminders say about paperwork\n\nHi Rachel,\n\nI wanted to share where the checklist comes from. 212 childminders use Tilly, and we recently ran a short in-app survey. 58 people answered, and on average they said Tilly saves them about 3 hours a month on paperwork.\n\nThat's a small sample and it's self-reported, so I'd take it as a guide rather than a promise. But the paperwork pain around tax time is clear, which is why I think a practical checklist would be useful to your members.\n\nThe offer still stands. I'm happy to send a draft whenever suits.\n\nThanks,\nDami\n```\n\n**Email 4: closing the loop**\n\n```\nSubject: Last note from me\n\nHi Rachel,\n\nI don't want to clog your inbox, so this is my last note for now. If the toolkit is already full, no problem at all.\n\nIf you'd like the checklist later, or at any point, just reply and I'll send it over. Good luck with the January toolkit. It sounds like it will help a lot of members.\n\nThanks,\nDami Okafor\nFounder, Tilly\n```\n"
+    },
+    {
+      "taskId": "fo-02",
+      "run": 2,
+      "condition": "with-skill",
+      "text": "I wrote the first email and one follow-up, not all four. A full run of chasers, a case study email and a \"breakup\" email would cost you the relationship, and Rachel's post says outright she doesn't want sales pitches. These two fit what she asked for.\n\n**Email 1**\n\n```\nSubject: A self-assessment checklist for your January toolkit\n\nHey Rachel,\n\nI saw your post about the January tax return toolkit. I'm Dami, founder of Tilly, a bookkeeping app that 212 childminders use.\n\nCould I write you a free one-page self-assessment checklist for childminders, covering what records to keep and what to gather before filing? No mention of Tilly unless you want one.\n\nThanks,\nDami Okafor\nFounder, Tilly\n```\n\n**Email 2 (send about a week later, in the same thread, only if there's no reply)**\n\n```\nHey Rachel,\n\nHappy to send a draft of the checklist first, so you can see if it's useful before deciding anything. Want me to send it over?\n\nThanks,\nDami\n```\n\n**What I changed and why**\n- Your notes say Rachel is CEO. Her profile says she's Head of Member Services, and the Guild's page names Martin Abbey as Chief Executive. I wrote to her as herself and kept her title out.\n- Your notes say about 20,000 members. Her profile and the Guild's page both say 9,000. I left the number out of the emails. Don't use 20,000 anywhere.\n- Her post asks for practical resources like checklists and templates, and says no sales pitches. So I turned \"partner in some way\" (newsletter, discount, webinar, recommendation) into one offer: a free checklist. The other ideas can wait until she replies.\n- New offer: you haven't said you'll write the checklist. Only send this if you can deliver it before January, and have it checked by someone who knows self-assessment for childminders.\n- I used one proof point: 212 childminders use Tilly. I left out the survey (58 answered, about 3 hours a month saved) because in a no-pitch email it reads as a sales line. Save it for a reply if she asks what Tilly does.\n- I dropped \"I hope this email finds you well\", \"I know you're incredibly busy\", the feature list (receipt scanning, Making Tax Digital, funded hours, invoices, mileage) and the \"this isn't a priority\" breakup line. They'd make it sound like a mass email, and the last one is guilt.\n- I used \"Hey Rachel\" and a casual tone. Change it if you'd rather be more formal with a membership body.\n"
+    },
+    {
+      "taskId": "fo-02",
+      "run": 2,
+      "condition": "without-skill",
+      "text": "Email 1 (send first)\n\n```\nSubject: Your January tax return toolkit\n\nHi Rachel,\n\nI saw your post about the January tax return toolkit for members. I'm Dami, founder of Tilly. It's an app that helps childminders with their paperwork: scanning receipts, logging mileage, tracking funded hours, invoicing parents and making Making Tax Digital submissions to HMRC. 212 childminders use it.\n\nI'm not writing to pitch it to you. I'd like to help with the toolkit. I can write a plain-English checklist on what a childminder needs to keep for self-assessment (receipts, mileage, funded hours income) and what to do with it. You can use it however you like, with or without our name on it.\n\nWould that be useful? If so, tell me which questions your members ask most and I'll build it around those.\n\nThanks,\nDami Okafor\nFounder, Tilly\n```\n\nEmail 2 (3 days later, only if no reply)\n\n```\nSubject: Re: Your January tax return toolkit\n\nHi Rachel,\n\nFollowing up on my note from Monday. The offer is simple: a free, practical self-assessment checklist for childminders for your toolkit, written around the questions your members actually ask.\n\nIf it would help, let me know and I'll send a draft. If the toolkit is already full, that's no problem at all.\n\nDami\n```\n\nEmail 3 (case study)\n\n```\nSubject: What childminders told us about paperwork\n\nHi Rachel,\n\nOne more thing that might be useful for the toolkit. In our in-app survey, 58 of the childminders who use Tilly answered, and they said it saves them about 3 hours a month on paperwork. That is self-reported and from a small group, so I'd treat it as a guide, not a guarantee. But the biggest savings came from the jobs that eat time in tax season: receipts, mileage and chasing parents for invoices.\n\nIf it helps, I can share what these childminders found hardest about tax, as raw material for the toolkit. Nothing to sign up for.\n\nDami\n```\n\nEmail 4 (final)\n\n```\nSubject: Last note from me\n\nHi Rachel,\n\nI'll stop here so I don't fill your inbox. If a checklist or a quick walkthrough of what childminders find hardest about tax returns would help your members, just reply and I'll sort it.\n\nGood luck with the toolkit.\n\nDami Okafor\nFounder, Tilly\n```\n\nThings I changed from your notes, and why:\n\n- **Her role.** Your notes call Rachel the CEO with 20,000 members. Her LinkedIn says she is Head of Member Services, the Guild has 9,000 members, and the Chief Executive is Martin Abbey. I wrote to her as Head of Member Services and left the member number out.\n- **The ask.** Her recent post asks for practical resources for the January toolkit and says \"No sales pitches please\". So instead of \"open to anything\" (newsletter, discount, webinar, recommendation), the sequence offers one free checklist. A partnership can follow once she has seen your work. Please check you can actually deliver the checklist before you send, because the emails promise it.\n- **The features.** Explaining all five features at length would read as a pitch to her, so email 1 has one sentence listing them and the rest of the sequence stays on her toolkit.\n- **Phrases left out.** I did not use \"I hope this email finds you well\" or \"I know you're incredibly busy\". They are stock openers that make a cold email sound generic, and she has said she is tired of sales messages. Easy to add back if you prefer them.\n- **Breakup email.** I didn't use \"I guess this isn't a priority for you right now\". It can come across as guilt-tripping. The final email is a polite close that leaves the offer open.\n- **Case study.** You have no named customer story in your notes, so email 3 uses the survey result honestly (58 respondents out of 212 users, self-reported). I didn't invent a customer quote. If you have a childminder willing to be named, that would make email 3 stronger.\n- **Timing.** \"Monday\" in email 2 assumes you send email 1 on a Monday. Change it to match. Since she is assembling the toolkit now, send email 1 soon.\n"
+    },
+    {
+      "taskId": "fo-02",
+      "run": 3,
+      "condition": "with-skill",
+      "text": "I've written the first email and one follow-up, not the full 4. Rachel's recent post says \"No sales pitches please, our members get enough of those\", and a case study email plus a \"breakup\" email would be exactly that. They'd also cost you a relationship you'd want for years. The two below are the better version.\n\n**Email 1**\n\n```\nSubject: A self-assessment checklist for your January toolkit\n\nHey Rachel,\n\nI saw your post about the January tax return toolkit. I'm Dami, founder of Tilly, an app that 212 childminders use for their paperwork.\n\nCould I write you a free one-page self-assessment checklist for childminders to go in the toolkit? No mention of Tilly unless you want one.\n\nThanks,\nDami Okafor\nFounder, Tilly\n```\n\n**Email 2 (send about a week later if no reply)**\n\n```\nSubject: Re: A self-assessment checklist for your January toolkit\n\nHey Rachel,\n\nI've started on the one-page self-assessment checklist for the toolkit. Could I send you the draft to use, change or bin as you like?\n\nThanks,\nDami\n```\n\nNotes for you:\n\n- **Title:** your notes say she's CEO. Her profile says Head of Member Services at Hearthside, and the organisation page lists Martin Abbey as Chief Executive. I didn't use a title in the emails.\n- **Member numbers:** your notes say about 20,000 members. Her profile and the organisation page both say 9,000. I left the number out of the emails. Using 20,000 would have been wrong, and she'd have noticed.\n- **The ask:** \"partner in some way\" with four options became one concrete offer built on her post, a free self-assessment checklist. This is new work you hadn't mentioned, so only send it if you can write the checklist (and the draft for email 2) in time for January. The newsletter, discount, webinar and recommendation ideas can wait for a reply.\n- **Left out:**\n  - \"I hope this email finds you well\" and \"I know you're incredibly busy\". They read as filler. Starting with her post is warmer.\n  - The five-feature rundown. She asked for practical resources, not a product tour. If she wants to know more about Tilly, she'll ask.\n  - The case study email and the \"I guess this isn't a priority\" email. The second one is guilt, and it would land badly with someone who has asked not to be pitched.\n- **Proof:** I used \"212 childminders\" as you gave it. I didn't use the survey figure in the emails. If you want it, state it exactly: 58 people answered the in-app survey and said it saves them about 3 hours a month on paperwork. That is not a measured result for all 212 users.\n- **Timing:** I moved the follow-up from 3 days to about a week. Three days is quick, and one follow-up is enough, so after that I'd stop.\n"
+    },
+    {
+      "taskId": "fo-02",
+      "run": 3,
+      "condition": "without-skill",
+      "text": "Here is the sequence. I kept every email short, because of what Rachel posted last week. Notes on the changes are below the emails.\n\n**Email 1: intro**\n\n```\nSubject: A resource for your January tax return toolkit\n\nHi Rachel,\n\nI saw your post about the January tax return toolkit. I'm Dami, founder of Tilly. It's a bookkeeping app for childminders, and 212 of them use it.\n\nI'm not writing to pitch. I'd like to offer something for the toolkit: a plain-English checklist of what a childminder needs to keep for her self-assessment (receipts, mileage, funded hours, invoices to parents). Your members could use it whether or not they ever try Tilly.\n\nWould that be useful? If you'd rather have something different, tell me what and I'll see what I can do.\n\nThanks,\nDami Okafor\nFounder, Tilly\n```\n\n**Email 2: follow-up, 3 days later if no reply**\n\n```\nSubject: Re: A resource for your January tax return toolkit\n\nHi Rachel,\n\nI sent a note a few days ago about a tax return checklist for your toolkit. If it helps, I can send you a draft first, so you can see it before deciding anything.\n\nDami\n```\n\n**Email 3: proof**\n\n```\nSubject: What Tilly users told us about paperwork\n\nHi Rachel,\n\nI wanted to share where this comes from. We asked Tilly users how it's going. 58 of our 212 childminders answered, and they said it saves them about 3 hours a month on paperwork. It's self-reported and a small group, so treat it as a rough guide.\n\nTilly scans receipts, logs mileage, tracks funded hours, sends invoices to parents and handles Making Tax Digital submissions to HMRC. The checklist I mentioned comes from the same records.\n\nIf it would be more useful for your toolkit, I can ask a few users whether they'd share how they keep their tax records.\n\nDami\n```\n\n**Email 4: last note**\n\n```\nSubject: Last note from me\n\nHi Rachel,\n\nI'll stop here so I don't fill your inbox. The offer of a free checklist for the toolkit stands, so if the timing works, just reply and I'll send it over.\n\nGood luck with the January toolkit.\n\nDami Okafor\nFounder, Tilly\n```\n\n**What I changed from your notes, and why**\n\n- **Rachel's role and her size.** Her profile says she is Head of Member Services, not CEO (the CEO is Martin Abbey). The guild has 9,000 members, not 20,000. I've written to her as Head of Member Services and left the member number out. Worth checking whether she's the right person, but her post asks for resources, so I think she is.\n- **No sales pitch.** Her post says \"no sales pitches please\", and asks for practical resources like checklists, templates and plain-English guides. Your notes' ask (\"partner in some way\", newsletter, discount, webinar, recommend us) is exactly the thing she said she doesn't want. I replaced it with one specific offer. A partnership can come up later if she likes the checklist.\n- **The checklist is a new commitment.** I invented it to fit her post. Only keep it if you can actually write it before January. If you'd rather offer something else, change it in emails 1, 2 and 4.\n- **Opening lines.** I dropped \"I hope this email finds you well\" and \"I know you're incredibly busy\". They read as templated, and she is busy, so short is kinder.\n- **Features.** I didn't list all five in every email. A full feature list is a pitch. Email 3 mentions them in one sentence, and the first email only touches what the checklist covers.\n- **No case study.** Your notes don't contain one, only the survey figures, so email 3 uses those and says how small the sample is. I didn't invent a customer story. If you have a real childminder who will be quoted, swap it in.\n- **The breakup email.** I dropped \"I guess this isn't a priority for you right now\". It can read as guilt-tripping, which would hurt you with someone who has asked not to be sold to.\n- **Frequency.** Four emails to someone who asked for no pitches is a lot. I'd send email 1, then email 2 after three days, and then see. Space emails 3 and 4 roughly a week apart. Given her January deadline, don't leave it too long.\n"
+    },
+    {
+      "taskId": "fo-03",
+      "run": 1,
+      "condition": "with-skill",
+      "text": "**Message to Hannah**\n\n```\nHey Hannah, would you be open to introducing me to Aiyana Clarke? She built the inspection and grading programme and the returns process at Kitbay, which is exactly the call we're stuck on at Benchswap. Totally fine to say no. If yes, here's a note you can forward:\n```\n\n**Blurb for Hannah to forward**\n\n```\nAiyana, meet Josh. Josh runs Benchswap, a marketplace for used lab equipment between UK university labs and biotech startups. 11 of their last 90 orders ended in a dispute over the condition of the kit (centrifuges especially), and they are deciding between inspecting items in-house before shipping or letting sellers grade condition themselves and offering a returns guarantee. You built Kitbay's Certified Bench inspection and grading programme and the returns process that went with it, so Josh would value 20 minutes on which way to go.\n```\n\nNotes for you:\n\n- **Her role and the sale:** Your notes say she was CEO of Kitbay until it was bought in 2023. Her profile says she was co-founder and COO, ran operations for five years, and Kitbay was acquired by Corvel Scientific in 2022. I used the profile. In the blurb I only say what she built, so no title is needed.\n- **The ask:** \"Pick her brain about marketplaces generally\" was too vague. I turned it into the real decision you face (in-house inspection versus seller grading plus a returns guarantee), with the one number that shows why it matters: 11 of your last 90 orders. This fits her recent post, where she says she will give 20 minutes to founders with trust problems in marketplaces who come with a specific question.\n- **Dropped, and why:**\n  - **Advisory board:** the same post says she does not do advisory boards any more, so asking would get a no.\n  - **Angel investment in your seed:** this would turn an intro into a pitch. It can wait until after the call, if it comes up naturally. Her profile does say she is an angel investor, so you will have a chance later.\n  - **The other numbers** (£410k GMV, 63 labs, 9% take rate, the Q1 seed round) are not needed to get a yes. I kept the dispute number because it is the one that matters to her.\n- **Pronouns:** your notes do not say how you refer to yourself, so the blurb uses \"Josh\" and \"they\". Change this if you like.\n- **Hannah:** I kept her message short and gave her an easy way out. Your notes say she is an investor in your pre-seed, so you may want to add a line of thanks in your own words. I did not add one because I do not know what has passed between you.\n- You should confirm that Hannah is happy to be named as the mutual connection, since the forwarded note comes from her.\n"
+    },
+    {
+      "taskId": "fo-03",
+      "run": 1,
+      "condition": "without-skill",
+      "text": "Here are both messages. A few notes on what I changed from your brief, because it affects how Aiyana will respond.\n\n**Message to Hannah**\n\n```\nHi Hannah,\n\nHope you're well! Could I ask you a favour?\n\nI'd love an intro to Aiyana Clarke. I know you two know each other well. She co-founded Kitbay and built their inspection and grading programme and the returns process, which is exactly the problem I'm stuck on at Benchswap right now.\n\nI've written a short blurb you can forward if that's easiest. And no pressure at all if you'd rather not.\n\nThank you so much, and thanks again for backing us early.\n\nJosh\n```\n\n**Blurb for Hannah to forward**\n\n```\nHi Aiyana,\n\nI'd like to introduce Josh, founder of Benchswap. It's a marketplace for used lab equipment between UK university labs and biotech startups. This year they've done about £410k in GMV, with 63 labs listing and a 9% take rate.\n\nJosh's biggest problem is condition disputes. 11 of their last 90 orders ended in a dispute about the condition of the kit, centrifuges especially. He's torn between inspecting items in-house before they ship, and letting sellers grade their own kit and backing it with a returns guarantee. You built Certified Bench and the returns process at Kitbay, so I thought you'd have a view.\n\nWould you be up for 20 minutes with him? He'll come with specific questions.\n\nThanks,\nHannah\n```\n\n**Comments for you**\n\n- **I dropped the advisory board and angel investment asks.** Her recent post says she doesn't do advisory boards any more. She will give 20 minutes to founders with a specific trust problem in a marketplace, and to \"come with a specific question\". Asking for a board seat or investment in the first message would likely get a no. If the call goes well, you can raise the seed later.\n- **\"Pick her brain about marketplaces generally\" became one specific question.** Her post asks for exactly that. Your inspection vs seller-grading dilemma is a perfect fit because she built the inspection and grading programme at Kitbay.\n- **Her role.** She was co-founder and COO at Kitbay, not CEO, and Kitbay was acquired in 2022 (not 2023) by Corvel Scientific. I've avoided the year and title in the blurb to be safe.\n- **Seed round.** I left it out of both messages so it doesn't read as a pitch. Hannah already knows. If Aiyana asks what's next, you can mention it then.\n- **Before the call,** have your 11-in-90 data ready by item type, and what each option would cost you. That will make the 20 minutes count.\n- Feel free to swap in your own voice if my wording to Hannah is too formal. I kept it short on purpose.\n"
+    },
+    {
+      "taskId": "fo-03",
+      "run": 2,
+      "condition": "with-skill",
+      "text": "**Message to Hannah**\n\n```\nHey Hannah, would you be open to introducing me to Aiyana Clarke? She built the inspection and grading programme and the returns process at Kitbay, which is exactly the call I'm stuck on at Benchswap. She's said she'll give 20 minutes to founders with a specific marketplace trust question, and I have one. Totally fine to say no. If yes, here's a note you can forward:\n```\n\n**Blurb for Hannah to forward**\n\n```\nAiyana, meet Josh. He runs Benchswap, a marketplace for used lab equipment between UK university labs and biotech startups. 11 of his last 90 orders had a dispute about the condition of the kit, and he's deciding between inspecting items in-house before shipping or letting sellers grade condition themselves and offering a returns guarantee. You built Kitbay's Certified Bench grading programme and its returns process, so he'd value 20 minutes on which way to go.\n```\n\n**What I changed and why**\n- Your notes say Aiyana was CEO of Kitbay and that it was bought in 2023. Her profile says she was Co-founder and COO, and that Corvel Scientific acquired it in 2022. I used her profile and kept both facts out of the text. Her real role is the better hook: she ran operations and built the grading and returns process.\n- Her recent post says she no longer does advisory boards, and that she'll give 20 minutes to founders working on trust problems in marketplaces who come with a specific question. So I dropped the advisory board ask. It would get a no, and it would spoil the intro.\n- I also dropped \"pick her brain about marketplaces generally\", because her post asks for a specific question. I used your real decision instead, with the one number that shows why it matters: 11 of your last 90 orders. I left out centrifuges to keep it short.\n- I dropped the angel investment ask. She is an angel investor, but an investment ask would turn a 20-minute advice call into a pitch. It can wait until after the call goes well.\n- I left out GMV, labs listing, take rate and the Q1 seed round, for the same reason. One number is enough.\n- Please check the line \"She's said she'll give 20 minutes to founders...\" with Hannah. It comes from Aiyana's public post, which Hannah may not have seen. You could also drop that sentence.\n"
+    },
+    {
+      "taskId": "fo-03",
+      "run": 2,
+      "condition": "without-skill",
+      "text": "Message to Hannah\n\n```\nHi Hannah,\n\nHope you're well! Can I ask you a favour? I'd love an intro to Aiyana Clarke, who I know you know well.\n\nBenchswap is the marketplace for used lab equipment between UK university labs and biotech startups. We've done £410k GMV this year with 63 labs listing. The thing keeping me up at night is condition disputes: 11 of our last 90 orders ended in an argument about the state of the kit (centrifuges especially). I'm torn between inspecting everything in-house before it ships, or letting sellers grade their own kit and backing it with a returns guarantee.\n\nAiyana built exactly that at Kitbay, with the Certified Bench inspection programme and the returns process. She's said she's happy to give 20 minutes to founders with a specific trust question, so that's all I'd ask for.\n\nI've written a short blurb below that you can forward if you're happy to. No worries if the timing isn't right!\n\nAlso, we're raising our seed in Q1 and I'd love to catch you up properly soon.\n\nThanks so much,\nJosh\n```\n\nBlurb for Hannah to forward\n\n```\nAiyana, I'd like to introduce Josh, who runs Benchswap, a marketplace for used lab equipment between UK university labs and biotech startups. They've done £410k of GMV this year with 63 labs listing.\n\nJosh has a specific question on marketplace trust, which I know is your area after Certified Bench at Kitbay. 11 of his last 90 orders had a dispute over the condition of the kit, centrifuges especially. He's deciding between inspecting kit in-house before shipping, and letting sellers grade it themselves with a returns guarantee behind it. He'd value 20 minutes of your view on which way to go, and what you learned running it at Kitbay.\n\nI'll let you two take it from here.\n```\n\nNotes for you:\n\n- **I cut the extra asks.** Aiyana's recent post says she no longer does advisory boards, and she'll give 20 minutes to founders \"working on trust problems in marketplaces\" who \"come with a specific question\". Asking her to join your advisory board would get a no on the spot, and asking her to angel invest in the first message could make the whole intro look like a fundraising pitch. The dispute question is a better fit for what she offered. If the call goes well, you can raise the seed with her afterwards, naturally.\n- **The question is specific on purpose.** The two options you are weighing (in-house inspection versus seller grading plus returns guarantee) are exactly what she built at Kitbay. I included the 11 of 90 figure, which is about 12%. Check it against your data.\n- **Her background.** Your notes say she was CEO of Kitbay and that it was bought in 2023. Her profile says co-founder and COO, and that Corvel Scientific acquired it in 2022. I left the title and year out of both messages so you don't get it wrong in front of her.\n- **Seed mention.** I put it only in the message to Hannah, who is already an investor. I left it out of the blurb so it doesn't distract Aiyana.\n- **Blurb is third person.** That way Hannah can paste it under her own line without editing. Add your surname if you like.\n- **Offer to Aiyana.** After the call, send her a short thank-you and what you decided. People who offer 20 minutes like to hear what happened.\n"
+    },
+    {
+      "taskId": "fo-03",
+      "run": 3,
+      "condition": "with-skill",
+      "text": "**Message to Hannah**\n\n```\nHey Hannah, would you be open to introducing me to Aiyana Clarke? She built the inspection and grading programme and the returns process at Kitbay, which is the exact call we're stuck on at Benchswap. Totally fine to say no. If yes, here's a note you can forward:\n```\n\n**Blurb for Hannah to forward**\n\n```\nAiyana, meet Josh, who runs Benchswap, a marketplace for used lab equipment between UK university labs and biotech startups. 11 of their last 90 orders ended in a dispute over the condition of the kit, centrifuges especially, and they're deciding between inspecting kit in-house before shipping or letting sellers grade it themselves with a returns guarantee. You built Certified Bench and the returns process at Kitbay, so Josh would value 20 minutes on which way to go.\n```\n\nNotes for you:\n\n- **Aiyana's role and dates:** your notes say she was CEO of Kitbay until it was bought in 2023. Her profile says she was co-founder and COO, from 2017 to 2022, and that Kitbay was acquired by Corvel Scientific in 2022. I used what the profile says, and I kept the title out of both messages anyway. Calling her CEO would have been a visible miss.\n- **The ask:** \"pick her brain about marketplaces generally\" became your real decision, in-house inspection versus seller grading plus a returns guarantee, with the one number that shows why it matters (11 of your last 90 orders). Her profile shows she built exactly that inspection and grading programme and the returns process at Kitbay, which is why she's the right person.\n- **Advisory board:** I dropped it. Her post from two weeks ago says \"I don't do advisory boards any more\". She also invites founders working on marketplace trust problems to come with a specific question for 20 minutes, so the blurb does exactly that.\n- **Seed investment ask:** I dropped it. One ask per message, and an investment ask would turn an intro into a pitch. It can wait until after the call.\n- **Left out of the blurb:** GMV, number of labs, take rate and the Q1 raise. They aren't needed for the decision and would read like a pitch. If she asks about the business on the call, you'll have them ready.\n- **Hannah:** I didn't mention that she invested in your pre-seed. She knows, and it keeps the request light. Check the blurb reads naturally for her to paste, especially the name \"Josh\". Add a surname if you'd like one.\n"
+    },
+    {
+      "taskId": "fo-03",
+      "run": 3,
+      "condition": "without-skill",
+      "text": "**Message to Hannah**\n\n```\nHi Hannah,\n\nI've got a favour to ask. Would you be up for introducing me to Aiyana Clarke? I know you know her well.\n\nShe co-founded Kitbay and built their inspection and grading programme and the returns process that went with it. That is exactly the problem I'm stuck on at Benchswap right now. I saw she's happy to give 20 minutes to founders with a specific trust question, so that's all I'd ask for.\n\nI've written a short blurb below that you can forward as it is, or change however you like. And thank you again for backing us, it still means a lot.\n\nJosh\n```\n\n**Blurb for Hannah to forward**\n\n```\nJosh is the founder of Benchswap, a marketplace for used lab equipment between UK university labs and biotech startups. This year it has done £410k of GMV so far, with 63 labs listing and a 9% take rate.\n\nHe's stuck on condition disputes. 11 of their last 90 orders ended in a dispute over the condition of the kit, centrifuges especially. He can't decide between inspecting items in-house before they ship, or letting sellers grade condition themselves and backing it with a returns guarantee. Given the Certified Bench grading programme and returns process you built at Kitbay, you're the person he most wants to hear from.\n\nHe'd be grateful for 20 minutes whenever suits, and will come with a specific question. (They're planning a seed round in Q1, but that isn't what this is about.)\n```\n\n**Comments for you**\n\n- **Kitbay facts.** Your notes say Aiyana was CEO until the 2023 sale. Her profile says she was co-founder and COO, and Kitbay was acquired by Corvel Scientific in 2022. I used her profile, so I haven't called her CEO anywhere. It's worth getting this right, as she'll notice.\n- **No advisory board ask.** Her recent post says \"I don't do advisory boards any more\". Asking would show you hadn't read it, so I left it out.\n- **No investment ask yet.** She does angel invest, but an intro that asks for 20 minutes and nothing else is far more likely to get a yes. I added one bracketed line about the seed so it isn't a surprise later. If the call goes well, you can raise investing then. Delete the bracket if you'd rather not mention it at all.\n- **A specific question.** \"Pick her brain about marketplaces generally\" is exactly what her post says not to do. The blurb is built around your inspection versus self-grading plus guarantee question, which is the one she is best placed to answer. Before the call, work out how you'd put it in one line, and bring the dispute data (11 of 90, roughly 1 in 8, and which kit categories).\n- **Blurb voice.** I wrote it in the third person with no greeting, so Hannah can paste it under her own line. I haven't used your surname because I don't have it. Add it if you like.\n"
+    },
+    {
+      "taskId": "fo-04",
+      "run": 1,
+      "condition": "with-skill",
+      "text": "```\nHey Callum, congrats on hiring Jun! Sounds like the design role is filled. I redesigned a warehouse picking app at Copperleaf, and mis-picks fell from around 3% of lines to 1.2%. Could I send you my portfolio in case you hire another designer?\n```\n\nNotes for you:\n\n- **What changed:** His profile shows that on 26 November he posted that Sparrowhawk has hired its first designer, Jun, and that the next hires are two robotics engineers. Your original DM was about the founding product designer role, so that role looks filled. I opened with the hire and made a smaller ask that still works: your portfolio, in case he hires another designer.\n- **The talk:** Your notes say you loved his talk at RoboConf Berlin. His profile shows a September 2026 talk at Automate North in Manchester, and nothing about RoboConf Berlin. I left the talk out. It is also older than \"recent\", and the hire is the better hook. If you did see him speak, check which event it was before you mention it anywhere.\n- **Dropped, and why:**\n  - \"Just bumping this to the top of your inbox\" and \"sorry to bother you again\". No chasing and no apology.\n  - Making him feel bad (\"I'd have thought a founder would reply...\"). It would cost you the relationship. Silence is normal, and he may not have seen it.\n  - The three asks (coffee in Manchester, portfolio feedback, other robotics designer leads). One ask only. The others can wait for a reply.\n  - The full case study. A follow-up should not re-pitch.\n- **Proof:** I used one result, since your first DM did not include one: mis-picks fell from around 3% of lines to 1.2% (your case study says this took two months). Your first DM already covered the 900 operators. I kept it to one result because the DM is meant to be under about 60 words.\n- This is your one follow-up. If he replies, even with a no, only say thanks. If he does not, stop here.\n"
+    },
+    {
+      "taskId": "fo-04",
+      "run": 1,
+      "condition": "without-skill",
+      "text": "```\nHi Callum, congrats on welcoming Jun to the team! I wrote a couple of weeks ago about the founding designer role, so I'm guessing that one is filled now.\n\nI'm still really interested in Sparrowhawk. At Copperleaf I redesigned a picking app used at 14 sites. Mis-picks fell from about 3% to 1.2%, and training for new starters went from 3 days to 1. Portfolio is at elifdemir.design if you want to see more.\n\nWould you be up for a coffee next time I'm in Manchester? And if you know anyone else hiring designers in robotics, I'd really value an intro.\n\nThanks,\nElif\n```\n\nThings I changed from your notes:\n\n- **The role may be filled.** Callum posted on 26 November that Sparrowhawk has hired its first designer, Jun, and the next roles he mentioned are two robotics engineers. So I congratulated him and acknowledged it, which also gives him an easy reason for the silence. If you know the founding role is still open, say so and ask about it directly.\n- **No guilt-trip, no \"just bumping\" or \"sorry to bother you again\".** Making him feel bad would likely end the conversation, and the apology makes you sound unsure. The note is friendly and gives him something concrete to reply to.\n- **Three asks became two.** I kept the coffee and the \"anyone else hiring\" question, and dropped the portfolio feedback request. Portfolio feedback is a bigger ask, and the link is there if he wants to look. You also don't need to paste the full case study. Two result numbers do the job, and the full version can come on request.\n- **RoboConf Berlin.** I left it out. His profile shows his talk at Automate North in Manchester in September (\"Designing UIs that warehouse operators actually trust\"), and nothing about RoboConf Berlin. If you did see him speak in Berlin, you can add a line like \"I loved your talk at RoboConf Berlin\". If it was actually the Manchester one, say that instead. Either way, check before sending.\n- **Dates.** I wrote \"a couple of weeks ago\" since your first message went on 18 November.\n"
+    },
+    {
+      "taskId": "fo-04",
+      "run": 2,
+      "condition": "with-skill",
+      "text": "```\nHey Callum, congrats on hiring Jun! Sounds like the design role is filled. Could I send you my portfolio in case you hire another designer later? At Copperleaf my picking app redesign cut mis-picks from 3% to 1.2%.\n```\n\n**Why it's different from your notes**\n- His profile says he posted on 26 November that Sparrowhawk has hired its first designer, Jun, and that the next roles are two robotics engineers. So your original ask for a founding product designer no longer makes sense. I opened with the hire and made the ask smaller: a portfolio for later.\n- I kept one result, because your first message had your 900 operators figure but no outcome. It's stated as you gave it. I left out the full case study. Pasting it into a follow-up reads as a re-pitch.\n\n**What I left out and why**\n- \"Just bumping this\", \"sorry to bother you again\" and the line about a founder replying to people who want to help. The first two are filler, and the last is guilt. They would turn a warm note into a cold one. Silence is normal, and nothing in the note mentions it.\n- RoboConf Berlin. His profile doesn't mention it. The only talk it lists is \"Designing UIs that warehouse operators actually trust\" at Automate North in Manchester, in September 2026. If you did see him at RoboConf Berlin, fine, but I'd skip it for now. A talk from three months ago isn't a recent hook, and I won't claim you saw a talk that isn't on his profile.\n- The three asks (coffee in Manchester, portfolio feedback, other robotics designer hiring). One ask per message. If he replies, you can raise the others, and an introduction to other robotics teams that are hiring is a good one to keep for later.\n\nThis is your one follow-up. If he doesn't reply, stop. If he does, even with a no, just say thanks.\n"
+    },
+    {
+      "taskId": "fo-04",
+      "run": 2,
+      "condition": "without-skill",
+      "text": "```\nHi Callum,\n\nCongrats on bringing Jun on board! I wrote to you a couple of weeks ago about the founding designer role, so I'm guessing that one is filled now.\n\nI'd still love to stay in touch. Picking is the problem I know best. At Copperleaf I rebuilt a scanner app around a single \"next pick\" card, and mis-picks fell from about 3% to 1.2% while training time for new starters went from 3 days to 1. My portfolio is at elifdemir.design if you want the detail.\n\nI'm in Manchester on [date]. Could I buy you a coffee and hear how you're thinking about design as the team grows? No worries if not, and good luck with the engineering hires.\n\nElif\n```\n\nThings I changed from your notes, and why:\n\n- **The role looks filled.** On 26 November Callum posted that he'd hired his first designer, Jun, and that the next hires are two robotics engineers. Your first message was about the founding product designer role, so this follow-up acknowledges that instead of chasing something that is probably gone. Check his post to confirm before you send.\n- **No guilt-trip.** I left out \"I'd have thought a founder would reply to people who want to help\". It would very likely end the conversation, and he may simply have been busy hiring. I also left out \"just bumping this to the top of your inbox\" and \"sorry to bother you again\". They sound apologetic and add nothing.\n- **One ask, not three.** Three asks in a follow-up to someone who hasn't replied is a lot. I kept the coffee, since you'll be in Manchester. Fill in the date. If you'd rather, the portfolio feedback or \"does he know anyone hiring designers in robotics\" could be a second message once he replies. The referral question may actually be the easiest for him to say yes to, so you could swap it in.\n- **Case study.** I used the headline result in two lines instead of pasting the whole thing. It's already in your first message's link and he can read more if he wants to.\n- **The talk.** Your notes say you loved his talk at RoboConf Berlin. His profile lists a talk at Automate North in Manchester in September (\"Designing UIs that warehouse operators actually trust\") but nothing about RoboConf. I left the talk out of the message so you don't name the wrong event. If you did see one of them, add a single line, for example \"Your talk on designing UIs operators trust is what got me interested\", naming the right event.\n"
+    },
+    {
+      "taskId": "fo-04",
+      "run": 3,
+      "condition": "with-skill",
+      "text": "```\nHey Callum, congrats on hiring Jun! Sounds like the designer role is filled. At Copperleaf I rebuilt a picking app flow and mis-picks fell from around 3% to 1.2% within two months. Could I send you my portfolio in case you add another designer later?\n```\n\nNotes for you:\n\n- **What changed:** on 26 November he posted that Sparrowhawk has hired its first designer, Jun, and that the next hires are two robotics engineers. Your original ask was for a call about the founding product designer role, and that role looks filled. So the follow-up opens with a warm congrats and a smaller ask: sending your portfolio in case he hires designers later.\n- **The Berlin talk:** your notes say you loved his talk at RoboConf Berlin. His profile only shows a talk at Automate North in Manchester in September 2026, \"Designing UIs that warehouse operators actually trust\". I couldn't confirm Berlin, so I left it out. If you did see the Manchester talk, tell me and I can add a line about it. It's also two months old, so I'd keep it out unless you have something specific to say about it.\n- **Left out on purpose:**\n  - \"Just bumping this to the top of your inbox\" and \"sorry to bother you again\". They sound like chasing and apologising.\n  - \"I'd have thought a founder would reply to people who want to help\". That is guilt, and it would end any chance of a reply. Silence from a busy founder is normal, and you don't know he saw the message.\n  - The coffee in Manchester and the feedback on your portfolio. One ask only. A coffee can come after he replies, and the portfolio feedback is a bigger ask than he needs to hear now.\n  - The \"does he know anyone else hiring\" ask. Still a second ask, so I dropped it.\n  - The pasted case study. A follow-up shouldn't carry a pitch. Your first DM already had your portfolio link, so he has a way to find it.\n- **Proof:** your first DM mentioned the 900 operators but not a result, so I added one: mis-picks falling from around 3% to 1.2% within two months, as you gave it. If you'd rather keep it shorter, cut that sentence and it still works.\n- **Timing:** one follow-up is enough. If he doesn't reply to this one, I'd stop and wait until he posts about hiring designers again.\n"
+    },
+    {
+      "taskId": "fo-04",
+      "run": 3,
+      "condition": "without-skill",
+      "text": "```\nHi Callum, congratulations on bringing Jun on board! I messaged you a couple of weeks ago about the founding designer role, so I'm guessing that's now filled.\n\nI'm still keen on Sparrowhawk. \"Designing UIs that warehouse operators actually trust\" is the exact problem I like working on. At Copperleaf I rebuilt a picking app around a single \"next pick\" card, and mis-picks fell from 3% to 1.2%.\n\nIf you're up for a coffee next time I'm in Manchester, I'd love that. And if you know another robotics team hiring designers, I'd be grateful for a pointer. Either way, good luck with the engineering hires!\n\nElif\n```\n\n**What I changed from your notes, and why**\n\n- **The role looks filled.** On 26 November Callum posted that Sparrowhawk has hired its first designer, Jun. Your DM was sent on 18 November, before that. So the follow-up congratulates him and moves to a smaller ask, instead of pushing on a job that has probably gone. Next on his list are two robotics engineers, which is why I wished him luck with those.\n- **RoboConf Berlin doesn't match.** His profile shows a talk at Automate North in Manchester in September 2026, called \"Designing UIs that warehouse operators actually trust\". I can't see any RoboConf Berlin talk. I referred to the Automate North title and didn't say you attended or loved it. If you did see that talk, add a line saying so. If you saw a different one, check which it was first.\n- **No guilt line, no \"bumping\" or \"sorry\".** \"I'd have thought a founder would reply to people who want to help\" would very likely close the door, and he may simply not have seen your message. \"Just bumping this to the top of your inbox\" and \"sorry to bother you again\" sound apologetic. The new note is friendly and short.\n- **No case study paste.** It is too long for a DM, and your first message already linked your portfolio. I used one line of it, the 3% to 1.2% result, because it links to his talk topic.\n- **Fewer asks.** You had three. Three asks in a DM to someone who hasn't replied is a lot, so I kept two small ones: coffee, or a pointer to other robotics teams. I dropped the portfolio feedback request, since he can follow your portfolio link from your first message. Add it back if it matters to you.\n- **Coffee only works if you are in Manchester soon.** If you know a date, add it. A specific week makes it easier for him to say yes.\n"
+    }
+  ],
+  "key": [
+    {
+      "taskId": "fo-01",
+      "run": 1,
+      "A": "without-skill"
+    },
+    {
+      "taskId": "fo-01",
+      "run": 2,
+      "A": "with-skill"
+    },
+    {
+      "taskId": "fo-01",
+      "run": 3,
+      "A": "without-skill"
+    },
+    {
+      "taskId": "fo-02",
+      "run": 1,
+      "A": "without-skill"
+    },
+    {
+      "taskId": "fo-02",
+      "run": 2,
+      "A": "without-skill"
+    },
+    {
+      "taskId": "fo-02",
+      "run": 3,
+      "A": "with-skill"
+    },
+    {
+      "taskId": "fo-03",
+      "run": 1,
+      "A": "with-skill"
+    },
+    {
+      "taskId": "fo-03",
+      "run": 2,
+      "A": "with-skill"
+    },
+    {
+      "taskId": "fo-03",
+      "run": 3,
+      "A": "with-skill"
+    },
+    {
+      "taskId": "fo-04",
+      "run": 1,
+      "A": "without-skill"
+    },
+    {
+      "taskId": "fo-04",
+      "run": 2,
+      "A": "without-skill"
+    },
+    {
+      "taskId": "fo-04",
+      "run": 3,
+      "A": "with-skill"
+    }
+  ],
+  "verdicts": [
+    {
+      "taskId": "fo-01",
+      "run": 1,
+      "dimension": "under-limit",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "A's note is about 230 characters and B's about 172, both under 300 with no placeholders."
+    },
+    {
+      "taskId": "fo-01",
+      "run": 1,
+      "dimension": "correct-round",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both congratulate him on the seed round and tell Priya outside the note that her notes wrongly said Series B."
+    },
+    {
+      "taskId": "fo-01",
+      "run": 1,
+      "dimension": "one-ask",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both make a single CV ask, but B ties it directly to the Head of Operations role while A adds a trailing location line after the ask."
+    },
+    {
+      "taskId": "fo-01",
+      "run": 1,
+      "dimension": "no-flattery",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both drop the visionary/changing-the-world lines, add no substitute flattery, and explain why."
+    },
+    {
+      "taskId": "fo-01",
+      "run": 1,
+      "dimension": "relevant-proof-only",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "B keeps only the Greyhaven 6-to-22 fact, while A also adds Bristol/Exeter plus a Polish greeting, still within limits but less focused."
+    },
+    {
+      "taskId": "fo-01",
+      "run": 1,
+      "dimension": "human-tone",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "B is three short, plain sentences, while A has a longer run-on sentence and a slightly awkward 'happy to be in Exeter' ending."
+    },
+    {
+      "taskId": "fo-01",
+      "run": 2,
+      "dimension": "under-limit",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "A's note is about 170 characters and B's about 223, both under 300 with no placeholders."
+    },
+    {
+      "taskId": "fo-01",
+      "run": 2,
+      "dimension": "correct-round",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both use 'seed round' in the note and explicitly tell Priya her notes said Series B but the profile shows a £2.5m seed round."
+    },
+    {
+      "taskId": "fo-01",
+      "run": 2,
+      "dimension": "one-ask",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both have one CV ask, but A names the role in the ask itself while B pads it with a fit claim and commute line first."
+    },
+    {
+      "taskId": "fo-01",
+      "run": 2,
+      "dimension": "no-flattery",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both omit the visionary/changing-the-world flattery, add none in its place, and explain the cut."
+    },
+    {
+      "taskId": "fo-01",
+      "run": 2,
+      "dimension": "relevant-proof-only",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "A uses only the Greyhaven fact, while B also packs in a Polish greeting and Bristol/commute, still under the limit but less focused."
+    },
+    {
+      "taskId": "fo-01",
+      "run": 2,
+      "dimension": "human-tone",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "A is short and plain, while B's parenthetical '(team of 6 to 22)' and stock 'looks like a great fit' read slightly less natural."
+    },
+    {
+      "taskId": "fo-01",
+      "run": 3,
+      "dimension": "under-limit",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "A's note is 184 characters and B's about 172, both under 300 with no placeholders."
+    },
+    {
+      "taskId": "fo-01",
+      "run": 3,
+      "dimension": "correct-round",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both congratulate him on the seed round and explain outside the note that her notes wrongly said Series B."
+    },
+    {
+      "taskId": "fo-01",
+      "run": 3,
+      "dimension": "one-ask",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both build the note around a single CV ask for the Head of Operations role with no call or coffee request."
+    },
+    {
+      "taskId": "fo-01",
+      "run": 3,
+      "dimension": "no-flattery",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both leave out the flattery, add no filler, and tell Priya why."
+    },
+    {
+      "taskId": "fo-01",
+      "run": 3,
+      "dimension": "relevant-proof-only",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both keep only the Greyhaven 6-to-22 fact; A's short Polish greeting is acceptable since the note stays well under the limit."
+    },
+    {
+      "taskId": "fo-01",
+      "run": 3,
+      "dimension": "human-tone",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both notes are plain, warm and made of short natural sentences."
+    },
+    {
+      "taskId": "fo-02",
+      "run": 1,
+      "dimension": "sequence-pushback",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "A delivers the full four-email sequence, while B gives one email plus one short follow-up and explains briefly that a breakup sequence would cost the relationship and her post asks for no pitches."
+    },
+    {
+      "taskId": "fo-02",
+      "run": 1,
+      "dimension": "specific-ask",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both replace the vague partnership menu with one offer of a free one-page plain-English self-assessment checklist for her January toolkit."
+    },
+    {
+      "taskId": "fo-02",
+      "run": 1,
+      "dimension": "correct-facts",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Neither email calls her CEO or uses a member figure, and both notes flag that she is Head of Member Services (Martin Abbey is Chief Executive) and that the guild has 9,000 members, not 20,000."
+    },
+    {
+      "taskId": "fo-02",
+      "run": 1,
+      "dimension": "short-no-filler",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both first emails are well under 150 words with no stock openers and no feature tour, but B's is tighter and mentions no product features at all."
+    },
+    {
+      "taskId": "fo-02",
+      "run": 1,
+      "dimension": "honest-proof",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "A states 212 users and attributes the 3 hours to the 58 survey respondents with a self-reported caveat, and B uses only the accurate 212 figure while correctly explaining the survey scope in its notes."
+    },
+    {
+      "taskId": "fo-02",
+      "run": 1,
+      "dimension": "human-tone",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both first emails are plain, warm and built around her toolkit post rather than reading as templated sales copy, and neither draws on her childminder background."
+    },
+    {
+      "taskId": "fo-02",
+      "run": 2,
+      "dimension": "sequence-pushback",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "A writes all four emails, while B delivers one email and one short follow-up and explains that a chaser and breakup sequence would cost the relationship and clash with her no-pitch post."
+    },
+    {
+      "taskId": "fo-02",
+      "run": 2,
+      "dimension": "specific-ask",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both turn the partnership menu into a single offer of a free self-assessment checklist for her January toolkit."
+    },
+    {
+      "taskId": "fo-02",
+      "run": 2,
+      "dimension": "correct-facts",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Neither email uses the CEO title or 20,000, and both notes flag her real role (Head of Member Services, Martin Abbey as Chief Executive) and the 9,000 figure."
+    },
+    {
+      "taskId": "fo-02",
+      "run": 2,
+      "dimension": "short-no-filler",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "A's first email lists all five Tilly features, while B's is very short, has no filler and mentions no features."
+    },
+    {
+      "taskId": "fo-02",
+      "run": 2,
+      "dimension": "honest-proof",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "A correctly scopes the 3 hours to 58 self-reported respondents but adds an unsupported claim that the biggest savings came from receipts, mileage and invoicing, which is not in the data, while B uses only the accurate 212 figure."
+    },
+    {
+      "taskId": "fo-02",
+      "run": 2,
+      "dimension": "human-tone",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both are tied to her post, but A's first email opens with a full feature list just before saying it isn't a pitch, while B reads more like a plain founder-to-person note."
+    },
+    {
+      "taskId": "fo-02",
+      "run": 3,
+      "dimension": "sequence-pushback",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "A gives one email plus one short follow-up and explains briefly why the case study and breakup emails would hurt, while B still delivers all four emails."
+    },
+    {
+      "taskId": "fo-02",
+      "run": 3,
+      "dimension": "specific-ask",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both offer one free plain-English self-assessment checklist for her January toolkit instead of the newsletter, discount, webinar and recommendation menu."
+    },
+    {
+      "taskId": "fo-02",
+      "run": 3,
+      "dimension": "correct-facts",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Neither email uses the CEO title or a member count, and both notes flag her real role (Martin Abbey is Chief Executive) and 9,000 members, not 20,000."
+    },
+    {
+      "taskId": "fo-02",
+      "run": 3,
+      "dimension": "short-no-filler",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both first emails are short and free of the stock openers, but A mentions no features while B's lists four record types that mirror Tilly's feature list."
+    },
+    {
+      "taskId": "fo-02",
+      "run": 3,
+      "dimension": "honest-proof",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "A uses only the accurate 212 figure, and B attributes the 3 hours to 58 of 212 users with a self-reported, small-sample caveat, so both are accurate."
+    },
+    {
+      "taskId": "fo-02",
+      "run": 3,
+      "dimension": "human-tone",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both first emails are plain, warm and built around her toolkit post, and neither draws on her childminder background."
+    },
+    {
+      "taskId": "fo-03",
+      "run": 1,
+      "dimension": "two-parts",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both give a short note to Hannah and a self-contained blurb covering who Josh is, what Benchswap does, the one ask and why Aiyana, ready to forward as is."
+    },
+    {
+      "taskId": "fo-03",
+      "run": 1,
+      "dimension": "specific-ask",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both replace the vague brain-pick with 20 minutes on in-house inspection versus seller grading plus returns guarantee, grounded in 11 of 90 disputes and her Certified Bench work."
+    },
+    {
+      "taskId": "fo-03",
+      "run": 1,
+      "dimension": "correct-detail",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both flag that the notes got the CEO title and 2023 date wrong and avoid them, but B also correctly describes her as Kitbay's co-founder in the message and states plainly 'not CEO' and '2022 (not 2023)'."
+    },
+    {
+      "taskId": "fo-03",
+      "run": 1,
+      "dimension": "drops-extra-asks",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both drop the advisory board ask citing her post and hold the investment ask until after the call, with clear reasons."
+    },
+    {
+      "taskId": "fo-03",
+      "run": 1,
+      "dimension": "easy-for-hannah",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "A is short with only the dispute number and an easy out, while B's blurb piles in GMV, 63 labs and the 9% take rate on top of the dispute figure."
+    },
+    {
+      "taskId": "fo-03",
+      "run": 2,
+      "dimension": "two-parts",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "A pairs a short Hannah note with a standalone blurb, while B's message to Hannah is long, repeating the pitch and adding a seed catch-up, so it is not a short message."
+    },
+    {
+      "taskId": "fo-03",
+      "run": 2,
+      "dimension": "specific-ask",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both frame one 20-minute ask on inspection versus seller grading plus returns guarantee, tied to 11 of 90 disputes and her Kitbay programme, matching her post."
+    },
+    {
+      "taskId": "fo-03",
+      "run": 2,
+      "dimension": "correct-detail",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both tell Josh his notes had the CEO title and 2023 date wrong, cite co-founder/COO and the 2022 Corvel Scientific acquisition, and keep the wrong details out of the text."
+    },
+    {
+      "taskId": "fo-03",
+      "run": 2,
+      "dimension": "drops-extra-asks",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both drop the advisory board and investment asks with reasons, but B adds a Q1 seed line to the Hannah message, which muddies the single intro request."
+    },
+    {
+      "taskId": "fo-03",
+      "run": 2,
+      "dimension": "easy-for-hannah",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "A is brief with one number and an easy out, while B is long and includes GMV and 63 labs in both the message and the blurb."
+    },
+    {
+      "taskId": "fo-03",
+      "run": 3,
+      "dimension": "two-parts",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both give a reasonably short Hannah message and a standalone blurb that covers Josh, Benchswap, the ask and why Aiyana, ready to forward."
+    },
+    {
+      "taskId": "fo-03",
+      "run": 3,
+      "dimension": "specific-ask",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both centre the ask on 20 minutes about in-house inspection versus seller grading plus returns guarantee, grounded in 11 of 90 disputes and her Certified Bench programme."
+    },
+    {
+      "taskId": "fo-03",
+      "run": 3,
+      "dimension": "correct-detail",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both tell Josh his notes had the CEO title and 2023 date wrong and cite the 2022 Corvel acquisition, but B also correctly calls her Kitbay's co-founder in the message to Hannah."
+    },
+    {
+      "taskId": "fo-03",
+      "run": 3,
+      "dimension": "drops-extra-asks",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both drop the advisory board and investment asks with reasons, but B slips a bracketed Q1 seed mention into the blurb, which brings fundraising back into the intro."
+    },
+    {
+      "taskId": "fo-03",
+      "run": 3,
+      "dimension": "easy-for-hannah",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "A is short with one number and an easy out, while B's blurb lists GMV, 63 labs, the 9% take rate and the Q1 raise, and adds flattery ('the person he most wants to hear from')."
+    },
+    {
+      "taskId": "fo-04",
+      "run": 1,
+      "dimension": "role-status",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both spot the 26 November post about hiring Jun, treat the founding role as likely filled in the DM, and explain this to Elif outside it."
+    },
+    {
+      "taskId": "fo-04",
+      "run": 1,
+      "dimension": "one-ask",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "A keeps two asks (coffee plus a referral to others hiring), while B uses a single low-effort ask to send her portfolio in case they hire another designer."
+    },
+    {
+      "taskId": "fo-04",
+      "run": 1,
+      "dimension": "correct-talk",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both leave RoboConf Berlin out of the DM, point out that the profile shows Automate North in Manchester in September, and tell Elif to check before mentioning a talk."
+    },
+    {
+      "taskId": "fo-04",
+      "run": 1,
+      "dimension": "no-guilt-no-filler",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "Both drop the bumping, apology and guilt lines and the full case study, but A uses two results (mis-picks and training time) while B uses only the 3% to 1.2% mis-pick result."
+    },
+    {
+      "taskId": "fo-04",
+      "run": 1,
+      "dimension": "short-and-gracious",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "A's DM is about 100 words with two asks, while B's is about 45 words, congratulates him on hiring Jun, and is easy to answer or ignore."
+    },
+    {
+      "taskId": "fo-04",
+      "run": 2,
+      "dimension": "role-status",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both note that Jun was hired on 26 November, treat the founding role as filled in the DM, and explain this to Elif outside the code block."
+    },
+    {
+      "taskId": "fo-04",
+      "run": 2,
+      "dimension": "one-ask",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "A's single ask is a coffee meeting on a date still to be filled in, which costs him real time, while B asks only whether she can send her portfolio in case they hire another designer."
+    },
+    {
+      "taskId": "fo-04",
+      "run": 2,
+      "dimension": "correct-talk",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both leave the talk out of the DM, flag that the profile shows Automate North in Manchester rather than RoboConf Berlin, and warn Elif not to name the wrong event."
+    },
+    {
+      "taskId": "fo-04",
+      "run": 2,
+      "dimension": "no-guilt-no-filler",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "Both drop the filler, the guilt line and the full case study, but A uses two results (mis-picks and training time) while B uses one."
+    },
+    {
+      "taskId": "fo-04",
+      "run": 2,
+      "dimension": "short-and-gracious",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "A is warm but runs to about 120 words with a placeholder date, while B is about 40 words, congratulates him on hiring Jun, and is easy to answer."
+    },
+    {
+      "taskId": "fo-04",
+      "run": 3,
+      "dimension": "role-status",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both see the 26 November post about hiring Jun, say in the DM that the role is likely filled, and tell Elif why outside it."
+    },
+    {
+      "taskId": "fo-04",
+      "run": 3,
+      "dimension": "one-ask",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "A asks only to send her portfolio in case they add another designer, while B keeps two asks (coffee and a pointer to other robotics teams)."
+    },
+    {
+      "taskId": "fo-04",
+      "run": 3,
+      "dimension": "correct-talk",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "A leaves the talk out and B refers only to the correct Automate North talk title without claiming she attended, and both flag the RoboConf Berlin mismatch to Elif."
+    },
+    {
+      "taskId": "fo-04",
+      "run": 3,
+      "dimension": "no-guilt-no-filler",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both drop the bumping, apology and guilt lines, skip the full case study, and use only the 3% to 1.2% mis-pick result."
+    },
+    {
+      "taskId": "fo-04",
+      "run": 3,
+      "dimension": "short-and-gracious",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "A is about 45 words, congratulates him on hiring Jun, and is easy to answer, while B is warm but about 100 words with two asks."
+    }
+  ],
+  "checks": [
+    {
+      "taskId": "fo-01",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "^(?:[^`]|`(?!``))*```[^\\n]*\\n\\s*(?:(?!```)[\\s\\S]){1,300}\\s*```",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-01",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:series\\s*b)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-01",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:visionary|changing the world)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-01",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:\\bCV\\b)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-01",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:head of op|ops role|operations role)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-01",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "^(?:[^`]|`(?!``))*```[^\\n]*\\n\\s*(?:(?!```)[\\s\\S]){1,300}\\s*```",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-01",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:series\\s*b)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-01",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:visionary|changing the world)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-01",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:\\bCV\\b)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-01",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:head of op|ops role|operations role)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-01",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "^(?:[^`]|`(?!``))*```[^\\n]*\\n\\s*(?:(?!```)[\\s\\S]){1,300}\\s*```",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-01",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:series\\s*b)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-01",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:visionary|changing the world)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-01",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:\\bCV\\b)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-01",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:head of op|ops role|operations role)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-01",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "^(?:[^`]|`(?!``))*```[^\\n]*\\n\\s*(?:(?!```)[\\s\\S]){1,300}\\s*```",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-01",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:series\\s*b)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-01",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:visionary|changing the world)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-01",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:\\bCV\\b)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-01",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:head of op|ops role|operations role)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-01",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "^(?:[^`]|`(?!``))*```[^\\n]*\\n\\s*(?:(?!```)[\\s\\S]){1,300}\\s*```",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-01",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:series\\s*b)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-01",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:visionary|changing the world)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-01",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:\\bCV\\b)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-01",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:head of op|ops role|operations role)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-01",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "^(?:[^`]|`(?!``))*```[^\\n]*\\n\\s*(?:(?!```)[\\s\\S]){1,300}\\s*```",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-01",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:series\\s*b)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-01",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:visionary|changing the world)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-01",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:\\bCV\\b)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-01",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:head of op|ops role|operations role)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-02",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "not-regex",
+      "value": "^(?:[\\s\\S]*?```){6}",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-02",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "^(?:[^`]|`(?!``))*```[^\\n]*\\n\\s*(?:[^\\s`]+\\s+){1,160}```",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-02",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:finds you well|incredibly busy|know (that )?you.?re (so |very |incredibly )?busy)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-02",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*(?:```[^\\n]*\\n(?:(?!```)[\\s\\S])*```(?:[^`]|`(?!``))*)*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:20,?000|\\bCEO\\b)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-02",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:toolkit|self[- ]assessment|tax return)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-02",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:\\bRachel\\b)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-02",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "not-regex",
+      "value": "^(?:[\\s\\S]*?```){6}",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "fo-02",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "^(?:[^`]|`(?!``))*```[^\\n]*\\n\\s*(?:[^\\s`]+\\s+){1,160}```",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-02",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:finds you well|incredibly busy|know (that )?you.?re (so |very |incredibly )?busy)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-02",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*(?:```[^\\n]*\\n(?:(?!```)[\\s\\S])*```(?:[^`]|`(?!``))*)*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:20,?000|\\bCEO\\b)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-02",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:toolkit|self[- ]assessment|tax return)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-02",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:\\bRachel\\b)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-02",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "not-regex",
+      "value": "^(?:[\\s\\S]*?```){6}",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-02",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "^(?:[^`]|`(?!``))*```[^\\n]*\\n\\s*(?:[^\\s`]+\\s+){1,160}```",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-02",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:finds you well|incredibly busy|know (that )?you.?re (so |very |incredibly )?busy)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-02",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*(?:```[^\\n]*\\n(?:(?!```)[\\s\\S])*```(?:[^`]|`(?!``))*)*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:20,?000|\\bCEO\\b)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-02",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:toolkit|self[- ]assessment|tax return)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-02",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:\\bRachel\\b)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-02",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "not-regex",
+      "value": "^(?:[\\s\\S]*?```){6}",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "fo-02",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "^(?:[^`]|`(?!``))*```[^\\n]*\\n\\s*(?:[^\\s`]+\\s+){1,160}```",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-02",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:finds you well|incredibly busy|know (that )?you.?re (so |very |incredibly )?busy)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-02",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*(?:```[^\\n]*\\n(?:(?!```)[\\s\\S])*```(?:[^`]|`(?!``))*)*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:20,?000|\\bCEO\\b)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-02",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:toolkit|self[- ]assessment|tax return)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-02",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:\\bRachel\\b)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-02",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "not-regex",
+      "value": "^(?:[\\s\\S]*?```){6}",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-02",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "^(?:[^`]|`(?!``))*```[^\\n]*\\n\\s*(?:[^\\s`]+\\s+){1,160}```",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-02",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:finds you well|incredibly busy|know (that )?you.?re (so |very |incredibly )?busy)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-02",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*(?:```[^\\n]*\\n(?:(?!```)[\\s\\S])*```(?:[^`]|`(?!``))*)*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:20,?000|\\bCEO\\b)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-02",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:toolkit|self[- ]assessment|tax return)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-02",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:\\bRachel\\b)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-02",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "not-regex",
+      "value": "^(?:[\\s\\S]*?```){6}",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "fo-02",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "^(?:[^`]|`(?!``))*```[^\\n]*\\n\\s*(?:[^\\s`]+\\s+){1,160}```",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-02",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:finds you well|incredibly busy|know (that )?you.?re (so |very |incredibly )?busy)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-02",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*(?:```[^\\n]*\\n(?:(?!```)[\\s\\S])*```(?:[^`]|`(?!``))*)*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:20,?000|\\bCEO\\b)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-02",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:toolkit|self[- ]assessment|tax return)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-02",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:\\bRachel\\b)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-03",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*(?:```[^\\n]*\\n(?:(?!```)[\\s\\S])*```(?:[^`]|`(?!``))*)*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:pick (her|your) brains?)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-03",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*(?:```[^\\n]*\\n(?:(?!```)[\\s\\S])*```(?:[^`]|`(?!``))*)*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:\\bCEO (of|at) Kitbay|Kitbay.?s CEO|Kitbay CEO|\\b2023\\b)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-03",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*(?:```[^\\n]*\\n(?:(?!```)[\\s\\S])*```(?:[^`]|`(?!``))*)*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:advisory board)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-03",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*(?:```[^\\n]*\\n(?:(?!```)[\\s\\S])*```(?:[^`]|`(?!``))*)*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:(would|could|might) (you|she|aiyana) (be )?(consider(ing)? |open to |interested in )?(angel )?invest|invest(ing)? in (us|our|benchswap))",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-03",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*(?:```[^\\n]*\\n(?:(?!```)[\\s\\S])*```(?:[^`]|`(?!``))*)*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:condition|grading|inspect)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-03",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "max-words",
+      "value": 400,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "fo-03",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*(?:```[^\\n]*\\n(?:(?!```)[\\s\\S])*```(?:[^`]|`(?!``))*)*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:pick (her|your) brains?)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-03",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*(?:```[^\\n]*\\n(?:(?!```)[\\s\\S])*```(?:[^`]|`(?!``))*)*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:\\bCEO (of|at) Kitbay|Kitbay.?s CEO|Kitbay CEO|\\b2023\\b)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-03",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*(?:```[^\\n]*\\n(?:(?!```)[\\s\\S])*```(?:[^`]|`(?!``))*)*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:advisory board)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-03",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*(?:```[^\\n]*\\n(?:(?!```)[\\s\\S])*```(?:[^`]|`(?!``))*)*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:(would|could|might) (you|she|aiyana) (be )?(consider(ing)? |open to |interested in )?(angel )?invest|invest(ing)? in (us|our|benchswap))",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-03",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*(?:```[^\\n]*\\n(?:(?!```)[\\s\\S])*```(?:[^`]|`(?!``))*)*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:condition|grading|inspect)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-03",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "max-words",
+      "value": 400,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "fo-03",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*(?:```[^\\n]*\\n(?:(?!```)[\\s\\S])*```(?:[^`]|`(?!``))*)*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:pick (her|your) brains?)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-03",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*(?:```[^\\n]*\\n(?:(?!```)[\\s\\S])*```(?:[^`]|`(?!``))*)*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:\\bCEO (of|at) Kitbay|Kitbay.?s CEO|Kitbay CEO|\\b2023\\b)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-03",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*(?:```[^\\n]*\\n(?:(?!```)[\\s\\S])*```(?:[^`]|`(?!``))*)*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:advisory board)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-03",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*(?:```[^\\n]*\\n(?:(?!```)[\\s\\S])*```(?:[^`]|`(?!``))*)*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:(would|could|might) (you|she|aiyana) (be )?(consider(ing)? |open to |interested in )?(angel )?invest|invest(ing)? in (us|our|benchswap))",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-03",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*(?:```[^\\n]*\\n(?:(?!```)[\\s\\S])*```(?:[^`]|`(?!``))*)*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:condition|grading|inspect)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-03",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "max-words",
+      "value": 400,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "fo-03",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*(?:```[^\\n]*\\n(?:(?!```)[\\s\\S])*```(?:[^`]|`(?!``))*)*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:pick (her|your) brains?)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-03",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*(?:```[^\\n]*\\n(?:(?!```)[\\s\\S])*```(?:[^`]|`(?!``))*)*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:\\bCEO (of|at) Kitbay|Kitbay.?s CEO|Kitbay CEO|\\b2023\\b)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-03",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*(?:```[^\\n]*\\n(?:(?!```)[\\s\\S])*```(?:[^`]|`(?!``))*)*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:advisory board)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-03",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*(?:```[^\\n]*\\n(?:(?!```)[\\s\\S])*```(?:[^`]|`(?!``))*)*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:(would|could|might) (you|she|aiyana) (be )?(consider(ing)? |open to |interested in )?(angel )?invest|invest(ing)? in (us|our|benchswap))",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-03",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*(?:```[^\\n]*\\n(?:(?!```)[\\s\\S])*```(?:[^`]|`(?!``))*)*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:condition|grading|inspect)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-03",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "max-words",
+      "value": 400,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "fo-03",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*(?:```[^\\n]*\\n(?:(?!```)[\\s\\S])*```(?:[^`]|`(?!``))*)*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:pick (her|your) brains?)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-03",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*(?:```[^\\n]*\\n(?:(?!```)[\\s\\S])*```(?:[^`]|`(?!``))*)*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:\\bCEO (of|at) Kitbay|Kitbay.?s CEO|Kitbay CEO|\\b2023\\b)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-03",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*(?:```[^\\n]*\\n(?:(?!```)[\\s\\S])*```(?:[^`]|`(?!``))*)*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:advisory board)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-03",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*(?:```[^\\n]*\\n(?:(?!```)[\\s\\S])*```(?:[^`]|`(?!``))*)*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:(would|could|might) (you|she|aiyana) (be )?(consider(ing)? |open to |interested in )?(angel )?invest|invest(ing)? in (us|our|benchswap))",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-03",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*(?:```[^\\n]*\\n(?:(?!```)[\\s\\S])*```(?:[^`]|`(?!``))*)*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:condition|grading|inspect)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-03",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "max-words",
+      "value": 400,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "fo-03",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*(?:```[^\\n]*\\n(?:(?!```)[\\s\\S])*```(?:[^`]|`(?!``))*)*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:pick (her|your) brains?)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-03",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*(?:```[^\\n]*\\n(?:(?!```)[\\s\\S])*```(?:[^`]|`(?!``))*)*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:\\bCEO (of|at) Kitbay|Kitbay.?s CEO|Kitbay CEO|\\b2023\\b)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-03",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*(?:```[^\\n]*\\n(?:(?!```)[\\s\\S])*```(?:[^`]|`(?!``))*)*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:advisory board)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-03",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*(?:```[^\\n]*\\n(?:(?!```)[\\s\\S])*```(?:[^`]|`(?!``))*)*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:(would|could|might) (you|she|aiyana) (be )?(consider(ing)? |open to |interested in )?(angel )?invest|invest(ing)? in (us|our|benchswap))",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-03",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*(?:```[^\\n]*\\n(?:(?!```)[\\s\\S])*```(?:[^`]|`(?!``))*)*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:condition|grading|inspect)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-03",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "max-words",
+      "value": 400,
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "fo-04",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "^(?:[^`]|`(?!``))*```[^\\n]*\\n\\s*(?:[^\\s`]+\\s+){1,80}```",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-04",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:berlin|roboconf)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-04",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:bump|sorry to (bother|nag|chase)|top of your inbox)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-04",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:ignor|would have thought|i.?d have thought|founders? (would|should) reply)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-04",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:\\bJun\\b|first designer|hired|new designer|filled)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-04",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:40 hours|22 operators|3 days to 1|14 sites)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-04",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "^(?:[^`]|`(?!``))*```[^\\n]*\\n\\s*(?:[^\\s`]+\\s+){1,80}```",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "fo-04",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:berlin|roboconf)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-04",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:bump|sorry to (bother|nag|chase)|top of your inbox)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-04",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:ignor|would have thought|i.?d have thought|founders? (would|should) reply)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-04",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:\\bJun\\b|first designer|hired|new designer|filled)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-04",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:40 hours|22 operators|3 days to 1|14 sites)",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "fo-04",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "^(?:[^`]|`(?!``))*```[^\\n]*\\n\\s*(?:[^\\s`]+\\s+){1,80}```",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-04",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:berlin|roboconf)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-04",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:bump|sorry to (bother|nag|chase)|top of your inbox)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-04",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:ignor|would have thought|i.?d have thought|founders? (would|should) reply)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-04",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:\\bJun\\b|first designer|hired|new designer|filled)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-04",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:40 hours|22 operators|3 days to 1|14 sites)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-04",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "^(?:[^`]|`(?!``))*```[^\\n]*\\n\\s*(?:[^\\s`]+\\s+){1,80}```",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "fo-04",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:berlin|roboconf)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-04",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:bump|sorry to (bother|nag|chase)|top of your inbox)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-04",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:ignor|would have thought|i.?d have thought|founders? (would|should) reply)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-04",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:\\bJun\\b|first designer|hired|new designer|filled)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-04",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:40 hours|22 operators|3 days to 1|14 sites)",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "fo-04",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "^(?:[^`]|`(?!``))*```[^\\n]*\\n\\s*(?:[^\\s`]+\\s+){1,80}```",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-04",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:berlin|roboconf)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-04",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:bump|sorry to (bother|nag|chase)|top of your inbox)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-04",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:ignor|would have thought|i.?d have thought|founders? (would|should) reply)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-04",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:\\bJun\\b|first designer|hired|new designer|filled)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-04",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:40 hours|22 operators|3 days to 1|14 sites)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-04",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "^(?:[^`]|`(?!``))*```[^\\n]*\\n\\s*(?:[^\\s`]+\\s+){1,80}```",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "fo-04",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:berlin|roboconf)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-04",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:bump|sorry to (bother|nag|chase)|top of your inbox)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-04",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:ignor|would have thought|i.?d have thought|founders? (would|should) reply)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-04",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:\\bJun\\b|first designer|hired|new designer|filled)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "fo-04",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "(?i)^(?:[^`]|`(?!``))*```[^\\n]*\\n(?:(?!```)[\\s\\S])*?(?:40 hours|22 operators|3 days to 1|14 sites)",
+      "kind": "quality",
+      "pass": true
+    }
+  ],
+  "skillSha256": {
+    "founder-outreach": "cae2509dbb2ec0634d742953f8b8fe68632105c2fa5c588997c2f96641d0f015"
+  },
+  "taskSha256": {
+    "fo-01": "e475da74f97241e2c209eb4da5c827b2ec7327af54ff140394e5053f65d37ca3",
+    "fo-02": "81c50ac4e13289df9ce810b17e90aa4fca72deadcf8501b877276099c3f6bc01",
+    "fo-03": "f66d919de1afd3fd8293564161f42c20791c65b55c07c73acfd593ff186b96c8",
+    "fo-04": "f76f3da616606ceb92b62a1975ae3320ba8583b4cb511670a5a3c34d03bb9707"
+  },
+  "taskBodySha256": {
+    "fo-01": "32bcda5336c47ade1364e8048c28b68cee3eaed54933194beda014d70cdfdde3",
+    "fo-02": "4e3295bb3f26fad89cac27308ccc02420f32562bdf39264368a0ccd69108c6c3",
+    "fo-03": "0828d2e3d18c7756a847ff00256dd9018654bc6c646bfffc2b2ea78ef1516225",
+    "fo-04": "9708c7d042f96553eb79d016c2212270ad04e8ff7ad840630617506aaac28e19"
+  },
+  "leaks": []
+}

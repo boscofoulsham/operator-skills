@@ -340,7 +340,21 @@ cases:
         value: '/\nRESULT: PASS 6545fd6f\n?$/'
       - type: not-contains
         value: "RESULT: FAIL"
-  # The same claim (evals/claims.yml) on the newest run over each held-out set, whose tasks share nothing with the skills.
+  - id: outcome-winrate-research-brief
+    input: outcome-report research-brief
+    assert:
+      - type: regex
+        value: '/\nRESULT: PASS c7317568\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
+  - id: outcome-winrate-founder-outreach
+    input: outcome-report founder-outreach
+    assert:
+      - type: regex
+        value: '/\nRESULT: PASS f1421572\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
+  # The same claim (evals/claims.yml) on the newest run over each held-out set, whose overlaps are listed in evals/contamination.yml.
   - id: outcome-heldout-meeting-to-actions
     input: outcome-heldout meeting-to-actions heldout
     assert:
@@ -367,6 +381,41 @@ cases:
     assert:
       - type: regex
         value: '/\nRESULT: PASS adc0a087\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
+  - id: outcome-heldout3-investor-update
+    input: outcome-heldout investor-update heldout3
+    assert:
+      - type: regex
+        value: '/\nRESULT: PASS d196bd50\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
+  - id: outcome-heldout3-meeting-to-actions
+    input: outcome-heldout meeting-to-actions heldout3
+    assert:
+      - type: regex
+        value: '/\nRESULT: PASS e8ed3a40\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
+  - id: outcome-heldout3-weekly-metrics-review
+    input: outcome-heldout weekly-metrics-review heldout3
+    assert:
+      - type: regex
+        value: '/\nRESULT: PASS 67902d14\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
+  - id: outcome-heldout3-research-brief
+    input: outcome-heldout research-brief heldout3
+    assert:
+      - type: regex
+        value: '/\nRESULT: PASS 3ef4f0ab\n?$/'
+      - type: not-contains
+        value: "RESULT: FAIL"
+  - id: outcome-heldout3-founder-outreach
+    input: outcome-heldout founder-outreach heldout3
+    assert:
+      - type: regex
+        value: '/\nRESULT: PASS 8321afc1\n?$/'
       - type: not-contains
         value: "RESULT: FAIL"
   # Every skill with outcome tasks has a fresh outcome run, even if no case above names it.

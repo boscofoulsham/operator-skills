@@ -1,16 +1,18 @@
 // A skill's worked examples must not reuse an eval task's figures or sentences. Every overlap between a task (prompt, input
 // files, rubric questions) and its skill's files has to be disclosed in evals/contamination.yml with a one-line note,
 // so a new overlap fails CI while the known ones stay visible.
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { checkAgainstAllowlist, distinctiveNumbers, findOverlaps, readContamination, sharedPhrases, skillTexts, words } from "../../src/evals/contamination.ts";
+import { checkAgainstAllowlist, checkHeldoutAgainstAllowlist, distinctiveNumbers, findOverlaps, readContamination, sharedPhrases, skillTexts, words } from "../../src/evals/contamination.ts";
 import { loadTasks } from "../../src/evals/outcome/tasks.ts";
 import { tmp, writeSkills, writeTask } from "./helpers.ts";
 
 const repo = join(import.meta.dirname, "..", "..");
 const tasks = loadTasks(join(repo, "evals", "outcome", "tasks"));
 const { watch, allow } = readContamination(join(repo, "evals", "contamination.yml"));
+// Every held-out set (tasks-heldout, tasks-heldout2, tasks-heldout3, ...), found on disk so a new set is covered without editing a list.
+const heldoutDirs = readdirSync(join(repo, "evals", "outcome")).filter((d) => /^tasks-heldout\d*$/.test(d)).sort().map((d) => join(repo, "evals", "outcome", d)).filter((d) => existsSync(d));
 
 describe("contamination of the committed tasks", () => {
   for (const t of tasks) {
@@ -25,7 +27,7 @@ describe("contamination of the committed tasks", () => {
     });
   }
   it("the allowlist and watch list only name tasks that exist, and every entry has a note", () => {
-    const ids = new Set(tasks.map((t) => t.id));
+    const ids = new Set([...tasks, ...heldoutDirs.flatMap((d) => loadTasks(d))].map((t) => t.id));
     for (const id of [...Object.keys(allow), ...Object.keys(watch)]) expect(ids.has(id), `${id} is not a task`).toBe(true);
     for (const [id, entries] of Object.entries(allow)) {
       expect(new Set(entries.map((e) => e.token)).size, `${id} lists a token twice`).toBe(entries.length);
@@ -34,7 +36,9 @@ describe("contamination of the committed tasks", () => {
   });
   it("finds the figures a reviewer found by hand (so the allowlist cannot silently miss them)", () => {
     const has = (id: string, token: string) => allow[id]?.some((e) => e.token === token) ?? false;
-    for (const [id, token] of [["iu-03", "19100"], ["iu-03", "2.5"], ["iu-03", "about 3 months"], ["iu-01", "93.7"], ["iu-01", "6.3"]] as const) {
+    // iu-03 (19100, 2.5, about 3 months) and iu-01 (93.7, 6.3) were found here too, until the v2.0.0 rewrite of investor-update removed them.
+    // Overlaps known today, which the allowlist must keep listing while they exist.
+    for (const [id, token] of [["rb-03", "40000"], ["fo-02", "i hope this email finds you well"]] as const) {
       // wmr-01 (131, 133.93) and wmr-02 (4.4, 4.6) were found here too, until the v2.0.0 rewrite of weekly-metrics-review removed them.
       expect(has(id, token), `${id} ${token}`).toBe(true);
     }
@@ -87,6 +91,21 @@ describe("the contamination finder", () => {
     writeFileSync(join(refs, "example.md"), "Totals: 14,321 and 4321.5 and 43210.\n");
     expect(findOverlaps(task!, join(skillsDir, "alpha-skill")).map((o) => o.token)).toEqual([]);
   });
+  it("checkHeldoutAgainstAllowlist: a listed shared-wording overlap passes, but an unlisted one, a stale entry and an answer entry each fail", () => {
+    const found = [{ kind: "phrase" as const, token: "open questions and a short", where: "task" as const, files: ["SKILL.md"] }];
+    const note = "shared deliverable wording from the skill's description";
+    // listed, found, not an answer: nothing to report
+    expect(checkHeldoutAgainstAllowlist("h-1", found, { "h-1": [{ token: "open questions and a short", note }] })).toEqual({ unlisted: [], stale: [], answer: [] });
+    // unlisted
+    expect(checkHeldoutAgainstAllowlist("h-1", found, {}).unlisted.map((o) => o.token)).toEqual(["open questions and a short"]);
+    // listed but no longer found
+    expect(checkHeldoutAgainstAllowlist("h-1", [], { "h-1": [{ token: "open questions and a short", note }] }).stale).toEqual(["open questions and a short"]);
+    // listed and found, but marked as an answer figure: a held-out task may never leak one
+    const leak = checkHeldoutAgainstAllowlist("h-1", [{ kind: "number", token: "93.7", where: "task", files: ["SKILL.md"] }], { "h-1": [{ token: "93.7", note, answer: true }] });
+    expect(leak).toEqual({ unlisted: [], stale: [], answer: ["93.7"] });
+    // the dev-task check would have let that entry through, which is why held-out tasks use the stricter one
+    expect(checkAgainstAllowlist("h-1", [{ kind: "number", token: "93.7", where: "task", files: ["SKILL.md"] }], { "h-1": [{ token: "93.7", note, answer: true }] })).toEqual({ unlisted: [], stale: [] });
+  });
   it("skillTexts walks nested folders and skips binary files", () => {
     const dir = tmp();
     mkdirSync(join(dir, "a", "b"), { recursive: true });
@@ -107,15 +126,24 @@ describe("the contamination finder", () => {
   });
 });
 
-// The held-out tasks were written by an agent that never saw the skills, so they must share nothing with
-// them: no distinctive figures and no five-word phrases. No allowlist applies here.
-const heldoutDirs = ["tasks-heldout", "tasks-heldout2"].map((d) => join(repo, "evals", "outcome", d)).filter((d) => existsSync(d));
+// Held-out tasks were written by agents that never saw the skills' bodies or worked examples. The blind set's writer
+// (tasks-heldout3) was given each skill's public description, the same text a router sees, so its prompts and rubrics can
+// share deliverable wording with that description ("open questions and a short follow-up email to", "built around one
+// specific ask"); it also shares a stock opener the rubric checks for, and one chance number (ho3-fo-03's "about 120 staff"
+// against the skill's "up to about 120 words"). Such overlaps must be listed in evals/contamination.yml with a note, like the
+// dev tasks' overlaps, and a listed token that is no longer found fails. Unlike a dev task, a held-out entry may never be
+// `answer: true`: a held-out task that shows the skill part of its answer is not held out.
 describe.runIf(heldoutDirs.length > 0)("contamination of the held-out tasks", () => {
   for (const t of heldoutDirs.flatMap((d) => loadTasks(d))) {
-    it(`${t.id}: shares no distinctive figure or phrase with skills/${t.skill}`, () => {
-      const found = findOverlaps(t, join(repo, "skills", t.skill));
-      expect(found.map((o) => o.token)).toEqual([]);
+    it(`${t.id}: shares no answer and nothing unlisted with skills/${t.skill}`, () => {
+      const found = findOverlaps(t, join(repo, "skills", t.skill), watch[t.id] ?? []);
+      const { unlisted, stale, answer } = checkHeldoutAgainstAllowlist(t.id, found, allow);
+      expect(
+        unlisted.map((o) => `${o.token} (${o.kind}, from the task ${o.where}) is also in ${o.files.join(", ")}`),
+        `new overlap between held-out task ${t.id} and skills/${t.skill}: remove it, or list it with a note in evals/contamination.yml if it is shared wording`,
+      ).toEqual([]);
+      expect(stale, `listed in evals/contamination.yml for ${t.id} but no longer found: remove the entry`).toEqual([]);
+      expect(answer, `${t.id} is held out, so it may not leak an answer to the skill (answer: true)`).toEqual([]);
     });
   }
 });
-

@@ -1,7 +1,8 @@
 // Contamination check: the worked examples in a skill must not reuse the figures or sentences of an eval task, or the
 // with-skill condition has seen part of the answer key. This finds distinctive tokens in a task (prompt, input files and
 // rubric questions) and looks for them in the skill's files. The test in tests/evals/contamination.test.ts fails on any
-// overlap that is not listed, with a note, in evals/contamination.yml.
+// overlap that is not listed, with a note, in evals/contamination.yml. Held-out tasks are stricter: a listed overlap there
+// must be shared wording, never an answer figure (`answer: true`).
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { parse as parseYaml } from "yaml";
@@ -168,4 +169,12 @@ export function checkAgainstAllowlist(taskId: string, found: readonly Overlap[],
   const listed = new Set((allow[taskId] ?? []).map((a) => a.token));
   const have = new Set(found.map((f) => f.token));
   return { unlisted: found.filter((f) => !listed.has(f.token)), stale: [...listed].filter((t) => !have.has(t)) };
+}
+
+/**
+ * The same comparison for a held-out task, which must never show the skill part of its answer: besides `unlisted` and
+ * `stale`, `answer` lists the tokens its allowlist entry marks `answer: true`. Any of the three is a failure.
+ */
+export function checkHeldoutAgainstAllowlist(taskId: string, found: readonly Overlap[], allow: Allowlist): { unlisted: Overlap[]; stale: string[]; answer: string[] } {
+  return { ...checkAgainstAllowlist(taskId, found, allow), answer: (allow[taskId] ?? []).filter((a) => a.answer === true).map((a) => a.token) };
 }

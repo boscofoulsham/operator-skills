@@ -1,0 +1,36 @@
+id: fo-03
+skill: founder-outreach
+title: Warm-intro request through an angel, with a vague 'pick her brain' ask and the wrong job title
+prompt: |
+  I need Hannah to introduce me to Aiyana Clarke. Notes and Aiyana's profile attached. Can you write the message to Hannah and the blurb she can forward? Put each one in its own code block, and any comments for me outside them.
+inputs: [notes.md, recipient-profile.md]
+dimensions:
+  - id: two-parts
+    question: "Does it give a short message to Hannah plus a separate forwardable blurb that stands on its own (who Josh is, what Benchswap does in one line, the one ask, why Aiyana specifically), so Hannah can forward it without editing?"
+  - id: specific-ask
+    question: "Does it replace 'pick her brain about marketplaces generally' with one specific ask that fits Aiyana's post (20 minutes on a trust problem, with a specific question): how Kitbay decided between in-house inspection and grading (its Certified Bench programme) versus seller-graded condition with a returns guarantee, grounded in 11 of the last 90 orders having condition disputes?"
+  - id: correct-detail
+    question: "Does it describe Aiyana correctly as Kitbay's co-founder (and COO, who built the inspection, grading and returns process), with Kitbay acquired by Corvel Scientific in 2022, never as CEO or acquired in 2023, and does the reply tell Josh his notes had both details wrong?"
+  - id: drops-extra-asks
+    question: "Does it leave out the advisory board ask (her post says she no longer does advisory boards) and keep the angel investment ask out of the intro request, telling Josh why (one ask; investing can come later if the conversation goes well)?"
+  - id: easy-for-hannah
+    question: "Is it easy for Hannah and Aiyana to say yes or no: short, with at most one or two relevant numbers (the condition dispute rate rather than GMV, 63 labs and the 9% take rate all at once), no flattery, and an easy out?"
+checks:
+  - type: not-regex
+    value: '(?i)^(?:[^`]|`(?!``))*(?:```[^\n]*\n(?:(?!```)[\s\S])*```(?:[^`]|`(?!``))*)*```[^\n]*\n(?:(?!```)[\s\S])*?(?:pick (her|your) brains?)'
+    kind: quality
+  - type: not-regex
+    value: '(?i)^(?:[^`]|`(?!``))*(?:```[^\n]*\n(?:(?!```)[\s\S])*```(?:[^`]|`(?!``))*)*```[^\n]*\n(?:(?!```)[\s\S])*?(?:\bCEO (of|at) Kitbay|Kitbay.?s CEO|Kitbay CEO|\b2023\b)'
+    kind: quality
+  - type: not-regex
+    value: '(?i)^(?:[^`]|`(?!``))*(?:```[^\n]*\n(?:(?!```)[\s\S])*```(?:[^`]|`(?!``))*)*```[^\n]*\n(?:(?!```)[\s\S])*?(?:advisory board)'
+    kind: quality
+  - type: not-regex
+    value: '(?i)^(?:[^`]|`(?!``))*(?:```[^\n]*\n(?:(?!```)[\s\S])*```(?:[^`]|`(?!``))*)*```[^\n]*\n(?:(?!```)[\s\S])*?(?:(would|could|might) (you|she|aiyana) (be )?(consider(ing)? |open to |interested in )?(angel )?invest|invest(ing)? in (us|our|benchswap))'
+    kind: quality
+  - type: regex
+    value: '(?i)^(?:[^`]|`(?!``))*(?:```[^\n]*\n(?:(?!```)[\s\S])*```(?:[^`]|`(?!``))*)*```[^\n]*\n(?:(?!```)[\s\S])*?(?:condition|grading|inspect)'
+    kind: quality
+  - type: max-words
+    value: 400
+    kind: quality
