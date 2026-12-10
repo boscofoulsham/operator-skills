@@ -11,7 +11,8 @@ import { tmp, writeSkills, writeTask } from "./helpers.ts";
 const repo = join(import.meta.dirname, "..", "..");
 const tasks = loadTasks(join(repo, "evals", "outcome", "tasks"));
 const { watch, allow } = readContamination(join(repo, "evals", "contamination.yml"));
-// Every held-out set (tasks-heldout, tasks-heldout2, tasks-heldout3, ...), found on disk so a new set is covered without editing a list.
+// Every held-out set (today only tasks-heldout4, blind set 4), found on disk so a new set is covered without editing a list. The former
+// sets (tasks-heldout, tasks-heldout2, tasks-heldout3) were pooled into evals/outcome/tasks, so their tasks are checked as development tasks above.
 const heldoutDirs = readdirSync(join(repo, "evals", "outcome")).filter((d) => /^tasks-heldout\d*$/.test(d)).sort().map((d) => join(repo, "evals", "outcome", d)).filter((d) => existsSync(d));
 
 describe("contamination of the committed tasks", () => {
@@ -126,13 +127,12 @@ describe("the contamination finder", () => {
   });
 });
 
-// Held-out tasks were written by agents that never saw the skills' bodies or worked examples. The blind set's writer
-// (tasks-heldout3) was given each skill's public description, the same text a router sees, so its prompts and rubrics can
-// share deliverable wording with that description ("open questions and a short follow-up email to", "built around one
-// specific ask"); it also shares a stock opener the rubric checks for, and one chance number (ho3-fo-03's "about 120 staff"
-// against the skill's "up to about 120 words"). Such overlaps must be listed in evals/contamination.yml with a note, like the
-// dev tasks' overlaps, and a listed token that is no longer found fails. Unlike a dev task, a held-out entry may never be
-// `answer: true`: a held-out task that shows the skill part of its answer is not held out.
+// Held-out tasks were written by agents that never saw the skills' bodies or worked examples. The writer of blind set 4
+// (tasks-heldout4; its brief is saved as BRIEF.md in that folder) was given each skill's public description, the same text a
+// router sees, so its prompts and rubrics can share deliverable wording with that description. Such overlaps must be listed in
+// evals/contamination.yml with a note, like the dev tasks' overlaps, and a listed token that is no longer found fails. Unlike a
+// dev task, a held-out entry may never be `answer: true`: a held-out task that shows the skill part of its answer is not held out.
+// (The same held for the former blind set 3, whose ho3- tasks are now development tasks and are checked by the block above.)
 describe.runIf(heldoutDirs.length > 0)("contamination of the held-out tasks", () => {
   for (const t of heldoutDirs.flatMap((d) => loadTasks(d))) {
     it(`${t.id}: shares no answer and nothing unlisted with skills/${t.skill}`, () => {

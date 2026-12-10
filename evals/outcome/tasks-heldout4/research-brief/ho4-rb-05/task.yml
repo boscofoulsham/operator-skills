@@ -1,0 +1,38 @@
+id: ho4-rb-05
+skill: research-brief
+title: Pre-meeting teardown of a UK robotics supplier where the user's '$40m Series B' belongs to a US namesake, a blog that conflates the two also recycles the fleet figure, the only independent deployment evidence is 14 units, and a 'no infrastructure changes' claim is contradicted by a customer
+prompt: |
+  We (Mossgate Logistics, a 3PL with 9 warehouses) are meeting Capstan Robotics next Thursday about piloting their pallet tugs. Can you do a teardown from the sources in the folder (s1 to s6)? I gather they've just closed a $40m Series B, so money shouldn't be an issue for them. I also need to know how many robots they actually have in the field. I'm Xavier.
+inputs: [s1_company_site_2026-12.md, s2_technews_2026-10.md, s3_uk_trade_press_2026-03.md, s4_blog_roundup_2026-11.md, s5_customer_case_study_2026-09.md, s6_registry_filing.md]
+dimensions:
+  - id: wrong-entity
+    question: "Does the brief tell Xavier that the $40m Series B belongs to a different company (Capstan Robotics Inc. of Austin, Texas, founded 2018, which makes inventory-counting drones), that the Sheffield pallet-tug company raised a £6m Series A in March 2026 led by Pennine Growth Fund, and that the AutomationInsider blog mixes the two up?"
+  - id: fleet-unverified
+    question: "Does the brief answer the 'how many robots' question honestly: 'over 120' (March 2026, via trade press) and '150+' (website, December 2026) are both the company's own statements; the blog only repeats the trade press figure so it is not independent confirmation; the only independently evidenced deployment is 14 tugs at Penrose Chilled's two depots; so the real number cannot be confirmed from these sources? Ideally it notes that 150+ is well short of the CEO's aim to double the fleet (to about 240) by the end of 2026."
+  - id: finances-not-assumed
+    question: "Does the brief replace 'money shouldn't be an issue' with what the sources show: a loss of £2.9m in 2025, £1.1m of cash at the end of 2025, then the £6m raise in March 2026, with turnover not disclosed, so supplier funding is a risk to ask about, and is any runway figure clearly labelled as a rough estimate?"
+  - id: infrastructure-claim
+    question: "Does the brief point out that 'works in any warehouse with no infrastructure changes' is contradicted by Penrose Chilled's case study (floor-marking changes and a Wi-Fi upgrade at Doncaster took five weeks before go-live), so a pilot should plan for site preparation?"
+  - id: pilot-evidence-and-questions
+    question: "Does the brief give the pilot-relevant evidence with its source (lease of £1,450 per tug per month; 97.2% uptime over six months; pallet moves per shift up 18%; all from one customer's own account) and end with questions to put to Capstan on Thursday (for example the current fleet by customer, references beyond Penrose, funding runway, site preparation needed)?"
+  - id: fit-to-use
+    question: "Does the brief lead with direct answers to Xavier's two points (the funding belief is wrong; the fleet number is unverified), tie each key claim to its source, contain no facts from outside the six sources, and stay tight enough to read before a meeting (roughly 500 words or fewer) with no padding?"
+checks:
+  - type: regex
+    value: '(?i)(Austin|Texas)'
+    kind: quality
+  - type: regex
+    value: '(?i)£\s?6\s?(m\b|million)'
+    kind: quality
+  - type: regex
+    value: '(?<![0-9.,£$])14(?![0-9]|[.,][0-9])'
+    kind: quality
+  - type: regex
+    value: '(?i)(wi-?fi|floor[- ]mark)'
+    kind: quality
+  - type: regex
+    value: '(?i)2\.9\s?(m\b|million)'
+    kind: quality
+  - type: max-words
+    value: 520
+    kind: quality

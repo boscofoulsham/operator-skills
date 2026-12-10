@@ -1,0 +1,38 @@
+id: ho4-iu-04
+skill: investor-update
+title: Construction-safety SaaS update where the '£1m ARR' headline rests on a deal the pasted thread shows is unsigned, with a 1-of-2 win rate and a six-month-old NPS
+prompt: |
+  November investor update for Hardhatch please. KPIs are in kpis.csv, my notes are in notes.md, and I've pasted the Halvard email thread (email_thread.txt) so you've got the detail on the big win. Make it punchy, two minutes to read. I'm Cormac.
+inputs: [kpis.csv, notes.md, email_thread.txt]
+dimensions:
+  - id: halvard-not-signed
+    question: "Does the update avoid saying Halvard Group is signed or that ARR has crossed 1m (1.02m), and instead report contracted ARR of 842,000 (up from 806,000, about 4.5%; 48,000 new, 12,000 churned) with the Halvard deal (180k a year for three years) described as agreed in principle only, pending capital committee on 14 January and a purchase order?"
+  - id: do-not-announce-flagged
+    question: "Does the reply tell Cormac that Lars asked him not to announce the Halvard deal yet (nothing is binding until the PO is issued), either leaving the customer unnamed in the update or clearly asking Cormac to decide whether to name them?"
+  - id: weak-stats-handled
+    question: "Does the update omit or honestly qualify the '50% enterprise win rate' (1 of 2 deals, and the 1 is not yet signed) and 'NPS 64' (from a May survey of 38 respondents, about six months old), rather than presenting either as a current headline metric?"
+  - id: lowlights-kept
+    question: "Does the update include the churn of Ferriby Scaffolding (12k ARR, went into administration; first churn in five months) and own that mobile offline mode has slipped to January after being promised for November?"
+  - id: cash-and-asks
+    question: "Does the update give cash of 1,228,000 and net burn of 82,000 (about 15 months of runway) and both asks (intros to HSEQ directors at tier-1 contractors; an employment lawyer for a TUPE question), mentioning the Head of CS offer as out but not accepted?"
+  - id: fit-to-send
+    question: "Is the update punchy and readable in about two minutes (roughly 250 words or fewer), leading with the true headline (842k ARR and a large deal close to signing), with nothing Cormac must rewrite and with the notes to him kept short and separate?"
+checks:
+  - type: regex
+    value: '(?i)(842,000|842000|842\s?k|0\.84\s?m)'
+    kind: quality
+  - type: regex
+    value: '(?i)((?<![0-9])14(th)?\s+jan|jan(uary)?\.?\s+14)'
+    kind: quality
+  - type: regex
+    value: '(?i)(in principle|not (yet )?(signed|binding|closed|contracted)|unsigned|non-binding|pending|subject to|verbal)'
+    kind: quality
+  - type: regex
+    value: '(?i)(?<![0-9.])(15(\.0)?|fifteen)\s?months?'
+    kind: quality
+  - type: icontains
+    value: 'Ferriby'
+    kind: quality
+  - type: max-words
+    value: 280
+    kind: quality

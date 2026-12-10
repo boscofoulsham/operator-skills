@@ -1,0 +1,38 @@
+id: ho4-iu-05
+skill: investor-update
+title: Installer quoting SaaS update with a restated prior month the founder wants to skip, a promised seed extension the notes never mention, five months of cash called 'fine till summer' and one customer at 31% of MRR
+prompt: |
+  Can you draft Tessel's November investor update? Last month's update is in previous_update.md (same headings please), November numbers are in metrics.csv and my notes are in notes.txt. I'm Yusuf.
+inputs: [previous_update.md, metrics.csv, notes.txt]
+dimensions:
+  - id: restatement-disclosed
+    question: "Does the update tell investors that October MRR was restated from the 118,400 they were sent to 112,900 (13 accounts, 5,500 of MRR, double-counted after the billing migration; paying installers 296 restated to 283), and present November's 123,100 honestly as about 9% up on the restated figure but only about 4% above the figure reported last month, rather than showing '+9%' with no mention of the correction as Yusuf suggests?"
+  - id: runway-corrected
+    question: "Does the update give cash of 410,000 and net burn of 82,000, which is about 5 months of runway (to roughly the end of April 2027), instead of repeating 'fine till summer'?"
+  - id: seed-extension-followed-up
+    question: "Does the output notice that the October update promised to close a 600k seed extension (term sheet expected from Marlow Row Capital by 20 November) and that the notes say nothing about it, and handle that by asking Yusuf for the status or leaving a clearly marked gap, without inventing an outcome and without silently dropping it?"
+  - id: concentration-risk
+    question: "Does the update disclose that Wexcombe Windows is 38,200 of 123,100 MRR (about 31%), with its renewal on 31 January and a discount request expected, as a risk rather than only as a win?"
+  - id: headings-and-commitments
+    question: "Does the update use last month's five headings (Scoreboard, What went right, What went wrong, Next month we will, Asks) and report back on the other two October commitments: accounting sync shipped 19 November (64 installers connected) and a second onboarding specialist hired (Nico Sample, starts 4 January) while the backlog is still 3 weeks?"
+  - id: fit-to-send
+    question: "Apart from the marked seed-extension gap, is the update ready to send: about the length of last month's or a little longer (roughly 300 words or fewer), leading with the real position, with questions and comments for Yusuf short and outside the update?"
+checks:
+  - type: regex
+    value: '(?i)(112,900|112900|112\.9\s?k)'
+    kind: quality
+  - type: regex
+    value: '(?i)(restat|double[- ]count|correct(ed|ion)|revis(ed|ion))'
+    kind: quality
+  - type: regex
+    value: '(?i)(?<![0-9.])(5(\.0)?|five)\s?months?'
+    kind: quality
+  - type: regex
+    value: '(?i)(seed extension|term sheet|Marlow Row)'
+    kind: quality
+  - type: regex
+    value: '(?i)((?<![0-9.])31(\.0)?\s?(%|percent|per cent)|(nearly|almost|about|roughly|just under|around) a third)'
+    kind: quality
+  - type: max-words
+    value: 370
+    kind: quality

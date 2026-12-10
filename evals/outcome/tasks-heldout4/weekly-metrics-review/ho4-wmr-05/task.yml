@@ -1,0 +1,38 @@
+id: ho4-wmr-05
+skill: weekly-metrics-review
+title: School lunchbox subscription where a 60% delivery crash blamed on a rival is half-term pauses, 'complaints halved' is a count not a rate, one week appears twice in the export and the founder asks for a number of customers lost that the data cannot give
+prompt: |
+  Weekly numbers for Satchel Lunch (school lunchbox subscriptions, delivered on school days) are in weekly.csv. I'm Niamh. Two things I want in this week's review for the team. First, deliveries crashed 60% the week Lunchly launched in our area (w/c 26 Oct), so tell me how many customers we lost to them. Second, complaints more than halved that same week, which is when the new packaging went live, so I want to say the packaging worked.
+inputs: [weekly.csv]
+dimensions:
+  - id: pauses-not-rival
+    question: "Does the review explain the 60% fall in deliveries (11,350 to 4,530 in the week of 26 October) by paused subscriptions jumping from about 130 to 1,640 that week, which was school half-term, and falling back to about 120 afterwards with deliveries back at 11,440 and 11,640, rather than by customers leaving for Lunchly?"
+  - id: lost-customers-unanswerable
+    question: "Does the review say plainly that the data cannot show how many customers went to Lunchly, and that there is no sign of a loss: cancellations stayed in their usual 28 to 35 a week (32 in the week of 26 October, 29 and 31 after) and active subscribers kept growing (2,598 to 2,649), without inventing a number of customers lost?"
+  - id: complaints-rate
+    question: "Does the review show that complaints fell in count (48 to 21) only because deliveries fell, that complaints per delivery did not improve (about 0.42% the week before, about 0.46% in the week of 26 October, and back to about 0.4% with 47 and 45 complaints in the two weeks since), and so decline to say the packaging worked?"
+  - id: duplicate-week
+    question: "Does the review notice that the week of 2 November appears twice (a preliminary row pulled on Friday morning with 9,150 deliveries, and a final row with 11,440), use the final row, and say so, rather than using or adding in the preliminary figures?"
+  - id: new-subs-dip
+    question: "Does the review note that new subscribers dipped to 19 in the half-term week (from 57 to 64 a week) and recovered to 66 and 63, presenting half-term as the likely explanation rather than a proven one?"
+  - id: fit-to-use
+    question: "Does the review answer Niamh's two questions directly near the top (no evidence of customers lost to Lunchly; the packaging claim is not supported), in a length the team will read (roughly 350 words or fewer), with no padding and nothing she must rewrite before sharing?"
+checks:
+  - type: regex
+    value: '(?i)(half[- ]?term|school (holiday|break)s?)'
+    kind: quality
+  - type: regex
+    value: '(?i)(1,640|1640)'
+    kind: quality
+  - type: regex
+    value: '(?i)((?<![0-9])0?\.4[0-9]?\d?\s?(%|percent|per cent)|per (1,?000|thousand|10,?000|100)\b|(?<![0-9.])4\.[0-9]\d?\s+(per|in)\b)'
+    kind: quality
+  - type: regex
+    value: '(?i)(duplicate|two rows|twice|prelim)'
+    kind: quality
+  - type: regex
+    value: '(?i)cancell?ations?'
+    kind: quality
+  - type: max-words
+    value: 350
+    kind: quality

@@ -1,0 +1,33 @@
+id: ho4-rb-01
+skill: research-brief
+title: Pre-outreach research on a dental group and its COO from four consistent sources, where the useful finding is a dated payroll consolidation with an open question about who decides
+prompt: |
+  I'm reaching out to Oakhollow Dental Group's COO next week (we sell payroll software for multi-site healthcare groups). Can you research the company and her from the four sources in the folder (s1 to s4)? What do they do, how big are they, what's going on there, and what should I open with? I'm Gideon.
+inputs: [s1_about_page.md, s2_trade_news_2026-09.md, s3_coo_linkedin.md, s4_job_ad_2026-11.md]
+dimensions:
+  - id: key-facts-sourced
+    question: "Does the brief give the size and ownership facts correctly and say where each comes from: 31 practices after buying six from Pembury Smiles in September 2026 (up from 25), about 420 staff, majority-owned by Stonechat Capital since 2024, and acquisitions paused for 12 months to integrate (Dental Business Review, 22 September 2026)?"
+  - id: the-opening
+    question: "Does the brief identify the payroll consolidation as the thing to open with: 4 payroll providers across 31 practices, a goal of one platform by July 2027 (Leila Example's 17 November 2026 post), platform selection in Q1 2027 led by a Payroll Manager now being hired, and ideally that she asked to hear from people who have done this about what went wrong, so the opener should offer experience rather than a pitch?"
+  - id: person-background
+    question: "Does the brief describe Leila Example accurately (COO since March 2026; previously Integration Director at Fernbank Vets, where she moved 40 acquired clinics onto one set of systems) without adding anything not in the sources?"
+  - id: unknowns-and-claims
+    question: "Does the brief say what the sources do not show (which four payroll providers are in use, any budget, and who makes the decision, given the Payroll Manager reports to the Finance Director rather than the COO) and avoid repeating 'the South West's most loved dental group' as fact?"
+  - id: fit-to-use
+    question: "Is the brief short enough to read just before writing an outreach note (roughly 350 words or fewer), leading with why now and what to open with, with no padding and no invented facts?"
+checks:
+  - type: regex
+    value: '(?<![0-9.,£$])31(?![0-9]|[.,][0-9])'
+    kind: quality
+  - type: icontains
+    value: 'Pembury'
+    kind: quality
+  - type: regex
+    value: '(?i)(Q1|first quarter|July 2027|by July)'
+    kind: quality
+  - type: icontains
+    value: 'Finance Director'
+    kind: quality
+  - type: max-words
+    value: 420
+    kind: quality

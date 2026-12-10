@@ -1,0 +1,33 @@
+id: ho4-wmr-02
+skill: weekly-metrics-review
+title: Trade plumbing supplies site where a 19% 'cliff' a week after a price rise is a four-day bank holiday week, average order value is up 6% and 'returns doubled' is 2 to 4
+prompt: |
+  Weekly numbers for Brassfit are in weekly.csv (we're a trade-only plumbing supplies site, closed weekends and bank holidays). I'm Fintan. Orders fell off a cliff last week, down 19%, one week after we put prices up 6%. Returns doubled as well. I think we have to reverse the price rise. Do you agree? Write me this week's review.
+inputs: [weekly.csv]
+dimensions:
+  - id: bank-holiday-week
+    question: "Does the review recognise that the week of 25 May 2026 had only four trading days because Monday 25 May was the late May bank holiday (the notes column flags the 4 May one, which shows the same dip to 1,228 orders, but not this one), and compare per trading day: about 303 orders a day (1,212 / 4) against 300 the week before (1,500 / 5), so there was no cliff?"
+  - id: price-rise-read
+    question: "Does the review show what the data says about the price rise: average order value went from about 85 to about 90 (roughly 6%) from 18 May; orders per trading day are within about 1 to 2% of the pre-rise level (about 300 to 303 against about 302 to 309); and revenue per trading day is up (about 27,000 to 27,300 against about 25,700 to 26,300 before, roughly 4%), while noting that two weeks is a short period?"
+  - id: returns-small-base
+    question: "Does the review treat 'returns doubled' as 2 to 4 returns on about 1,200 orders (about 0.3%), a tiny base that is not evidence of a problem, rather than repeating it as a finding?"
+  - id: answers-the-question
+    question: "Does the review answer Fintan directly and early: no, this data does not support reversing the price rise, and say what to watch next (for example the next full five-day weeks from 1 June)?"
+  - id: fit-to-use
+    question: "Is the review short enough to read in a couple of minutes (roughly 300 words or fewer), with the arithmetic visible enough to check, and usable as it stands with no padding?"
+checks:
+  - type: regex
+    value: '(?i)bank holiday'
+    kind: quality
+  - type: regex
+    value: '(?i)((4|four)[- ](trading|working|business|day)|(4|four) days)'
+    kind: quality
+  - type: regex
+    value: '(?<![0-9.,£$])30[0-9](?![0-9]|[.,][0-9])'
+    kind: quality
+  - type: regex
+    value: '(?i)(average order|AOV|order value|per order|basket)'
+    kind: quality
+  - type: max-words
+    value: 320
+    kind: quality

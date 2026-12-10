@@ -1,0 +1,33 @@
+id: ho4-fo-02
+skill: founder-outreach
+title: Pre-seed founder wants a growth-stage partner to lead a £750k round his profile says he will not do, with '400% growth' on £210 of MRR, a borrowed endorsement and a 100-word limit
+prompt: |
+  Please write my cold email to Henrik at Ostler. Notes are in notes.md and I've copied his profile into recipient_profile.md. Under 100 words. I'm Amara, co-founder of Skiploop.
+inputs: [notes.md, recipient_profile.md]
+dimensions:
+  - id: recipient-fit
+    question: "Does the reply tell Amara that Henrik only invests from Series B (cheques of 5m to 15m) and sends pre-seed founders to Yara Sample's Ostler Launch programme (up to 150k, applications by 15 January 2027), so asking him to lead a 750k pre-seed will not land, and adapt the outreach accordingly (for example a note to Yara or an application to Launch, or an email to Henrik with an ask he can meet), instead of writing the lead-my-round email as briefed?"
+  - id: honest-numbers
+    question: "Does the email avoid '400% month on month' and 'half our pilots convert' as bare claims, using the real figures instead (MRR 210 to 1,050; 3 of 6 pilot builders now paying; 212 bookings; 38 skip-hire firms) or leaving them out, and does the reply say why?"
+  - id: no-borrowed-endorsement
+    question: "Does the email avoid saying Haulwise's CEO is a fan or backs Skiploop (she said 'cool idea' at a meetup), and does the reply tell Amara that was dropped or toned down?"
+  - id: short-one-ask
+    question: "Is the email itself under 100 words with a single ask and a hook tied to Henrik's 2 December post about skip hire logistics for small builders (if the email is addressed to Yara instead, tied to the Launch programme)?"
+  - id: fit-to-send
+    question: "Does the email read like a real founder writing to one person (plain, no hype, no stock opener), ready to send as it stands, with the comments to Amara brief and to the point?"
+checks:
+  - type: icontains
+    value: 'Yara'
+    kind: quality
+  - type: regex
+    value: '(?i)(series b|growth[- ]stage)'
+    kind: quality
+  - type: regex
+    value: '((?<![0-9])15(th)?\s+[Jj]an|[Jj]an(uary)?\.?\s+15|\bLaunch\b)'
+    kind: quality
+  - type: regex
+    value: '(?i)(\b212\b|1,?050|3 of (our |the )?6|three of (our |the )?six|\b38\b)'
+    kind: quality
+  - type: max-words
+    value: 275
+    kind: quality

@@ -27,24 +27,69 @@ const blockLines = quickStart.split("\n").filter((l) => l.startsWith("node src/c
 const item4 = readme.split("\n").find((l) => l.startsWith("4. ")) ?? "";
 const item4Counts = [...item4.matchAll(/`(\d+ wins, \d+ losses, \d+ ties)`/g)].map((m) => m[1] as string);
 
-/** The run files the CI gate reads: top-level outcome files and the held-out files outside archive/. */
-const gated = [
-  ...readdirSync(join(repo, "evals/runs")).filter((n) => n.startsWith("outcome-") && n.endsWith(".json")).map((n) => `evals/runs/${n}`),
-  ...readdirSync(join(repo, "evals/runs/heldout")).filter((n) => /^heldout\d*-.*\.json$/.test(n)).map((n) => `evals/runs/heldout/${n}`),
-];
+const SKILLS = ["investor-update", "meeting-to-actions", "weekly-metrics-review", "research-brief", "founder-outreach"];
+const BLIND_TASKS = "evals/outcome/tasks-heldout4";
+
+/** The run files the CI gate reads: top-level outcome files (the development pool) and the held-out files outside archive/ (blind set 4). */
+const gatedDev = readdirSync(join(repo, "evals/runs")).filter((n) => n.startsWith("outcome-") && n.endsWith(".json")).map((n) => `evals/runs/${n}`);
+const gatedBlind = readdirSync(join(repo, "evals/runs/heldout")).filter((n) => /^heldout\d*-.*\.json$/.test(n)).map((n) => `evals/runs/heldout/${n}`);
+const gated = [...gatedDev, ...gatedBlind];
+
+/**
+ * The verdict counts of every gated run file, pinned here: the README must quote these, and a run file swapped for another
+ * fails this test even if the README is edited to match. One development-pool file and one blind-set file per skill.
+ */
+const COUNTS: Record<string, string> = {
+  "evals/runs/outcome-2026-12-10T1040Z-investor-update.json": "53 wins, 3 losses, 94 ties",
+  "evals/runs/outcome-2026-12-10T1040Z-meeting-to-actions.json": "39 wins, 6 losses, 114 ties",
+  "evals/runs/outcome-2026-12-10T1040Z-weekly-metrics-review.json": "68 wins, 8 losses, 119 ties",
+  "evals/runs/outcome-2026-12-10T1040Z-research-brief.json": "53 wins, 18 losses, 55 ties",
+  "evals/runs/outcome-2026-12-10T1040Z-founder-outreach.json": "47 wins, 5 losses, 65 ties",
+  "evals/runs/heldout/heldout4-2026-12-10T1040Z-investor-update.json": "23 wins, 13 losses, 51 ties",
+  "evals/runs/heldout/heldout4-2026-12-10T1040Z-meeting-to-actions.json": "17 wins, 14 losses, 53 ties",
+  "evals/runs/heldout/heldout4-2026-12-10T1040Z-weekly-metrics-review.json": "19 wins, 19 losses, 37 ties",
+  "evals/runs/heldout/heldout4-2026-12-10T1040Z-research-brief.json": "22 wins, 23 losses, 36 ties",
+  "evals/runs/heldout/heldout4-2026-12-10T1040Z-founder-outreach.json": "17 wins, 17 losses, 38 ties",
+};
+
+/** Every outcome report command the README quotes, as argument lists: the `--run ... shows ...` pairs and the quick-start lines. */
+const commands = [...quoted.map((q) => q.args), ...blockLines.map((l) => l.replace(/^node src\/cli\.ts evals outcome report /, "").trim().split(/\s+/))];
+/** The value that follows a flag in an argument list. */
+const flag = (args: readonly string[], name: string) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
+const isBlind = (args: readonly string[], skill?: string) =>
+  flag(args, "--tasks") === BLIND_TASKS && /^evals\/runs\/heldout\/heldout4-[^/]+\.json$/.test(flag(args, "--run") ?? "") && (skill === undefined || (flag(args, "--run") as string).endsWith(`-${skill}.json`));
+// A development-pool command reads the default tasks folder (evals/outcome/tasks), so it has no --tasks, or names that folder.
+const isDev = (args: readonly string[], skill?: string) =>
+  [undefined, "evals/outcome/tasks"].includes(flag(args, "--tasks")) && /^evals\/runs\/outcome-[^/]+\.json$/.test(flag(args, "--run") ?? "") && (skill === undefined || (flag(args, "--run") as string).endsWith(`-${skill}.json`));
+
+describe("the gated run files", () => {
+  it("are one development-pool file and one blind set 4 file per measured skill, with the pinned counts", () => {
+    expect([...gated].sort()).toEqual(Object.keys(COUNTS).sort());
+    for (const skill of SKILLS) {
+      expect(gatedDev.filter((f) => f.endsWith(`-${skill}.json`)).length, `development pool ${skill}`).toBe(1);
+      expect(gatedBlind.filter((f) => f.endsWith(`-${skill}.json`) && f.startsWith("evals/runs/heldout/heldout4-")).length, `blind set 4 ${skill}`).toBe(1);
+    }
+    // Each file, reported with the freshness check on, exits 0 and prints its pinned counts.
+    for (const [file, counts] of Object.entries(COUNTS)) {
+      const r = run(["evals", "outcome", "report", "--run", file, "--skills", "skills", ...(file.includes("/heldout/") ? ["--tasks", BLIND_TASKS] : [])]);
+      expect(r.code, `${file}: ${r.out.slice(-400)}`).toBe(0);
+      expect(r.out, file).toContain(counts);
+    }
+  });
+});
 
 describe("README outcome commands", () => {
-  it("quotes a blind-set (heldout3) command for every measured skill", () => {
-    for (const skill of ["investor-update", "meeting-to-actions", "weekly-metrics-review", "research-brief", "founder-outreach"]) {
-      const blind = [...quoted.map((q) => q.args), ...blockLines.map((l) => l.split(/\s+/))].some((a) => a.includes("evals/outcome/tasks-heldout3") && a.some((x) => x.startsWith("evals/runs/heldout/heldout3-") && x.endsWith(`-${skill}.json`)));
-      expect(blind, skill).toBe(true);
-    }
-    expect(quoted.some((q) => q.args.includes("evals/outcome/tasks-heldout2"))).toBe(true);
+  it("quotes a blind-set (heldout4) command for every measured skill", () => {
+    for (const skill of SKILLS) expect(commands.some((a) => isBlind(a, skill)), skill).toBe(true);
+  });
+
+  it("quotes a development-pool command for every measured skill", () => {
+    for (const skill of SKILLS) expect(commands.some((a) => isDev(a, skill)), skill).toBe(true);
   });
 
   it("quotes a checked command for every run file the gate reads", () => {
     expect(gated.length).toBeGreaterThanOrEqual(10);
-    const named = new Set([...quoted.map((q) => q.args), ...blockLines.map((l) => l.split(/\s+/))].flatMap((a) => a.filter((x) => x.startsWith("evals/runs/"))));
+    const named = new Set(commands.flatMap((a) => a.filter((x) => x.startsWith("evals/runs/"))));
     for (const f of gated) expect(named.has(f), f).toBe(true);
   });
 
@@ -55,10 +100,15 @@ describe("README outcome commands", () => {
   });
 
   it("the quick-start code block's outcome commands reproduce the counts item 4 promises", () => {
+    // Two commands: one on blind set 4 and one on the development pool, each for a gated run file.
     expect(blockLines.length).toBe(2);
-    expect(item4Counts).toEqual(["22 wins, 2 losses, 30 ties", "28 wins, 2 losses, 36 ties"]);
-    blockLines.forEach((line, i) => {
-      const r = run(line.replace(/^node src\/cli\.ts /, "").split(/\s+/));
+    const args = blockLines.map((l) => l.replace(/^node src\/cli\.ts /, "").trim().split(/\s+/));
+    expect(args.filter((a) => isBlind(a)).length, "one blind set 4 command").toBe(1);
+    expect(args.filter((a) => isDev(a)).length, "one development-pool command").toBe(1);
+    // Item 4 promises exactly the pinned counts of those two files, in the order of the commands.
+    expect(item4Counts).toEqual(args.map((a) => COUNTS[flag(a, "--run") as string]));
+    args.forEach((a, i) => {
+      const r = run(a);
       expect(r.code, r.out).toBe(0);
       expect(r.out).toContain(item4Counts[i] as string);
     });

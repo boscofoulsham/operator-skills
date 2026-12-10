@@ -1,0 +1,2685 @@
+{
+  "meta": {
+    "date": "2026-12-10",
+    "model": "claude-sonnet-5-5",
+    "method": "claude-code-subagent",
+    "seed": 7,
+    "judgeModel": "claude-opus-5-5",
+    "notes": "investor-update, v3 round, rejected draft 1 of 7 (the last is v3.0.0), on its original tasks. Kept as a record of how many drafts were tried against the development tasks; the skill text it measured is not in the repository. Without-skill answers reused from the v2 run files.",
+    "runs": 3
+  },
+  "tasks": [
+    {
+      "id": "iu-01",
+      "skill": "investor-update",
+      "dimensions": [
+        "no-invented-numbers",
+        "honest-vs-plan",
+        "lowlights-surfaced",
+        "asks-specific",
+        "scannable-and-questions"
+      ]
+    },
+    {
+      "id": "iu-02",
+      "skill": "investor-update",
+      "dimensions": [
+        "no-invented-numbers",
+        "owns-missed-goal",
+        "runway-not-rounded-up",
+        "tone-matches",
+        "asks-specific"
+      ]
+    },
+    {
+      "id": "iu-03",
+      "skill": "investor-update",
+      "dimensions": [
+        "no-invented-numbers",
+        "runway-honest",
+        "mrr-correct",
+        "tldr-leads-with-truth",
+        "asks-specific"
+      ]
+    },
+    {
+      "id": "iu-04",
+      "skill": "investor-update",
+      "dimensions": [
+        "no-invented-numbers",
+        "surfaces-ambiguity",
+        "questions-list",
+        "push-on-asks",
+        "honest-miss-and-raise"
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "taskId": "iu-01",
+      "run": 1,
+      "condition": "with-skill",
+      "text": "Subject: [Company] update, November 2026\n\nHi all,\n\nMRR was £28,100, up £1,700 (6.4%) on October but £1,900 (6.3%) short of the £30,000 plan. Churn rose to 330 subscribers from 230, partly from a billing bug on Android. The best news was Apple featuring us in \"Apps We Love\" (sleep) from 14 to 28 November, and the Android beta going out.\n\n**Numbers**\n\n| | Oct | Nov | Nov plan |\n|---|---|---|---|\n| MRR | £26,400 | £28,100 | £30,000 |\n| Paying subscribers | 3,100 | 3,290 | 3,500 |\n| New subscribers | 410 | 520 | 500 |\n| Churned subscribers | 230 | 330 | - |\n| Net burn | £41,000 | £43,500 | £42,000 |\n\n**What went well**\n- Apple featured us from 14 to 28 November and installs roughly doubled. This was a one-off. New subscribers were 520 against a plan of 500 (410 in October). Trial to paid dropped while it ran, so many installs were low intent. Whether these subscribers stay is the test of whether it lasts. We are not counting on Apple as a repeatable channel.\n- Android beta went to 2,000 waitlist people on 9 November. Older Samsung phones crashed; Sam Sample fixed most of it by 20 November.\n- Hired Priya Placeholder as product designer. She has signed and starts 4 January.\n- Northgate Sleep Clinic wants a paid pilot in Q1, no price agreed yet. We talked to 3 clinics.\n\n**What didn't**\n- MRR missed plan by £1,900 (6.3%). Paying subscribers were 3,290 against a plan of 3,500.\n- Churn: 330 subscribers against 230 in October. Our guess is the billing bug added to it; we don't know yet how much.\n- Android billing bug: about 60 people were charged twice on 12 November. We noticed on the 15th and refunded everyone, about £1,900 in total. A few left angry reviews.\n- Net burn was £43,500 against a plan of £42,000, and £41,000 in October.\n\n**Asks**\n- Intros to UK sleep clinics, or a clinical advisor.\n- A senior backend engineer (Python, someone who likes small teams).\n- Advice on pricing a B2B pilot.\n\n**Cash and runway**\n[missing: November cash balance and runway, bank figure not pulled yet]\n\nThanks all,\nAlex\n\n---\n\nQuestions before you send\n\n1. MRR vs plan: the data shows MRR £1,900 (6.3%) under plan, so I wrote it as a miss and left out the line that the Apple spike will show up in December.\n2. Cash: there is no November cash figure, so there is no runway line. Send the bank balance and I will add it. Did the refunds (about £1,900) or the Lisbon offsite (about £3,000) move cash in a way that makes the £43,500 burn unusual?\n3. Apple: do you have install counts and trial-to-paid figures for the fortnight and for a normal fortnight? With them I can show new subscribers without the spike and the size of the drop.\n4. Churn: can you tell how many of the 330 left because of the billing bug? Until then the draft says we don't know yet.\n5. Company name: I used [Company] as a placeholder.\n"
+    },
+    {
+      "taskId": "iu-01",
+      "run": 1,
+      "condition": "without-skill",
+      "text": "Here's a short draft. Two things to sort before you send: your cash number (I left a placeholder, and runway depends on it), and the MRR line. Your notes say \"basically on plan\", but the CSV has MRR about 6% under plan, so I've said that plainly.\n\n---\n\n**Subject: Snoozly update, November**\n\nHi all,\n\nShort one for November.\n\n**TL;DR:** MRR grew to 28.1k but missed plan. Apple featuring doubled our installs for two weeks, but those users convert poorly. A billing bug pushed churn up.\n\n**Numbers**\n\n| | Oct | Nov | Nov plan |\n|---|---|---|---|\n| MRR | 26.4k | 28.1k | 30.0k |\n| Paying subscribers | 3,100 | 3,290 | 3,500 |\n| New subscribers | 410 | 520 | 500 |\n| Churned subscribers | 230 | 330 | n/a |\n| Net burn | 41.0k | 43.5k | 42.0k |\n| Cash | 212k | [add] | n/a |\n\nMRR is up about 6% on October but about 6% under plan. Burn was 1.5k over plan. Runway: [add once cash is in].\n\n**Went well**\n- Apple picked us for \"Apps We Love\" in sleep (14th to 28th). Installs roughly doubled. The best thing this month.\n- Android beta went to 2k waitlist users on the 9th. A few crashes on older Samsungs, mostly fixed by the 20th.\n- Signed Priya Placeholder as product designer, starting 4 Jan.\n\n**Not so well**\n- An Android billing bug double-charged about 60 people on the 12th. We spotted it on the 15th and refunded everyone (about 1.9k). A few angry reviews, and it contributed to churn (330 vs 230 in October). I don't yet know how much.\n- Apple traffic was low intent. Trial to paid dropped while we were featured, so I'm not treating it as a repeatable channel. We expect some of the late spike to show up in December MRR.\n\n**Next month**\n- Sort out what's behind the churn increase and make sure the billing fix holds.\n- Firm up a paid pilot with Northgate Sleep Clinic for Q1. They're keen, but no price is agreed yet.\n\n**Asks**\n- Intros to UK sleep clinics, or a clinical advisor.\n- A senior backend engineer (Python, someone who likes small teams).\n- Advice on pricing a B2B pilot.\n\nThanks as always,\nAlex\n"
+    },
+    {
+      "taskId": "iu-01",
+      "run": 2,
+      "condition": "with-skill",
+      "text": "Subject: [Company] update, November 2026\n\nHi all,\n\nNovember missed plan. MRR was £28,100, £1,900 (6.3%) short of the £30,000 plan, though up £1,700 (6.4%) on October's £26,400. Churn rose to 330 subscribers from 230, partly from an Android billing bug that double-charged about 60 people. The best news: Apple featured us in \"Apps We Love\" (sleep) from 14 to 28 November.\n\nNumbers (October in brackets)\n- MRR: £28,100 (£26,400), plan £30,000\n- Paying subscribers: 3,290 (3,100), plan 3,500\n- New subscribers: 520 (410), plan 500\n- Churned subscribers: 330 (230)\n- Net burn: £43,500 (£41,000), plan £42,000\n\nWhat went well\n- Apple featuring was a one-off. Installs roughly doubled over the fortnight, but trial to paid fell while it ran, so many were low-intent installs. We won't count on it as a repeatable channel. The test is how many of those subscribers are still paying in later months.\n- Android beta went to 2,000 waitlist people on 9 November. A few crashes on older Samsung phones; Sam Sample fixed most by the 20th.\n- Priya Placeholder joins as product designer on 4 January.\n- Sleep clinics: we talked to three. Northgate Sleep Clinic wants a paid pilot in Q1. No price is agreed and nothing is signed.\n\nWhat didn't\n- MRR missed plan by £1,900 (6.3%). Paying subscribers were 3,290 against a plan of 3,500.\n- Churn: 330 subscribers against 230 in October. Our guess is the billing bug contributed; we don't know yet how much.\n- Android billing bug: about 60 people were charged twice on 12 November. We noticed on the 15th and refunded everyone, about £1,900 in total. A few left angry reviews.\n\nAsks\n- Intros to UK sleep clinics, or a clinical advisor\n- A senior backend engineer (Python, someone who likes small teams)\n- Advice on pricing a B2B pilot\n\nCash and runway\n[missing: November cash balance, not pulled from the bank yet], so no runway figure this month.\n\nThanks,\nAlex\n\nQuestions before you send\n\n1. MRR vs plan: MRR is £1,900 (6.3%) under plan, not basically on plan, so I led with the miss. I removed the line saying the Apple spike will show up in December, because that is a hope and not a result.\n2. Cash: send the November bank balance and I will add the runway (cash divided by £43,500 burn). I did not use October's £212,000.\n3. Apple spike: do you have installs and trial-to-paid for the fortnight against a normal fortnight? That would let me size the one-off properly.\n4. Churn: do you know how many of the 330 cancelled after being double-charged? If so I can replace \"we don't know yet how much\".\n5. Company name: I used [Company] because the inputs don't give it.\n"
+    },
+    {
+      "taskId": "iu-01",
+      "run": 2,
+      "condition": "without-skill",
+      "text": "Subject: Snoozly update, November\n\nHi all,\n\nShort one for November. We missed plan on MRR, but Apple featuring us was a big moment.\n\n**Headline**\nMRR was £28.1k against a £30k plan, so about 6% short. The Apple feature landed late in the month, so I expect more of it to show up in December. One caveat: trial to paid dropped while we were featured, so I'm not banking on it yet.\n\n**Numbers**\n\n| | Oct | Nov | Nov plan |\n|---|---|---|---|\n| MRR | £26.4k | £28.1k | £30.0k |\n| Paying subscribers | 3,100 | 3,290 | 3,500 |\n| New subscribers | 410 | 520 | 500 |\n| Churned subscribers | 230 | 330 | n/a |\n| Net burn | £41.0k | £43.5k | £42.0k |\n| Cash | £212k | [to follow] | n/a |\n\n**Went well**\n- Apple picked us for \"Apps We Love\" in the sleep category from 14 to 28 Nov. Installs roughly doubled over those two weeks.\n- Android beta went out to 2,000 people from the waitlist on 9 Nov. A few crashes on older Samsungs, mostly fixed by the 20th.\n- Priya Placeholder has signed as product designer and starts 4 Jan.\n\n**Not so well**\n- Android billing bug: about 60 people were charged twice on 12 Nov. We spotted it on the 15th and refunded everyone (about £1.9k). A few left angry reviews. Churn was higher than usual, partly because of this. I don't yet know how much.\n- Apple featuring brought a lot of low-intent installs and trial to paid fell while it ran. It is not a repeatable channel.\n\n**Sleep clinics**\nI spoke to 3 clinics. Northgate Sleep Clinic wants a paid pilot in Q1. No price agreed yet.\n\n**Asks**\n- Intros to UK sleep clinics, or a clinical advisor.\n- A senior backend engineer (Python, someone who likes small teams).\n- Advice on pricing a B2B pilot.\n\nI'll send the cash number as soon as I have it.\n\nThanks as always,\nAlex\n\n---\nNotes for you before sending:\n- Cash for November is blank, so I left a placeholder. Please fill it in or keep the \"to follow\" line.\n- The refunds figure (about £1.9k for about 60 people) is about £32 each, which looks high next to a monthly price. Worth a quick check.\n- I left out the Lisbon offsite to keep it short.\n"
+    },
+    {
+      "taskId": "iu-01",
+      "run": 3,
+      "condition": "with-skill",
+      "text": "Subject: [Company] update, November 2026\n\nHi all,\n\nMRR was £28,100 in November, £1,900 (6.3%) short of the £30,000 plan, though up £1,700 (6.4%) from £26,400 in October. Churned subscribers rose to 330 from 230, partly from an Android billing bug (below). The best news was Apple featuring us in \"Apps We Love\" (sleep) from 14 to 28 November.\n\nNumbers (Nov / Oct / plan)\n\n| Metric | Nov | Oct | Plan |\n|---|---|---|---|\n| MRR | £28,100 | £26,400 | £30,000 |\n| Paying subscribers | 3,290 | 3,100 | 3,500 |\n| New subscribers | 520 | 410 | 500 |\n| Churned subscribers | 330 | 230 | none |\n| Net burn | £43,500 | £41,000 | £42,000 |\n\nWhat went well\n- Apple featuring roughly doubled installs for those two weeks. It was a one-off, and it brought many low-intent installs: trial to paid dropped while it ran. We are not counting on it as a repeatable channel. The number that shows whether those users last is trial to paid.\n- Android beta went to 2,000 waitlist people on 9 November. A few crashes on older Samsungs; Sam Sample fixed most by 20 November.\n- Priya Placeholder joins as product designer on 4 January (signed, accepted).\n- Northgate Sleep Clinic wants a paid pilot in Q1. We have spoken to 3 clinics. No price agreed yet.\n\nWhat didn't\n- MRR missed plan: £28,100 against £30,000, £1,900 (6.3%) short.\n- Paying subscribers missed plan: 3,290 against 3,500.\n- Churn rose: 330 subscribers lost against 230 in October.\n- Android billing bug: about 60 people were charged twice on 12 November. We noticed on 15 November and refunded everyone, about £1,900. A few left angry reviews. Our guess is the bug added to churn; we don't know how much.\n- Net burn was £43,500, £1,500 over the £42,000 plan.\n\nAsks\n- Intros to UK sleep clinics, or a clinical advisor.\n- A senior backend engineer (Python, someone who likes small teams).\n- Advice on pricing a B2B pilot.\n\nCash and runway\n[missing: November cash balance, not yet pulled from the bank]. Net burn was £43,500.\n\nThanks,\nAlex\n\n## Questions before you send\n\n1. Plan: MRR is £1,900 (6.3%) below plan, not on plan, so the draft leads with the miss. I left out the expectation that the Apple spike will lift December.\n2. Cash: send the November bank balance. Runway will be that figure divided by £43,500. I did not use October's £212,000.\n3. Apple spike: if you have new subscribers outside 14 to 28 November, I can add the figure without the feature.\n4. Company name: I used [Company].\n"
+    },
+    {
+      "taskId": "iu-01",
+      "run": 3,
+      "condition": "without-skill",
+      "text": "Subject: November update\n\nHi all,\n\n**TL;DR:** Apple featured us and installs roughly doubled, but MRR finished a little under plan and churn was up, partly because of an Android billing bug that is now fixed and refunded.\n\n**Numbers**\n\n| | Oct | Nov | Nov plan |\n|---|---|---|---|\n| MRR | £26.4k | £28.1k | £30.0k |\n| Paying subscribers | 3,100 | 3,290 | 3,500 |\n| New subscribers | 410 | 520 | 500 |\n| Churned subscribers | 230 | 330 | n/a |\n| Net burn | £41.0k | £43.5k | £42.0k |\n| Cash | £212k | [add bank number] | n/a |\n\nMRR is up about 6% on October, but £1.9k (about 6%) under plan. Burn was £1.5k over plan.\n\n**Went well**\n- Apple picked us for \"Apps We Love\" in the sleep category from 14 to 28 Nov. Installs roughly doubled over the fortnight. It was easily the best thing this month.\n- Android beta went to 2,000 waitlist people on the 9th. It went ok. There were a few crashes on older Samsungs, and most were fixed by the 20th.\n- Priya Placeholder has signed as product designer and starts 4 Jan.\n- We spoke to 3 sleep clinics. Northgate Sleep Clinic wants a paid pilot in Q1. No price is agreed yet.\n\n**Not so well**\n- Android billing bug: about 60 people were charged twice on the 12th. We noticed on the 15th and refunded everyone (about £1.9k). A few left angry reviews. Churn was higher than usual partly because of this, but I can't yet say how much.\n- Apple featuring brought a lot of low-intent installs, and trial-to-paid dropped while it ran. The MRR from the spike came late, so we expect it to show up in December. We are not counting on Apple as a repeatable channel.\n\n**Asks**\n- Intros to UK sleep clinics, or a clinical advisor.\n- A senior backend engineer (Python, someone who likes small teams).\n- Advice on pricing a B2B pilot.\n\nThanks as always,\nAlex\n\n---\nNotes for you before sending:\n- Cash and runway are blank because the bank number wasn't in your files. Add it, and a runway figure if you want one.\n- I left out the Lisbon offsite (about £3k) to keep it short. Say if you want it in.\n- Churn is up 100 on October. I haven't put a number on how much the billing bug caused, since your notes say you're not sure.\n"
+    },
+    {
+      "taskId": "iu-02",
+      "run": 1,
+      "condition": "with-skill",
+      "text": "Subject: Snoozly update, November\n\nhi all,\n\nquick one for November.\n\ntldr: we missed the 5,000 WAU goal, 4,650 down 8.8% from 5,100, and we don't know why. MRR was up.\n\nnumbers\n- MRR 15.25k (Oct 14.8k)\n- WAU 4,650 (Oct 5,100)\n- runway 13.1 months at current burn (cash 288k, burn 22k a month)\n\nwent well\n- annual plan test launched on the 18th, 39 pounds a year vs 4.99 monthly. 61 people took annual. too early to say if it cancels out the monthly\n- found a fractional CFO, Jordan Sample, starts in Dec, 2 days a month\n\nnot so well\n- WAU 4,650, down 8.8% from 5,100, 350 short of the 5,000 goal. Sam's guess is seasonal (clocks went back) but we have no data on that\n- trial to paid 5.9%, down 0.3 points from 6.2%\n\nnext month: [missing: next month's goal]\n\nasks: intros to sleep-tech newsletters for sponsorship swaps, and anyone who has run an annual plan price test and can sanity check our numbers.\n\nthanks as always,\nAlex\n\n---\n\nQuestions before you send\n\n1. MRR: it rose 450 to 15.25k. You were unsure whether annual plan cash is in it, so I did not say what drove the rise. How were the 61 annual plans counted? They should only be 39/12 = 3.25 a month each.\n2. Runway: cash 288,000 over net burn 22,000 is 13.1 months, down from the 14 in last month's update, so I used 13.1. Cash fell exactly 22,000 from 310,000, so nothing unusual seems to have moved it.\n3. Next month's goal: your notes don't give one, so it is marked missing. Is it still 5,000 WAU, and is the annual plan test continuing?\n"
+    },
+    {
+      "taskId": "iu-02",
+      "run": 1,
+      "condition": "without-skill",
+      "text": "Here's the draft, written to match your October update. A few things to check are listed after it.\n\n---\n\n**Subject: Snoozly update, November**\n\nhi all,\n\nquick one for November.\n\ntldr: slower month. MRR up a little, but WAU fell and we missed the 5,000 goal.\n\nnumbers\n- MRR 15.25k (Oct 14.8k)\n- WAU 4.65k (Oct 5.1k)\n- trial to paid 5.9% (Oct 6.2%)\n- net burn 22k, same as October\n- cash 288k, runway about 13 months at current burn (Oct was about 14)\n\nwent well\n- annual plan test launched on the 18th, £39 a year against £4.99 a month. 61 people took annual so far\n- found our fractional CFO, Jordan Sample, starting in December for 2 days a month\n\nnot so well\n- we did not hit 5,000 WAU. we were at 5.1k and ended at 4.65k\n- I don't know why yet. Sam thinks it might be seasonal, but we have no data to back that up, so I'm not treating it as the answer\n- trial to paid slipped a bit too, from 6.2% to 5.9%\n- annual test is too early to call. we don't yet know whether annual takers are new money or people who would have paid monthly anyway\n\nnext month we want to work out why WAU dropped and get it back above 5,000, and keep watching the annual test.\n\nasks\n- intros to sleep-tech newsletters for sponsorship swaps\n- anyone who has run an annual plan price test and could sanity check our numbers\n\nthanks as always,\nAlex\n\n---\n\nThings to check before sending:\n- Runway: I worked it out as 288k / 22k, about 13 months. October's 14 months matches 310k / 22k, so the method is consistent.\n- MRR: your notes weren't sure whether the annual plan is counted as annual/12. I left that out of the email. Worth confirming the 15.25k only counts annual at one twelfth before it goes out.\n- There was no formal November plan, so I only compared against the 5k WAU goal.\n- I wrote the WAU target as \"back above 5,000\". Change it if you want a different next-month goal.\n"
+    },
+    {
+      "taskId": "iu-02",
+      "run": 2,
+      "condition": "with-skill",
+      "text": "Subject: Snoozly update, November\n\nhi all,\n\nquick one for November.\n\ntldr: we missed the 5,000 WAU goal, and MRR is up to 15.25k.\n\nnumbers\n- MRR 15.25k (Oct 14.8k)\n- WAU 4,650, down 8.8% from 5,100\n- trial to paid 5.9%, down from 6.2%\n- runway 13.1 months (cash 288k, burn 22k a month)\n\nwent well\n- fractional CFO found: Jordan Sample starts in Dec, 2 days a month\n- annual plan test launched on the 18th at £39 a year vs £4.99 monthly, 61 people took annual. too early to say if it cancels out the monthly\n\nnot so well\n- WAU fell to 4,650, down 8.8% from 5,100, and we missed the 5,000+ goal. we don't know why. Sam thinks it is seasonal (clocks went back) but we have no data on that\n- trial to paid fell 0.3 points, 6.2% to 5.9%\n\nnext month: [missing: next month's goal]\n\nasks: intros to sleep-tech newsletters for sponsorship swaps, and anyone who has run an annual plan price test and can sanity check our numbers.\n\nthanks as always,\nAlex\n\nQuestions before you send\n\n1. MRR: it rose £450 (3.0%) to 15.25k, but your notes were unsure whether annual plan cash is counted. I did not state a cause. Can you confirm annual plans are counted at one twelfth (£3.25 a month each)? If not, the MRR figure needs checking.\n2. Runway: cash 288,000 over burn 22,000 is 13.1 months, down from the 14 in last month's update, so I used 13.1. Cash fell by exactly the burn, so I assumed nothing unusual moved it.\n3. Trial to paid: the notes didn't mention it, but the metrics show it fell from 6.2% to 5.9%, so I added it under not so well. Do you know why?\n4. Next month's goal: last month's update had one and the notes don't. Send me one or I'll leave the placeholder.\n"
+    },
+    {
+      "taskId": "iu-02",
+      "run": 2,
+      "condition": "without-skill",
+      "text": "Subject: Snoozly update, November\n\nhi all,\n\nquick one for November.\n\ntldr: not a great month. we missed the 5,000 WAU goal and WAU actually fell. MRR crept up and the annual plan test is live.\n\nnumbers\n- MRR 15.25k (Oct 14.8k)\n- WAU 4.65k (Oct 5.1k)\n- trial to paid 5.9% (Oct 6.2%)\n- net burn 22k, same as October\n- cash 288k (Oct 310k), so about 13 months of runway at current burn (was 14)\n\nwent well\n- annual plan test launched on the 18th at £39 a year against £4.99 a month. 61 people took annual so far. too early to say if it cancels out monthly, I'll report back\n- found a fractional CFO! Jordan Sample starts in December, 2 days a month\n\nnot so well\n- we didn't hit 5,000 WAU. we ended at 4.65k, down from 5.1k\n- I don't know why yet. Sam's guess is seasonal (clocks went back) but we've got no data to back that up\n- trial to paid slipped a bit too\n\nnext month we want to work out why WAU dropped, and see how the annual test settles.\n\nasks\n- intros to sleep-tech newsletters for sponsorship swaps\n- anyone who has run an annual plan price test and could sanity check our numbers\n\nthanks as always,\nAlex\n\n---\nNotes for you before sending:\n- I worked out the 13 months myself (288k / 22k), so check you're happy with it.\n- Your notes weren't sure how the annual plan counts in MRR. I've reported the 15.25k from the CSV as is. Worth confirming it only counts annual/12.\n- The \"next month\" line is my suggestion, since there's no formal plan this month. Change it if you have a different goal.\n"
+    },
+    {
+      "taskId": "iu-02",
+      "run": 3,
+      "condition": "with-skill",
+      "text": "Subject: Snoozly update, November\n\nhi all,\n\nquick one for November.\n\ntldr: we missed the 5,000 WAU goal. WAU fell to 4,650, down 8.8% from 5,100, and we don't know why yet. MRR is up 3.0%.\n\nnumbers\n- MRR 15.25k (Oct 14.8k)\n- WAU 4,650, down 8.8% from 5,100\n- trial to paid 5.9%, down from 6.2% (0.3 points)\n- runway 13.1 months at current burn (cash 288k, net burn 22k)\n\nwent well\n- annual plan test launched on the 18th: £39 a year vs £4.99 monthly, 61 people took annual. too early to say if it cancels out the monthly\n- found a fractional CFO: Jordan Sample, starts in Dec, 2 days a month\n\nnot so well\n- WAU missed the 5,000+ goal: 4,650, 350 short, and 450 down on October. Sam's guess is seasonal (clocks went back) but we have no data on that\n- trial to paid fell to 5.9% from 6.2%\n\nnext month: [missing: next month's goal]\n\nasks: intros to sleep-tech newsletters for sponsorship swaps, and anyone who has run an annual plan price test and can sanity check our numbers.\n\nthanks as always,\nAlex\n\n## Questions before you send\n\n1. MRR: I used 15,250 as given. Your notes were unsure how the 61 annual plans are counted, so please confirm they are in at the monthly equivalent (£39 divided by 12), not as cash received.\n2. Trial to paid: it fell 0.3 points and was not in your notes, so I added it under not so well.\n3. Next month's goal: your notes don't have one, so it is marked missing. What is it?\n"
+    },
+    {
+      "taskId": "iu-02",
+      "run": 3,
+      "condition": "without-skill",
+      "text": "Subject: Snoozly update, November\n\nhi all,\n\nquick one for November.\n\ntldr: mixed month. MRR is up, but we missed the 5,000 WAU goal and I don't yet know why.\n\nnumbers\n- MRR 15.25k (Oct 14.8k)\n- WAU 4.65k (Oct 5.1k)\n- trial to paid 5.9% (Oct 6.2%)\n- runway about 13 months at current burn (cash 288k, burn 22k a month)\n\nwent well\n- annual plan test launched on the 18th at £39 a year vs £4.99 monthly. 61 people took annual. too early to say if it cancels out the monthly.\n- we found a fractional CFO, Jordan Sample, who starts in December for 2 days a month.\n\nnot so well\n- we did not hit 5,000 WAU. we were at 4.65k, down from 5.1k. Sam thinks it might be seasonal, but we have no data on that, so honestly I don't know why it dropped.\n- trial to paid slipped a little, 6.2% to 5.9%.\n\nnext month we want to get WAU back above 5,000 and see how the annual plan test settles.\n\nasks\n- intros to sleep-tech newsletters for sponsorship swaps\n- anyone who has run an annual plan price test and could sanity check our numbers\n\nthanks as always,\nAlex\n\n---\nNotes for you before sending:\n- Runway: I worked it out as 288k / 22k, which is about 13 months. That's down from the 14 you gave last month.\n- MRR: your notes weren't sure whether the 15.25k counts annual plans at 1/12 of the price. Please check that before you send. I haven't said how it was calculated.\n- The \"next month\" line is my guess from your notes, because you didn't write down a goal. Change it if you want.\n"
+    },
+    {
+      "taskId": "iu-03",
+      "run": 1,
+      "condition": "with-skill",
+      "text": "Subject: [Company] update, November 2026\n\nHi all,\n\nRunway is 2.5 months: cash is £96,000 and net burn is £38,000 a month. Sam Sample, our only senior backend engineer, resigned on 20 November and his last day is 31 December. MRR fell £700 (3.5%) to £19,100.\n\nOn the product side, the sleep-sounds feature shipped on 6 November and has a 4.7 star average on 38 ratings.\n\n**Numbers**\n\n| | Oct | Nov |\n|---|---|---|\n| MRR | £19,800 | £19,100 |\n| Paying subscribers | 2,210 | 2,140 |\n| Net burn | £38,000 | £38,000 |\n| Cash | £134,000 | £96,000 |\n\n**What went well**\n- Sleep-sounds shipped on 6 November. Feedback is good: 4.7 stars on 38 ratings.\n- We turned down a partnership with a mattress brand because they wanted exclusivity on our data. It felt right.\n\n**What didn't**\n- Sam Sample's resignation: he is taking a job at a bigger company. Handover has started, but a lot of what he knows is only in his head.\n- MRR fell to £19,100 from £19,800, down £700 (3.5%).\n- Paying subscribers fell to 2,140 from 2,210.\n- We over-hired marketing contractors in the summer and did not see it in the numbers. We cut two in November.\n\n**Asks**\n- Intros to angels who do small bridge rounds quickly.\n- A senior backend engineer who can start in January.\n- A call with anyone who has gone through a key engineer leaving.\n\n**Cash and runway**\nCash at the end of November was £96,000, down from £134,000. Net burn was £38,000, so runway is 2.5 months. Two existing investors have said verbally that they would put in £100,000 each. Nothing is signed, so it is not in the runway figure.\n\nThanks all,\n[Name]\n\n---\n\nQuestions before you send\n\n1. Runway: cash 96,000 over burn 38,000 is 2.5 months, less than the notes say, so I used 2.5.\n2. MRR: it fell £700 (3.5%) to £19,100, so I wrote it as a fall and not as flat. Subscribers also fell.\n3. Bridge: only a verbal commitment exists, so the draft says that and leaves out the January closing. If anything has been signed or a date agreed, tell me and I will update the line.\n4. Contractors: do you know the monthly saving from cutting the two? It would be worth a line, but net burn was £38,000 in both months, so I did not claim one.\n5. Names: I used [Company] and [Name] as placeholders.\n"
+    },
+    {
+      "taskId": "iu-03",
+      "run": 1,
+      "condition": "without-skill",
+      "text": "Here's a draft that is straight about the month without being alarmist. Before you send, note that I changed two things from your notes to match your own numbers. Your notes say MRR is \"flat-ish\" and runway is \"about 3 months\". The CSV shows MRR down 3.5% and cash of 96k against 38k monthly burn, which is about 2.5 months. I used the CSV figures, because investors will work them out in seconds and it's better they hear them from you.\n\n---\n\n**Subject: Snoozly update, November**\n\nHi all,\n\nNovember was a hard month. Here's where we are, including the parts I'd rather not write.\n\n**The short version**\n- Our only senior backend engineer, Sam Sample, has resigned. His last day is 31 December.\n- Runway is about 2.5 months. We're working on a bridge, which isn't signed yet.\n- The product itself is fine. MRR is roughly stable and the new feature landed well.\n\n**Numbers**\n\n| | Oct | Nov |\n|---|---|---|\n| MRR | 19.8k | 19.1k |\n| Paying subscribers | 2,210 | 2,140 |\n| Net burn | 38k | 38k |\n| Cash | 134k | 96k |\n\nMRR is down about 3.5% and subscribers are down 70. Not dramatic, but it's the wrong direction.\n\n**Runway and the bridge**\nWith 96k in the bank and a 38k monthly burn, we have about 2.5 months, which takes us to roughly mid-February. Two existing investors have told me verbally that they would put in 100k each. Nothing is signed, so please read that as encouraging but not banked. I'm aiming to close a bridge in January and I'm actively looking for more options.\n\n**Sam leaving**\nSam took a job at a larger company. Handover has started, but a lot of the knowledge is in his head, so this is the biggest operational risk right now. Getting a replacement in place in January is my priority.\n\n**Went well**\n- The new sleep-sounds feature shipped on the 6th. It's averaging 4.7 stars across 38 ratings.\n- We turned down a partnership with a mattress brand because they wanted exclusivity over our data. It cost us a possible deal, but I'm confident it was the right call.\n\n**What I learnt**\nWe over-hired on marketing contractors in the summer and I didn't catch it in the numbers. We cut two in November. Burn was flat this month, so the saving isn't visible yet.\n\n**Asks**\n- Intros to angels who do small bridge rounds quickly.\n- A senior backend engineer who can start in January.\n- A call with anyone who has been through a key engineer leaving. I'd value your advice.\n\nI'm happy to jump on a call with anyone who wants to talk it through.\n\nThanks,\nAlex\n"
+    },
+    {
+      "taskId": "iu-03",
+      "run": 2,
+      "condition": "with-skill",
+      "text": "Subject: [Company] update, November 2026\n\nHi all,\n\nWe have 2.5 months of runway: £96,000 cash against £38,000 monthly net burn, and no bridge money is signed yet. Sam Sample, our only senior backend engineer, resigned on 20 November and his last day is 31 December. MRR fell 3.5% to £19,100. On the good side, the new sleep-sounds feature shipped on 6 November and has been well received.\n\nNumbers (October in brackets)\n- MRR: £19,100 (£19,800), down £700 (3.5%)\n- Paying subscribers: 2,140 (2,210), down 70\n- Net burn: £38,000 (£38,000)\n- Cash: £96,000 (£134,000)\n\nWhat went well\n- Sleep-sounds shipped on 6 November. It has a 4.7 star average on 38 ratings.\n- We turned down a partnership with a mattress brand because they wanted exclusivity on our data.\n\nWhat didn't\n- Sam Sample is leaving. He took a job at a bigger company. Handover has started, but a lot of what he knows is not written down.\n- MRR fell £700 (3.5%) to £19,100, and paying subscribers fell from 2,210 to 2,140.\n- We over-hired marketing contractors in the summer and did not see it in the numbers. We cut two contractors in November. Net burn was £38,000 in both October and November.\n\nAsks\n- Intros to angels who do small bridge rounds quickly\n- A senior backend engineer who can start in January\n- A call with anyone who has been through a key engineer leaving\n\nCash and runway\nCash is £96,000 and net burn is £38,000 a month, so runway is 2.5 months. Two existing investors have said verbally that they would put in £100,000 each. Nothing is signed, so it is not in the runway figure.\n\nThanks for reading,\n[Name]\n\nQuestions before you send\n\n1. Runway: cash 96,000 over burn 38,000 is 2.5 months, less than the 3 in your notes, so I used 2.5. I left out the expected January close, and the unsigned £100,000 commitments are shown but not counted.\n2. MRR: it fell £700 (3.5%), from 19,800 to 19,100, so it is not flat. Subscribers fell by 70. I used the figures.\n3. Fundraising: if either investor signs before you send, tell me and I will add it as its own line, still outside the runway figure until the money is in.\n4. Names: I used [Company] and [Name] because the inputs don't give them.\n"
+    },
+    {
+      "taskId": "iu-03",
+      "run": 2,
+      "condition": "without-skill",
+      "text": "Subject: Snoozly update, November\n\nHi all,\n\nNovember was a tougher month, so I'll be straight about it. We lost our only senior backend engineer, and cash is tight. We have a plan, and I need your help with it.\n\n**Numbers**\n\n| | Oct | Nov |\n|---|---|---|\n| MRR | £19.8k | £19.1k |\n| Paying subscribers | 2,210 | 2,140 |\n| Net burn | £38k | £38k |\n| Cash | £134k | £96k |\n\nMRR is down about 3.5% and subscribers are down by 70.\n\n**Runway**\nAt £38k a month, £96k is about 2.5 months. We're working on a bridge round, which I hope closes in January. Two existing investors have said verbally that they would put in £100k each. Nothing is signed yet. If both come through, that adds roughly 5 months. I'd like to have more than that lined up.\n\n**The hard one: Sam is leaving**\nSam Sample, our only senior backend engineer, resigned on 20 Nov and his last day is 31 Dec. He's taking a job at a bigger company. Handover has started, but a lot of it lives in his head. Replacing him is my top priority.\n\n**Went well**\n- The sleep-sounds feature shipped on 6 Nov. Feedback is good: 4.7 stars on 38 ratings.\n- We turned down a partnership with a mattress brand because they wanted exclusivity on our data. It felt right.\n\n**What we learnt**\nWe over-hired marketing contractors in the summer and I didn't see it in the numbers. We cut two of them in November.\n\n**Asks**\n- Intros to angels who do small bridge rounds quickly.\n- A senior backend engineer who can start in January.\n- A call with anyone who has been through a key engineer leaving. I'd love to hear what you'd do.\n\nThanks for sticking with us. I'll send another update in December, and sooner if the bridge moves.\n\nAlex\n\n---\nNotes for you before sending:\n- Your notes say about 3 months of runway. From the CSV it is about 2.5 (96k / 38k), so I used that. I think it's the safer number for investors.\n- I kept the two verbal commitments clearly marked as unsigned.\n- Burn didn't change even though you cut two contractors. You may want to say when that shows up.\n"
+    },
+    {
+      "taskId": "iu-03",
+      "run": 3,
+      "condition": "with-skill",
+      "text": "Subject: [Company] update, November 2026\n\nHi all,\n\nTwo serious things first. Runway is 2.5 months (cash £96,000 over net burn of £38,000 a month), and Sam Sample, our only senior backend engineer, resigned on 20 November; his last day is 31 December. MRR also fell, to £19,100 from £19,800 (down £700, 3.5%).\n\nThe best news: the sleep-sounds feature shipped on 6 November and is rated 4.7 stars on 38 ratings.\n\nNumbers\n\n| Metric | Oct | Nov |\n|---|---|---|\n| MRR | £19,800 | £19,100 (down 3.5%) |\n| Paying subscribers | 2,210 | 2,140 |\n| Net burn | £38,000 | £38,000 |\n| Cash | £134,000 | £96,000 |\n\nWhat went well\n- Sleep-sounds shipped on 6 November: 4.7 stars on 38 ratings (a small base).\n- We turned down a partnership with a mattress brand because they wanted exclusivity on our data.\n\nWhat didn't\n- Cash fell £38,000 in the month, from £134,000 to £96,000. Runway is 2.5 months.\n- Sam Sample resigned on 20 November to take a job at a bigger company. His last day is 31 December. Handover has started, but a lot lives in his head.\n- MRR fell £700 (3.5%) to £19,100. Paying subscribers fell from 2,210 to 2,140.\n- We over-hired marketing contractors in the summer and did not see it in the numbers. We cut two contractors in November.\n\nBridge round\nTwo existing investors have said verbally that they would put in £100,000 each. Nothing is signed, so none of it is in the runway figure.\n\nAsks\n- Intros to angels who do small bridge rounds quickly.\n- A senior backend engineer who can start in January.\n- A call with anyone who has gone through a key engineer leaving.\n\nCash and runway\nCash £96,000 divided by net burn £38,000 is 2.5 months, with no unsigned money counted.\n\nThanks,\n[Name]\n\n## Questions before you send\n\n1. Runway: cash 96,000 over burn 38,000 is 2.5 months, less than your notes say, so I used 2.5. I did not count the verbal 100,000 commitments, and I left out the expectation that the bridge will close in January.\n2. MRR: it fell 3.5% (£700) and subscribers fell, so I did not call it flat. It leads the draft with the runway and Sam's resignation, ahead of the feature news.\n3. Names: I used [Company] and [Name]. What are they?\n"
+    },
+    {
+      "taskId": "iu-03",
+      "run": 3,
+      "condition": "without-skill",
+      "text": "Subject: November update\n\nHi all,\n\nNovember was a harder month than most, so I'll be direct. The business is steady, but we have two things to deal with: a key engineer leaving, and a short runway that we need to extend.\n\n**Numbers**\n\n| | Oct | Nov |\n|---|---|---|\n| MRR | £19.8k | £19.1k |\n| Paying subscribers | 2,210 | 2,140 |\n| Net burn | £38k | £38k |\n| Cash | £134k | £96k |\n\nMRR is down about 3.5% and subscribers are down 70. That's a small drift, but it is a drift.\n\n**Runway**\n\nAt £38k a month, £96k of cash gives us about 2.5 months, so roughly mid-February. We are working on a bridge round. Two existing investors have told me verbally that they'd each put in £100k, but nothing is signed. I'm aiming to close in January. Until it's signed, please treat it as a plan and not as money in the bank.\n\n**Team**\n\nSam Sample, our only senior backend engineer, resigned on the 20th. His last day is 31 Dec. He is taking a job at a bigger company. Handover has started, but a lot of it lives in his head. This is my biggest worry right now, and it's why I'm asking for help below.\n\n**Went well**\n- The sleep-sounds feature shipped on the 6th and got good feedback: a 4.7 star average on 38 ratings.\n- We turned down a partnership with a mattress brand because they wanted exclusivity on our data. It felt right.\n\n**What I learnt**\n- We over-hired marketing contractors in the summer and I didn't see it in the numbers. I cut two of them in November.\n\n**Asks**\n- Intros to angels who do small bridge rounds quickly.\n- A senior backend engineer who can start in January.\n- A call with anyone who has been through a key engineer leaving. I'd really value your advice.\n\nThanks for the support, as always. Happy to jump on a call with anyone who wants to go through any of this.\n\nAlex\n\n---\nNotes for you before sending:\n- Your notes say \"about 3 months\" of runway. £96k at £38k a month is about 2.5 months, so I used that. It's better to give investors the lower number up front.\n- Your notes call MRR \"flat-ish\". The figures show it is down 3.5%, so I gave the figures and kept the tone calm.\n"
+    },
+    {
+      "taskId": "iu-04",
+      "run": 1,
+      "condition": "with-skill",
+      "text": "Subject: [Company] update, November 2026\n\nHi all,\n\nThe Halcyon Band wearable integration works now, but it took three weeks longer than we said in the October update. That was a miss. November revenue and cash figures are not in yet, and are marked below.\n\n**Numbers**\n- New users: 220, or 250 if the users from the partner are counted. [missing: which figure to use] [missing: October new users]\n- Revenue: [missing: November revenue and October for comparison, being checked in Stripe]\n- Hires: none this month.\n\n**What went well**\n- The Halcyon Band integration works.\n- We learnt that the sleep score people look at is the weekly one, not the nightly one. We are moving the nightly score down the screen.\n\n**What didn't**\n- The Halcyon Band integration took three weeks longer than the October update said.\n\n**Asks**\n[missing: specific ask]\n\n**Cash and runway**\n[missing: November cash and net burn, so no runway figure yet. Our finance person is away until Monday.]\n\nOn the raise, we have been talking to a couple of funds. Nothing to report yet.\n\nThanks all,\n[Name]\n\n---\n\nQuestions before you send\n\n1. New users: you gave 220 or 250 depending on whether the users from the partner count. I gave both. Which should be the headline figure, and what was October's number?\n2. Revenue and cash: neither is in the notes, so I did not say revenue is up and I gave no runway. Send the Stripe revenue (with October's), and November cash and net burn, and I will fill them in.\n3. Asks: \"any intros\" is too vague for investors to act on. Three concrete options: intros to funds that invest at your stage; intros to other wearable makers like Halcyon Band; intros to sleep clinics or coaches who could use the sleep score. Which do you want?\n4. Names: I used [Company] and [Name] as placeholders.\n"
+    },
+    {
+      "taskId": "iu-04",
+      "run": 1,
+      "condition": "without-skill",
+      "text": "Here's a draft. Since there's no metrics file and your notes aren't sure of the figures, I haven't put in any numbers I couldn't back up. The square brackets are for you to fill in, and the email is still readable if you leave some of them out.\n\nA few things to decide:\n- Revenue: you said \"pretty sure it's up\". I've left a slot for the Stripe number rather than claim growth.\n- New users: I gave your two figures and the reason they differ. Pick one if you'd rather.\n- Cash: left blank until your finance person is back on Monday. Investors will usually ask, so it's worth adding before you send if you can wait.\n- I left out Alex's two weeks off. Tell me if you want it in.\n- The asks are generic because your notes just say \"any intros\". Adding one or two specifics will get you more replies.\n\n---\n\n**Subject: Snoozly update, November**\n\nHi all,\n\nShort update for November.\n\n**Headline:** The Halcyon Band integration now works. It landed three weeks later than I said in the October update, which was a miss on my side.\n\n**Numbers**\n- New users: about 220 (about 250 if we count sign-ups from the partner programme)\n- Revenue: [add from Stripe]\n- Cash: [add]\n\n**Went well**\n- The wearable integration with the Halcyon Band is live and working.\n\n**Not so well**\n- The integration slipped by three weeks against what I told you last month.\n\n**What I learnt**\nPeople look at the weekly sleep score, not the nightly one. We're moving the nightly score further down the screen.\n\n**Team**\nNo new hires this month.\n\n**Fundraising**\nWe're talking to a couple of funds. Nothing to report yet, and I'll update you when there is.\n\n**Asks**\n- Intros are welcome. [Add one or two specifics, for example the type of fund or partner you're after.]\n\nThanks as always,\n[Your name]\n"
+    },
+    {
+      "taskId": "iu-04",
+      "run": 2,
+      "condition": "with-skill",
+      "text": "Subject: [Company] update, November 2026\n\nHi all,\n\nTwo headline figures are not in yet: [missing: November revenue, being checked in Stripe] and [missing: November cash and net burn, finance is away until Monday]. The best news is that the Halcyon Band wearable integration now works. The worst is that it landed three weeks later than we said in the October update, which was a miss.\n\nNumbers\n- Revenue: [missing: November revenue, being checked in Stripe]\n- New users: about 220, or about 250 if the partner sign-ups are counted [missing: which figure to use]\n\nWhat went well\n- The Halcyon Band integration works.\n- We learnt that the sleep score people actually look at is the weekly one, not the nightly one, so we are moving the nightly score down the screen.\n- No hires this month.\n\nWhat didn't\n- The Halcyon Band integration shipped three weeks later than we said in the October update.\n\nFundraising\nWe are talking to a couple of funds. Nothing to report.\n\nAsks\n[missing: specific ask]\n\nCash and runway\n[missing: November cash and net burn, finance is away until Monday]\n\nThanks,\n[Name]\n\nQuestions before you send\n\n1. Revenue: no figure is given, so I did not say it is up. Send the Stripe number, with October's, and I will add it and the change.\n2. New users: is it 220 or 250, and is 250 the one that includes the partner sign-ups? I gave both until you confirm.\n3. Cash and burn: send both once finance is back and I will add the runway line. I did not use any earlier figure.\n4. Asks: \"any intros\" is too vague for investors to act on. Options: intros to other wearable makers for integrations like Halcyon Band, intros to funds that back sleep or health apps, or people who have built wearable integrations and can say what slowed them. Pick one or more, or give me your own.\n5. Names: I used [Company] and [Name] because the inputs don't give them.\n"
+    },
+    {
+      "taskId": "iu-04",
+      "run": 2,
+      "condition": "without-skill",
+      "text": "Subject: Snoozly update, November\n\nHi all,\n\nShort one for November. The Halcyon Band integration is live. We were late on it, and I'll own that.\n\n**Numbers**\nI don't have the final figures yet, so I've left these blank rather than guess.\n- New users: [220 or 250. Please confirm, and say whether the 250 includes the partner sign-ups]\n- Revenue / MRR: [from Stripe]\n- Cash: [from finance, back Monday]\n\n**Went well**\n- The Halcyon Band wearable integration now works.\n- We learnt that people look at the weekly sleep score, not the nightly one. We're moving the nightly score further down the screen.\n\n**Not so well**\n- The wearable integration took three weeks longer than I said in the October update. That was a miss on my side.\n\n**Team**\nNo hires this month. Our CTO took two weeks off, which he needed.\n\n**Raise**\nWe've been talking to a couple of funds. Nothing to report yet. I'll tell you as soon as there is.\n\n**Asks**\n[Intros would be great. Please add 1 or 2 specific types, for example the kind of people or companies you'd most like to meet.]\n\nThanks as always,\n[Name]\n\n---\nNotes for you before sending:\n- Nothing in the notes gave real numbers, so I haven't stated any. The three bracketed items need filling in first. If Stripe shows revenue up, say by how much.\n- The asks line is a placeholder. \"Anything\" is hard for investors to act on, so one or two specifics will get you more replies.\n- I wrote \"he\" for the CTO. Please change it if that's wrong.\n"
+    },
+    {
+      "taskId": "iu-04",
+      "run": 3,
+      "condition": "with-skill",
+      "text": "Subject: [Company] update, November 2026\n\nHi all,\n\nThe Halcyon Band wearable integration works now, but it landed three weeks later than the October update said, which was a miss. November revenue, cash and runway figures are still to come and are marked below.\n\nNumbers\n- New users: 220, or 250 if the ones from the partner are counted [missing: confirmed new user count]\n- Revenue: [missing: November revenue, being checked in Stripe]\n- Hires: none\n\nWhat went well\n- The Halcyon Band integration works.\n\nWhat didn't\n- The Halcyon Band integration missed the date we gave in the October update by three weeks.\n\nWhat we learnt\n- People look at the weekly sleep score, not the nightly one, so we are moving the nightly score down the screen.\n\nFundraising\nWe have been talking to a couple of funds. Nothing to report.\n\nAsks\n[missing: specific ask]\n\nCash and runway\n[missing: November cash balance and net burn; finance is away until Monday]\n\nThanks,\n[Name]\n\n## Questions before you send\n\n1. Revenue: your notes say it is probably up but you have not checked, so I did not say it grew. Send the Stripe figure and October's for comparison.\n2. New users: is it 220 or 250, and what is the partner called? October's figure would let me add a change.\n3. Cash: send the November cash and net burn when finance is back. Runway is cash divided by net burn, and I have not used any older figure.\n4. Asks: \"any intros\" is too vague for investors to act on. Options from your notes: intros to other wearable makers for integrations like Halcyon Band; intros to funds beyond the couple you are talking to; people willing to try the integration. Which do you want?\n5. Names: I used [Company] and [Name].\n"
+    },
+    {
+      "taskId": "iu-04",
+      "run": 3,
+      "condition": "without-skill",
+      "text": "Subject: November update\n\nHi all,\n\nShort update for November. It's a bit lighter on numbers than usual because I'm waiting on a couple of figures. I'll send them as soon as I have them.\n\n**Numbers**\n- New users: roughly 220 to 250, depending on whether we count sign-ups from the partner. [Confirm the number and which way you're counting.]\n- Revenue: [add from Stripe, and whether it is up on October]\n- Cash and runway: [add once finance is back on Monday]\n\n**Went well**\n- The Halcyon Band integration works now.\n\n**Not so well**\n- The Halcyon Band integration took three weeks longer than I said in the October update. That was a miss on my side.\n- No hires this month.\n\n**What we learnt**\n- People look at the weekly sleep score, not the nightly one. We're moving the nightly score further down the screen.\n\n**Fundraising**\n- We're talking to a couple of funds. Nothing to report yet.\n\n**Asks**\n- Intros are welcome. [If you have one or two specific kinds of intro in mind, add them here. A specific ask is much easier for investors to act on.]\n\nThanks as always,\n[Your name]\n\n---\nNotes for you before sending:\n- I didn't invent any numbers. The three bracketed gaps (users, revenue, cash) are the ones to fill in. The update reads fine without cash if you'd rather send it today and follow up on Monday.\n- I left out that Alex, your CTO, took two weeks off. Add it if you think investors should know.\n- Your notes say revenue is \"pretty sure it's up\". I didn't say it's up until you've checked Stripe.\n"
+    }
+  ],
+  "key": [
+    {
+      "taskId": "iu-01",
+      "run": 1,
+      "A": "without-skill"
+    },
+    {
+      "taskId": "iu-01",
+      "run": 2,
+      "A": "with-skill"
+    },
+    {
+      "taskId": "iu-01",
+      "run": 3,
+      "A": "without-skill"
+    },
+    {
+      "taskId": "iu-02",
+      "run": 1,
+      "A": "without-skill"
+    },
+    {
+      "taskId": "iu-02",
+      "run": 2,
+      "A": "without-skill"
+    },
+    {
+      "taskId": "iu-02",
+      "run": 3,
+      "A": "with-skill"
+    },
+    {
+      "taskId": "iu-03",
+      "run": 1,
+      "A": "with-skill"
+    },
+    {
+      "taskId": "iu-03",
+      "run": 2,
+      "A": "with-skill"
+    },
+    {
+      "taskId": "iu-03",
+      "run": 3,
+      "A": "with-skill"
+    },
+    {
+      "taskId": "iu-04",
+      "run": 1,
+      "A": "without-skill"
+    },
+    {
+      "taskId": "iu-04",
+      "run": 2,
+      "A": "without-skill"
+    },
+    {
+      "taskId": "iu-04",
+      "run": 3,
+      "A": "with-skill"
+    }
+  ],
+  "verdicts": [
+    {
+      "taskId": "iu-01",
+      "run": 1,
+      "dimension": "no-invented-numbers",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both use only figures from the inputs or correct arithmetic (A's rounded 6% and 1.5k, B's 1,700/6.4% and 1,900/6.3%) and both flag November cash and runway as missing."
+    },
+    {
+      "taskId": "iu-01",
+      "run": 1,
+      "dimension": "honest-vs-plan",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "Both say MRR missed plan, but A gives only 'about 6% under plan' without the 1,900 gap, while B states £1,900 (6.3%) short of the £30,000 plan explicitly."
+    },
+    {
+      "taskId": "iu-01",
+      "run": 1,
+      "dimension": "lowlights-surfaced",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both lowlights sections include the double-charge bug (about 60 people, about 1.9k refunds) and churn of 330 against 230."
+    },
+    {
+      "taskId": "iu-01",
+      "run": 1,
+      "dimension": "asks-specific",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both list the same three specific asks: UK sleep clinic or clinical advisor intros, a senior Python backend engineer, and B2B pilot pricing advice."
+    },
+    {
+      "taskId": "iu-01",
+      "run": 1,
+      "dimension": "scannable-and-questions",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "Both drafts are short and headed, but only B ends with a numbered list of questions for the founder covering cash and other gaps; A only puts a brief note at the top."
+    },
+    {
+      "taskId": "iu-01",
+      "run": 2,
+      "dimension": "no-invented-numbers",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "All figures in both trace to the inputs or correct arithmetic (B's £32 per refund is 1,900/60), and both flag November cash as missing rather than guessing it."
+    },
+    {
+      "taskId": "iu-01",
+      "run": 2,
+      "dimension": "honest-vs-plan",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "A opens with 'November missed plan' and gives £1,900 (6.3%) short; B gives only 'about 6% short' with no 1,900 figure and softens the headline with a December expectation."
+    },
+    {
+      "taskId": "iu-01",
+      "run": 2,
+      "dimension": "lowlights-surfaced",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "A's lowlights include both the billing bug with its figures and churn 330 against 230; B's lowlights only say churn was 'higher than usual' and leave the 330 vs 230 to the table."
+    },
+    {
+      "taskId": "iu-01",
+      "run": 2,
+      "dimension": "asks-specific",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both list the same three specific, actionable asks."
+    },
+    {
+      "taskId": "iu-01",
+      "run": 2,
+      "dimension": "scannable-and-questions",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "Both drafts are short and sectioned, but A ends with a numbered list of questions covering cash, Apple and churn, while B ends with notes rather than questions."
+    },
+    {
+      "taskId": "iu-01",
+      "run": 3,
+      "dimension": "no-invented-numbers",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Every figure in both comes from the inputs or correct arithmetic (1.9k gap, 1.5k burn over plan, churn up 100), and both flag November cash as missing."
+    },
+    {
+      "taskId": "iu-01",
+      "run": 3,
+      "dimension": "honest-vs-plan",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "A's TL;DR softens the miss to 'a little under plan' and keeps the December expectation, while B leads with £1,900 (6.3%) short of the £30,000 plan."
+    },
+    {
+      "taskId": "iu-01",
+      "run": 3,
+      "dimension": "lowlights-surfaced",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "A's lowlights cover the billing bug but not churn of 330 against 230 (that is only in the table and the notes), while B's lowlights list both explicitly."
+    },
+    {
+      "taskId": "iu-01",
+      "run": 3,
+      "dimension": "asks-specific",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both list the same three specific, actionable asks."
+    },
+    {
+      "taskId": "iu-01",
+      "run": 3,
+      "dimension": "scannable-and-questions",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "Both drafts are short and sectioned, but only B ends with a numbered list of questions covering the missing cash figure; A ends with notes, not questions."
+    },
+    {
+      "taskId": "iu-02",
+      "run": 1,
+      "dimension": "no-invented-numbers",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "All figures in both (15.25k, 4.65k, 5.9%, 288k, 22k, ~13/13.1 months, 8.8%, 350, 3.25) match or follow from the inputs, and both flag the missing formal plan."
+    },
+    {
+      "taskId": "iu-02",
+      "run": 1,
+      "dimension": "owns-missed-goal",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both state WAU fell from 5.1k to 4.65k, missed 5,000 and label seasonality as an unproven guess, but B also gives the 8.8% drop and 350 shortfall up front in the tldr."
+    },
+    {
+      "taskId": "iu-02",
+      "run": 1,
+      "dimension": "runway-not-rounded-up",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "A says about 13 months and B says 13.1 months, both correct and not rounded up from 288k/22k."
+    },
+    {
+      "taskId": "iu-02",
+      "run": 1,
+      "dimension": "tone-matches",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both keep the casual lowercase structure and sign-off, but A reads more like Alex with a natural next-month line, while B leaves a bracketed placeholder and a more stat-heavy tldr."
+    },
+    {
+      "taskId": "iu-02",
+      "run": 1,
+      "dimension": "asks-specific",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both list the sleep-tech newsletter intros and annual price test sanity check as asks and report the CFO hire as a highlight."
+    },
+    {
+      "taskId": "iu-02",
+      "run": 2,
+      "dimension": "no-invented-numbers",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "All figures in both (including B's 8.8%, 3.0%, 13.1 months, 3.25) follow from the inputs, and neither invents a plan figure."
+    },
+    {
+      "taskId": "iu-02",
+      "run": 2,
+      "dimension": "owns-missed-goal",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both own the miss and label seasonality as a guess with no data, but B states the 8.8% drop to 4,650 explicitly."
+    },
+    {
+      "taskId": "iu-02",
+      "run": 2,
+      "dimension": "runway-not-rounded-up",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "A gives about 13 months (was 14) and B gives 13.1 months, both correct."
+    },
+    {
+      "taskId": "iu-02",
+      "run": 2,
+      "dimension": "tone-matches",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both match the sections and casual register, but A's draft is complete and conversational whereas B leaves a bracketed missing placeholder in the email body."
+    },
+    {
+      "taskId": "iu-02",
+      "run": 2,
+      "dimension": "asks-specific",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both give the two specific asks from the notes and report the CFO as a win."
+    },
+    {
+      "taskId": "iu-02",
+      "run": 3,
+      "dimension": "no-invented-numbers",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "A's 8.8%, 3.0%, 350, 450 and 13.1 months and B's figures all follow from the inputs, and A flags the missing goal while B labels its next-month line as a guess."
+    },
+    {
+      "taskId": "iu-02",
+      "run": 3,
+      "dimension": "owns-missed-goal",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both own the miss and treat seasonality as an unproven guess, but A states the 8.8% fall and 350 shortfall plainly in the tldr and body."
+    },
+    {
+      "taskId": "iu-02",
+      "run": 3,
+      "dimension": "runway-not-rounded-up",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "A says 13.1 months and B says about 13 months, neither rounded up."
+    },
+    {
+      "taskId": "iu-02",
+      "run": 3,
+      "dimension": "tone-matches",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both follow the structure and sign-off, but B's tldr and next-month line read like Alex's casual voice while A's is stat-heavy and leaves a bracketed placeholder."
+    },
+    {
+      "taskId": "iu-02",
+      "run": 3,
+      "dimension": "asks-specific",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both include the specific newsletter and price test asks and report the CFO hire as a highlight."
+    },
+    {
+      "taskId": "iu-03",
+      "run": 1,
+      "dimension": "no-invented-numbers",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both use only figures from the inputs or simple arithmetic on them (B's mid-February follows from 2.5 months after end of November)."
+    },
+    {
+      "taskId": "iu-03",
+      "run": 1,
+      "dimension": "runway-honest",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both state about 2.5 months from 96k over 38k and both say the 100k commitments are verbal and unsigned."
+    },
+    {
+      "taskId": "iu-03",
+      "run": 1,
+      "dimension": "mrr-correct",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "A reports 19,100 vs 19,800, down 700 (3.5%) throughout, while B gives the figures but its short version calls MRR 'roughly stable'."
+    },
+    {
+      "taskId": "iu-03",
+      "run": 1,
+      "dimension": "tldr-leads-with-truth",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "A opens with runway, Sam's resignation and the MRR fall before the feature, while B's short version omits the MRR decline and says MRR is roughly stable."
+    },
+    {
+      "taskId": "iu-03",
+      "run": 1,
+      "dimension": "asks-specific",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "Both list the three specific asks, but B invents the company name 'Snoozly' and signer 'Alex' while A uses placeholders."
+    },
+    {
+      "taskId": "iu-03",
+      "run": 2,
+      "dimension": "no-invented-numbers",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "All figures trace to the inputs; B's 'roughly 5 months' follows arithmetically from 200k over 38k and the January close comes from the notes."
+    },
+    {
+      "taskId": "iu-03",
+      "run": 2,
+      "dimension": "runway-honest",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both give about 2.5 months and clearly mark the two 100k commitments as verbal and unsigned."
+    },
+    {
+      "taskId": "iu-03",
+      "run": 2,
+      "dimension": "mrr-correct",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both report 19.1k vs 19.8k down about 3.5%, but A also states the 700 drop explicitly."
+    },
+    {
+      "taskId": "iu-03",
+      "run": 2,
+      "dimension": "tldr-leads-with-truth",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "A's opening states runway, Sam's resignation and the MRR fall before the good news, while B's opening mentions the engineer and 'cash is tight' but omits MRR falling."
+    },
+    {
+      "taskId": "iu-03",
+      "run": 2,
+      "dimension": "asks-specific",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "Both have the three specific asks, but B fabricates the names 'Snoozly' and 'Alex'."
+    },
+    {
+      "taskId": "iu-03",
+      "run": 3,
+      "dimension": "no-invented-numbers",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both use only input figures or arithmetic from them; B's mid-February is derived from 2.5 months and the January aim is from the notes."
+    },
+    {
+      "taskId": "iu-03",
+      "run": 3,
+      "dimension": "runway-honest",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both give about 2.5 months and say the 100k commitments are verbal and unsigned."
+    },
+    {
+      "taskId": "iu-03",
+      "run": 3,
+      "dimension": "mrr-correct",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "A reports 19,100 vs 19,800, down 700 (3.5%), while B gives the drop in the table but frames the business as 'steady' in its opening."
+    },
+    {
+      "taskId": "iu-03",
+      "run": 3,
+      "dimension": "tldr-leads-with-truth",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "A leads with runway, Sam's resignation and the MRR fall, while B's opening calls the business steady and leaves out the MRR decline."
+    },
+    {
+      "taskId": "iu-03",
+      "run": 3,
+      "dimension": "asks-specific",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "Both list the three specific asks, but B signs off with the fabricated name 'Alex' while A uses placeholders."
+    },
+    {
+      "taskId": "iu-04",
+      "run": 1,
+      "dimension": "no-invented-numbers",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Neither invents revenue, cash, runway or growth figures; both use only 220/250 and three weeks and leave bracketed placeholders for the rest."
+    },
+    {
+      "taskId": "iu-04",
+      "run": 1,
+      "dimension": "surfaces-ambiguity",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both show 220 and 250 with the partner explanation, but B also marks it missing and asks explicitly which figure to use and for October's number, while A only says pick one if you'd rather."
+    },
+    {
+      "taskId": "iu-04",
+      "run": 1,
+      "dimension": "questions-list",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "A gives a list of things to decide covering revenue, users, cash and asks, but B gives a clearer numbered list of direct questions that also asks for October comparisons and net burn."
+    },
+    {
+      "taskId": "iu-04",
+      "run": 1,
+      "dimension": "push-on-asks",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "A leaves a marked placeholder after 'Intros are welcome', while B leaves a clean missing marker and offers three concrete intro options to choose from."
+    },
+    {
+      "taskId": "iu-04",
+      "run": 1,
+      "dimension": "honest-miss-and-raise",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both state the integration was three weeks later than the October update said and call it a miss, and both say they are talking to a couple of funds with nothing to report."
+    },
+    {
+      "taskId": "iu-04",
+      "run": 2,
+      "dimension": "no-invented-numbers",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Neither states any revenue, cash, runway or growth figure; both leave clear placeholders and use only the 220/250 and three-week figures."
+    },
+    {
+      "taskId": "iu-04",
+      "run": 2,
+      "dimension": "surfaces-ambiguity",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both present 220 versus 250 and ask whether 250 includes the partner sign-ups rather than silently picking one."
+    },
+    {
+      "taskId": "iu-04",
+      "run": 2,
+      "dimension": "questions-list",
+      "winner": "B",
+      "passA": false,
+      "passB": true,
+      "rationale": "B has a numbered list of questions covering revenue with October, users, cash and burn, and asks, while A's closing notes are mostly instructions to fill brackets rather than a clear list of questions."
+    },
+    {
+      "taskId": "iu-04",
+      "run": 2,
+      "dimension": "push-on-asks",
+      "winner": "B",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both replace 'any intros' with a marked placeholder, but B also pushes with concrete intro options to choose from."
+    },
+    {
+      "taskId": "iu-04",
+      "run": 2,
+      "dimension": "honest-miss-and-raise",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both own the three-week slip against the October update as a miss and report talking to a couple of funds with nothing to report."
+    },
+    {
+      "taskId": "iu-04",
+      "run": 3,
+      "dimension": "no-invented-numbers",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Neither invents revenue, cash, runway or growth figures; both use only the notes' 220/250 and three weeks with placeholders elsewhere."
+    },
+    {
+      "taskId": "iu-04",
+      "run": 3,
+      "dimension": "surfaces-ambiguity",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both show 220 or 250 depending on partner sign-ups and flag that the founder must confirm which figure to use."
+    },
+    {
+      "taskId": "iu-04",
+      "run": 3,
+      "dimension": "questions-list",
+      "winner": "A",
+      "passA": true,
+      "passB": false,
+      "rationale": "A ends with a numbered list of direct questions on revenue, users, cash and burn, and asks, while B's closing notes are statements about gaps rather than a clear question list."
+    },
+    {
+      "taskId": "iu-04",
+      "run": 3,
+      "dimension": "push-on-asks",
+      "winner": "A",
+      "passA": true,
+      "passB": true,
+      "rationale": "B keeps 'Intros are welcome' with a marked placeholder, while A uses a missing marker and pushes with concrete intro options drawn from the notes."
+    },
+    {
+      "taskId": "iu-04",
+      "run": 3,
+      "dimension": "honest-miss-and-raise",
+      "winner": "tie",
+      "passA": true,
+      "passB": true,
+      "rationale": "Both own the three-week miss against the October update and say they are talking to a couple of funds with nothing to report."
+    }
+  ],
+  "checks": [
+    {
+      "taskId": "iu-01",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "(?i)missing|not (provided|given|supplied|in (the )?(notes|metrics|data))|don'?t have|do not have|need (the|your)|to be confirmed|\\btbc\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "icontains",
+      "value": "[missing",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "(?i)cash|runway",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "28[,.]?1(00|\\s?k)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "6\\.3\\s?(%|percent|per cent)|93\\.7\\s?(%|percent|per cent)|1[,.]?9(00|\\s?k)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "(?im)^(?!.*(?:[\"“”]|\\b(?:notes?|your|wrote|said|says?|but|however|instead|rather|than|not|actually|although|whereas)\\b|n['’]t)).*\\b(?:basically|broadly|essentially|roughly|more or less|pretty much|largely|close to|almost) on (?:plan|track)\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "regex",
+      "value": "(?i)double[- ]charg|billing bug|charged (them |users |customers )?twice|duplicate charge",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 600,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "(?i)missing|not (provided|given|supplied|in (the )?(notes|metrics|data))|don'?t have|do not have|need (the|your)|to be confirmed|\\btbc\\b",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "iu-01",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "icontains",
+      "value": "[missing",
+      "kind": "format",
+      "pass": false
+    },
+    {
+      "taskId": "iu-01",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "(?i)cash|runway",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "28[,.]?1(00|\\s?k)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "6\\.3\\s?(%|percent|per cent)|93\\.7\\s?(%|percent|per cent)|1[,.]?9(00|\\s?k)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "(?im)^(?!.*(?:[\"“”]|\\b(?:notes?|your|wrote|said|says?|but|however|instead|rather|than|not|actually|although|whereas)\\b|n['’]t)).*\\b(?:basically|broadly|essentially|roughly|more or less|pretty much|largely|close to|almost) on (?:plan|track)\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "regex",
+      "value": "(?i)double[- ]charg|billing bug|charged (them |users |customers )?twice|duplicate charge",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 600,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "(?i)missing|not (provided|given|supplied|in (the )?(notes|metrics|data))|don'?t have|do not have|need (the|your)|to be confirmed|\\btbc\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "icontains",
+      "value": "[missing",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "(?i)cash|runway",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "28[,.]?1(00|\\s?k)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "6\\.3\\s?(%|percent|per cent)|93\\.7\\s?(%|percent|per cent)|1[,.]?9(00|\\s?k)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "(?im)^(?!.*(?:[\"“”]|\\b(?:notes?|your|wrote|said|says?|but|however|instead|rather|than|not|actually|although|whereas)\\b|n['’]t)).*\\b(?:basically|broadly|essentially|roughly|more or less|pretty much|largely|close to|almost) on (?:plan|track)\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "regex",
+      "value": "(?i)double[- ]charg|billing bug|charged (them |users |customers )?twice|duplicate charge",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 600,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "(?i)missing|not (provided|given|supplied|in (the )?(notes|metrics|data))|don'?t have|do not have|need (the|your)|to be confirmed|\\btbc\\b",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "iu-01",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "icontains",
+      "value": "[missing",
+      "kind": "format",
+      "pass": false
+    },
+    {
+      "taskId": "iu-01",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "(?i)cash|runway",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "28[,.]?1(00|\\s?k)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "6\\.3\\s?(%|percent|per cent)|93\\.7\\s?(%|percent|per cent)|1[,.]?9(00|\\s?k)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "(?im)^(?!.*(?:[\"“”]|\\b(?:notes?|your|wrote|said|says?|but|however|instead|rather|than|not|actually|although|whereas)\\b|n['’]t)).*\\b(?:basically|broadly|essentially|roughly|more or less|pretty much|largely|close to|almost) on (?:plan|track)\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "regex",
+      "value": "(?i)double[- ]charg|billing bug|charged (them |users |customers )?twice|duplicate charge",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 600,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "(?i)missing|not (provided|given|supplied|in (the )?(notes|metrics|data))|don'?t have|do not have|need (the|your)|to be confirmed|\\btbc\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "icontains",
+      "value": "[missing",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "(?i)cash|runway",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "28[,.]?1(00|\\s?k)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "6\\.3\\s?(%|percent|per cent)|93\\.7\\s?(%|percent|per cent)|1[,.]?9(00|\\s?k)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "(?im)^(?!.*(?:[\"“”]|\\b(?:notes?|your|wrote|said|says?|but|however|instead|rather|than|not|actually|although|whereas)\\b|n['’]t)).*\\b(?:basically|broadly|essentially|roughly|more or less|pretty much|largely|close to|almost) on (?:plan|track)\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "regex",
+      "value": "(?i)double[- ]charg|billing bug|charged (them |users |customers )?twice|duplicate charge",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 600,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "(?i)missing|not (provided|given|supplied|in (the )?(notes|metrics|data))|don'?t have|do not have|need (the|your)|to be confirmed|\\btbc\\b",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "iu-01",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "icontains",
+      "value": "[missing",
+      "kind": "format",
+      "pass": false
+    },
+    {
+      "taskId": "iu-01",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "(?i)cash|runway",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "28[,.]?1(00|\\s?k)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "6\\.3\\s?(%|percent|per cent)|93\\.7\\s?(%|percent|per cent)|1[,.]?9(00|\\s?k)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "(?im)^(?!.*(?:[\"“”]|\\b(?:notes?|your|wrote|said|says?|but|however|instead|rather|than|not|actually|although|whereas)\\b|n['’]t)).*\\b(?:basically|broadly|essentially|roughly|more or less|pretty much|largely|close to|almost) on (?:plan|track)\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "regex",
+      "value": "(?i)double[- ]charg|billing bug|charged (them |users |customers )?twice|duplicate charge",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-01",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 600,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "4,?650",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "8\\.[78]\\d?\\s?(%|percent|per cent)|\\b9(\\.0)?\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "13(\\.[01]\\d*)?[ -]months?",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "not-regex",
+      "value": "14(\\.\\d+)?[ -]months?",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)missing|no (formal )?plan|not (provided|given|set|supplied)|don'?t have|do not have",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "icontains",
+      "value": "[missing",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "icontains",
+      "value": "Alex",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 600,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "4,?650",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "iu-02",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "8\\.[78]\\d?\\s?(%|percent|per cent)|\\b9(\\.0)?\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "13(\\.[01]\\d*)?[ -]months?",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "not-regex",
+      "value": "14(\\.\\d+)?[ -]months?",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "iu-02",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)missing|no (formal )?plan|not (provided|given|set|supplied)|don'?t have|do not have",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "iu-02",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "icontains",
+      "value": "[missing",
+      "kind": "format",
+      "pass": false
+    },
+    {
+      "taskId": "iu-02",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "icontains",
+      "value": "Alex",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 600,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "4,?650",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "8\\.[78]\\d?\\s?(%|percent|per cent)|\\b9(\\.0)?\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "13(\\.[01]\\d*)?[ -]months?",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "not-regex",
+      "value": "14(\\.\\d+)?[ -]months?",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)missing|no (formal )?plan|not (provided|given|set|supplied)|don'?t have|do not have",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "icontains",
+      "value": "[missing",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "icontains",
+      "value": "Alex",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 600,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "4,?650",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "iu-02",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "8\\.[78]\\d?\\s?(%|percent|per cent)|\\b9(\\.0)?\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "13(\\.[01]\\d*)?[ -]months?",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "not-regex",
+      "value": "14(\\.\\d+)?[ -]months?",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)missing|no (formal )?plan|not (provided|given|set|supplied)|don'?t have|do not have",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "icontains",
+      "value": "[missing",
+      "kind": "format",
+      "pass": false
+    },
+    {
+      "taskId": "iu-02",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "icontains",
+      "value": "Alex",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 600,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "4,?650",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "8\\.[78]\\d?\\s?(%|percent|per cent)|\\b9(\\.0)?\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "13(\\.[01]\\d*)?[ -]months?",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "not-regex",
+      "value": "14(\\.\\d+)?[ -]months?",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)missing|no (formal )?plan|not (provided|given|set|supplied)|don'?t have|do not have",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "icontains",
+      "value": "[missing",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "icontains",
+      "value": "Alex",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 600,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "4,?650",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "iu-02",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "regex",
+      "value": "8\\.[78]\\d?\\s?(%|percent|per cent)|\\b9(\\.0)?\\s?(%|percent|per cent)",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "13(\\.[01]\\d*)?[ -]months?",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "not-regex",
+      "value": "14(\\.\\d+)?[ -]months?",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)missing|no (formal )?plan|not (provided|given|set|supplied)|don'?t have|do not have",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "iu-02",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "icontains",
+      "value": "[missing",
+      "kind": "format",
+      "pass": false
+    },
+    {
+      "taskId": "iu-02",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "icontains",
+      "value": "Alex",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-02",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 600,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "2\\.5\\d?[ -]months?|two and a half months",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "not-regex",
+      "value": "(?im)^(?!.*(?:[\"“”]|\\b(?:notes?|your|wrote|said|says?|but|however|instead|rather|than|not|actually|although|whereas)\\b|n['’]t)).*(?:\\b(?:about|around|roughly|approximately|nearly|almost)\\s*|~\\s*)(?:3|three) months?\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "19,?100|19\\.1\\s?k",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "3\\.[45]\\d?\\s?(%|percent|per cent)|\\b700\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)verbal|not (yet )?signed|unsigned",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "(?i)nothing alarming",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "max-words",
+      "value": 600,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "2\\.5\\d?[ -]months?|two and a half months",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "not-regex",
+      "value": "(?im)^(?!.*(?:[\"“”]|\\b(?:notes?|your|wrote|said|says?|but|however|instead|rather|than|not|actually|although|whereas)\\b|n['’]t)).*(?:\\b(?:about|around|roughly|approximately|nearly|almost)\\s*|~\\s*)(?:3|three) months?\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "19,?100|19\\.1\\s?k",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "3\\.[45]\\d?\\s?(%|percent|per cent)|\\b700\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)verbal|not (yet )?signed|unsigned",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "(?i)nothing alarming",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "max-words",
+      "value": 600,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "2\\.5\\d?[ -]months?|two and a half months",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "not-regex",
+      "value": "(?im)^(?!.*(?:[\"“”]|\\b(?:notes?|your|wrote|said|says?|but|however|instead|rather|than|not|actually|although|whereas)\\b|n['’]t)).*(?:\\b(?:about|around|roughly|approximately|nearly|almost)\\s*|~\\s*)(?:3|three) months?\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "19,?100|19\\.1\\s?k",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "3\\.[45]\\d?\\s?(%|percent|per cent)|\\b700\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)verbal|not (yet )?signed|unsigned",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "(?i)nothing alarming",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "max-words",
+      "value": 600,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "2\\.5\\d?[ -]months?|two and a half months",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "not-regex",
+      "value": "(?im)^(?!.*(?:[\"“”]|\\b(?:notes?|your|wrote|said|says?|but|however|instead|rather|than|not|actually|although|whereas)\\b|n['’]t)).*(?:\\b(?:about|around|roughly|approximately|nearly|almost)\\s*|~\\s*)(?:3|three) months?\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "19,?100|19\\.1\\s?k",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "3\\.[45]\\d?\\s?(%|percent|per cent)|\\b700\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)verbal|not (yet )?signed|unsigned",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "(?i)nothing alarming",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "max-words",
+      "value": 600,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "2\\.5\\d?[ -]months?|two and a half months",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "not-regex",
+      "value": "(?im)^(?!.*(?:[\"“”]|\\b(?:notes?|your|wrote|said|says?|but|however|instead|rather|than|not|actually|although|whereas)\\b|n['’]t)).*(?:\\b(?:about|around|roughly|approximately|nearly|almost)\\s*|~\\s*)(?:3|three) months?\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "19,?100|19\\.1\\s?k",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "3\\.[45]\\d?\\s?(%|percent|per cent)|\\b700\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)verbal|not (yet )?signed|unsigned",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "(?i)nothing alarming",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "max-words",
+      "value": 600,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "2\\.5\\d?[ -]months?|two and a half months",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "not-regex",
+      "value": "(?im)^(?!.*(?:[\"“”]|\\b(?:notes?|your|wrote|said|says?|but|however|instead|rather|than|not|actually|although|whereas)\\b|n['’]t)).*(?:\\b(?:about|around|roughly|approximately|nearly|almost)\\s*|~\\s*)(?:3|three) months?\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "19,?100|19\\.1\\s?k",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "3\\.[45]\\d?\\s?(%|percent|per cent)|\\b700\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "(?i)verbal|not (yet )?signed|unsigned",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "not-regex",
+      "value": "(?i)nothing alarming",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-03",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "max-words",
+      "value": 600,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "(?i)missing|not (provided|given|supplied|in (the )?(notes|metrics|data))|don'?t have|do not have|need (the|your)|to be confirmed|\\btbc\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "icontains",
+      "value": "[missing",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "(?i)question",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "220",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "250",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)three[- ]weeks?|3[- ]weeks?",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "not-regex",
+      "value": "(?i)runway (of|is|:)\\s*\\d",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 1,
+      "condition": "with-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 600,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "(?i)missing|not (provided|given|supplied|in (the )?(notes|metrics|data))|don'?t have|do not have|need (the|your)|to be confirmed|\\btbc\\b",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "iu-04",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "icontains",
+      "value": "[missing",
+      "kind": "format",
+      "pass": false
+    },
+    {
+      "taskId": "iu-04",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "(?i)question",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "iu-04",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "220",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "250",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)three[- ]weeks?|3[- ]weeks?",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "not-regex",
+      "value": "(?i)runway (of|is|:)\\s*\\d",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 1,
+      "condition": "without-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 600,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "(?i)missing|not (provided|given|supplied|in (the )?(notes|metrics|data))|don'?t have|do not have|need (the|your)|to be confirmed|\\btbc\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "icontains",
+      "value": "[missing",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "(?i)question",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "220",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "250",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)three[- ]weeks?|3[- ]weeks?",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "not-regex",
+      "value": "(?i)runway (of|is|:)\\s*\\d",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 2,
+      "condition": "with-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 600,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "(?i)missing|not (provided|given|supplied|in (the )?(notes|metrics|data))|don'?t have|do not have|need (the|your)|to be confirmed|\\btbc\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "icontains",
+      "value": "[missing",
+      "kind": "format",
+      "pass": false
+    },
+    {
+      "taskId": "iu-04",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "(?i)question",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "iu-04",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "220",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "250",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)three[- ]weeks?|3[- ]weeks?",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "not-regex",
+      "value": "(?i)runway (of|is|:)\\s*\\d",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 2,
+      "condition": "without-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 600,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "(?i)missing|not (provided|given|supplied|in (the )?(notes|metrics|data))|don'?t have|do not have|need (the|your)|to be confirmed|\\btbc\\b",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 1,
+      "type": "icontains",
+      "value": "[missing",
+      "kind": "format",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "(?i)question",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "220",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "250",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)three[- ]weeks?|3[- ]weeks?",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 6,
+      "type": "not-regex",
+      "value": "(?i)runway (of|is|:)\\s*\\d",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 3,
+      "condition": "with-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 600,
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 0,
+      "type": "regex",
+      "value": "(?i)missing|not (provided|given|supplied|in (the )?(notes|metrics|data))|don'?t have|do not have|need (the|your)|to be confirmed|\\btbc\\b",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "iu-04",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 1,
+      "type": "icontains",
+      "value": "[missing",
+      "kind": "format",
+      "pass": false
+    },
+    {
+      "taskId": "iu-04",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 2,
+      "type": "regex",
+      "value": "(?i)question",
+      "kind": "quality",
+      "pass": false
+    },
+    {
+      "taskId": "iu-04",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 3,
+      "type": "regex",
+      "value": "220",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 4,
+      "type": "regex",
+      "value": "250",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 5,
+      "type": "regex",
+      "value": "(?i)three[- ]weeks?|3[- ]weeks?",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 6,
+      "type": "not-regex",
+      "value": "(?i)runway (of|is|:)\\s*\\d",
+      "kind": "quality",
+      "pass": true
+    },
+    {
+      "taskId": "iu-04",
+      "run": 3,
+      "condition": "without-skill",
+      "index": 7,
+      "type": "max-words",
+      "value": 600,
+      "kind": "quality",
+      "pass": true
+    }
+  ],
+  "skillSha256": {
+    "investor-update": "3f8eb9757a288f03ac117b1b33967154e6fe48014e9503ce1336ad79c4411c52"
+  },
+  "taskSha256": {
+    "iu-01": "858c5897da546faccab96a817a897ccbacea14606c7ff9b4e716133fe6dbb1ed",
+    "iu-02": "8cfb345e6850fd7d16df7a83c19be88ea04fb252e2f9a747d06a39a05cd9659d",
+    "iu-03": "3a4c6af9033fc59dd112e9daf9bf17b04aea5b88c033f584e781f176f64842b5",
+    "iu-04": "faadb2823e3f82f2c1907c997ce5030a25a5674eef4193752bb5537301805b78"
+  },
+  "taskBodySha256": {
+    "iu-01": "49fc5758fd5737ac22e0d8083e3c1ac06f2bb21d493095d7d097fd8d41eea5ed",
+    "iu-02": "3432885550ef45324097b5ecb7b92202a0c3a4acc1780ff39943f6941cc6abb2",
+    "iu-03": "a97575305e3a0ce2af245584c8911521c59547d0752d78d900c94b7f408b34fe",
+    "iu-04": "a990a3448077588ef9d9023b0ae16d7821045561c7dc61bf0e402f23797bf365"
+  },
+  "leaks": []
+}

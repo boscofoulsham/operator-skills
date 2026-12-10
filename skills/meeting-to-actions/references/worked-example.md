@@ -1,78 +1,66 @@
 # Worked example
 
-A short fictional input, then the output the skill should produce. It shows an idea that was floated but not decided, an ownerless action, a relative deadline with a known meeting date, and a reversal.
+A short fictional input and the reply it should get. The user said: "I'm Alex, can you write this up?"
 
 ## Input
 
-Meeting date given by the user: Wednesday 2 December 2026.
-
 ```
-[00:01:10] Priya: Quick one on the trial length. I think seven days is too short for sleep data to mean anything.
-[00:01:40] Alex: Agreed. Let's go with fourteen days.
-[00:02:05] Priya: Fine. Also, what if we gave Android users a longer trial than iOS?
-[00:02:20] Alex: Interesting, but let's not open that today.
-[00:03:00] Alex: Sleep report emails. Someone needs to check they render in the dark mode mail apps.
-[00:03:15] Priya: Yeah. I'll send the new onboarding copy to Jamie by Friday.
-[00:04:30] Alex: Actually, on the trial, I'm going back on that. Finance will not like fourteen days with no card. Let's do ten.
-[00:04:45] Priya: Ten works.
+Snoozly product sync, Wed 4 Nov 2026
+Attendees: Alex Example, Priya Example, Jamie Example
+
+[01:10] Priya: Seven days is too short a trial for sleep data to mean anything.
+[01:40] Alex: Agreed. Fourteen days. Decided.
+[02:05] Priya: What if Android users got a longer trial than iOS?
+[02:20] Alex: Interesting, but let's not open that today.
+[02:50] Jamie: I have to drop off for the school run. Bye both.
+[03:00] Alex: The sleep report emails break in dark mode. Someone needs to check them before the new trial ships.
+[03:10] Priya: Maybe. No promises this week.
+[03:15] Priya: I'll send Jamie the new onboarding copy by Friday.
+[04:30] Alex: Actually, finance will not accept fourteen days with no card. Let's do ten.
+[04:45] Priya: Ten works.
 ```
 
 ## Output
 
 ```
-# Snoozly product sync, Wed 2 Dec 2026
-
-Attendees: Alex Example, Priya Example. Mentioned, not present: Jamie.
-Source: transcript, 00:01 to 00:05.
+# Snoozly product sync, Wed 4 Nov 2026
 
 ## Decisions
 
-1. Free trial is ten days. Decided by: Alex Example, Priya agreed. Reverses the earlier fourteen-day decision at 00:01:40. Source: 00:04:30 "Let's do ten."
-
-## Discussed, not decided
-
-- Longer trial for Android than iOS, raised by Priya. Alex parked it: "let's not open that today."
+1. The free trial is ten days (Alex, 04:30, Priya agreed). This reverses Alex's earlier fourteen days (01:40), because finance will not accept fourteen with no card.
 
 ## Action items
 
 | # | Action | Owner | Deadline | Source |
-|---|--------|-------|----------|--------|
-| 1 | Check sleep report emails render in dark mode mail apps | owner: unassigned | none stated | 00:03:00 "Someone needs to check" |
-| 2 | Send new onboarding copy to Jamie | Priya Example | Fri 4 Dec 2026 (said: "by Friday") | 00:03:15 "I'll send the new onboarding copy" |
-
-Deadline note: meeting held Wed 2 Dec 2026; "by Friday" read as the coming Friday, 4 Dec.
+|---|---|---|---|---|
+| 1 | Send Jamie the new onboarding copy | Priya | Fri 6 Nov ("by Friday") | 03:15 |
+| 2 | Check the sleep report emails in dark mode, before the new trial ships | unassigned (Priya: "Maybe. No promises") | no date set | 03:00 |
 
 ## Open questions
 
-1. Who owns the dark mode check on the sleep report emails? (action 1)
-2. Should Android users get a longer trial than iOS? Parked by Alex, no date to revisit.
+- Who checks the dark mode emails (row 2)? Priya only said maybe.
+- A longer trial on Android than on iOS: floated by Priya, parked by Alex, no date to come back to it.
 
 ## Follow-up email (draft)
 
-Subject: Snoozly product sync, 2 Dec: decisions and next steps
+Subject: Product sync, 4 Nov: trial length and next steps
 
-Hi Priya,
+Hi Priya, hi Jamie,
 
-Quick recap of today.
+Thanks for today. Jamie, one change after you dropped off: the trial will be ten days, not the fourteen we first agreed, because finance will not accept fourteen with no card.
 
-Decided:
-- Free trial is ten days (we dropped fourteen after the finance point).
+- Priya: new onboarding copy to Jamie by Fri 6 Nov.
+- The sleep report emails break in dark mode and need checking before the new trial ships. Priya, can you take that? Yes or no is fine. If not, can someone else?
 
-Next steps:
-- Priya: send the new onboarding copy to Jamie by Fri 4 Dec.
-
-Still needs an owner:
-- Checking the sleep report emails in dark mode mail apps. Alex, do you want to assign it?
-
-Parked: a longer Android trial.
+Parked for now: a longer trial on Android.
 
 Alex
 ```
 
 ## What to notice
 
-- Fourteen days is not listed as a decision. Only the final position is.
-- The Android idea sits in "discussed, not decided".
-- "Someone needs to check" is not ownership, so the row says unassigned and a question is raised.
-- "Friday" is resolved against the stated meeting date, and the reading is shown.
-- Jamie is named as an addressee of work but was not in the meeting, so is not on the attendee list.
+- Fourteen days is not a decision. The one decision line says who reversed it and why.
+- The Android idea is under Open questions, not Decisions.
+- "Maybe" is not a yes, so row 2 is unassigned and the email asks Priya by name.
+- Jamie left before the reversal, so the email tells Jamie.
+- No attendee list, no method notes, nothing after the email.

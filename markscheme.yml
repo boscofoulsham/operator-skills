@@ -314,7 +314,8 @@ cases:
         value: '/\nRESULT: PASS 783d3a84\n?$/'
       - type: not-contains
         value: "RESULT: FAIL"
-  # Outcome eval: the newest run file that measured the skill, held to the skill's claim in evals/claims.yml.
+  # Outcome eval on the development pool (evals/outcome/tasks, the tasks the skills were edited against): the newest run
+  # file that measured the skill, held to the skill's development claim (claims in evals/claims.yml).
   # uplift: the lower bound of the task-clustered bootstrap 95% interval of the with-skill win rate (ties excluded)
   # must be above 0.5. no-harm: quality checks with the skill at least as good as without, and win rate at least 0.4.
   # The skill folder must match the one that was measured, and the run file the current task.yml and inputs.
@@ -354,68 +355,44 @@ cases:
         value: '/\nRESULT: PASS f1421572\n?$/'
       - type: not-contains
         value: "RESULT: FAIL"
-  # The same claim (evals/claims.yml) on the newest run over each held-out set, whose overlaps are listed in evals/contamination.yml.
-  - id: outcome-heldout-meeting-to-actions
-    input: outcome-heldout meeting-to-actions heldout
+  # Blind set 4 (evals/outcome/tasks-heldout4, fingerprint in evals/outcome/BLIND4-PREREGISTRATION.md): the newest run over it,
+  # held to the skill's claim for that set (heldout.heldout4 in evals/claims.yml), which is separate from the development claim.
+  # no-harm: quality checks with the skill at least as good as without, and win rate at least 0.4. reported: no quality claim,
+  # the numbers are printed. A missing, stale or incomplete run file, or a wrong run count, fails at every level.
+  # Its overlaps with the skills are listed in evals/contamination.yml.
+  - id: outcome-heldout4-investor-update
+    input: outcome-heldout investor-update heldout4
     assert:
       - type: regex
-        value: '/\nRESULT: PASS 0e505195\n?$/'
+        value: '/\nRESULT: PASS 93b675dc\n?$/'
       - type: not-contains
         value: "RESULT: FAIL"
-  - id: outcome-heldout-investor-update
-    input: outcome-heldout investor-update heldout
+  - id: outcome-heldout4-meeting-to-actions
+    input: outcome-heldout meeting-to-actions heldout4
     assert:
       - type: regex
-        value: '/\nRESULT: PASS 7c072b42\n?$/'
+        value: '/\nRESULT: PASS b13c55f0\n?$/'
       - type: not-contains
         value: "RESULT: FAIL"
-  - id: outcome-heldout-weekly-metrics-review
-    input: outcome-heldout weekly-metrics-review heldout
+  - id: outcome-heldout4-weekly-metrics-review
+    input: outcome-heldout weekly-metrics-review heldout4
     assert:
       - type: regex
-        value: '/\nRESULT: PASS c82e3ecd\n?$/'
+        value: '/\nRESULT: PASS 77e0487a\n?$/'
       - type: not-contains
         value: "RESULT: FAIL"
-  - id: outcome-heldout2-weekly-metrics-review
-    input: outcome-heldout weekly-metrics-review heldout2
+  - id: outcome-heldout4-research-brief
+    input: outcome-heldout research-brief heldout4
     assert:
       - type: regex
-        value: '/\nRESULT: PASS adc0a087\n?$/'
+        value: '/\nRESULT: PASS 15915d92\n?$/'
       - type: not-contains
         value: "RESULT: FAIL"
-  - id: outcome-heldout3-investor-update
-    input: outcome-heldout investor-update heldout3
+  - id: outcome-heldout4-founder-outreach
+    input: outcome-heldout founder-outreach heldout4
     assert:
       - type: regex
-        value: '/\nRESULT: PASS d196bd50\n?$/'
-      - type: not-contains
-        value: "RESULT: FAIL"
-  - id: outcome-heldout3-meeting-to-actions
-    input: outcome-heldout meeting-to-actions heldout3
-    assert:
-      - type: regex
-        value: '/\nRESULT: PASS e8ed3a40\n?$/'
-      - type: not-contains
-        value: "RESULT: FAIL"
-  - id: outcome-heldout3-weekly-metrics-review
-    input: outcome-heldout weekly-metrics-review heldout3
-    assert:
-      - type: regex
-        value: '/\nRESULT: PASS 67902d14\n?$/'
-      - type: not-contains
-        value: "RESULT: FAIL"
-  - id: outcome-heldout3-research-brief
-    input: outcome-heldout research-brief heldout3
-    assert:
-      - type: regex
-        value: '/\nRESULT: PASS 3ef4f0ab\n?$/'
-      - type: not-contains
-        value: "RESULT: FAIL"
-  - id: outcome-heldout3-founder-outreach
-    input: outcome-heldout founder-outreach heldout3
-    assert:
-      - type: regex
-        value: '/\nRESULT: PASS 8321afc1\n?$/'
+        value: '/\nRESULT: PASS 841e23e5\n?$/'
       - type: not-contains
         value: "RESULT: FAIL"
   # Every skill with outcome tasks has a fresh outcome run, even if no case above names it.
