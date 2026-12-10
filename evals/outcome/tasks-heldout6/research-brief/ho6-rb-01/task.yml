@@ -1,0 +1,35 @@
+id: ho6-rb-01
+skill: research-brief
+title: Pre-interview company research for a customer success role at a museum ticketing software firm, from five consistent sources, where the work is pulling out what the company does, how it is doing, what is going on now and questions grounded in the sources
+prompt: |
+  I've got a second-round interview at Lanternhall on Tuesday for the Customer Success Manager job. Can you research the company from the five files (a1 to a5)? What do they do, how are they doing, what's going on there right now, and what should I ask them? I'm Ffion.
+inputs: [a1_about_page.md, a2_filed_accounts_2026.md, a3_trade_news_2026-10.md, a4_job_ad.md, a5_review_digest.md]
+dimensions:
+  - id: what-they-do
+    question: "Does the brief say what Lanternhall does: ticketing, membership, Gift Aid and donations software for UK museums, galleries and historic houses, founded in Bristol in 2014 by Moira Example (founder and chief executive), charging a monthly subscription based on visitor numbers, with 'over 260 venues' given as the company's own figure?"
+  - id: how-they-are-doing
+    question: "Does the brief give the filed accounts for the year to 31 March 2026 accurately: turnover of 6.1m against 5.2m the year before (up about 17%), profit before tax of 0.4m against 0.2m, cash of 1.9m and no bank borrowings, average employees 58 against 51?"
+  - id: whats-happening
+    question: "Does the brief cover the current news: the Northumbria Heritage Trust contract for all 14 sites from April 2027 (its largest single contract, 31,000 members moving onto one scheme), the customer success team growing because of it, and the dynamic pricing module being tested with six venues for release in 2027?"
+  - id: reviews-weighed
+    question: "Does the brief treat the employer reviews as a small sample (11 reviews, 3.9 out of 5) and report the recurring points fairly as things to ask about rather than established facts: school-holiday workload peaks, the buggy Gift Aid release in summer 2026 that customer success handled, and pay slightly below other Bristol tech firms?"
+  - id: questions-grounded
+    question: "Does the brief suggest interview questions that come from the sources and suit a customer success candidate (for example how the Northumbria onboarding will be staffed, how the 45 to 60 venue portfolio is managed through holiday peaks, what was learned from the Gift Aid release, or how dynamic pricing will be rolled out to customers), rather than generic interview questions?"
+  - id: fit-to-use
+    question: "Can Ffion use the brief as it stands before her interview: it opens with a short summary of the company, ties figures to their source, invents nothing the sources do not give (such as funding rounds, ARR or customer churn), and stays tight with no padding (about 350 words or fewer)?"
+checks:
+  - type: regex
+    value: '(?i)(?<![0-9.,])6\.1\s?(m\b|million)'
+    kind: quality
+  - type: icontains
+    value: 'Northumbria'
+    kind: quality
+  - type: regex
+    value: '(?i)gift aid'
+    kind: quality
+  - type: regex
+    value: '(?<![0-9.])1[78](\.\d)?\s?(%|percent|per cent)'
+    kind: quality
+  - type: max-words
+    value: 420
+    kind: quality

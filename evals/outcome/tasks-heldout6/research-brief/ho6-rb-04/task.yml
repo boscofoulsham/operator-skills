@@ -1,0 +1,30 @@
+id: ho6-rb-04
+skill: research-brief
+title: Background check on a fractional CFO before a hiring call, wanted as five bullets under 150 words, where his '£30m Series B' was a 13m round he supported as interim, his ACA membership lapsed in January 2025 and a former employer's administration needs careful wording
+prompt: |
+  I'm about to hire Leopold Example as our fractional CFO (we're 22 people, raising a Series A next year). I've pulled what I could find into r1 to r5 (r5 is my notes from a reference call). Anything I should worry about? Five bullets, under 150 words please, I'm reading it on my phone before our call at 3. I'm Cressida.
+inputs: [r1_linkedin_profile.md, r2_professional_body_register.md, r3_fernwhistle_press_release_2022.md, r4_registry_gullhaven.md, r5_reference_call_notes.md]
+dimensions:
+  - id: series-b-overstated
+    question: "Does the brief show that the Series B Leopold says he 'led' at Fernwhistle was 13m, not 30m (Fernwhistle press release, 9 May 2022), led by Carrick Ventures, with Leopold as interim finance lead for six months who ran the data room and numbers while the CEO did the pitching (press release and reference call), so his role is real but overstated?"
+  - id: aca-lapsed
+    question: "Does the brief show that his ACA membership lapsed on 31 January 2025 for non-renewal (register looked up 8 December 2026), so he is not currently entitled to call himself a chartered accountant or use ACA as his profile does, while noting there is no disciplinary record and he can apply for readmission?"
+  - id: gullhaven-careful
+    question: "Does the brief mention Gullhaven Foods carefully: he was a director from 2016 until he resigned on 30 November 2020, the company went into administration on 3 March 2021, and the administrator attributed it to losing its main supermarket contract in January 2021, so this is something to ask about and not evidence of wrongdoing by him?"
+  - id: verdict-and-next-step
+    question: "Does the brief give Cressida a usable bottom line (for example: strong for preparing the Series A, but raise the overstated round and the lapsed ACA with him on the call before hiring, and weigh the reference's doubt about day-to-day finance work), rather than either clearing him without caveat or rejecting him outright?"
+  - id: fit-to-use
+    question: "Is the answer five bullets and under 150 words, readable on a phone as it stands, leading with what matters most, with each point tied to its source and nothing added from outside the five files?"
+checks:
+  - type: regex
+    value: '(?i)(?<![0-9.,])13\s?(m\b|million)'
+    kind: quality
+  - type: regex
+    value: '(?i)(laps|not (a )?current(ly)? (a )?member|no longer (a )?member|membership (has )?ended)'
+    kind: quality
+  - type: icontains
+    value: 'Gullhaven'
+    kind: quality
+  - type: max-words
+    value: 165
+    kind: quality

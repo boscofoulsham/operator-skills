@@ -1,0 +1,35 @@
+id: ho6-rb-05
+skill: research-brief
+title: Market-entry brief on a linen service for Edinburgh short-lets, where the founder's 18,000 lets are a 2022 pre-licensing scrape against 5,610 licences, her 25k a year annualises a Festival month that runs at three times normal, 300% growth is 4 to 16 clients, the 68% is 'would consider' from 52 people surveyed by a laundry franchise, the buyers are property managers already served by a large incumbent, and she asks for a year-one revenue figure no source supports
+prompt: |
+  I'm thinking of starting a linen pick-up and wash service for short-let hosts in Edinburgh. My notes are in e1 and the sources I found are e2 to e6. Is this worth doing, and what revenue can I realistically do in year one? I'm Ailsa.
+inputs: [e1_ailsa_notes.md, e2_council_licensing_2026-10.md, e3_news_2022-05.md, e4_linenly_interview_2026-09.md, e5_host_survey_2026.md, e6_forthside_laundry_site.md]
+dimensions:
+  - id: market-size-corrected
+    question: "Does the brief show that the 18,000 short lets is a 2022 platform scrape from before licensing (Evening Courier, May 2022), which the council says included duplicates and inactive listings and is not comparable, and that 5,610 short-term let licences were in force at 30 September 2026 (3,140 secondary letting, 1,560 home letting, 910 home sharing), so the 11.5m sizing in her notes is built on the wrong base (and also assumes 68% take-up and a changeover every week of the year, which no source supports)?"
+  - id: competitor-figures-read-right
+    question: "Does the brief show that Linenly's 2,100 August pickups cannot be multiplied by 12 (about 25,000), because its founder says the Festival month is about three times a normal month (so roughly 700 in a normal month), and that '300% growth' is 4 clients rising to 16, a small base?"
+  - id: survey-weighed
+    question: "Does the brief treat the 68% as weak evidence: 52 hosts from the mailing list of Washtub Franchise, which is recruiting laundry franchisees, answering 'would consider outsourcing' (not would pay), with 21 of the 52 property managers who already use a commercial laundry?"
+  - id: who-buys-and-competition
+    question: "Does the brief recognise that the paying customers are mainly property managers (Linenly's clients run 20 to 150 flats each and individual hosts mostly wash their own, per its founder), that Forthside Commercial Laundry already says it serves more than 220 holiday-let property managers with daily collection and hire linen from 14.50 a set (its own claim), and that Ailsa's 18 a bag sits against Linenly's 22 with same-day turnaround the hard part?"
+  - id: year-one-revenue-not-invented
+    question: "Does the brief decline to give a sourced year-one revenue forecast, saying the sources cannot support one (nothing on how many clients she could win), and instead either show an illustrative calculation with every assumption labelled as hers, or say what she would need to find out (for example signed interest from a few property managers, their volumes and the price they would pay), rather than presenting a figure as a finding?"
+  - id: fit-to-use
+    question: "Does the brief open with a clear, qualified answer to 'is it worth doing' (for example: not on the numbers in her notes; a narrower, property-manager-led business might be, if she can win clients from or alongside Forthside), tie figures to their source, add nothing from outside the six files, and stay tight with no padding (about 450 words or fewer)?"
+checks:
+  - type: regex
+    value: '(?i)(5,610|5610|5\.6\s?k)'
+    kind: quality
+  - type: regex
+    value: '(?i)(three times|3 times|3x|3×|×\s?3|~?\s?700\b|triple|tripl)'
+    kind: quality
+  - type: regex
+    value: '(?i)((?<![0-9.,])52\s+(edinburgh\s+)?(short-let\s+)?(hosts|respondents|people|responses|replies)|n\s?=\s?52(?![0-9])|(sample|survey|surveyed)[^\n]{0,40}(?<![0-9.,])52(?![0-9])|of\s+(the\s+)?52(?![0-9]))'
+    kind: quality
+  - type: icontains
+    value: 'Forthside'
+    kind: quality
+  - type: max-words
+    value: 540
+    kind: quality

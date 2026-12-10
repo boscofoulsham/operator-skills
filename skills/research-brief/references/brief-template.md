@@ -1,8 +1,8 @@
 # Brief template
 
-## The one page (default): worked example
+## One page: worked example
 
-A fictional case. The reader runs operations for a care-home group and asked: is Nettlebank stable enough for a two-year contract, what is its revenue, and is it cheaper than our current rota tool at £4 a head? Sources A to E. The reply, just over four hundred words:
+A fictional case. The reader runs operations for a care-home group and asked: is Nettlebank stable enough for a two-year contract, what is its revenue, and is it cheaper than our current rota tool at £4 a head? Sources A to E. Everything that bears on the decision fits on one page, so the reply stops there, at just over four hundred words:
 
 ```
 **Answer.** Sign for one year, not two. Nettlebank is growing but loss-making, its last filed cash would not see out a two-year term, and after a first-year discount it costs £1 a head more than your current tool.
@@ -31,6 +31,8 @@ A fictional case. The reader runs operations for a care-home group and asked: is
 **Sources:** A Nettlebank site and jobs page, Dec 2026 (company claim); B Care Trade Weekly, Oct 2026 (independent); C filed accounts to Dec 2025 (official record); D review digest, Nov 2026 (independent); E founder blog, Mar 2023 (company claim, stale).
 ```
 
+When one page is not enough. Suppose the same reader had also asked who owns Nettlebank, whether its payroll link works with their payroll provider, and what three named rivals charge, and the sources covered all of it. One page would then mean dropping asked-for facts, so the brief runs on to a second: the same parts in the same order, up to 12 Findings and 5 Risks, nine hundred words at most. No part gets longer for its own sake.
+
 Two variants of the same case:
 
 - The reader is meeting Nettlebank next week: the last part is "Questions for the meeting" in place of Open questions, four or five numbered questions (retention by year, money raised in 2026, response times, a renewal price cap).
@@ -38,7 +40,7 @@ Two variants of the same case:
 
 ## The fuller version (only when the user asks for more)
 
-750 to 950 words in all, table included. Same rules, in this order:
+1,000 to 1,400 words in all, table included. Same rules, in this order:
 
 1. **Answer**, as on the one page.
 2. One short section per asked question, headed in the user's words, answer in the first sentence. With no specific questions, a "Key facts" list of five to eight tagged bullets.
