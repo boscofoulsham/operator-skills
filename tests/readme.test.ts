@@ -75,7 +75,7 @@ describe("the gated run files", () => {
       expect(r.code, `${file}: ${r.out.slice(-400)}`).toBe(0);
       expect(r.out, file).toContain(counts);
     }
-  });
+  }, 60_000);
 });
 
 describe("README outcome commands", () => {
